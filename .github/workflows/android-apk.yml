@@ -7,18 +7,18 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - name: Extract Android Studio project
-        run: unzip -o project-source.zip -d game
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - run: unzip -o project-source.zip -d game
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -28,12 +28,10 @@ jobs:
       - name: Unit tests, Android lint and APK
         working-directory: game
         run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-      - name: Verify package and signature
-        working-directory: game
+      - name: Verify APK signature
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          sha256sum app/build/outputs/apk/debug/app-debug.apk > app/build/outputs/apk/debug/SHA256SUMS.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose game/app/build/outputs/apk/debug/app-debug.apk
+          sha256sum game/app/build/outputs/apk/debug/app-debug.apk > game/app/build/outputs/apk/debug/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: bharat-business-empire-debug-apk
@@ -43,7 +41,5 @@ jobs:
         if: always()
         with:
           name: android-verification-reports
-          path: |
-            game/app/build/reports/
-            game/app/build/test-results/
+          path: game/app/build/reports/
           if-no-files-found: ignore
