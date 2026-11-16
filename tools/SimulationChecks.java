@@ -4,6 +4,9 @@ public class SimulationChecks {
  static int passed;
  static void check(boolean condition){if(!condition)throw new AssertionError("Simulation assertion "+(passed+1));passed++;}
  static void near(double a,double b){check(Math.abs(a-b)<Math.max(1e-7,Math.abs(b)*1e-10));}
+ static byte[] legacyEnvelope(Map<String,Object> state,int version)throws Exception {
+  Properties props=new Properties();for(Map.Entry<String,Object> entry:state.entrySet())props.setProperty(entry.getKey(),entry.getValue().toString());props.setProperty("version",Integer.toString(version));java.io.ByteArrayOutputStream body=new java.io.ByteArrayOutputStream();props.store(body,"legacy fixture");byte[] bytes=body.toByteArray();java.util.zip.CRC32 crc=new java.util.zip.CRC32();crc.update(bytes);java.io.ByteArrayOutputStream result=new java.io.ByteArrayOutputStream();result.write(("BBE2 "+Long.toHexString(crc.getValue())+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));result.write(bytes);return result.toByteArray();
+ }
  public static void main(String[] args)throws Exception {
   near(Simulation.Business.revenue(.5,10,0,0,0,0,0),5);
   near(Simulation.Business.expense(100),12);
@@ -30,9 +33,10 @@ public class SimulationChecks {
   Map<String,Object> state=new HashMap<>();bank.save(state);state.put("cash",Double.doubleToRawLongBits(cash));state.put("b0",2);state.put("s7",4);
   Map<String,String> restored=SaveCodec.decode(SaveCodec.encode(state,1000),1000);Simulation next=new Simulation();next.load(restored);
   near(next.savings,10000);check(next.staff[0]==3&&next.training[0]==2&&next.upgrades[0]==4&&next.managers[0]==1&&next.automation[0]==2);check(next.watch[7]==1);near(next.basis[7],1500);check(next.city==2&&next.prestige==1);check(restored.get("s7").equals("4"));
-  Map<String,Object> legacy=new HashMap<>();legacy.put("b0",7);legacy.put("s0",2);legacy.put("p0",Double.doubleToRawLongBits(130));Simulation old=new Simulation();Map<String,String> migrated=SaveCodec.normalize(legacy,1000);old.load(migrated);check(migrated.get("b0").equals("7"));near(old.savings,0);near(old.debt,0);near(old.basis[0],260);
+  Map<String,Object> legacy=new HashMap<>();legacy.put("b0",7);legacy.put("s0",2);legacy.put("p0",Double.doubleToRawLongBits(130));Simulation old=new Simulation();Map<String,String> migrated=SaveCodec.decode(legacyEnvelope(legacy,2),1000);old.load(migrated);check(migrated.get("b0").equals("7"));near(old.savings,0);near(old.debt,0);near(old.basis[0],260);
   for(String key:new String[]{"savings","debt","basis0"})legacy.put(key,Double.doubleToRawLongBits(Double.NaN));legacy.put("w0",Integer.MAX_VALUE);legacy.put("bu0",-100);Map<String,String> repaired=SaveCodec.normalize(legacy,1000);Simulation safe=new Simulation();safe.load(repaired);near(safe.savings,0);near(safe.debt,0);check(safe.staff[0]==20&&safe.upgrades[0]==0);
   check(Simulation.Progression.cityFor(100000000)==4);check(Simulation.Market.nextPrice(100,100,0,0)>=25);
+  try{SaveCodec.decode(legacyEnvelope(legacy,99),1000);throw new AssertionError("Future save version accepted");}catch(java.io.IOException expected){passed++;}
   System.out.println("PASS: "+passed+" business, payroll, bank, loan, property and v0.8 migration assertions");
  }
 }
