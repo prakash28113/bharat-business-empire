@@ -23,14 +23,15 @@ public class GameDeviceTest {
  }
  static View find(View view,String prefix){if(view instanceof TextView&&((TextView)view).getText().toString().startsWith(prefix))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=find(group.getChildAt(i),prefix);if(found!=null)return found;}}return null;}
  static void click(MainActivity app,String prefix){View target=find(app.root,prefix);assertNotNull("Missing control "+prefix,target);assertTrue(target.performClick());}
- void chooseDialogItem(androidx.test.uiautomator.BySelector selector,String label){
-  UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
-  assertTrue("Dialog action missing: "+label,device.wait(androidx.test.uiautomator.Until.hasObject(selector),10000));
-  device.waitForIdle();
-  androidx.test.uiautomator.UiObject2 item=device.findObject(selector);
-  assertNotNull("Dialog action disappeared: "+label,item);item.click();
-  assertTrue("Dialog action did not finish: "+label,device.wait(androidx.test.uiautomator.Until.gone(selector),10000));
-  InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+ void chooseDialogItem(String prefix,String label){
+  try{
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText(org.hamcrest.CoreMatchers.startsWith(prefix)))
+    .inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(androidx.test.espresso.action.ViewActions.click());
+   InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+  }catch(RuntimeException|AssertionError error){
+   try{screenshot("dialog-failure-"+label.replace(' ','-'));}catch(Exception capture){System.out.println("QA_FAILURE dialog capture "+capture);}
+   throw error;
+  }
  }
  void fixture(){Map<String,Object> state=new HashMap<>();state.put("cash",Double.doubleToRawLongBits(100000000));state.put("xp",Double.doubleToRawLongBits(40000));state.put("saved",System.currentTimeMillis());assertTrue(new SaveStore(context).save(state,System.currentTimeMillis()));}
  void screenshot(String name)throws Exception {InstrumentationRegistry.getInstrumentation().waitForIdleSync();UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();File folder=new File(context.getExternalFilesDir(null),"qa-screenshots");assertTrue(folder.isDirectory()||folder.mkdirs());File target=new File(folder,name+".png");assertTrue(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(target));android.graphics.Bitmap original=android.graphics.BitmapFactory.decodeFile(target.getAbsolutePath());android.graphics.Bitmap preview=android.graphics.Bitmap.createScaledBitmap(original,270,Math.max(1,original.getHeight()*270/original.getWidth()),true);ByteArrayOutputStream image=new ByteArrayOutputStream();preview.compress(android.graphics.Bitmap.CompressFormat.JPEG,65,image);String encoded=android.util.Base64.encodeToString(image.toByteArray(),android.util.Base64.NO_WRAP);int parts=(encoded.length()+2999)/3000;for(int part=0;part<parts;part++)System.out.println("QA_IMAGE_"+name+"_"+part+"_"+parts+"="+encoded.substring(part*3000,Math.min(encoded.length(),(part+1)*3000)));preview.recycle();if(original!=preview)original.recycle();}
@@ -65,7 +66,7 @@ public class GameDeviceTest {
    for(int mode=0;mode<modes.length;mode++){
     int[] size=modes[mode];device.executeShellCommand("wm size "+size[0]+"x"+size[1]);device.executeShellCommand("wm density "+size[2]);device.executeShellCommand("settings put system font_scale "+(mode==2?"1.3":"1.5"));
     try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-     device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(48));for(int i=0;i<5;i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped",label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
+     device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(48));for(int i=0;i<5;i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped: "+label.getText()+" width="+label.getWidth()+" line="+label.getLayout().getLineWidth(line)+" font="+app.getResources().getConfiguration().fontScale,label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
     }
    }
   }finally{device.executeShellCommand("settings put system font_scale 1.0");device.executeShellCommand("wm size 1080x2400");device.executeShellCommand("wm density "+density);}
@@ -73,12 +74,12 @@ public class GameDeviceTest {
  @Test public void employeeBankAndPropertyProgressSurviveRecreation()throws Exception {
   fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.owned[0]=2;app.properties[0]=1;app.save();app.businessActions(0);});
-   chooseDialogItem(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Recruit employee.*")),"recruit employee");
+   scenario.onActivity(app->{app.owned[0]=2;app.properties[0]=1;app.save();});device.waitForIdle();scenario.onActivity(app->{app.businessActions(0);});
+   chooseDialogItem("Recruit employee","recruit employee");
    scenario.onActivity(app->{assertEquals("Recruit callback completed",1,app.simulation.staff[0]);app.banking();});
-   chooseDialogItem(androidx.test.uiautomator.By.text("Deposit ₹1,000"),"deposit savings");
+   chooseDialogItem("Deposit ₹1,000","deposit savings");
    scenario.onActivity(app->{assertTrue("Deposit callback completed",app.simulation.savings>=1000);assertTrue("Deposit is immediately durable",Simulation.bits(new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()),"savings")>=1000);app.propertyActions(0);});
-   chooseDialogItem(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Upgrade •.*")),"upgrade property");
+   chooseDialogItem("Upgrade •","upgrade property");
    scenario.recreate();scenario.onActivity(app->{assertEquals(1,app.simulation.staff[0]);assertTrue(app.simulation.savings>=1000);assertEquals(1,app.simulation.propertyUpgrades[0]);});
   }
  }
