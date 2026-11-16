@@ -15,6 +15,8 @@ collect() {
   adb_cmd logcat -b crash -d > qa-evidence/crashes.txt
   adb_cmd pull "/sdcard/Android/data/$package/files/qa-screenshots" qa-evidence/
   grep -E 'QA_IMAGE_|QA_FAILURE|QA_PERF|durable_save_ms=' qa-evidence/logcat.txt || true
+  echo "QA_EXIT_STATUS=$result"
+  cat qa-evidence/crashes.txt
   grep -E 'Total frames rendered|Janky frames|TOTAL PSS|TOTAL RSS' qa-evidence/gfxinfo.txt qa-evidence/meminfo.txt || true
   return "$result"
 }
@@ -41,4 +43,9 @@ for sample in 1 2 3; do
   grep -Eq 'Status: ok' "qa-evidence/startup-$sample.txt"
 done
 adb_cmd logcat -b crash -d > qa-evidence/crashes.txt
-if grep -q 'FATAL EXCEPTION' qa-evidence/crashes.txt; then exit 1; fi
+if grep -q 'FATAL EXCEPTION' qa-evidence/crashes.txt; then
+  echo 'QA_FAILURE: fatal exception in emulator crash buffer; inspect crashes.txt'
+  cat qa-evidence/crashes.txt
+  exit 1
+fi
+echo 'QA_COMPLETE: gameplay, force-stop recovery and three cold starts passed'
