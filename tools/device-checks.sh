@@ -8,6 +8,7 @@ mkdir -p qa-evidence
 timeout 60s adb install -r app/build/outputs/apk/qa/debug/app-qa-debug.apk
 timeout 60s adb install -r app/build/outputs/apk/androidTest/qa/debug/app-qa-debug-androidTest.apk
 adb_cmd() { timeout 45s adb "$@"; }
+adb_cmd logcat -G 4M || true
 adb_cmd logcat -c
 adb_cmd shell getprop > qa-evidence/device-properties.txt
 adb_cmd shell wm size > qa-evidence/display-size.txt
@@ -17,6 +18,9 @@ run_test() {
   if ! grep -Eq "OK \([0-9]+ tests?\)" "qa-evidence/$2.txt"; then echo "Instrumentation did not pass" >&2; return 1; fi
 }
 run_test "in.bharatempire.game.GameDeviceTest#dashboardNavigationAndScreenshots" screenshots
+run_test "in.bharatempire.game.GameDeviceTest#responsiveLayoutsAndLargeFonts" responsive-layouts
+run_test "in.bharatempire.game.GameDeviceTest#hugeCurrencyFitsHeader" large-currency
+run_test "in.bharatempire.game.GameDeviceTest#sustainedNavigationProbe" sustained-workload
 run_test in.bharatempire.game.LifecycleSeedTest lifecycle-seed
 adb_cmd shell am force-stop "$package"
 run_test in.bharatempire.game.LifecycleVerifyTest lifecycle-after-force-stop
@@ -35,3 +39,5 @@ adb_cmd pull "/sdcard/Android/data/$package/files/qa-screenshots" qa-evidence/ |
 # Summaries remain visible in CI even when artifact downloads are unavailable.
 grep -E "Total frames rendered|Janky frames|percentile|TOTAL PSS|TOTAL RSS" qa-evidence/gfxinfo.txt qa-evidence/meminfo.txt || true
 grep "durable_save_ms=" qa-evidence/logcat.txt | tail -10 || true
+
+grep -E "QA_IMAGE_|QA_PERF" qa-evidence/logcat.txt || true
