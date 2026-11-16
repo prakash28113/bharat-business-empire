@@ -23,6 +23,15 @@ public class GameDeviceTest {
  }
  static View find(View view,String prefix){if(view instanceof TextView&&((TextView)view).getText().toString().startsWith(prefix))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=find(group.getChildAt(i),prefix);if(found!=null)return found;}}return null;}
  static void click(MainActivity app,String prefix){View target=find(app.root,prefix);assertNotNull("Missing control "+prefix,target);assertTrue(target.performClick());}
+ void chooseDialogItem(androidx.test.uiautomator.BySelector selector,String label){
+  UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+  assertTrue("Dialog action missing: "+label,device.wait(androidx.test.uiautomator.Until.hasObject(selector),10000));
+  device.waitForIdle();
+  androidx.test.uiautomator.UiObject2 item=device.findObject(selector);
+  assertNotNull("Dialog action disappeared: "+label,item);item.click();
+  assertTrue("Dialog action did not finish: "+label,device.wait(androidx.test.uiautomator.Until.gone(selector),10000));
+  InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+ }
  void fixture(){Map<String,Object> state=new HashMap<>();state.put("cash",Double.doubleToRawLongBits(100000000));state.put("xp",Double.doubleToRawLongBits(40000));state.put("saved",System.currentTimeMillis());assertTrue(new SaveStore(context).save(state,System.currentTimeMillis()));}
  void screenshot(String name)throws Exception {File folder=new File(context.getExternalFilesDir(null),"qa-screenshots");assertTrue(folder.isDirectory()||folder.mkdirs());File target=new File(folder,name+".png");assertTrue(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(target));android.graphics.Bitmap original=android.graphics.BitmapFactory.decodeFile(target.getAbsolutePath());android.graphics.Bitmap preview=android.graphics.Bitmap.createScaledBitmap(original,270,Math.max(1,original.getHeight()*270/original.getWidth()),true);ByteArrayOutputStream image=new ByteArrayOutputStream();preview.compress(android.graphics.Bitmap.CompressFormat.JPEG,65,image);String encoded=android.util.Base64.encodeToString(image.toByteArray(),android.util.Base64.NO_WRAP);int parts=(encoded.length()+2999)/3000;for(int part=0;part<parts;part++)System.out.println("QA_IMAGE_"+name+"_"+part+"_"+parts+"="+encoded.substring(part*3000,Math.min(encoded.length(),(part+1)*3000)));preview.recycle();if(original!=preview)original.recycle();}
  @Test public void dashboardNavigationAndScreenshots()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->{app.showTab(selected);assertEquals(selected,app.selectedTab);assertTrue(app.moneyView.isShown());assertTrue(app.nav.getHeight()>0);});screenshot("tab-"+tab);}scenario.onActivity(app->{app.showTab(3);app.onBackPressed();assertEquals(0,app.selectedTab);});}}
@@ -65,11 +74,11 @@ public class GameDeviceTest {
   fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.owned[0]=2;app.properties[0]=1;app.save();app.businessActions(0);});
-   assertTrue(device.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Recruit employee.*"))),3000));device.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Recruit employee.*"))).click();
-   scenario.onActivity(app->{assertEquals(1,app.simulation.staff[0]);app.banking();});
-   assertTrue(device.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.text("Deposit ₹1,000")),3000));device.findObject(androidx.test.uiautomator.By.text("Deposit ₹1,000")).click();
-   scenario.onActivity(app->{assertTrue(app.simulation.savings>=1000);app.propertyActions(0);});
-   assertTrue(device.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Upgrade •.*"))),3000));device.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Upgrade •.*"))).click();
+   chooseDialogItem(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Recruit employee.*")),"recruit employee");
+   scenario.onActivity(app->{assertEquals("Recruit callback completed",1,app.simulation.staff[0]);app.banking();});
+   chooseDialogItem(androidx.test.uiautomator.By.text("Deposit ₹1,000"),"deposit savings");
+   scenario.onActivity(app->{assertTrue("Deposit callback completed",app.simulation.savings>=1000);assertTrue("Deposit is immediately durable",Simulation.bits(new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()),"savings")>=1000);app.propertyActions(0);});
+   chooseDialogItem(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("Upgrade •.*")),"upgrade property");
    scenario.recreate();scenario.onActivity(app->{assertEquals(1,app.simulation.staff[0]);assertTrue(app.simulation.savings>=1000);assertEquals(1,app.simulation.propertyUpgrades[0]);});
   }
  }
