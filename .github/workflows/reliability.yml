@@ -1,4 +1,4 @@
-name: Android reliability candidate
+name: Android simulator QA
 on:
   workflow_dispatch:
   pull_request:
@@ -90,13 +90,13 @@ jobs:
           arch: x86_64
           target: default
           profile: pixel_2
-          disable-animations: true
+          disable-animations: false
           working-directory: game
           script: |
             timeout 30s adb shell wm size 1080x2400
             timeout 30s adb shell wm density ${{ matrix.density }}
             timeout 480s gradle --no-daemon :app:connectedQaDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=in.bharatempire.game.GameDeviceTest
-            timeout 300s bash tools/device-checks.sh
+            timeout 480s bash tools/device-checks.sh
       - name: Collect remaining logs
         if: always()
         timeout-minutes: 1
