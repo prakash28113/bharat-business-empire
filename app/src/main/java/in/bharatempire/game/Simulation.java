@@ -4,7 +4,7 @@ import java.util.Map;
 
 /** Android-independent v0.8 rules. All money and investments are fictional. */
 final class Simulation {
-    static final int BUSINESSES=10, PROPERTIES=5, STOCKS=8;
+    static final int BUSINESSES=GameContent.BUSINESS_NAMES.length, PROPERTIES=GameContent.PROPERTY_NAMES.length, STOCKS=GameContent.STOCK_NAMES.length;
     final int[] upgrades=new int[BUSINESSES], staff=new int[BUSINESSES], training=new int[BUSINESSES], managers=new int[BUSINESSES], automation=new int[BUSINESSES], propertyUpgrades=new int[PROPERTIES], watch=new int[STOCKS];
     final double[] basis=new double[STOCKS];
     double savings,debt,loanSeconds,dividends,realized,interestPaid,revenueEarned,expensesPaid;
