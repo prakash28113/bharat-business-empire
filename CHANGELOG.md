@@ -1,3 +1,19 @@
+# v0.8-dev1 — development candidate
+
+- Added append-only game content and Android-independent simulation modules.
+- Added business/property selling, upgrades, operating costs and valuations.
+- Added employees, training, managers, payroll and automation bonuses.
+- Added fictional savings, deposits, withdrawals, loans, interest and repayment.
+- Expanded stocks to eight companies with watchlist persistence, basis, dividends and quote freshness checks.
+- Added daily missions, regional milestones and non-reset prestige bonuses.
+- Added v3 migration without clearing legacy holdings, plus persisted chart history.
+- Removed the large game-name header; added compact currency formatting, requested navigation names and solid cards.
+- Reused the existing stock view tree on market updates and removed duplicate startup saving.
+- Added small/large/landscape and large-font device scenarios, sustained-navigation sampling, actual screenshot previews and failure capture.
+- Added premium pharma and EV businesses with industry filtering.
+
+This is an incremental candidate. Follow the PR and CI artifacts for verified Android/device results; physical testing and commercial-release approval remain pending.
+
 # Changelog
 
 ## 0.7.1-rc1 — reliability candidate (not release gated)
