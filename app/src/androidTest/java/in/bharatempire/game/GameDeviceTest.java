@@ -23,10 +23,13 @@ public class GameDeviceTest {
  }
  static View find(View view,String prefix){if(view instanceof TextView&&((TextView)view).getText().toString().startsWith(prefix))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=find(group.getChildAt(i),prefix);if(found!=null)return found;}}return null;}
  static void click(MainActivity app,String prefix){View target=find(app.root,prefix);assertNotNull("Missing control "+prefix,target);assertTrue(target.performClick());}
- void chooseDialogItem(String prefix,String label){
+ void chooseDialogItem(String prefix,String label)throws Exception{
   try{
-   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText(org.hamcrest.CoreMatchers.startsWith(prefix)))
-    .inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(androidx.test.espresso.action.ViewActions.click());
+   androidx.test.espresso.ViewInteraction action=androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText(org.hamcrest.CoreMatchers.startsWith(prefix)))
+    .inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog());
+   action.check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+   screenshot("dialog-"+label.replace(' ','-'));
+   action.perform(androidx.test.espresso.action.ViewActions.click());
    InstrumentationRegistry.getInstrumentation().waitForIdleSync();
   }catch(RuntimeException|AssertionError error){
    try{screenshot("dialog-failure-"+label.replace(' ','-'));}catch(Exception capture){System.out.println("QA_FAILURE dialog capture "+capture);}
@@ -77,6 +80,9 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.owned[0]=2;app.properties[0]=1;app.save();});device.waitForIdle();scenario.onActivity(app->{app.businessActions(0);});
    chooseDialogItem("Recruit employee","recruit employee");
    scenario.onActivity(app->{assertEquals("Recruit callback completed",1,app.simulation.staff[0]);app.banking();});
+   chooseDialogItem("View financial statement","financial statement");
+   chooseDialogItem("Close","statement close");
+   scenario.onActivity(app->app.banking());
    chooseDialogItem("Deposit ₹1,000","deposit savings");
    scenario.onActivity(app->{assertTrue("Deposit callback completed",app.simulation.savings>=1000);assertTrue("Deposit is immediately durable",Simulation.bits(new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()),"savings")>=1000);app.propertyActions(0);});
    chooseDialogItem("Upgrade •","upgrade property");
