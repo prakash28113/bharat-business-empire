@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 android { namespace 'in.bharatempire.game'; compileSdk 35
-    defaultConfig { applicationId 'in.bharatempire.game'; minSdk 23; targetSdk 35; versionCode 8; versionName '0.7.1-rc1'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+    defaultConfig { applicationId 'in.bharatempire.game'; minSdk 23; targetSdk 35; versionCode 9; versionName '0.8-dev1'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
@@ -14,6 +14,7 @@ android {
     }
 }
 dependencies {
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test:rules:1.6.1'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
