@@ -3,6 +3,7 @@ set -euo pipefail
 package=in.bharatempire.game.qa
 component="$package/in.bharatempire.game.MainActivity"
 runner="$package.test/androidx.test.runner.AndroidJUnitRunner"
+python3 tools/check-crashes.py --self-test
 mkdir -p qa-evidence
 adb_cmd() { timeout --kill-after=5s 45s adb "$@"; }
 collect() {
@@ -43,9 +44,5 @@ for sample in 1 2 3; do
   grep -Eq 'Status: ok' "qa-evidence/startup-$sample.txt"
 done
 adb_cmd logcat -b crash -d > qa-evidence/crashes.txt
-if grep -q 'FATAL EXCEPTION' qa-evidence/crashes.txt; then
-  echo 'QA_FAILURE: fatal exception in emulator crash buffer; inspect crashes.txt'
-  cat qa-evidence/crashes.txt
-  exit 1
-fi
+python3 tools/check-crashes.py qa-evidence/crashes.txt "$package"
 echo 'QA_COMPLETE: gameplay, force-stop recovery and three cold starts passed'
