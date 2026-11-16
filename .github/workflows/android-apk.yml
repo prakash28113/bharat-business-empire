@@ -11,7 +11,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-      - run: unzip -o project-source.zip -d game
+      - name: Prepare expanded source
+        run: |
+          mkdir game
+          cp -R app tools gradle gradlew gradlew.bat build.gradle settings.gradle gradle.properties game/
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -27,15 +30,15 @@ jobs:
         run: java tools/RunRegression.java
       - name: Unit tests, Android lint and APK
         working-directory: game
-        run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: gradle --no-daemon :app:testProductionDebugUnitTest :app:lintProductionDebug :app:assembleProductionDebug
       - name: Verify APK signature
         run: |
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose game/app/build/outputs/apk/debug/app-debug.apk
-          sha256sum game/app/build/outputs/apk/debug/app-debug.apk > game/app/build/outputs/apk/debug/SHA256SUMS.txt
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose game/app/build/outputs/apk/production/debug/app-production-debug.apk
+          sha256sum game/app/build/outputs/apk/production/debug/app-production-debug.apk > game/app/build/outputs/apk/production/debug/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: bharat-business-empire-debug-apk
-          path: game/app/build/outputs/apk/debug/
+          path: game/app/build/outputs/apk/production/debug/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
