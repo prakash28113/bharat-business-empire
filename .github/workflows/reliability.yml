@@ -2,6 +2,9 @@ name: Android reliability candidate
 on:
   workflow_dispatch:
   pull_request:
+concurrency:
+  group: reliability-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -12,7 +15,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Locate source
         run: |
-          if test -f app/build.gradle; then mkdir game; cp -R app tools build.gradle settings.gradle gradle.properties game/; else unzip -q candidate-source.zip -d game; fi
+          if test -f app/build.gradle; then mkdir game; cp -R app tools gradle gradlew gradlew.bat build.gradle settings.gradle gradle.properties game/; else unzip -q candidate-source.zip -d game; fi
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -71,7 +74,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Locate source
         run: |
-          if test -f app/build.gradle; then mkdir game; cp -R app tools build.gradle settings.gradle gradle.properties game/; else unzip -q candidate-source.zip -d game; fi
+          if test -f app/build.gradle; then mkdir game; cp -R app tools gradle gradlew gradlew.bat build.gradle settings.gradle gradle.properties game/; else unzip -q candidate-source.zip -d game; fi
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
