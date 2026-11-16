@@ -8,6 +8,18 @@ public class SimulationChecks {
   Properties props=new Properties();for(Map.Entry<String,Object> entry:state.entrySet())props.setProperty(entry.getKey(),entry.getValue().toString());props.setProperty("version",Integer.toString(version));java.io.ByteArrayOutputStream body=new java.io.ByteArrayOutputStream();props.store(body,"legacy fixture");byte[] bytes=body.toByteArray();java.util.zip.CRC32 crc=new java.util.zip.CRC32();crc.update(bytes);java.io.ByteArrayOutputStream result=new java.io.ByteArrayOutputStream();result.write(("BBE2 "+Long.toHexString(crc.getValue())+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));result.write(bytes);return result.toByteArray();
  }
  public static void main(String[] args)throws Exception {
+  check(GameContent.BUSINESS_NAMES[0].equals("Chai Stall"));
+  check(GameContent.BUSINESS_NAMES[9].equals("Business Conglomerate"));
+  check(Simulation.BUSINESSES==12);
+  for(int i=0;i<Simulation.BUSINESSES;i++) {
+   check(GameContent.BUSINESS_COST[i]>0 && Double.isFinite(GameContent.BUSINESS_COST[i]));
+   check(GameContent.BUSINESS_RATE[i]>0 && GameContent.BUSINESS_LEVEL[i]>=1);
+   check(GameContent.BUSINESS_INDUSTRY[i]>=0 && GameContent.BUSINESS_INDUSTRY[i]<GameContent.INDUSTRIES.length);
+  }
+  Map<String,Object> expanded=new HashMap<>();expanded.put("b10",3);expanded.put("b11",2);expanded.put("bu11",4);
+  Map<String,String> catalogReload=SaveCodec.decode(SaveCodec.encode(expanded,1000),1000);
+  check(catalogReload.get("b10").equals("3") && catalogReload.get("b11").equals("2"));
+  Simulation expandedReload=new Simulation();expandedReload.load(catalogReload);check(expandedReload.upgrades[11]==4);
   near(Simulation.Business.revenue(.5,10,0,0,0,0,0),5);
   near(Simulation.Business.expense(100),12);
   check(Simulation.Business.upgradeCost(500,2)>Simulation.Business.upgradeCost(500,1));
