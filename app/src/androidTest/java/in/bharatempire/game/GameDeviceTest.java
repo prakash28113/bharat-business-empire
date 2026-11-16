@@ -16,6 +16,7 @@ import static org.junit.Assert.*;
 @RunWith(AndroidJUnit4.class)
 public class GameDeviceTest {
  Context context;
+ @Rule public org.junit.rules.TestWatcher failureEvidence=new org.junit.rules.TestWatcher(){@Override protected void failed(Throwable error,org.junit.runner.Description description){try{screenshot("failure-"+description.getMethodName());UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).dumpWindowHierarchy(new File(context.getExternalFilesDir(null),"qa-screenshots/failure-window.xml"));java.io.StringWriter stack=new java.io.StringWriter();error.printStackTrace(new PrintWriter(stack));for(String line:stack.toString().split("\n"))System.out.println("QA_FAILURE "+description.getMethodName()+" "+line);}catch(Exception capture){System.out.println("QA_FAILURE capture "+capture);}}};
  @Before public void isolatedFixture()throws Exception {context=InstrumentationRegistry.getInstrumentation().getTargetContext();assertTrue("Tests require disposable QA variant",context.getPackageName().endsWith(".qa"));
   for(String name:new String[]{"empire_v2.save","empire_v2.previous"}){new android.util.AtomicFile(new File(context.getFilesDir(),name)).delete();}
   assertTrue(context.getSharedPreferences("empire_save_v1",0).edit().clear().commit());
@@ -80,4 +81,7 @@ public class GameDeviceTest {
  }
 
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
+
+ @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);MainActivity.MarketChartView chart=app.marketChart;app.marketMove();assertSame(chart,app.marketChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
+ @Test public void movedStockQuoteCannotChargePlayer()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.tradeStock(0,true);app.prices[0]*=1.01;});UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());assertTrue(device.wait(androidx.test.uiautomator.Until.hasObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("(?i)confirm"))),10000));device.findObject(androidx.test.uiautomator.By.text(java.util.regex.Pattern.compile("(?i)confirm"))).click();device.waitForIdle();scenario.onActivity(app->assertEquals(0,app.shares[0]));}}
 }
