@@ -1,0 +1,38 @@
+package in.bharatempire.game;
+import java.util.*;
+public class SimulationChecks {
+ static int passed;
+ static void check(boolean condition){if(!condition)throw new AssertionError("Simulation assertion "+(passed+1));passed++;}
+ static void near(double a,double b){check(Math.abs(a-b)<Math.max(1e-7,Math.abs(b)*1e-10));}
+ public static void main(String[] args)throws Exception {
+  near(Simulation.Business.revenue(.5,10,0,0,0,0,0),5);
+  near(Simulation.Business.expense(100),12);
+  check(Simulation.Business.upgradeCost(500,2)>Simulation.Business.upgradeCost(500,1));
+  check(Simulation.Business.saleValue(500,1,0)<500);
+  check(Simulation.Business.revenue(.5,10,1,2,1,1,1)>5);
+  check(Simulation.Workforce.payroll(.5,2,1,1)>0);
+  near(Simulation.Property.rent(10,2,3),32);
+  near(Simulation.Property.maintenance(100),8);
+  near(Simulation.Bank.savingsInterest(10000,86400),10000*.01/3);
+  near(Simulation.Bank.loanInterest(10000,86400),10000*.03/3);
+  near(Simulation.Bank.loanInterest(10000,-1),0);
+  Simulation bank=new Simulation();double cash=500000;
+  Random random=new Random(13);
+  for(int n=0;n<1000;n++){
+   double amount=random.nextInt(10000)+1,total=cash+bank.savings;
+   if(random.nextBoolean()){if(bank.deposit(amount,cash))cash-=amount;}else if(bank.withdraw(amount))cash+=amount;
+   near(cash+bank.savings,total);check(cash>=0&&bank.savings>=0);
+  }
+  check(!bank.deposit(-1,cash));check(!bank.deposit(Double.NaN,cash));check(!bank.withdraw(Double.POSITIVE_INFINITY));
+  check(!bank.borrow(5000,0,1));check(bank.borrow(5000,20000,3));check(!bank.borrow(5000,20000,3));
+  cash+=5000;near(bank.debt,5000);bank.accrue(100);check(bank.debt>5000);check(bank.loanSeconds<86400);double due=bank.debt;double paid=bank.repay(1000,200);near(paid,200);near(bank.debt,due-200);paid=bank.repay(bank.debt,1e6);near(bank.debt,0);near(bank.loanSeconds,0);
+  bank.savings=10000;bank.staff[0]=3;bank.training[0]=2;bank.upgrades[0]=4;bank.managers[0]=1;bank.automation[0]=2;bank.propertyUpgrades[0]=3;bank.watch[7]=1;bank.basis[7]=1500;bank.city=2;bank.prestige=1;
+  Map<String,Object> state=new HashMap<>();bank.save(state);state.put("cash",Double.doubleToRawLongBits(cash));state.put("b0",2);state.put("s7",4);
+  Map<String,String> restored=SaveCodec.decode(SaveCodec.encode(state,1000),1000);Simulation next=new Simulation();next.load(restored);
+  near(next.savings,10000);check(next.staff[0]==3&&next.training[0]==2&&next.upgrades[0]==4&&next.managers[0]==1&&next.automation[0]==2);check(next.watch[7]==1);near(next.basis[7],1500);check(next.city==2&&next.prestige==1);check(restored.get("s7").equals("4"));
+  Map<String,Object> legacy=new HashMap<>();legacy.put("b0",7);legacy.put("s0",2);legacy.put("p0",Double.doubleToRawLongBits(130));Simulation old=new Simulation();Map<String,String> migrated=SaveCodec.normalize(legacy,1000);old.load(migrated);check(migrated.get("b0").equals("7"));near(old.savings,0);near(old.debt,0);near(old.basis[0],260);
+  for(String key:new String[]{"savings","debt","basis0"})legacy.put(key,Double.doubleToRawLongBits(Double.NaN));legacy.put("w0",Integer.MAX_VALUE);legacy.put("bu0",-100);Map<String,String> repaired=SaveCodec.normalize(legacy,1000);Simulation safe=new Simulation();safe.load(repaired);near(safe.savings,0);near(safe.debt,0);check(safe.staff[0]==20&&safe.upgrades[0]==0);
+  check(Simulation.Progression.cityFor(100000000)==4);check(Simulation.Market.nextPrice(100,100,0,0)>=25);
+  System.out.println("PASS: "+passed+" business, payroll, bank, loan, property and v0.8 migration assertions");
+ }
+}
