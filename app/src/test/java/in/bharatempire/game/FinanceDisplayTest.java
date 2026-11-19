@@ -6,7 +6,7 @@ public class FinanceDisplayTest {
   assertEquals("₹99,999.99",FinanceDisplay.money(99999.99));
   assertEquals("₹1 lakh",FinanceDisplay.money(100000));
   assertEquals("₹1 crore",FinanceDisplay.money(9999999.99));
-  assertEquals("₹4,520 cr",FinanceDisplay.money(45200000000.0));
+  assertEquals("₹4,520 cr",FinanceDisplay.money(45200000000.0));assertEquals("₹1×10^100",FinanceDisplay.money(1e100));
  }
  @Test public void ratesConvertWithoutRebalancing(){
   Simulation game=new Simulation();

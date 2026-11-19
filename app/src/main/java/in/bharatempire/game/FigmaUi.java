@@ -1,0 +1,178 @@
+package in.bharatempire.game;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.view.View;
+import android.widget.TextView;
+
+/** Native building blocks for the approved Figma design system (file da5BPKFd27WVb8e8tg05Hp,
+ * tokens read from Home frame 6:2 on 19 November 2026). Fonts: Manrope and Bricolage
+ * Grotesque, SIL OFL 1.1, bundled in assets/fonts with their licences. */
+final class FigmaUi {
+    private FigmaUi() {}
+
+    // Colour tokens (Figma variables) not already present in FigmaDarkTheme.
+    static final int SUNKEN=0xff152327, TERTIARY_TEXT=0xffa9a091, ON_ACCENT=0xff0b1416;
+    static final int PRIMARY_SOFT=0xff4a2e0c, SECONDARY=0xff1e9c8f, SECONDARY_TEXT=0xff62cdbf, SECONDARY_SOFT=0xff0b2e2b;
+    static final int MARKET=0xff8b97f0, MARKET_SOFT=0xff1c2147, LUXURY=0xffe46a95, LUXURY_SOFT=0xff3a1222, GAIN_SOFT=0xff0e3324;
+
+    private static Typeface medium, bold, extraBold, display;
+
+    static void init(Context context) {
+        if (bold != null) return;
+        medium = load(context, "fonts/Manrope_500Medium.ttf", Typeface.NORMAL);
+        bold = load(context, "fonts/Manrope_700Bold.ttf", Typeface.BOLD);
+        extraBold = load(context, "fonts/Manrope_800ExtraBold.ttf", Typeface.BOLD);
+        display = load(context, "fonts/BricolageGrotesque_800ExtraBold.ttf", Typeface.BOLD);
+    }
+
+    private static Typeface load(Context context, String path, int fallbackStyle) {
+        try { return Typeface.createFromAsset(context.getAssets(), path); }
+        catch (RuntimeException missing) { return Typeface.create("sans-serif", fallbackStyle); }
+    }
+
+    static Typeface medium() { return medium != null ? medium : Typeface.DEFAULT; }
+    static Typeface bold() { return bold != null ? bold : Typeface.DEFAULT_BOLD; }
+    static Typeface extraBold() { return extraBold != null ? extraBold : Typeface.DEFAULT_BOLD; }
+    static Typeface display() { return display != null ? display : Typeface.DEFAULT_BOLD; }
+
+    /** Figma text styles: size sp, typeface, letter spacing (px at 1x / size). */
+    enum Style { LABEL_S, LABEL_M, BODY_S, TITLE_S, TITLE_M, NUMBER_S, NUMBER_M, NUMBER_XL }
+
+    static TextView style(TextView view, Style style) {
+        switch (style) {
+            case LABEL_S: apply(view, 11, bold(), .6f); break;
+            case LABEL_M: apply(view, 13, bold(), .2f); break;
+            case BODY_S: apply(view, 12, medium(), .1f); break;
+            case TITLE_S: apply(view, 15, bold(), 0); break;
+            case TITLE_M: apply(view, 17, bold(), 0); break;
+            case NUMBER_S: apply(view, 13, bold(), 0); break;
+            case NUMBER_M: apply(view, 16, extraBold(), 0); break;
+            case NUMBER_XL: apply(view, 36, display(), -.8f); break;
+        }
+        return view;
+    }
+
+    private static void apply(TextView view, float sp, Typeface face, float trackingPx) {
+        view.setTextSize(sp);
+        view.setTypeface(face);
+        view.setLetterSpacing(trackingPx / sp);
+        view.setIncludeFontPadding(false);
+    }
+
+    /** Shrinks a single-line label until it fits its laid-out width, never below minSp. */
+    static void fitWidth(TextView view, float minSp) {
+        view.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int available = view.getWidth() - view.getPaddingLeft() - view.getPaddingRight();
+            if (available <= 0) return;
+            float scaled = view.getResources().getDisplayMetrics().scaledDensity;
+            float size = view.getTextSize();
+            Paint paint = new Paint(view.getPaint());
+            String text = view.getText().toString();
+            float floor = minSp * scaled;
+            while (size > floor && paint.measureText(text) > available) { size -= scaled * .5f; paint.setTextSize(size); }
+            if (Math.abs(size - view.getTextSize()) > .1f) { float finalSize = size; view.post(() -> view.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, finalSize)); }
+        });
+    }
+
+    /** Outline icons drawn on a 24-unit grid, matching the Figma icon set's stroke style. */
+    static final class Icon extends View {
+        final String name; int color; final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Icon(Context context, String name, int color) {
+            super(context); this.name = name; this.color = color;
+            stroke.setStyle(Paint.Style.STROKE); stroke.setStrokeCap(Paint.Cap.ROUND); stroke.setStrokeJoin(Paint.Join.ROUND);
+            setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+        void setColor(int value) { color = value; invalidate(); }
+        @Override protected void onDraw(Canvas canvas) {
+            float s = Math.min(getWidth(), getHeight()) / 24f;
+            canvas.save(); canvas.translate((getWidth() - 24 * s) / 2, (getHeight() - 24 * s) / 2); canvas.scale(s, s);
+            stroke.setColor(color); stroke.setStrokeWidth(1.8f); fill.setColor(color);
+            Path p = new Path();
+            switch (name) {
+                case "home": p.moveTo(3, 11); p.lineTo(12, 3.5f); p.lineTo(21, 11); p.moveTo(5, 9.5f); p.lineTo(5, 20.5f); p.lineTo(19, 20.5f); p.lineTo(19, 9.5f); p.moveTo(10, 20.5f); p.lineTo(10, 15); p.lineTo(14, 15); p.lineTo(14, 20.5f); break;
+                case "briefcase": p.addRoundRect(new RectF(3, 7, 21, 20), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(9, 7); p.lineTo(9, 4.5f); p.lineTo(15, 4.5f); p.lineTo(15, 7); p.moveTo(3, 12.5f); p.lineTo(21, 12.5f); break;
+                case "chart": p.moveTo(4, 4); p.lineTo(4, 20); p.lineTo(20, 20); p.moveTo(7, 15.5f); p.lineTo(11, 11); p.lineTo(14, 13.5f); p.lineTo(19.5f, 7.5f); break;
+                case "building": p.addRect(new RectF(4.5f, 3, 14.5f, 21), Path.Direction.CW); p.moveTo(14.5f, 9); p.lineTo(19.5f, 9); p.lineTo(19.5f, 21); p.moveTo(3, 21); p.lineTo(21, 21); for (int y = 7; y <= 15; y += 4) { p.moveTo(7.5f, y); p.lineTo(11.5f, y); } break;
+                case "crown": p.moveTo(3.5f, 17); p.lineTo(3, 7.5f); p.lineTo(8, 11.5f); p.lineTo(12, 5); p.lineTo(16, 11.5f); p.lineTo(21, 7.5f); p.lineTo(20.5f, 17); p.close(); p.moveTo(4, 20.5f); p.lineTo(20, 20.5f); break;
+                case "wallet": p.addRoundRect(new RectF(3, 6, 21, 19.5f), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(15, 10); p.lineTo(21, 10); p.lineTo(21, 15.5f); p.lineTo(15, 15.5f); p.close(); p.moveTo(5.5f, 6); p.lineTo(15.5f, 3); p.lineTo(16.5f, 6); break;
+                case "bolt": p.moveTo(13, 2.5f); p.lineTo(4.5f, 13.5f); p.lineTo(11.5f, 13.5f); p.lineTo(10.5f, 21.5f); p.lineTo(19.5f, 10.5f); p.lineTo(12.5f, 10.5f); p.close(); break;
+                case "gift": p.addRect(new RectF(4.5f, 11, 19.5f, 21), Path.Direction.CW); p.addRect(new RectF(3, 7.5f, 21, 11), Path.Direction.CW); p.moveTo(12, 7.5f); p.lineTo(12, 21); p.moveTo(12, 7.5f); p.cubicTo(9, 7.5f, 6.5f, 3, 9.2f, 3); p.cubicTo(11, 3, 12, 5.5f, 12, 7.5f); p.cubicTo(12, 5.5f, 13, 3, 14.8f, 3); p.cubicTo(17.5f, 3, 15, 7.5f, 12, 7.5f); break;
+                case "target": p.addCircle(12, 12, 9, Path.Direction.CW); p.addCircle(12, 12, 5.5f, Path.Direction.CW); p.addCircle(12, 12, 2, Path.Direction.CW); break;
+                case "bank": p.moveTo(3, 9.5f); p.lineTo(12, 3.5f); p.lineTo(21, 9.5f); p.close(); for (int x = 6; x <= 18; x += 4) { p.moveTo(x, 12); p.lineTo(x, 17.5f); } p.moveTo(3, 20.5f); p.lineTo(21, 20.5f); break;
+                case "users": p.addCircle(9, 8, 3.5f, Path.Direction.CW); p.moveTo(2.5f, 20); p.cubicTo(2.5f, 14.5f, 15.5f, 14.5f, 15.5f, 20); p.addCircle(17, 8.5f, 2.6f, Path.Direction.CW); p.moveTo(16.5f, 14); p.cubicTo(19.5f, 14, 21.5f, 16, 21.5f, 19.5f); break;
+                case "trophy": p.moveTo(7, 4); p.lineTo(17, 4); p.lineTo(17, 9); p.cubicTo(17, 12, 15, 14, 12, 14); p.cubicTo(9, 14, 7, 12, 7, 9); p.close(); p.moveTo(7, 6); p.lineTo(4, 6); p.cubicTo(4, 9, 5.5f, 10, 7, 10); p.moveTo(17, 6); p.lineTo(20, 6); p.cubicTo(20, 9, 18.5f, 10, 17, 10); p.moveTo(12, 14); p.lineTo(12, 18); p.moveTo(8, 20.5f); p.lineTo(16, 20.5f); p.moveTo(9.5f, 18); p.lineTo(14.5f, 18); break;
+                case "pin": p.moveTo(12, 21); p.cubicTo(8, 16.5f, 5, 13, 5, 9.5f); p.cubicTo(5, 5.6f, 8.1f, 2.5f, 12, 2.5f); p.cubicTo(15.9f, 2.5f, 19, 5.6f, 19, 9.5f); p.cubicTo(19, 13, 16, 16.5f, 12, 21); p.close(); p.addCircle(12, 9.5f, 2.5f, Path.Direction.CW); break;
+                case "coin": p.addCircle(12, 12, 9, Path.Direction.CW); break;
+                case "chevron": p.moveTo(9, 6); p.lineTo(15, 12); p.lineTo(9, 18); break;
+                default: p.addCircle(12, 12, 8, Path.Direction.CW);
+            }
+            canvas.drawPath(p, stroke);
+            if (name.equals("coin")) { fill.setTextAlign(Paint.Align.CENTER); fill.setTextSize(12); fill.setTypeface(extraBold()); canvas.drawText("₹", 12, 16.3f, fill); }
+            canvas.restore();
+        }
+    }
+
+    /** Decorative jaali lattice (eight-point stars), as in the Wealth hero "Jaali motif" 6:95. */
+    static final class Jaali extends View {
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Jaali(Context context) { super(context); paint.setStyle(Paint.Style.STROKE); paint.setColor(0x1ff0a23b); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        @Override protected void onDraw(Canvas canvas) {
+            float d = getResources().getDisplayMetrics().density, cell = 44 * d, r = 15 * d;
+            paint.setStrokeWidth(1.2f * d);
+            float left = getWidth() - 200 * d;
+            for (float y = -cell / 2; y < 190 * d; y += cell)
+                for (float x = left + cell / 2; x < getWidth() + cell; x += cell) {
+                    Path star = new Path();
+                    for (int i = 0; i < 16; i++) {
+                        double a = Math.PI * i / 8; float rr = i % 2 == 0 ? r : r * .62f;
+                        float px = x + (float) Math.cos(a) * rr, py = y + (float) Math.sin(a) * rr;
+                        if (i == 0) star.moveTo(px, py); else star.lineTo(px, py);
+                    }
+                    star.close(); canvas.drawPath(star, paint); canvas.drawCircle(x, y, r * .3f, paint);
+                }
+        }
+    }
+
+    /** Portfolio composition bar (frame 6:174): rounded segments separated by 3dp gaps. */
+    static final class SegmentBar extends View {
+        final double[] values; final int[] colors; final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        SegmentBar(Context context, double[] values, int[] colors) { super(context); this.values = values; this.colors = colors; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        @Override protected void onDraw(Canvas canvas) {
+            double total = 0; int shown = 0; for (double v : values) if (v > 0) { total += v; shown++; }
+            float d = getResources().getDisplayMetrics().density, gap = 3 * d, h = getHeight(), x = 0;
+            float usable = getWidth() - gap * Math.max(0, shown - 1);
+            if (total <= 0) { paint.setColor(FigmaDarkTheme.RAISED); canvas.drawRoundRect(new RectF(0, 0, getWidth(), h), h / 2, h / 2, paint); return; }
+            for (int i = 0; i < values.length; i++) {
+                if (values[i] <= 0) continue;
+                float w = (float) (usable * values[i] / total);
+                paint.setColor(colors[i]); canvas.drawRoundRect(new RectF(x, 0, x + Math.max(w, h), h), h / 2, h / 2, paint);
+                x += w + gap;
+            }
+        }
+    }
+
+    /** Integer percentages that always total 100 (largest remainder method). */
+    static int[] percentages(double[] values) {
+        int[] out = new int[values.length]; double total = 0; for (double v : values) total += Math.max(0, v);
+        if (total <= 0) return out;
+        double[] remainder = new double[values.length]; int used = 0;
+        for (int i = 0; i < values.length; i++) { double exact = Math.max(0, values[i]) * 100 / total; out[i] = (int) Math.floor(exact); remainder[i] = exact - out[i]; used += out[i]; }
+        while (used < 100) { int best = 0; for (int i = 1; i < values.length; i++) if (remainder[i] > remainder[best]) best = i; out[best]++; remainder[best] = -1; used++; }
+        return out;
+    }
+
+    /** Level titles shown in the HUD and Empire level card (presentation only). */
+    static final String[] LEVEL_TITLES = {"Hustler", "Trader", "Founder", "Tycoon", "Magnate", "Mogul", "Legend"};
+    static int titleIndex(int level) { return Math.min(LEVEL_TITLES.length - 1, Math.max(0, (level - 1) / 5)); }
+    static String levelTitle(int level) { return LEVEL_TITLES[titleIndex(level)]; }
+
+    static String duration(long seconds) {
+        long h = seconds / 3600, m = (seconds % 3600) / 60;
+        return h > 0 ? h + "h " + m + "m" : Math.max(1, m) + "m";
+    }
+}

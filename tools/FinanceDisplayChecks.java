@@ -13,7 +13,7 @@ public class FinanceDisplayChecks {
   eq("₹1 crore",FinanceDisplay.money(10000000));eq("₹3.82 crore",FinanceDisplay.money(38200000));
   eq("₹1 crore",FinanceDisplay.money(9999999.99));
   eq("₹1,000 cr",FinanceDisplay.money(9999999999.99));
-  eq("₹4,520 cr",FinanceDisplay.money(45200000000.0));
+  eq("₹4,520 cr",FinanceDisplay.money(45200000000.0));eq("₹99,90,00,000 cr",FinanceDisplay.money(9.99e15));eq("₹1×10^16",FinanceDisplay.money(1e16));eq("₹1×10^100",FinanceDisplay.money(1e100));eq("−₹2.5×10^30",FinanceDisplay.money(-2.5e30));eq("₹1×10^17",FinanceDisplay.money(9.999e16));eq("₹1.8×10^308",FinanceDisplay.money(Double.MAX_VALUE));
   eq("−₹1.23 lakh",FinanceDisplay.money(-123456));
   for(double n:new double[]{Double.NaN,Double.POSITIVE_INFINITY,Double.NEGATIVE_INFINITY}){
    eq("—",FinanceDisplay.money(n));eq("—/min",FinanceDisplay.perMinute(n));

@@ -127,6 +127,23 @@ public class GameDeviceTest {
   }
  }
 
+ @Test public void figmaHomeBindsLiveState()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.cash=4820000;app.owned[0]=3;app.owned[1]=1;app.properties[0]=1;app.save();app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   scenario.onActivity(app->{
+    assertEquals(FinanceDisplay.money(app.cash+app.assets()),app.homeNetWorth.getText().toString());
+    assertEquals(FinanceDisplay.money(app.cash),app.homeCash.getText().toString());
+    assertEquals(FinanceDisplay.perMinute(app.income()),app.homeIncome.getText().toString());
+    assertNotNull(find(app.root,"NET WORTH"));assertNotNull(find(app.root,"Top earners"));assertNotNull(find(app.root,"Next: "));
+    assertNotNull("Top earner card",find(app.root,GameContent.BUSINESS_NAMES[0]));
+    assertTrue(app.levelView.getText().toString().startsWith("LV "+app.level()+" · "));
+    app.cash+=1000;app.updateHeader();assertEquals("Live refresh",FinanceDisplay.money(app.cash),app.homeCash.getText().toString());
+   });
+   screenshot("figma-home-6-2");
+   scenario.onActivity(app->app.scroll.scrollTo(0,app.content.getHeight()));UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-home-6-2-bottom");
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);MainActivity.MarketChartView chart=app.marketChart;app.marketMove();assertSame(chart,app.marketChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
