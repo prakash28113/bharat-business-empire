@@ -109,6 +109,18 @@ final class FigmaUi {
                 case "pin": p.moveTo(12, 21); p.cubicTo(8, 16.5f, 5, 13, 5, 9.5f); p.cubicTo(5, 5.6f, 8.1f, 2.5f, 12, 2.5f); p.cubicTo(15.9f, 2.5f, 19, 5.6f, 19, 9.5f); p.cubicTo(19, 13, 16, 16.5f, 12, 21); p.close(); p.addCircle(12, 9.5f, 2.5f, Path.Direction.CW); break;
                 case "coin": p.addCircle(12, 12, 9, Path.Direction.CW); break;
                 case "chevron": p.moveTo(9, 6); p.lineTo(15, 12); p.lineTo(9, 18); break;
+                case "truck": p.addRoundRect(new RectF(2.5f, 6, 14.5f, 16.5f), 1.5f, 1.5f, Path.Direction.CW); p.moveTo(14.5f, 9.5f); p.lineTo(18.5f, 9.5f); p.lineTo(21.5f, 13); p.lineTo(21.5f, 16.5f); p.lineTo(14.5f, 16.5f); p.addCircle(7, 18, 2, Path.Direction.CW); p.addCircle(17.5f, 18, 2, Path.Direction.CW); break;
+                case "chip": p.addRoundRect(new RectF(6, 6, 18, 18), 2, 2, Path.Direction.CW); p.addRect(new RectF(9.5f, 9.5f, 14.5f, 14.5f), Path.Direction.CW); for (int k = 9; k <= 15; k += 3) { p.moveTo(k, 3); p.lineTo(k, 6); p.moveTo(k, 18); p.lineTo(k, 21); p.moveTo(3, k); p.lineTo(6, k); p.moveTo(18, k); p.lineTo(21, k); } break;
+                case "fork": p.moveTo(7, 3); p.lineTo(7, 21); p.moveTo(4.5f, 3); p.lineTo(4.5f, 8); p.cubicTo(4.5f, 10, 9.5f, 10, 9.5f, 8); p.lineTo(9.5f, 3); p.moveTo(17, 21); p.lineTo(17, 3); p.cubicTo(14, 4.5f, 13.5f, 9, 13.5f, 13); p.lineTo(17, 13); break;
+                case "store": p.moveTo(3.5f, 9); p.lineTo(5, 4); p.lineTo(19, 4); p.lineTo(20.5f, 9); p.close(); p.moveTo(5, 9); p.lineTo(5, 20.5f); p.lineTo(19, 20.5f); p.lineTo(19, 9); p.moveTo(9.5f, 20.5f); p.lineTo(9.5f, 14); p.lineTo(14.5f, 14); p.lineTo(14.5f, 20.5f); break;
+                case "factory": p.moveTo(3, 20.5f); p.lineTo(3, 10); p.lineTo(8.5f, 13); p.lineTo(8.5f, 10); p.lineTo(14, 13); p.lineTo(14, 4); p.lineTo(18.5f, 4); p.lineTo(18.5f, 20.5f); p.close(); p.moveTo(18.5f, 20.5f); p.lineTo(21, 20.5f); break;
+                case "sun": p.addCircle(12, 12, 4, Path.Direction.CW); for (int k = 0; k < 8; k++) { double a = Math.PI * k / 4; p.moveTo(12 + (float) Math.cos(a) * 7, 12 + (float) Math.sin(a) * 7); p.lineTo(12 + (float) Math.cos(a) * 9.5f, 12 + (float) Math.sin(a) * 9.5f); } break;
+                case "pill": p.addRoundRect(new RectF(3, 8.5f, 21, 15.5f), 3.5f, 3.5f, Path.Direction.CW); p.moveTo(12, 8.5f); p.lineTo(12, 15.5f); break;
+                case "car": p.moveTo(3, 16.5f); p.lineTo(3, 12); p.lineTo(5.5f, 7); p.lineTo(18.5f, 7); p.lineTo(21, 12); p.lineTo(21, 16.5f); p.close(); p.moveTo(3, 12); p.lineTo(21, 12); p.addCircle(7.5f, 17.5f, 1.8f, Path.Direction.CW); p.addCircle(16.5f, 17.5f, 1.8f, Path.Direction.CW); break;
+                case "search": p.addCircle(10.5f, 10.5f, 6.5f, Path.Direction.CW); p.moveTo(15.5f, 15.5f); p.lineTo(20.5f, 20.5f); break;
+                case "trend": p.moveTo(3, 17); p.lineTo(9, 11); p.lineTo(13, 15); p.lineTo(21, 7); p.moveTo(15.5f, 7); p.lineTo(21, 7); p.lineTo(21, 12.5f); break;
+                case "back": p.moveTo(15, 5); p.lineTo(8, 12); p.lineTo(15, 19); break;
+                case "lock": p.addRoundRect(new RectF(5, 10.5f, 19, 20.5f), 2, 2, Path.Direction.CW); p.moveTo(8, 10.5f); p.lineTo(8, 7.5f); p.cubicTo(8, 2.5f, 16, 2.5f, 16, 7.5f); p.lineTo(16, 10.5f); break;
                 default: p.addCircle(12, 12, 8, Path.Direction.CW);
             }
             canvas.drawPath(p, stroke);
@@ -165,6 +177,11 @@ final class FigmaUi {
         while (used < 100) { int best = 0; for (int i = 1; i < values.length; i++) if (remainder[i] > remainder[best]) best = i; out[best]++; remainder[best] = -1; used++; }
         return out;
     }
+
+    /** Industry icon/tint/soft-tile mapping for GameContent.INDUSTRIES (Figma business cards 12:2). */
+    static final String[] INDUSTRY_ICON = {"fork", "store", "fork", "truck", "factory", "chip", "sun", "building", "pill", "car"};
+    static final int[] INDUSTRY_TINT = {0xfff0a23b, 0xffe46a95, 0xfff5b65a, 0xff62cdbf, 0xfff0a23b, 0xff8b97f0, 0xfff5b65a, 0xff8b97f0, 0xff5bd39a, 0xff62cdbf};
+    static final int[] INDUSTRY_SOFT = {0xff4a2e0c, 0xff3a1222, 0xff4a2e0c, 0xff0b2e2b, 0xff4a2e0c, 0xff1c2147, 0xff4a2e0c, 0xff1c2147, 0xff0e3324, 0xff0b2e2b};
 
     /** Level titles shown in the HUD and Empire level card (presentation only). */
     static final String[] LEVEL_TITLES = {"Hustler", "Trader", "Founder", "Tycoon", "Magnate", "Mogul", "Legend"};
