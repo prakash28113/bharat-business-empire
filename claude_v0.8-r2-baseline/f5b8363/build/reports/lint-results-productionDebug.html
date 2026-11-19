@@ -1,0 +1,1360 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>Lint Report</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+ <link rel="stylesheet" href="https://code.getmdl.io/1.2.1/material.blue-indigo.min.css" />
+<link rel="stylesheet" href="http://fonts.googleapis.com/css?family=Roboto:300,400,500,700" type="text/css">
+<script defer src="https://code.getmdl.io/1.2.0/material.min.js"></script>
+<style>
+section.section--center {
+    max-width: 860px;
+}
+.mdl-card__supporting-text + .mdl-card__actions {
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+main > .mdl-layout__tab-panel {
+  padding: 8px;
+  padding-top: 48px;
+}
+
+.mdl-card__actions {
+    margin: 0;
+    padding: 4px 40px;
+    color: inherit;
+}
+.mdl-card > * {
+    height: auto;
+}
+.mdl-card__actions a {
+    color: #00BCD4;
+    margin: 0;
+}
+.error-icon {
+    color: #bb7777;
+    vertical-align: bottom;
+}
+.warning-icon {
+    vertical-align: bottom;
+}
+.mdl-layout__content section:not(:last-of-type) {
+  position: relative;
+  margin-bottom: 48px;
+}
+
+.mdl-card .mdl-card__supporting-text {
+  margin: 40px;
+  -webkit-flex-grow: 1;
+      -ms-flex-positive: 1;
+          flex-grow: 1;
+  padding: 0;
+  color: inherit;
+  width: calc(100% - 80px);
+}
+div.mdl-layout__drawer-button .material-icons {
+    line-height: 48px;
+}
+.mdl-card .mdl-card__supporting-text {
+    margin-top: 0px;
+}
+.chips {
+    float: right;
+    vertical-align: middle;
+}
+
+pre.errorlines {
+    background-color: white;
+    font-family: monospace;
+    border: 1px solid #e0e0e0;
+    line-height: 0.9rem;
+    font-size: 0.9rem;    padding: 1px 0px 1px; 1px;
+    overflow: scroll;
+}
+.prefix {
+    color: #660e7a;
+    font-weight: bold;
+}
+.attribute {
+    color: #0000ff;
+    font-weight: bold;
+}
+.value {
+    color: #008000;
+    font-weight: bold;
+}
+.tag {
+    color: #000080;
+    font-weight: bold;
+}
+.comment {
+    color: #808080;
+    font-style: italic;
+}
+.javadoc {
+    color: #808080;
+    font-style: italic;
+}
+.annotation {
+    color: #808000;
+}
+.string {
+    color: #008000;
+    font-weight: bold;
+}
+.number {
+    color: #0000ff;
+}
+.keyword {
+    color: #000080;
+    font-weight: bold;
+}
+.caretline {
+    background-color: #fffae3;
+}
+.lineno {
+    color: #999999;
+    background-color: #f0f0f0;
+}
+.error {
+    display: inline-block;
+    position:relative;
+    background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH4AwCFR4T/3uLMgAAADxJREFUCNdNyLERQEAABMCjL4lQwIzcjErpguAL+C9AvgKJDbeD/PRpLdm35Hm+MU+cB+tCKaJW4L4YBy+CAiLJrFs9mgAAAABJRU5ErkJggg==) bottom repeat-x;
+}
+.warning {
+    text-decoration: none;
+    background-color: #f6ebbc;
+}
+.overview {
+    padding: 10pt;
+    width: 100%;
+    overflow: auto;
+    border-collapse:collapse;
+}
+.overview tr {
+    border-bottom: solid 1px #eeeeee;
+}
+.categoryColumn a {
+     text-decoration: none;
+     color: inherit;
+}
+.countColumn {
+    text-align: right;
+    padding-right: 20px;
+    width: 50px;
+}
+.issueColumn {
+   padding-left: 16px;
+}
+.categoryColumn {
+   position: relative;
+   left: -50px;
+   padding-top: 20px;
+   padding-bottom: 5px;
+}
+.options {
+   padding-left: 16px;
+}
+</style>
+<script language="javascript" type="text/javascript">
+<!--
+function reveal(id) {
+if (document.getElementById) {
+document.getElementById(id).style.display = 'block';
+document.getElementById(id+'Link').style.display = 'none';
+}
+}
+function hideid(id) {
+if (document.getElementById) {
+document.getElementById(id).style.display = 'none';
+}
+}
+//-->
+</script>
+</head>
+<body class="mdl-color--grey-100 mdl-color-text--grey-700 mdl-base">
+<div class="mdl-layout mdl-js-layout mdl-layout--fixed-header">
+  <header class="mdl-layout__header">
+    <div class="mdl-layout__header-row">
+      <span class="mdl-layout-title">Lint Report: 33 warnings</span>
+      <div class="mdl-layout-spacer"></div>
+      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Thu Nov 19 12:12:45 UTC 2026 by AGP (8.7.3)</nav>
+    </div>
+  </header>
+  <div class="mdl-layout__drawer">
+    <span class="mdl-layout-title">Issue Types</span>
+    <nav class="mdl-navigation">
+      <a class="mdl-navigation__link" href="#overview"><i class="material-icons">dashboard</i>Overview</a>
+      <a class="mdl-navigation__link" href="#OldTargetApi"><i class="material-icons warning-icon">warning</i>Target SDK attribute is not targeting latest version (1)</a>
+      <a class="mdl-navigation__link" href="#GradleDependency"><i class="material-icons warning-icon">warning</i>Obsolete Gradle Dependency (5)</a>
+      <a class="mdl-navigation__link" href="#DrawAllocation"><i class="material-icons warning-icon">warning</i>Memory allocations within drawing code (16)</a>
+      <a class="mdl-navigation__link" href="#ViewConstructor"><i class="material-icons warning-icon">warning</i>Missing View constructors for XML inflation (2)</a>
+      <a class="mdl-navigation__link" href="#SetTextI18n"><i class="material-icons warning-icon">warning</i>TextView Internationalization (9)</a>
+    </nav>
+  </div>
+  <main class="mdl-layout__content">
+    <div class="mdl-layout__tab-panel is-active">
+<a name="overview"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="OverviewCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Overview</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+<table class="overview">
+<tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Correctness">Correctness</a>
+</td></tr>
+<tr>
+<td class="countColumn">1</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<a href="#OldTargetApi">OldTargetApi</a>: Target SDK attribute is not targeting latest version</td></tr>
+<tr>
+<td class="countColumn">5</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<a href="#GradleDependency">GradleDependency</a>: Obsolete Gradle Dependency</td></tr>
+<tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Performance">Performance</a>
+</td></tr>
+<tr>
+<td class="countColumn">16</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<a href="#DrawAllocation">DrawAllocation</a>: Memory allocations within drawing code</td></tr>
+<tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Usability">Usability</a>
+</td></tr>
+<tr>
+<td class="countColumn">2</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<a href="#ViewConstructor">ViewConstructor</a>: Missing View constructors for XML inflation</td></tr>
+<tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Internationalization">Internationalization</a>
+</td></tr>
+<tr>
+<td class="countColumn">9</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<a href="#SetTextI18n">SetTextI18n</a>: TextView Internationalization</td></tr>
+<tr><td></td><td class="categoryColumn"><a href="#MissingIssues">Disabled Checks (39)</a>
+</td></tr>
+</table>
+<br/>              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="OverviewCardLink" onclick="hideid('OverviewCard');">
+Dismiss</button>            </div>
+            </div>
+          </section>
+<a name="Correctness"></a>
+<a name="OldTargetApi"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="OldTargetApiCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Target SDK attribute is not targeting latest version</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+<div class="issue">
+<div class="warningslist">
+<span class="location"><a href="../../build.gradle">../../build.gradle</a>:3</span>: <span class="message">Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the <code>android.os.Build.VERSION_CODES</code> javadoc for details.</span><br /><pre class="errorlines">
+<span class="lineno">  1 </span>plugins { id <span class="string">'com.android.application'</span> }
+<span class="lineno">  2 </span>android { namespace <span class="string">'in.bharatempire.game'</span>; compileSdk <span class="number">35</span>
+<span class="caretline"><span class="lineno">  3 </span>    defaultConfig { applicationId <span class="string">'in.bharatempire.game'</span>; minSdk <span class="number">23</span>; <span class="warning">targetSdk <span class="number">35</span></span>; versionCode <span class="number">9</span>; versionName <span class="string">'0.8-dev1'</span>; testInstrumentationRunner <span class="string">'androidx.test.runner.AndroidJUnitRunner'</span> }</span>
+<span class="lineno">  4 </span>    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+<span class="lineno">  5 </span>}
+</pre>
+
+</div>
+<div class="metadata"><div class="explanation" id="explanationOldTargetApi" style="display: none;">
+When your application runs on a version of Android that is more recent than your <code>targetSdkVersion</code> specifies that it has been tested with, various compatibility modes kick in. This ensures that your application continues to work, but it may look out of place. For example, if the <code>targetSdkVersion</code> is less than 14, your app may get an option button in the UI.<br/>
+<br/>
+To fix this issue, set the <code>targetSdkVersion</code> to the highest available value. Then test your app to make sure everything works correctly. You may want to consult the compatibility notes to see what changes apply to each version you are adding support for: <a href="https://developer.android.com/reference/android/os/Build.VERSION_CODES.html">https://developer.android.com/reference/android/os/Build.VERSION_CODES.html</a> as well as follow this guide:<br/>
+<a href="https://developer.android.com/distribute/best-practices/develop/target-sdk.html">https://developer.android.com/distribute/best-practices/develop/target-sdk.html</a><br/><div class="moreinfo">More info: <ul><li><a href="https://developer.android.com/distribute/best-practices/develop/target-sdk.html">https://developer.android.com/distribute/best-practices/develop/target-sdk.html</a>
+<li><a href="https://developer.android.com/reference/android/os/Build.VERSION_CODES.html">https://developer.android.com/reference/android/os/Build.VERSION_CODES.html</a>
+</ul></div>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+To suppress this error, use the issue id "OldTargetApi" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
+<br/></div>
+</div>
+</div>
+<div class="chips">
+<span class="mdl-chip">
+    <span class="mdl-chip__text">OldTargetApi</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Correctness</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Warning</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Priority 6/10</span>
+</span>
+</div>
+              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationOldTargetApiLink" onclick="reveal('explanationOldTargetApi');">
+Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="OldTargetApiCardLink" onclick="hideid('OldTargetApiCard');">
+Dismiss</button>            </div>
+            </div>
+          </section><a name="GradleDependency"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="GradleDependencyCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Obsolete Gradle Dependency</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+<div class="issue">
+<div class="warningslist">
+<span class="location"><a href="../../build.gradle">../../build.gradle</a>:17</span>: <span class="message">A newer version of androidx.test.espresso:espresso-core than 3.6.1 is available: 3.7.0</span><br /><pre class="errorlines">
+<span class="lineno"> 14 </span>    }
+<span class="lineno"> 15 </span>}
+<span class="lineno"> 16 </span>dependencies {
+<span class="caretline"><span class="lineno"> 17 </span>    androidTestImplementation <span class="warning"><span class="string">'androidx.test.espresso:espresso-core:3.6.1'</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 18 </span>    androidTestImplementation <span class="string">'androidx.test:runner:1.6.2'</span>
+<span class="lineno"> 19 </span>    androidTestImplementation <span class="string">'androidx.test:rules:1.6.1'</span>
+<span class="lineno"> 20 </span>    androidTestImplementation <span class="string">'androidx.test.ext:junit:1.2.1'</span></pre>
+
+<span class="location"><a href="../../build.gradle">../../build.gradle</a>:18</span>: <span class="message">A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0</span><br /><pre class="errorlines">
+<span class="lineno"> 15 </span>}
+<span class="lineno"> 16 </span>dependencies {
+<span class="lineno"> 17 </span>    androidTestImplementation <span class="string">'androidx.test.espresso:espresso-core:3.6.1'</span>
+<span class="caretline"><span class="lineno"> 18 </span>    androidTestImplementation <span class="warning"><span class="string">'androidx.test:runner:1.6.2'</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 19 </span>    androidTestImplementation <span class="string">'androidx.test:rules:1.6.1'</span>
+<span class="lineno"> 20 </span>    androidTestImplementation <span class="string">'androidx.test.ext:junit:1.2.1'</span>
+<span class="lineno"> 21 </span>    androidTestImplementation <span class="string">'androidx.test.uiautomator:uiautomator:2.3.0'</span></pre>
+
+<span class="location"><a href="../../build.gradle">../../build.gradle</a>:19</span>: <span class="message">A newer version of androidx.test:rules than 1.6.1 is available: 1.7.0</span><br /><pre class="errorlines">
+<span class="lineno"> 16 </span>dependencies {
+<span class="lineno"> 17 </span>    androidTestImplementation <span class="string">'androidx.test.espresso:espresso-core:3.6.1'</span>
+<span class="lineno"> 18 </span>    androidTestImplementation <span class="string">'androidx.test:runner:1.6.2'</span>
+<span class="caretline"><span class="lineno"> 19 </span>    androidTestImplementation <span class="warning"><span class="string">'androidx.test:rules:1.6.1'</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 20 </span>    androidTestImplementation <span class="string">'androidx.test.ext:junit:1.2.1'</span>
+<span class="lineno"> 21 </span>    androidTestImplementation <span class="string">'androidx.test.uiautomator:uiautomator:2.3.0'</span>
+<span class="lineno"> 22 </span>}
+</pre>
+
+<span class="location"><a href="../../build.gradle">../../build.gradle</a>:20</span>: <span class="message">A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0</span><br /><pre class="errorlines">
+<span class="lineno"> 17 </span>    androidTestImplementation <span class="string">'androidx.test.espresso:espresso-core:3.6.1'</span>
+<span class="lineno"> 18 </span>    androidTestImplementation <span class="string">'androidx.test:runner:1.6.2'</span>
+<span class="lineno"> 19 </span>    androidTestImplementation <span class="string">'androidx.test:rules:1.6.1'</span>
+<span class="caretline"><span class="lineno"> 20 </span>    androidTestImplementation <span class="warning"><span class="string">'androidx.test.ext:junit:1.2.1'</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 21 </span>    androidTestImplementation <span class="string">'androidx.test.uiautomator:uiautomator:2.3.0'</span>
+<span class="lineno"> 22 </span>}
+</pre>
+
+<span class="location"><a href="../../build.gradle">../../build.gradle</a>:21</span>: <span class="message">A newer version of androidx.test.uiautomator:uiautomator than 2.3.0 is available: 2.4.1</span><br /><pre class="errorlines">
+<span class="lineno"> 18 </span>    androidTestImplementation <span class="string">'androidx.test:runner:1.6.2'</span>
+<span class="lineno"> 19 </span>    androidTestImplementation <span class="string">'androidx.test:rules:1.6.1'</span>
+<span class="lineno"> 20 </span>    androidTestImplementation <span class="string">'androidx.test.ext:junit:1.2.1'</span>
+<span class="caretline"><span class="lineno"> 21 </span>    androidTestImplementation <span class="warning"><span class="string">'androidx.test.uiautomator:uiautomator:2.3.0'</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 22 </span>}
+</pre>
+
+</div>
+<div class="metadata"><div class="explanation" id="explanationGradleDependency" style="display: none;">
+This detector looks for usages of libraries where the version you are using is not the current stable release. Using older versions is fine, and there are cases where you deliberately want to stick with an older version. However, you may simply not be aware that a more recent version is available, and that is what this lint check helps find.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+To suppress this error, use the issue id "GradleDependency" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
+<br/></div>
+</div>
+</div>
+<div class="chips">
+<span class="mdl-chip">
+    <span class="mdl-chip__text">GradleDependency</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Correctness</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Warning</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Priority 4/10</span>
+</span>
+</div>
+              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationGradleDependencyLink" onclick="reveal('explanationGradleDependency');">
+Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="GradleDependencyCardLink" onclick="hideid('GradleDependencyCard');">
+Dismiss</button>            </div>
+            </div>
+          </section>
+<a name="Performance"></a>
+<a name="DrawAllocation"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="DrawAllocationCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Memory allocations within drawing code</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+<div class="issue">
+<div class="warningslist">
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:95</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno">  92 </span>  <span class="keyword">float</span> s = Math.min(getWidth(), getHeight()) / <span class="number">24f</span>;
+<span class="lineno">  93 </span>  canvas.save(); canvas.translate((getWidth() - <span class="number">24</span> * s) / <span class="number">2</span>, (getHeight() - <span class="number">24</span> * s) / <span class="number">2</span>); canvas.scale(s, s);
+<span class="lineno">  94 </span>  stroke.setColor(color); stroke.setStrokeWidth(<span class="number">1.8f</span>); fill.setColor(color);
+<span class="caretline"><span class="lineno">  95 </span>  Path p = <span class="warning"><span class="keyword">new</span> Path()</span>;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  96 </span>  <span class="keyword">switch</span> (name) {
+<span class="lineno">  97 </span>      <span class="keyword">case</span> <span class="string">"home"</span>: p.moveTo(<span class="number">3</span>, <span class="number">11</span>); p.lineTo(<span class="number">12</span>, <span class="number">3.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">11</span>); p.moveTo(<span class="number">5</span>, <span class="number">9.5f</span>); p.lineTo(<span class="number">5</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">19</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">19</span>, <span class="number">9.5f</span>); p.moveTo(<span class="number">10</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">10</span>, <span class="number">15</span>); p.lineTo(<span class="number">14</span>, <span class="number">15</span>); p.lineTo(<span class="number">14</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="lineno">  98 </span>      <span class="keyword">case</span> <span class="string">"briefcase"</span>: p.addRoundRect(<span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">7</span>, <span class="number">21</span>, <span class="number">20</span>), <span class="number">2.5f</span>, <span class="number">2.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">9</span>, <span class="number">7</span>); p.lineTo(<span class="number">9</span>, <span class="number">4.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">4.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">7</span>); p.moveTo(<span class="number">3</span>, <span class="number">12.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">12.5f</span>); <span class="keyword">break</span>;
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:98</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno">  95 </span>  Path p = <span class="keyword">new</span> Path();
+<span class="lineno">  96 </span>  <span class="keyword">switch</span> (name) {
+<span class="lineno">  97 </span>      <span class="keyword">case</span> <span class="string">"home"</span>: p.moveTo(<span class="number">3</span>, <span class="number">11</span>); p.lineTo(<span class="number">12</span>, <span class="number">3.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">11</span>); p.moveTo(<span class="number">5</span>, <span class="number">9.5f</span>); p.lineTo(<span class="number">5</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">19</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">19</span>, <span class="number">9.5f</span>); p.moveTo(<span class="number">10</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">10</span>, <span class="number">15</span>); p.lineTo(<span class="number">14</span>, <span class="number">15</span>); p.lineTo(<span class="number">14</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="caretline"><span class="lineno">  98 </span>      <span class="keyword">case</span> <span class="string">"briefcase"</span>: p.addRoundRect(<span class="warning"><span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">7</span>, <span class="number">21</span>, <span class="number">20</span>)</span>, <span class="number">2.5f</span>, <span class="number">2.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">9</span>, <span class="number">7</span>); p.lineTo(<span class="number">9</span>, <span class="number">4.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">4.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">7</span>); p.moveTo(<span class="number">3</span>, <span class="number">12.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">12.5f</span>); <span class="keyword">break</span>;</span>
+<span class="lineno">  99 </span>      <span class="keyword">case</span> <span class="string">"chart"</span>: p.moveTo(<span class="number">4</span>, <span class="number">4</span>); p.lineTo(<span class="number">4</span>, <span class="number">20</span>); p.lineTo(<span class="number">20</span>, <span class="number">20</span>); p.moveTo(<span class="number">7</span>, <span class="number">15.5f</span>); p.lineTo(<span class="number">11</span>, <span class="number">11</span>); p.lineTo(<span class="number">14</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">7.5f</span>); <span class="keyword">break</span>;
+<span class="lineno"> 100 </span>      <span class="keyword">case</span> <span class="string">"building"</span>: p.addRect(<span class="keyword">new</span> RectF(<span class="number">4.5f</span>, <span class="number">3</span>, <span class="number">14.5f</span>, <span class="number">21</span>), Path.Direction.CW); p.moveTo(<span class="number">14.5f</span>, <span class="number">9</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">9</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">21</span>); p.moveTo(<span class="number">3</span>, <span class="number">21</span>); p.lineTo(<span class="number">21</span>, <span class="number">21</span>); <span class="keyword">for</span> (<span class="keyword">int</span> y = <span class="number">7</span>; y &lt;= <span class="number">15</span>; y += <span class="number">4</span>) { p.moveTo(<span class="number">7.5f</span>, y); p.lineTo(<span class="number">11.5f</span>, y); } <span class="keyword">break</span>;
+<span class="lineno"> 101 </span>      <span class="keyword">case</span> <span class="string">"crown"</span>: p.moveTo(<span class="number">3.5f</span>, <span class="number">17</span>); p.lineTo(<span class="number">3</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">8</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">5</span>); p.lineTo(<span class="number">16</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">20.5f</span>, <span class="number">17</span>); p.close(); p.moveTo(<span class="number">4</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">20</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:100</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno">  97 </span>  <span class="keyword">case</span> <span class="string">"home"</span>: p.moveTo(<span class="number">3</span>, <span class="number">11</span>); p.lineTo(<span class="number">12</span>, <span class="number">3.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">11</span>); p.moveTo(<span class="number">5</span>, <span class="number">9.5f</span>); p.lineTo(<span class="number">5</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">19</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">19</span>, <span class="number">9.5f</span>); p.moveTo(<span class="number">10</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">10</span>, <span class="number">15</span>); p.lineTo(<span class="number">14</span>, <span class="number">15</span>); p.lineTo(<span class="number">14</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="lineno">  98 </span>  <span class="keyword">case</span> <span class="string">"briefcase"</span>: p.addRoundRect(<span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">7</span>, <span class="number">21</span>, <span class="number">20</span>), <span class="number">2.5f</span>, <span class="number">2.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">9</span>, <span class="number">7</span>); p.lineTo(<span class="number">9</span>, <span class="number">4.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">4.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">7</span>); p.moveTo(<span class="number">3</span>, <span class="number">12.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">12.5f</span>); <span class="keyword">break</span>;
+<span class="lineno">  99 </span>  <span class="keyword">case</span> <span class="string">"chart"</span>: p.moveTo(<span class="number">4</span>, <span class="number">4</span>); p.lineTo(<span class="number">4</span>, <span class="number">20</span>); p.lineTo(<span class="number">20</span>, <span class="number">20</span>); p.moveTo(<span class="number">7</span>, <span class="number">15.5f</span>); p.lineTo(<span class="number">11</span>, <span class="number">11</span>); p.lineTo(<span class="number">14</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">7.5f</span>); <span class="keyword">break</span>;
+<span class="caretline"><span class="lineno"> 100 </span>  <span class="keyword">case</span> <span class="string">"building"</span>: p.addRect(<span class="warning"><span class="keyword">new</span> RectF(<span class="number">4.5f</span>, <span class="number">3</span>, <span class="number">14.5f</span>, <span class="number">21</span>)</span>, Path.Direction.CW); p.moveTo(<span class="number">14.5f</span>, <span class="number">9</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">9</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">21</span>); p.moveTo(<span class="number">3</span>, <span class="number">21</span>); p.lineTo(<span class="number">21</span>, <span class="number">21</span>); <span class="keyword">for</span> (<span class="keyword">int</span> y = <span class="number">7</span>; y &lt;= <span class="number">15</span>; y += <span class="number">4</span>) { p.moveTo(<span class="number">7.5f</span>, y); p.lineTo(<span class="number">11.5f</span>, y); } <span class="keyword">break</span>;</span>
+<span class="lineno"> 101 </span>  <span class="keyword">case</span> <span class="string">"crown"</span>: p.moveTo(<span class="number">3.5f</span>, <span class="number">17</span>); p.lineTo(<span class="number">3</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">8</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">5</span>); p.lineTo(<span class="number">16</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">20.5f</span>, <span class="number">17</span>); p.close(); p.moveTo(<span class="number">4</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">20</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="lineno"> 102 </span>  <span class="keyword">case</span> <span class="string">"wallet"</span>: p.addRoundRect(<span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">6</span>, <span class="number">21</span>, <span class="number">19.5f</span>), <span class="number">2.5f</span>, <span class="number">2.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">15</span>, <span class="number">10</span>); p.lineTo(<span class="number">21</span>, <span class="number">10</span>); p.lineTo(<span class="number">21</span>, <span class="number">15.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">15.5f</span>); p.close(); p.moveTo(<span class="number">5.5f</span>, <span class="number">6</span>); p.lineTo(<span class="number">15.5f</span>, <span class="number">3</span>); p.lineTo(<span class="number">16.5f</span>, <span class="number">6</span>); <span class="keyword">break</span>;
+<span class="lineno"> 103 </span>  <span class="keyword">case</span> <span class="string">"bolt"</span>: p.moveTo(<span class="number">13</span>, <span class="number">2.5f</span>); p.lineTo(<span class="number">4.5f</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">11.5f</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">10.5f</span>, <span class="number">21.5f</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">10.5f</span>); p.lineTo(<span class="number">12.5f</span>, <span class="number">10.5f</span>); p.close(); <span class="keyword">break</span>;
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:102</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno">  99 </span>  <span class="keyword">case</span> <span class="string">"chart"</span>: p.moveTo(<span class="number">4</span>, <span class="number">4</span>); p.lineTo(<span class="number">4</span>, <span class="number">20</span>); p.lineTo(<span class="number">20</span>, <span class="number">20</span>); p.moveTo(<span class="number">7</span>, <span class="number">15.5f</span>); p.lineTo(<span class="number">11</span>, <span class="number">11</span>); p.lineTo(<span class="number">14</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">7.5f</span>); <span class="keyword">break</span>;
+<span class="lineno"> 100 </span>  <span class="keyword">case</span> <span class="string">"building"</span>: p.addRect(<span class="keyword">new</span> RectF(<span class="number">4.5f</span>, <span class="number">3</span>, <span class="number">14.5f</span>, <span class="number">21</span>), Path.Direction.CW); p.moveTo(<span class="number">14.5f</span>, <span class="number">9</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">9</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">21</span>); p.moveTo(<span class="number">3</span>, <span class="number">21</span>); p.lineTo(<span class="number">21</span>, <span class="number">21</span>); <span class="keyword">for</span> (<span class="keyword">int</span> y = <span class="number">7</span>; y &lt;= <span class="number">15</span>; y += <span class="number">4</span>) { p.moveTo(<span class="number">7.5f</span>, y); p.lineTo(<span class="number">11.5f</span>, y); } <span class="keyword">break</span>;
+<span class="lineno"> 101 </span>  <span class="keyword">case</span> <span class="string">"crown"</span>: p.moveTo(<span class="number">3.5f</span>, <span class="number">17</span>); p.lineTo(<span class="number">3</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">8</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">5</span>); p.lineTo(<span class="number">16</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">20.5f</span>, <span class="number">17</span>); p.close(); p.moveTo(<span class="number">4</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">20</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="caretline"><span class="lineno"> 102 </span>  <span class="keyword">case</span> <span class="string">"wallet"</span>: p.addRoundRect(<span class="warning"><span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">6</span>, <span class="number">21</span>, <span class="number">19.5f</span>)</span>, <span class="number">2.5f</span>, <span class="number">2.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">15</span>, <span class="number">10</span>); p.lineTo(<span class="number">21</span>, <span class="number">10</span>); p.lineTo(<span class="number">21</span>, <span class="number">15.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">15.5f</span>); p.close(); p.moveTo(<span class="number">5.5f</span>, <span class="number">6</span>); p.lineTo(<span class="number">15.5f</span>, <span class="number">3</span>); p.lineTo(<span class="number">16.5f</span>, <span class="number">6</span>); <span class="keyword">break</span>;</span>
+<span class="lineno"> 103 </span>  <span class="keyword">case</span> <span class="string">"bolt"</span>: p.moveTo(<span class="number">13</span>, <span class="number">2.5f</span>); p.lineTo(<span class="number">4.5f</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">11.5f</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">10.5f</span>, <span class="number">21.5f</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">10.5f</span>); p.lineTo(<span class="number">12.5f</span>, <span class="number">10.5f</span>); p.close(); <span class="keyword">break</span>;
+<span class="lineno"> 104 </span>  <span class="keyword">case</span> <span class="string">"gift"</span>: p.addRect(<span class="keyword">new</span> RectF(<span class="number">4.5f</span>, <span class="number">11</span>, <span class="number">19.5f</span>, <span class="number">21</span>), Path.Direction.CW); p.addRect(<span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">7.5f</span>, <span class="number">21</span>, <span class="number">11</span>), Path.Direction.CW); p.moveTo(<span class="number">12</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">21</span>); p.moveTo(<span class="number">12</span>, <span class="number">7.5f</span>); p.cubicTo(<span class="number">9</span>, <span class="number">7.5f</span>, <span class="number">6.5f</span>, <span class="number">3</span>, <span class="number">9.2f</span>, <span class="number">3</span>); p.cubicTo(<span class="number">11</span>, <span class="number">3</span>, <span class="number">12</span>, <span class="number">5.5f</span>, <span class="number">12</span>, <span class="number">7.5f</span>); p.cubicTo(<span class="number">12</span>, <span class="number">5.5f</span>, <span class="number">13</span>, <span class="number">3</span>, <span class="number">14.8f</span>, <span class="number">3</span>); p.cubicTo(<span class="number">17.5f</span>, <span class="number">3</span>, <span class="number">15</span>, <span class="number">7.5f</span>, <span class="number">12</span>, <span class="number">7.5f</span>); <span class="keyword">break</span>;
+<span class="lineno"> 105 </span>  <span class="keyword">case</span> <span class="string">"target"</span>: p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">9</span>, Path.Direction.CW); p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">5.5f</span>, Path.Direction.CW); p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">2</span>, Path.Direction.CW); <span class="keyword">break</span>;
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:104</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 101 </span>  <span class="keyword">case</span> <span class="string">"crown"</span>: p.moveTo(<span class="number">3.5f</span>, <span class="number">17</span>); p.lineTo(<span class="number">3</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">8</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">5</span>); p.lineTo(<span class="number">16</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">20.5f</span>, <span class="number">17</span>); p.close(); p.moveTo(<span class="number">4</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">20</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="lineno"> 102 </span>  <span class="keyword">case</span> <span class="string">"wallet"</span>: p.addRoundRect(<span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">6</span>, <span class="number">21</span>, <span class="number">19.5f</span>), <span class="number">2.5f</span>, <span class="number">2.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">15</span>, <span class="number">10</span>); p.lineTo(<span class="number">21</span>, <span class="number">10</span>); p.lineTo(<span class="number">21</span>, <span class="number">15.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">15.5f</span>); p.close(); p.moveTo(<span class="number">5.5f</span>, <span class="number">6</span>); p.lineTo(<span class="number">15.5f</span>, <span class="number">3</span>); p.lineTo(<span class="number">16.5f</span>, <span class="number">6</span>); <span class="keyword">break</span>;
+<span class="lineno"> 103 </span>  <span class="keyword">case</span> <span class="string">"bolt"</span>: p.moveTo(<span class="number">13</span>, <span class="number">2.5f</span>); p.lineTo(<span class="number">4.5f</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">11.5f</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">10.5f</span>, <span class="number">21.5f</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">10.5f</span>); p.lineTo(<span class="number">12.5f</span>, <span class="number">10.5f</span>); p.close(); <span class="keyword">break</span>;
+<span class="caretline"><span class="lineno"> 104 </span>  <span class="keyword">case</span> <span class="string">"gift"</span>: p.addRect(<span class="warning"><span class="keyword">new</span> RectF(<span class="number">4.5f</span>, <span class="number">11</span>, <span class="number">19.5f</span>, <span class="number">21</span>)</span>, Path.Direction.CW); p.addRect(<span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">7.5f</span>, <span class="number">21</span>, <span class="number">11</span>), Path.Direction.CW); p.moveTo(<span class="number">12</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">21</span>); p.moveTo(<span class="number">12</span>, <span class="number">7.5f</span>); p.cubicTo(<span class="number">9</span>, <span class="number">7.5f</span>, <span class="number">6.5f</span>, <span class="number">3</span>, <span class="number">9.2f</span>, <span class="number">3</span>); p.cubicTo(<span class="number">11</span>, <span class="number">3</span>, <span class="number">12</span>, <span class="number">5.5f</span>, <span class="number">12</span>, <span class="number">7.5f</span>); p.cubicTo(<span class="number">12</span>, <span class="number">5.5f</span>, <span class="number">13</span>, <span class="number">3</span>, <span class="number">14.8f</span>, <span class="number">3</span>); p.cubicTo(<span class="number">17.5f</span>, <span class="number">3</span>, <span class="number">15</span>, <span class="number">7.5f</span>, <span class="number">12</span>, <span class="number">7.5f</span>); <span class="keyword">break</span>;</span>
+<span class="lineno"> 105 </span>  <span class="keyword">case</span> <span class="string">"target"</span>: p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">9</span>, Path.Direction.CW); p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">5.5f</span>, Path.Direction.CW); p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">2</span>, Path.Direction.CW); <span class="keyword">break</span>;
+<span class="lineno"> 106 </span>  <span class="keyword">case</span> <span class="string">"bank"</span>: p.moveTo(<span class="number">3</span>, <span class="number">9.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">3.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">9.5f</span>); p.close(); <span class="keyword">for</span> (<span class="keyword">int</span> x = <span class="number">6</span>; x &lt;= <span class="number">18</span>; x += <span class="number">4</span>) { p.moveTo(x, <span class="number">12</span>); p.lineTo(x, <span class="number">17.5f</span>); } p.moveTo(<span class="number">3</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="lineno"> 107 </span>  <span class="keyword">case</span> <span class="string">"users"</span>: p.addCircle(<span class="number">9</span>, <span class="number">8</span>, <span class="number">3.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">2.5f</span>, <span class="number">20</span>); p.cubicTo(<span class="number">2.5f</span>, <span class="number">14.5f</span>, <span class="number">15.5f</span>, <span class="number">14.5f</span>, <span class="number">15.5f</span>, <span class="number">20</span>); p.addCircle(<span class="number">17</span>, <span class="number">8.5f</span>, <span class="number">2.6f</span>, Path.Direction.CW); p.moveTo(<span class="number">16.5f</span>, <span class="number">14</span>); p.cubicTo(<span class="number">19.5f</span>, <span class="number">14</span>, <span class="number">21.5f</span>, <span class="number">16</span>, <span class="number">21.5f</span>, <span class="number">19.5f</span>); <span class="keyword">break</span>;
+</pre>
+
+<button class="mdl-button mdl-js-button mdl-button--primary" id="DrawAllocationDivLink" onclick="reveal('DrawAllocationDiv');" />+ 11 More Occurrences...</button>
+<div id="DrawAllocationDiv" style="display: none">
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:104</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 101 </span>  <span class="keyword">case</span> <span class="string">"crown"</span>: p.moveTo(<span class="number">3.5f</span>, <span class="number">17</span>); p.lineTo(<span class="number">3</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">8</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">5</span>); p.lineTo(<span class="number">16</span>, <span class="number">11.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">20.5f</span>, <span class="number">17</span>); p.close(); p.moveTo(<span class="number">4</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">20</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="lineno"> 102 </span>  <span class="keyword">case</span> <span class="string">"wallet"</span>: p.addRoundRect(<span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">6</span>, <span class="number">21</span>, <span class="number">19.5f</span>), <span class="number">2.5f</span>, <span class="number">2.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">15</span>, <span class="number">10</span>); p.lineTo(<span class="number">21</span>, <span class="number">10</span>); p.lineTo(<span class="number">21</span>, <span class="number">15.5f</span>); p.lineTo(<span class="number">15</span>, <span class="number">15.5f</span>); p.close(); p.moveTo(<span class="number">5.5f</span>, <span class="number">6</span>); p.lineTo(<span class="number">15.5f</span>, <span class="number">3</span>); p.lineTo(<span class="number">16.5f</span>, <span class="number">6</span>); <span class="keyword">break</span>;
+<span class="lineno"> 103 </span>  <span class="keyword">case</span> <span class="string">"bolt"</span>: p.moveTo(<span class="number">13</span>, <span class="number">2.5f</span>); p.lineTo(<span class="number">4.5f</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">11.5f</span>, <span class="number">13.5f</span>); p.lineTo(<span class="number">10.5f</span>, <span class="number">21.5f</span>); p.lineTo(<span class="number">19.5f</span>, <span class="number">10.5f</span>); p.lineTo(<span class="number">12.5f</span>, <span class="number">10.5f</span>); p.close(); <span class="keyword">break</span>;
+<span class="caretline"><span class="lineno"> 104 </span>  <span class="keyword">case</span> <span class="string">"gift"</span>: p.addRect(<span class="keyword">new</span> RectF(<span class="number">4.5f</span>, <span class="number">11</span>, <span class="number">19.5f</span>, <span class="number">21</span>), Path.Direction.CW); p.addRect(<span class="warning"><span class="keyword">new</span> RectF(<span class="number">3</span>, <span class="number">7.5f</span>, <span class="number">21</span>, <span class="number">11</span>)</span>, Path.Direction.CW); p.moveTo(<span class="number">12</span>, <span class="number">7.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">21</span>); p.moveTo(<span class="number">12</span>, <span class="number">7.5f</span>); p.cubicTo(<span class="number">9</span>, <span class="number">7.5f</span>, <span class="number">6.5f</span>, <span class="number">3</span>, <span class="number">9.2f</span>, <span class="number">3</span>); p.cubicTo(<span class="number">11</span>, <span class="number">3</span>, <span class="number">12</span>, <span class="number">5.5f</span>, <span class="number">12</span>, <span class="number">7.5f</span>); p.cubicTo(<span class="number">12</span>, <span class="number">5.5f</span>, <span class="number">13</span>, <span class="number">3</span>, <span class="number">14.8f</span>, <span class="number">3</span>); p.cubicTo(<span class="number">17.5f</span>, <span class="number">3</span>, <span class="number">15</span>, <span class="number">7.5f</span>, <span class="number">12</span>, <span class="number">7.5f</span>); <span class="keyword">break</span>;</span>
+<span class="lineno"> 105 </span>  <span class="keyword">case</span> <span class="string">"target"</span>: p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">9</span>, Path.Direction.CW); p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">5.5f</span>, Path.Direction.CW); p.addCircle(<span class="number">12</span>, <span class="number">12</span>, <span class="number">2</span>, Path.Direction.CW); <span class="keyword">break</span>;
+<span class="lineno"> 106 </span>  <span class="keyword">case</span> <span class="string">"bank"</span>: p.moveTo(<span class="number">3</span>, <span class="number">9.5f</span>); p.lineTo(<span class="number">12</span>, <span class="number">3.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">9.5f</span>); p.close(); <span class="keyword">for</span> (<span class="keyword">int</span> x = <span class="number">6</span>; x &lt;= <span class="number">18</span>; x += <span class="number">4</span>) { p.moveTo(x, <span class="number">12</span>); p.lineTo(x, <span class="number">17.5f</span>); } p.moveTo(<span class="number">3</span>, <span class="number">20.5f</span>); p.lineTo(<span class="number">21</span>, <span class="number">20.5f</span>); <span class="keyword">break</span>;
+<span class="lineno"> 107 </span>  <span class="keyword">case</span> <span class="string">"users"</span>: p.addCircle(<span class="number">9</span>, <span class="number">8</span>, <span class="number">3.5f</span>, Path.Direction.CW); p.moveTo(<span class="number">2.5f</span>, <span class="number">20</span>); p.cubicTo(<span class="number">2.5f</span>, <span class="number">14.5f</span>, <span class="number">15.5f</span>, <span class="number">14.5f</span>, <span class="number">15.5f</span>, <span class="number">20</span>); p.addCircle(<span class="number">17</span>, <span class="number">8.5f</span>, <span class="number">2.6f</span>, Path.Direction.CW); p.moveTo(<span class="number">16.5f</span>, <span class="number">14</span>); p.cubicTo(<span class="number">19.5f</span>, <span class="number">14</span>, <span class="number">21.5f</span>, <span class="number">16</span>, <span class="number">21.5f</span>, <span class="number">19.5f</span>); <span class="keyword">break</span>;
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:130</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 127 </span>  <span class="keyword">float</span> left = getWidth() - <span class="number">170</span> * d;
+<span class="lineno"> 128 </span>  <span class="keyword">for</span> (<span class="keyword">float</span> y = -cell / <span class="number">2</span>; y &lt; <span class="number">150</span> * d; y += cell)
+<span class="lineno"> 129 </span>      <span class="keyword">for</span> (<span class="keyword">float</span> x = left + cell / <span class="number">2</span>; x &lt; getWidth() + cell; x += cell) {
+<span class="caretline"><span class="lineno"> 130 </span>          Path star = <span class="warning"><span class="keyword">new</span> Path()</span>;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 131 </span>          <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">16</span>; i++) {
+<span class="lineno"> 132 </span>              <span class="keyword">double</span> a = Math.PI * i / <span class="number">8</span>; <span class="keyword">float</span> rr = i % <span class="number">2</span> == <span class="number">0</span> ? r : r * .<span class="number">62f</span>;
+<span class="lineno"> 133 </span>              <span class="keyword">float</span> px = x + (<span class="keyword">float</span>) Math.cos(a) * rr, py = y + (<span class="keyword">float</span>) Math.sin(a) * rr;
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:149</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 146 </span>  <span class="keyword">double</span> total = <span class="number">0</span>; <span class="keyword">int</span> shown = <span class="number">0</span>; <span class="keyword">for</span> (<span class="keyword">double</span> v : values) <span class="keyword">if</span> (v > <span class="number">0</span>) { total += v; shown++; }
+<span class="lineno"> 147 </span>  <span class="keyword">float</span> d = getResources().getDisplayMetrics().density, gap = <span class="number">3</span> * d, h = getHeight(), x = <span class="number">0</span>;
+<span class="lineno"> 148 </span>  <span class="keyword">float</span> usable = getWidth() - gap * Math.max(<span class="number">0</span>, shown - <span class="number">1</span>);
+<span class="caretline"><span class="lineno"> 149 </span>  <span class="keyword">if</span> (total &lt;= <span class="number">0</span>) { paint.setColor(FigmaDarkTheme.RAISED); canvas.drawRoundRect(<span class="warning"><span class="keyword">new</span> RectF(<span class="number">0</span>, <span class="number">0</span>, getWidth(), h)</span>, h / <span class="number">2</span>, h / <span class="number">2</span>, paint); <span class="keyword">return</span>; }</span>
+<span class="lineno"> 150 </span>  <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; values.length; i++) {
+<span class="lineno"> 151 </span>      <span class="keyword">if</span> (values[i] &lt;= <span class="number">0</span>) <span class="keyword">continue</span>;
+<span class="lineno"> 152 </span>      <span class="keyword">float</span> w = (<span class="keyword">float</span>) (usable * values[i] / total);
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:153</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 150 </span>      <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; values.length; i++) {
+<span class="lineno"> 151 </span>          <span class="keyword">if</span> (values[i] &lt;= <span class="number">0</span>) <span class="keyword">continue</span>;
+<span class="lineno"> 152 </span>          <span class="keyword">float</span> w = (<span class="keyword">float</span>) (usable * values[i] / total);
+<span class="caretline"><span class="lineno"> 153 </span>          paint.setColor(colors[i]); canvas.drawRoundRect(<span class="warning"><span class="keyword">new</span> RectF(x, <span class="number">0</span>, x + Math.max(w, h), h)</span>, h / <span class="number">2</span>, h / <span class="number">2</span>, paint);</span>
+<span class="lineno"> 154 </span>          x += w + gap;
+<span class="lineno"> 155 </span>      }
+<span class="lineno"> 156 </span>  }
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:233</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 230 </span>      <span class="annotation">@Override</span> <span class="keyword">protected</span> <span class="keyword">void</span> onDraw(Canvas c){<span class="keyword">super</span>.onDraw(c);<span class="keyword">float</span> w=getWidth(),h=getHeight();
+<span class="lineno"> 231 </span>          p.setColor(<span class="number">0xff203653</span>);p.setStrokeWidth(dp(<span class="number">1</span>));<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">1</span>;i&lt;<span class="number">4</span>;i++)c.drawLine(<span class="number">0</span>,h*i/<span class="number">4</span>,w,h*i/<span class="number">4</span>,p);
+<span class="lineno"> 232 </span>          <span class="keyword">double</span> min=Double.MAX_VALUE,max=-Double.MAX_VALUE;<span class="keyword">for</span>(<span class="keyword">double</span> v:history){min=Math.min(min,v);max=Math.max(max,v);}<span class="keyword">double</span> range=Math.max(<span class="number">1</span>,max-min);
+<span class="caretline"><span class="lineno"> 233 </span>          Path path=<span class="warning"><span class="keyword">new</span> Path()</span>;<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;history.length;i++){<span class="keyword">float</span> x=w*i/(history.length-<span class="number">1f</span>);<span class="keyword">float</span> y=(<span class="keyword">float</span>)(h*.<span class="number">82</span>-(history[i]-min)/range*h*.<span class="number">62</span>);<span class="keyword">if</span>(i==<span class="number">0</span>)path.moveTo(x,y);<span class="keyword">else</span> path.lineTo(x,y);}</span>
+<span class="lineno"> 234 </span>          p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(<span class="number">3</span>));p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);p.setColor(GREEN);c.drawPath(path,p);p.setStyle(Paint.Style.FILL);<span class="keyword">if</span>(selected>=<span class="number">0</span>){<span class="keyword">float</span> x=w*selected/(history.length-<span class="number">1f</span>);p.setColor(GOLD);c.drawLine(x,<span class="number">0</span>,x,h,p);p.setTextSize(dp(<span class="number">12</span>));c.drawText(money(history[selected]),Math.min(x,Math.max(<span class="number">0</span>,w-dp(<span class="number">120</span>))),dp(<span class="number">18</span>),p);}
+<span class="lineno"> 235 </span>      }
+<span class="lineno"> 236 </span>  }
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:241</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 238 </span>  <span class="keyword">final</span> Paint p=<span class="keyword">new</span> Paint(<span class="number">3</span>);<span class="keyword">final</span> <span class="keyword">int</span> index;
+<span class="lineno"> 239 </span>  BusinessBanner(<span class="keyword">int</span> i){<span class="keyword">super</span>(MainActivity.<span class="keyword">this</span>);index=i;}
+<span class="lineno"> 240 </span>  <span class="annotation">@Override</span> <span class="keyword">protected</span> <span class="keyword">void</span> onDraw(Canvas c){<span class="keyword">super</span>.onDraw(c);<span class="keyword">float</span> w=getWidth(),h=getHeight();
+<span class="caretline"><span class="lineno"> 241 </span>      p.setShader(<span class="warning"><span class="keyword">new</span> LinearGradient(<span class="number">0</span>,<span class="number">0</span>,w,h,<span class="keyword">new</span> <span class="keyword">int</span>[]{<span class="number">0xff294b78</span>,<span class="number">0xff12243e</span>},<span class="keyword">null</span>,Shader.TileMode.CLAMP)</span>);c.drawRoundRect(<span class="keyword">new</span> RectF(<span class="number">0</span>,<span class="number">0</span>,w,h),dp(<span class="number">12</span>),dp(<span class="number">12</span>),p);p.setShader(<span class="keyword">null</span>);</span>
+<span class="lineno"> 242 </span>      p.setColor(<span class="number">0x33ffd078</span>);c.drawCircle(w*.<span class="number">78f</span>,h*.<span class="number">4f</span>,h*.<span class="number">34f</span>,p);
+<span class="lineno"> 243 </span>      <span class="keyword">if</span>(index>=<span class="number">5</span>){
+<span class="lineno"> 244 </span>          p.setColor(<span class="number">0xff173453</span>);
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:241</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 238 </span>  <span class="keyword">final</span> Paint p=<span class="keyword">new</span> Paint(<span class="number">3</span>);<span class="keyword">final</span> <span class="keyword">int</span> index;
+<span class="lineno"> 239 </span>  BusinessBanner(<span class="keyword">int</span> i){<span class="keyword">super</span>(MainActivity.<span class="keyword">this</span>);index=i;}
+<span class="lineno"> 240 </span>  <span class="annotation">@Override</span> <span class="keyword">protected</span> <span class="keyword">void</span> onDraw(Canvas c){<span class="keyword">super</span>.onDraw(c);<span class="keyword">float</span> w=getWidth(),h=getHeight();
+<span class="caretline"><span class="lineno"> 241 </span>      p.setShader(<span class="keyword">new</span> LinearGradient(<span class="number">0</span>,<span class="number">0</span>,w,h,<span class="warning"><span class="keyword">new</span> <span class="keyword">int</span>[]{<span class="number">0xff294b78</span>,<span class="number">0xff12243e</span>}</span>,<span class="keyword">null</span>,Shader.TileMode.CLAMP));c.drawRoundRect(<span class="keyword">new</span> RectF(<span class="number">0</span>,<span class="number">0</span>,w,h),dp(<span class="number">12</span>),dp(<span class="number">12</span>),p);p.setShader(<span class="keyword">null</span>);</span>
+<span class="lineno"> 242 </span>      p.setColor(<span class="number">0x33ffd078</span>);c.drawCircle(w*.<span class="number">78f</span>,h*.<span class="number">4f</span>,h*.<span class="number">34f</span>,p);
+<span class="lineno"> 243 </span>      <span class="keyword">if</span>(index>=<span class="number">5</span>){
+<span class="lineno"> 244 </span>          p.setColor(<span class="number">0xff173453</span>);
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:241</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 238 </span>  <span class="keyword">final</span> Paint p=<span class="keyword">new</span> Paint(<span class="number">3</span>);<span class="keyword">final</span> <span class="keyword">int</span> index;
+<span class="lineno"> 239 </span>  BusinessBanner(<span class="keyword">int</span> i){<span class="keyword">super</span>(MainActivity.<span class="keyword">this</span>);index=i;}
+<span class="lineno"> 240 </span>  <span class="annotation">@Override</span> <span class="keyword">protected</span> <span class="keyword">void</span> onDraw(Canvas c){<span class="keyword">super</span>.onDraw(c);<span class="keyword">float</span> w=getWidth(),h=getHeight();
+<span class="caretline"><span class="lineno"> 241 </span>      p.setShader(<span class="keyword">new</span> LinearGradient(<span class="number">0</span>,<span class="number">0</span>,w,h,<span class="keyword">new</span> <span class="keyword">int</span>[]{<span class="number">0xff294b78</span>,<span class="number">0xff12243e</span>},<span class="keyword">null</span>,Shader.TileMode.CLAMP));c.drawRoundRect(<span class="warning"><span class="keyword">new</span> RectF(<span class="number">0</span>,<span class="number">0</span>,w,h)</span>,dp(<span class="number">12</span>),dp(<span class="number">12</span>),p);p.setShader(<span class="keyword">null</span>);</span>
+<span class="lineno"> 242 </span>      p.setColor(<span class="number">0x33ffd078</span>);c.drawCircle(w*.<span class="number">78f</span>,h*.<span class="number">4f</span>,h*.<span class="number">34f</span>,p);
+<span class="lineno"> 243 </span>      <span class="keyword">if</span>(index>=<span class="number">5</span>){
+<span class="lineno"> 244 </span>          p.setColor(<span class="number">0xff173453</span>);
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:249</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 246 </span>      p.setColor(SAFFRON);p.setTextSize(dp(<span class="number">11</span>));p.setTypeface(Typeface.DEFAULT_BOLD);c.drawText(index==<span class="number">8</span>?<span class="string">"CLEAN ENERGY"</span>:<span class="string">"ENTERPRISE DISTRICT"</span>,w*.<span class="number">51f</span>,h*.<span class="number">53f</span>,p);<span class="keyword">return</span>;
+<span class="lineno"> 247 </span>  }
+<span class="lineno"> 248 </span>  p.setColor(<span class="number">0xffe0aa58</span>);<span class="keyword">float</span> bx=w*.<span class="number">13f</span>,by=h*.<span class="number">29f</span>,bw=w*.<span class="number">34f</span>; c.drawRect(bx,by,bx+bw,h*.<span class="number">88f</span>,p);
+<span class="caretline"><span class="lineno"> 249 </span>  p.setColor(<span class="number">0xfff7d898</span>);Path roof=<span class="warning"><span class="keyword">new</span> Path()</span>;roof.moveTo(bx-dp(<span class="number">9</span>),by);roof.lineTo(bx+bw/<span class="number">2</span>,h*.<span class="number">09f</span>);roof.lineTo(bx+bw+dp(<span class="number">9</span>),by);roof.close();c.drawPath(roof,p);</span>
+<span class="lineno"> 250 </span>  p.setColor(index%<span class="number">2</span>==<span class="number">0</span>?SAFFRON:GOLD);<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;<span class="number">6</span>;k++)c.drawRect(bx+k*bw/<span class="number">6</span>,by,bx+(k+<span class="number">1</span>)*bw/<span class="number">6</span>,by+dp(<span class="number">7</span>),p);
+<span class="lineno"> 251 </span>  p.setColor(<span class="number">0xff1a3555</span>);<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;<span class="number">3</span>;k++)c.drawRoundRect(<span class="keyword">new</span> RectF(bx+dp(<span class="number">10</span>)+k*bw/<span class="number">3</span>,by+dp(<span class="number">9</span>),bx+dp(<span class="number">25</span>)+k*bw/<span class="number">3</span>,h*.<span class="number">72f</span>),dp(<span class="number">2</span>),dp(<span class="number">2</span>),p);
+<span class="lineno"> 252 </span>  p.setColor(GOLD);p.setTextSize(dp(<span class="number">11</span>));p.setTypeface(Typeface.DEFAULT_BOLD);c.drawText(<span class="string">"BHARAT • "</span>+(index&lt;<span class="number">3</span>?<span class="string">"LOCAL"</span>:index&lt;<span class="number">7</span>?<span class="string">"GROWTH"</span>:<span class="string">"EMPIRE"</span>),w*.<span class="number">53f</span>,h*.<span class="number">53f</span>,p);
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:251</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 248 </span>          p.setColor(<span class="number">0xffe0aa58</span>);<span class="keyword">float</span> bx=w*.<span class="number">13f</span>,by=h*.<span class="number">29f</span>,bw=w*.<span class="number">34f</span>; c.drawRect(bx,by,bx+bw,h*.<span class="number">88f</span>,p);
+<span class="lineno"> 249 </span>          p.setColor(<span class="number">0xfff7d898</span>);Path roof=<span class="keyword">new</span> Path();roof.moveTo(bx-dp(<span class="number">9</span>),by);roof.lineTo(bx+bw/<span class="number">2</span>,h*.<span class="number">09f</span>);roof.lineTo(bx+bw+dp(<span class="number">9</span>),by);roof.close();c.drawPath(roof,p);
+<span class="lineno"> 250 </span>          p.setColor(index%<span class="number">2</span>==<span class="number">0</span>?SAFFRON:GOLD);<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;<span class="number">6</span>;k++)c.drawRect(bx+k*bw/<span class="number">6</span>,by,bx+(k+<span class="number">1</span>)*bw/<span class="number">6</span>,by+dp(<span class="number">7</span>),p);
+<span class="caretline"><span class="lineno"> 251 </span>          p.setColor(<span class="number">0xff1a3555</span>);<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;<span class="number">3</span>;k++)c.drawRoundRect(<span class="warning"><span class="keyword">new</span> RectF(bx+dp(<span class="number">10</span>)+k*bw/<span class="number">3</span>,by+dp(<span class="number">9</span>),bx+dp(<span class="number">25</span>)+k*bw/<span class="number">3</span>,h*.<span class="number">72f</span>)</span>,dp(<span class="number">2</span>),dp(<span class="number">2</span>),p);</span>
+<span class="lineno"> 252 </span>          p.setColor(GOLD);p.setTextSize(dp(<span class="number">11</span>));p.setTypeface(Typeface.DEFAULT_BOLD);c.drawText(<span class="string">"BHARAT • "</span>+(index&lt;<span class="number">3</span>?<span class="string">"LOCAL"</span>:index&lt;<span class="number">7</span>?<span class="string">"GROWTH"</span>:<span class="string">"EMPIRE"</span>),w*.<span class="number">53f</span>,h*.<span class="number">53f</span>,p);
+<span class="lineno"> 253 </span>      }
+<span class="lineno"> 254 </span>  }
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:299</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno"> 296 </span>  <span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;<span class="number">7</span>;i++){
+<span class="lineno"> 297 </span>      <span class="keyword">float</span> x=((phase*<span class="number">22</span>+i*<span class="number">71</span>)%<span class="number">410</span>)-<span class="number">25</span>;
+<span class="lineno"> 298 </span>      paint.setColor(i%<span class="number">2</span>==<span class="number">0</span>?<span class="number">0xffffd47c</span>:<span class="number">0xfff08b80</span>);
+<span class="caretline"><span class="lineno"> 299 </span>      c.drawRoundRect(<span class="warning"><span class="keyword">new</span> RectF(x,<span class="number">159</span>+i%<span class="number">3</span>,x+<span class="number">9</span>,<span class="number">161</span>+i%<span class="number">3</span>)</span>,<span class="number">1</span>,<span class="number">1</span>,paint);&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 300 </span>  }
+<span class="lineno"> 301 </span>  c.restore();
+<span class="lineno"> 302 </span>  <span class="keyword">if</span>(isAttachedToWindow()&amp;&amp;getWindowVisibility()==View.VISIBLE &amp;&amp; (android.os.Build.VERSION.SDK_INT&lt;<span class="number">26</span> || android.animation.ValueAnimator.areAnimatorsEnabled()))postInvalidateDelayed(<span class="number">65</span>);
+</pre>
+
+</div>
+</div>
+<div class="metadata"><div class="explanation" id="explanationDrawAllocation" style="display: none;">
+You should avoid allocating objects during a drawing or layout operation. These are called frequently, so a smooth UI can be interrupted by garbage collection pauses caused by the object allocations.<br/>
+<br/>
+The way this is generally handled is to allocate the needed objects up front and to reuse them for each drawing operation.<br/>
+<br/>
+Some methods allocate memory on your behalf (such as <code>Bitmap.create</code>), and these should be handled in the same way.<br/>To suppress this error, use the issue id "DrawAllocation" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
+<br/></div>
+</div>
+</div>
+<div class="chips">
+<span class="mdl-chip">
+    <span class="mdl-chip__text">DrawAllocation</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Performance</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Warning</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Priority 9/10</span>
+</span>
+</div>
+              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationDrawAllocationLink" onclick="reveal('explanationDrawAllocation');">
+Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="DrawAllocationCardLink" onclick="hideid('DrawAllocationCard');">
+Dismiss</button>            </div>
+            </div>
+          </section>
+<a name="Usability"></a>
+<a name="ViewConstructor"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="ViewConstructorCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Missing View constructors for XML inflation</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+<div class="issue">
+<div class="warningslist">
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:83</span>: <span class="message">Custom view <code>Icon</code> is missing constructor used by tools: <code>(Context)</code> or <code>(Context,AttributeSet)</code> or <code>(Context,AttributeSet,int)</code></span><br /><pre class="errorlines">
+<span class="lineno">  80 </span>  }
+<span class="lineno">  81 </span>
+<span class="lineno">  82 </span>  <span class="javadoc">/** Outline icons drawn on a 24-unit grid, matching the Figma icon set's stroke style. */</span>
+<span class="caretline"><span class="lineno">  83 </span>  <span class="keyword">static</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="warning">Icon</span> <span class="keyword">extends</span> View {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  84 </span>      <span class="keyword">final</span> String name; <span class="keyword">int</span> color; <span class="keyword">final</span> Paint stroke = <span class="keyword">new</span> Paint(Paint.ANTI_ALIAS_FLAG), fill = <span class="keyword">new</span> Paint(Paint.ANTI_ALIAS_FLAG);
+<span class="lineno">  85 </span>      Icon(Context context, String name, <span class="keyword">int</span> color) {
+<span class="lineno">  86 </span>          <span class="keyword">super</span>(context); <span class="keyword">this</span>.name = name; <span class="keyword">this</span>.color = color;
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/FigmaUi.java">../../src/main/java/in/bharatempire/game/FigmaUi.java</a>:142</span>: <span class="message">Custom view <code>SegmentBar</code> is missing constructor used by tools: <code>(Context)</code> or <code>(Context,AttributeSet)</code> or <code>(Context,AttributeSet,int)</code></span><br /><pre class="errorlines">
+<span class="lineno"> 139 </span>  }
+<span class="lineno"> 140 </span>
+<span class="lineno"> 141 </span>  <span class="javadoc">/** Portfolio composition bar (frame 6:174): rounded segments separated by 3dp gaps. */</span>
+<span class="caretline"><span class="lineno"> 142 </span>  <span class="keyword">static</span> <span class="keyword">final</span> <span class="keyword">class</span> <span class="warning">SegmentBar</span> <span class="keyword">extends</span> View {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 143 </span>      <span class="keyword">final</span> <span class="keyword">double</span>[] values; <span class="keyword">final</span> <span class="keyword">int</span>[] colors; <span class="keyword">final</span> Paint paint = <span class="keyword">new</span> Paint(Paint.ANTI_ALIAS_FLAG);
+<span class="lineno"> 144 </span>      SegmentBar(Context context, <span class="keyword">double</span>[] values, <span class="keyword">int</span>[] colors) { <span class="keyword">super</span>(context); <span class="keyword">this</span>.values = values; <span class="keyword">this</span>.colors = colors; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+<span class="lineno"> 145 </span>      <span class="annotation">@Override</span> <span class="keyword">protected</span> <span class="keyword">void</span> onDraw(Canvas canvas) {
+</pre>
+
+</div>
+<div class="metadata"><div class="explanation" id="explanationViewConstructor" style="display: none;">
+Some layout tools (such as the Android layout editor) need to find a constructor with one of the following signatures:<br/>
+* <code>View(Context context)</code><br/>
+* <code>View(Context context, AttributeSet attrs)</code><br/>
+* <code>View(Context context, AttributeSet attrs, int defStyle)</code><br/>
+<br/>
+If your custom view needs to perform initialization which does not apply when used in a layout editor, you can surround the given code with a check to see if <code>View#isInEditMode()</code> is false, since that method will return <code>false</code> at runtime but true within a user interface editor.<br/>To suppress this error, use the issue id "ViewConstructor" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
+<br/></div>
+</div>
+</div>
+<div class="chips">
+<span class="mdl-chip">
+    <span class="mdl-chip__text">ViewConstructor</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Usability</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Warning</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Priority 3/10</span>
+</span>
+</div>
+              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationViewConstructorLink" onclick="reveal('explanationViewConstructor');">
+Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="ViewConstructorCardLink" onclick="hideid('ViewConstructorCard');">
+Dismiss</button>            </div>
+            </div>
+          </section>
+<a name="Internationalization"></a>
+<a name="SetTextI18n"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="SetTextI18nCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">TextView Internationalization</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+<div class="issue">
+<div class="warningslist">
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:87</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
+<span class="lineno">  84 </span>  <span class="keyword">void</span> save(){sanitize();<span class="keyword">if</span>(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();saveFailureShown=<span class="keyword">false</span>;}<span class="keyword">else</span> <span class="keyword">if</span>(!saveFailureShown){saveFailureShown=<span class="keyword">true</span>;toast(<span class="string">"Progress could not be saved. Check free storage."</span>);}}
+<span class="lineno">  85 </span>  <span class="keyword">void</span> marketMove(){marketNews=<span class="keyword">new</span> String[]{<span class="string">"Fictional news: technology hiring strengthens."</span>,<span class="string">"Fictional news: monsoon optimism supports retail."</span>,<span class="string">"Fictional news: logistics costs rise."</span>,<span class="string">"Fictional news: energy demand improves."</span>}[random.nextInt(<span class="number">4</span>)];<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;history.length-<span class="number">1</span>;k++)history[k]=history[k+<span class="number">1</span>];<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;prices.length;i++){prices[i]=Simulation.Market.nextPrice(prices[i],BASE[i],random.nextDouble(),<span class="number">0</span>);}history[history.length-<span class="number">1</span>]=prices[<span class="number">0</span>];<span class="keyword">if</span>(selectedTab==<span class="number">2</span>)refreshQuotes();}
+<span class="lineno">  86 </span>  <span class="keyword">void</span> industryFilter(){String[] labels=<span class="keyword">new</span> String[GameContent.INDUSTRIES.length+<span class="number">2</span>];labels[<span class="number">0</span>]=<span class="string">"All industries"</span>;labels[<span class="number">1</span>]=<span class="string">"Owned businesses"</span>;System.arraycopy(GameContent.INDUSTRIES,<span class="number">0</span>,labels,<span class="number">2</span>,GameContent.INDUSTRIES.length);<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(<span class="string">"Choose an industry"</span>).setItems(labels,(dialog,which)->{businessFilter=which-<span class="number">1</span>;showTab(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+<span class="caretline"><span class="lineno">  87 </span>  <span class="keyword">void</span> refreshQuotes(){<span class="keyword">if</span>(marketChart!=<span class="keyword">null</span>)marketChart.invalidate();<span class="keyword">if</span>(newsView!=<span class="keyword">null</span>)newsView.setText(marketNews);<span class="keyword">if</span>(portfolioView!=<span class="keyword">null</span>)portfolioView.setText(<span class="warning"><span class="string">"Portfolio value: "</span>+money(stockValue())</span>);<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;STOCKS.length;i++){<span class="keyword">if</span>(quoteViews[i]!=<span class="keyword">null</span>)quoteViews[i].setText(SYMBOLS[i]+<span class="string">" • "</span>+Simulation.Market.SECTORS[i]+<span class="string">" • "</span>+money(prices[i]));<span class="keyword">if</span>(returnViews[i]!=<span class="keyword">null</span>)returnViews[i].setText(<span class="string">"Unrealized return "</span>+money(shares[i]*prices[i]-simulation.basis[i]));}}</span>
+<span class="lineno">  88 </span>  <span class="keyword">void</span> tradeStock(<span class="keyword">int</span> j,<span class="keyword">boolean</span> buy){<span class="keyword">final</span> <span class="keyword">double</span> quote=prices[j];confirm((buy?<span class="string">"Buy "</span>:<span class="string">"Sell "</span>)+STOCKS[j]+<span class="string">"?"</span>,money(quote)+<span class="string">" for one fictional share"</span>,()->{<span class="keyword">if</span>(prices[j]!=quote){toast(<span class="string">"Price moved. Please review a new quote."</span>);<span class="keyword">return</span>;}<span class="keyword">if</span>(buy){<span class="keyword">if</span>(shares[j]>=<span class="number">1000000</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(quote))<span class="keyword">return</span>;shares[j]++;simulation.basis[j]=Simulation.safe(simulation.basis[j]+quote);}<span class="keyword">else</span>{<span class="keyword">if</span>(shares[j]&lt;=<span class="number">0</span>){toast(<span class="string">"No shares owned"</span>);<span class="keyword">return</span>;}settle();<span class="keyword">double</span> unit=simulation.basis[j]/shares[j];shares[j]--;simulation.basis[j]=Math.max(<span class="number">0</span>,simulation.basis[j]-unit);simulation.realized=Simulation.safe(simulation.realized+quote);cash=Simulation.safe(cash+quote);}earnXp(buy?<span class="number">5</span>:<span class="number">2</span>);complete(<span class="number">2</span>);});}
+<span class="lineno">  89 </span>  <span class="keyword">void</span> complete(<span class="keyword">int</span> tab){save();showTab(tab);}
+<span class="lineno">  90 </span>  <span class="keyword">void</span> businessActions(<span class="keyword">int</span> j){String[] labels={<span class="string">"Upgrade • "</span>+money(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])),<span class="string">"Recruit employee • "</span>+money(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])),<span class="string">"Train team • "</span>+money(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])),<span class="string">"Hire manager • "</span>+money(COST[j]*.<span class="number">8</span>),<span class="string">"Automation • "</span>+money(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])),<span class="string">"Sell one • "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))};<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(NAMES[j]+<span class="string">" • team "</span>+simulation.staff[j]+<span class="string">" • training "</span>+simulation.training[j]).setItems(labels,(dialog,which)->{<span class="keyword">if</span>(owned[j]&lt;=<span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">switch</span>(which){<span class="keyword">case</span> <span class="number">0</span>:<span class="keyword">if</span>(simulation.upgrades[j]>=<span class="number">20</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])))<span class="keyword">return</span>;simulation.upgrades[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">1</span>:<span class="keyword">if</span>(simulation.staff[j]>=Math.min(<span class="number">20</span>,owned[j]*<span class="number">5</span>))<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])))<span class="keyword">return</span>;simulation.staff[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">2</span>:<span class="keyword">if</span>(simulation.staff[j]==<span class="number">0</span>||simulation.training[j]>=<span class="number">10</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])))<span class="keyword">return</span>;simulation.training[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">3</span>:<span class="keyword">if</span>(simulation.managers[j]><span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(COST[j]*.<span class="number">8</span>))<span class="keyword">return</span>;simulation.managers[j]=<span class="number">1</span>;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">4</span>:<span class="keyword">if</span>(simulation.automation[j]>=<span class="number">5</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])))<span class="keyword">return</span>;simulation.automation[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">5</span>:confirm(<span class="string">"Sell one "</span>+NAMES[j]+<span class="string">"?"</span>,<span class="string">"Sale returns "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))+<span class="string">". Selling the last unit closes its team."</span>,()->{settle();owned[j]--;cash=Simulation.safe(cash+Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]));<span class="keyword">if</span>(owned[j]==<span class="number">0</span>){simulation.staff[j]=<span class="number">0</span>;simulation.training[j]=<span class="number">0</span>;simulation.managers[j]=<span class="number">0</span>;simulation.automation[j]=<span class="number">0</span>;simulation.upgrades[j]=<span class="number">0</span>;}complete(<span class="number">1</span>);});<span class="keyword">return</span>;}earnXp(<span class="number">20</span>);complete(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:87</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
+<span class="lineno">  84 </span>  <span class="keyword">void</span> save(){sanitize();<span class="keyword">if</span>(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();saveFailureShown=<span class="keyword">false</span>;}<span class="keyword">else</span> <span class="keyword">if</span>(!saveFailureShown){saveFailureShown=<span class="keyword">true</span>;toast(<span class="string">"Progress could not be saved. Check free storage."</span>);}}
+<span class="lineno">  85 </span>  <span class="keyword">void</span> marketMove(){marketNews=<span class="keyword">new</span> String[]{<span class="string">"Fictional news: technology hiring strengthens."</span>,<span class="string">"Fictional news: monsoon optimism supports retail."</span>,<span class="string">"Fictional news: logistics costs rise."</span>,<span class="string">"Fictional news: energy demand improves."</span>}[random.nextInt(<span class="number">4</span>)];<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;history.length-<span class="number">1</span>;k++)history[k]=history[k+<span class="number">1</span>];<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;prices.length;i++){prices[i]=Simulation.Market.nextPrice(prices[i],BASE[i],random.nextDouble(),<span class="number">0</span>);}history[history.length-<span class="number">1</span>]=prices[<span class="number">0</span>];<span class="keyword">if</span>(selectedTab==<span class="number">2</span>)refreshQuotes();}
+<span class="lineno">  86 </span>  <span class="keyword">void</span> industryFilter(){String[] labels=<span class="keyword">new</span> String[GameContent.INDUSTRIES.length+<span class="number">2</span>];labels[<span class="number">0</span>]=<span class="string">"All industries"</span>;labels[<span class="number">1</span>]=<span class="string">"Owned businesses"</span>;System.arraycopy(GameContent.INDUSTRIES,<span class="number">0</span>,labels,<span class="number">2</span>,GameContent.INDUSTRIES.length);<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(<span class="string">"Choose an industry"</span>).setItems(labels,(dialog,which)->{businessFilter=which-<span class="number">1</span>;showTab(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+<span class="caretline"><span class="lineno">  87 </span>  <span class="keyword">void</span> refreshQuotes(){<span class="keyword">if</span>(marketChart!=<span class="keyword">null</span>)marketChart.invalidate();<span class="keyword">if</span>(newsView!=<span class="keyword">null</span>)newsView.setText(marketNews);<span class="keyword">if</span>(portfolioView!=<span class="keyword">null</span>)portfolioView.setText(<span class="string">"Portfolio value: "</span>+money(stockValue()));<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;STOCKS.length;i++){<span class="keyword">if</span>(quoteViews[i]!=<span class="keyword">null</span>)quoteViews[i].setText(<span class="warning">SYMBOLS[i]+<span class="string">" • "</span>+Simulation.Market.SECTORS[i]+<span class="string">" • "</span>+money(prices[i])</span>);<span class="keyword">if</span>(returnViews[i]!=<span class="keyword">null</span>)returnViews[i].setText(<span class="string">"Unrealized return "</span>+money(shares[i]*prices[i]-simulation.basis[i]));}}</span>
+<span class="lineno">  88 </span>  <span class="keyword">void</span> tradeStock(<span class="keyword">int</span> j,<span class="keyword">boolean</span> buy){<span class="keyword">final</span> <span class="keyword">double</span> quote=prices[j];confirm((buy?<span class="string">"Buy "</span>:<span class="string">"Sell "</span>)+STOCKS[j]+<span class="string">"?"</span>,money(quote)+<span class="string">" for one fictional share"</span>,()->{<span class="keyword">if</span>(prices[j]!=quote){toast(<span class="string">"Price moved. Please review a new quote."</span>);<span class="keyword">return</span>;}<span class="keyword">if</span>(buy){<span class="keyword">if</span>(shares[j]>=<span class="number">1000000</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(quote))<span class="keyword">return</span>;shares[j]++;simulation.basis[j]=Simulation.safe(simulation.basis[j]+quote);}<span class="keyword">else</span>{<span class="keyword">if</span>(shares[j]&lt;=<span class="number">0</span>){toast(<span class="string">"No shares owned"</span>);<span class="keyword">return</span>;}settle();<span class="keyword">double</span> unit=simulation.basis[j]/shares[j];shares[j]--;simulation.basis[j]=Math.max(<span class="number">0</span>,simulation.basis[j]-unit);simulation.realized=Simulation.safe(simulation.realized+quote);cash=Simulation.safe(cash+quote);}earnXp(buy?<span class="number">5</span>:<span class="number">2</span>);complete(<span class="number">2</span>);});}
+<span class="lineno">  89 </span>  <span class="keyword">void</span> complete(<span class="keyword">int</span> tab){save();showTab(tab);}
+<span class="lineno">  90 </span>  <span class="keyword">void</span> businessActions(<span class="keyword">int</span> j){String[] labels={<span class="string">"Upgrade • "</span>+money(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])),<span class="string">"Recruit employee • "</span>+money(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])),<span class="string">"Train team • "</span>+money(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])),<span class="string">"Hire manager • "</span>+money(COST[j]*.<span class="number">8</span>),<span class="string">"Automation • "</span>+money(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])),<span class="string">"Sell one • "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))};<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(NAMES[j]+<span class="string">" • team "</span>+simulation.staff[j]+<span class="string">" • training "</span>+simulation.training[j]).setItems(labels,(dialog,which)->{<span class="keyword">if</span>(owned[j]&lt;=<span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">switch</span>(which){<span class="keyword">case</span> <span class="number">0</span>:<span class="keyword">if</span>(simulation.upgrades[j]>=<span class="number">20</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])))<span class="keyword">return</span>;simulation.upgrades[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">1</span>:<span class="keyword">if</span>(simulation.staff[j]>=Math.min(<span class="number">20</span>,owned[j]*<span class="number">5</span>))<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])))<span class="keyword">return</span>;simulation.staff[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">2</span>:<span class="keyword">if</span>(simulation.staff[j]==<span class="number">0</span>||simulation.training[j]>=<span class="number">10</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])))<span class="keyword">return</span>;simulation.training[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">3</span>:<span class="keyword">if</span>(simulation.managers[j]><span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(COST[j]*.<span class="number">8</span>))<span class="keyword">return</span>;simulation.managers[j]=<span class="number">1</span>;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">4</span>:<span class="keyword">if</span>(simulation.automation[j]>=<span class="number">5</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])))<span class="keyword">return</span>;simulation.automation[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">5</span>:confirm(<span class="string">"Sell one "</span>+NAMES[j]+<span class="string">"?"</span>,<span class="string">"Sale returns "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))+<span class="string">". Selling the last unit closes its team."</span>,()->{settle();owned[j]--;cash=Simulation.safe(cash+Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]));<span class="keyword">if</span>(owned[j]==<span class="number">0</span>){simulation.staff[j]=<span class="number">0</span>;simulation.training[j]=<span class="number">0</span>;simulation.managers[j]=<span class="number">0</span>;simulation.automation[j]=<span class="number">0</span>;simulation.upgrades[j]=<span class="number">0</span>;}complete(<span class="number">1</span>);});<span class="keyword">return</span>;}earnXp(<span class="number">20</span>);complete(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:87</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
+<span class="lineno">  84 </span>  <span class="keyword">void</span> save(){sanitize();<span class="keyword">if</span>(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();saveFailureShown=<span class="keyword">false</span>;}<span class="keyword">else</span> <span class="keyword">if</span>(!saveFailureShown){saveFailureShown=<span class="keyword">true</span>;toast(<span class="string">"Progress could not be saved. Check free storage."</span>);}}
+<span class="lineno">  85 </span>  <span class="keyword">void</span> marketMove(){marketNews=<span class="keyword">new</span> String[]{<span class="string">"Fictional news: technology hiring strengthens."</span>,<span class="string">"Fictional news: monsoon optimism supports retail."</span>,<span class="string">"Fictional news: logistics costs rise."</span>,<span class="string">"Fictional news: energy demand improves."</span>}[random.nextInt(<span class="number">4</span>)];<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;history.length-<span class="number">1</span>;k++)history[k]=history[k+<span class="number">1</span>];<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;prices.length;i++){prices[i]=Simulation.Market.nextPrice(prices[i],BASE[i],random.nextDouble(),<span class="number">0</span>);}history[history.length-<span class="number">1</span>]=prices[<span class="number">0</span>];<span class="keyword">if</span>(selectedTab==<span class="number">2</span>)refreshQuotes();}
+<span class="lineno">  86 </span>  <span class="keyword">void</span> industryFilter(){String[] labels=<span class="keyword">new</span> String[GameContent.INDUSTRIES.length+<span class="number">2</span>];labels[<span class="number">0</span>]=<span class="string">"All industries"</span>;labels[<span class="number">1</span>]=<span class="string">"Owned businesses"</span>;System.arraycopy(GameContent.INDUSTRIES,<span class="number">0</span>,labels,<span class="number">2</span>,GameContent.INDUSTRIES.length);<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(<span class="string">"Choose an industry"</span>).setItems(labels,(dialog,which)->{businessFilter=which-<span class="number">1</span>;showTab(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+<span class="caretline"><span class="lineno">  87 </span>  <span class="keyword">void</span> refreshQuotes(){<span class="keyword">if</span>(marketChart!=<span class="keyword">null</span>)marketChart.invalidate();<span class="keyword">if</span>(newsView!=<span class="keyword">null</span>)newsView.setText(marketNews);<span class="keyword">if</span>(portfolioView!=<span class="keyword">null</span>)portfolioView.setText(<span class="string">"Portfolio value: "</span>+money(stockValue()));<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;STOCKS.length;i++){<span class="keyword">if</span>(quoteViews[i]!=<span class="keyword">null</span>)quoteViews[i].setText(SYMBOLS[i]+<span class="string">" • "</span>+Simulation.Market.SECTORS[i]+<span class="string">" • "</span>+money(prices[i]));<span class="keyword">if</span>(returnViews[i]!=<span class="keyword">null</span>)returnViews[i].setText(<span class="warning"><span class="string">"Unrealized return "</span>+money(shares[i]*prices[i]-simulation.basis[i])</span>);}}</span>
+<span class="lineno">  88 </span>  <span class="keyword">void</span> tradeStock(<span class="keyword">int</span> j,<span class="keyword">boolean</span> buy){<span class="keyword">final</span> <span class="keyword">double</span> quote=prices[j];confirm((buy?<span class="string">"Buy "</span>:<span class="string">"Sell "</span>)+STOCKS[j]+<span class="string">"?"</span>,money(quote)+<span class="string">" for one fictional share"</span>,()->{<span class="keyword">if</span>(prices[j]!=quote){toast(<span class="string">"Price moved. Please review a new quote."</span>);<span class="keyword">return</span>;}<span class="keyword">if</span>(buy){<span class="keyword">if</span>(shares[j]>=<span class="number">1000000</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(quote))<span class="keyword">return</span>;shares[j]++;simulation.basis[j]=Simulation.safe(simulation.basis[j]+quote);}<span class="keyword">else</span>{<span class="keyword">if</span>(shares[j]&lt;=<span class="number">0</span>){toast(<span class="string">"No shares owned"</span>);<span class="keyword">return</span>;}settle();<span class="keyword">double</span> unit=simulation.basis[j]/shares[j];shares[j]--;simulation.basis[j]=Math.max(<span class="number">0</span>,simulation.basis[j]-unit);simulation.realized=Simulation.safe(simulation.realized+quote);cash=Simulation.safe(cash+quote);}earnXp(buy?<span class="number">5</span>:<span class="number">2</span>);complete(<span class="number">2</span>);});}
+<span class="lineno">  89 </span>  <span class="keyword">void</span> complete(<span class="keyword">int</span> tab){save();showTab(tab);}
+<span class="lineno">  90 </span>  <span class="keyword">void</span> businessActions(<span class="keyword">int</span> j){String[] labels={<span class="string">"Upgrade • "</span>+money(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])),<span class="string">"Recruit employee • "</span>+money(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])),<span class="string">"Train team • "</span>+money(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])),<span class="string">"Hire manager • "</span>+money(COST[j]*.<span class="number">8</span>),<span class="string">"Automation • "</span>+money(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])),<span class="string">"Sell one • "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))};<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(NAMES[j]+<span class="string">" • team "</span>+simulation.staff[j]+<span class="string">" • training "</span>+simulation.training[j]).setItems(labels,(dialog,which)->{<span class="keyword">if</span>(owned[j]&lt;=<span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">switch</span>(which){<span class="keyword">case</span> <span class="number">0</span>:<span class="keyword">if</span>(simulation.upgrades[j]>=<span class="number">20</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])))<span class="keyword">return</span>;simulation.upgrades[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">1</span>:<span class="keyword">if</span>(simulation.staff[j]>=Math.min(<span class="number">20</span>,owned[j]*<span class="number">5</span>))<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])))<span class="keyword">return</span>;simulation.staff[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">2</span>:<span class="keyword">if</span>(simulation.staff[j]==<span class="number">0</span>||simulation.training[j]>=<span class="number">10</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])))<span class="keyword">return</span>;simulation.training[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">3</span>:<span class="keyword">if</span>(simulation.managers[j]><span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(COST[j]*.<span class="number">8</span>))<span class="keyword">return</span>;simulation.managers[j]=<span class="number">1</span>;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">4</span>:<span class="keyword">if</span>(simulation.automation[j]>=<span class="number">5</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])))<span class="keyword">return</span>;simulation.automation[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">5</span>:confirm(<span class="string">"Sell one "</span>+NAMES[j]+<span class="string">"?"</span>,<span class="string">"Sale returns "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))+<span class="string">". Selling the last unit closes its team."</span>,()->{settle();owned[j]--;cash=Simulation.safe(cash+Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]));<span class="keyword">if</span>(owned[j]==<span class="number">0</span>){simulation.staff[j]=<span class="number">0</span>;simulation.training[j]=<span class="number">0</span>;simulation.managers[j]=<span class="number">0</span>;simulation.automation[j]=<span class="number">0</span>;simulation.upgrades[j]=<span class="number">0</span>;}complete(<span class="number">1</span>);});<span class="keyword">return</span>;}earnXp(<span class="number">20</span>);complete(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:87</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno">  84 </span>  <span class="keyword">void</span> save(){sanitize();<span class="keyword">if</span>(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();saveFailureShown=<span class="keyword">false</span>;}<span class="keyword">else</span> <span class="keyword">if</span>(!saveFailureShown){saveFailureShown=<span class="keyword">true</span>;toast(<span class="string">"Progress could not be saved. Check free storage."</span>);}}
+<span class="lineno">  85 </span>  <span class="keyword">void</span> marketMove(){marketNews=<span class="keyword">new</span> String[]{<span class="string">"Fictional news: technology hiring strengthens."</span>,<span class="string">"Fictional news: monsoon optimism supports retail."</span>,<span class="string">"Fictional news: logistics costs rise."</span>,<span class="string">"Fictional news: energy demand improves."</span>}[random.nextInt(<span class="number">4</span>)];<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;history.length-<span class="number">1</span>;k++)history[k]=history[k+<span class="number">1</span>];<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;prices.length;i++){prices[i]=Simulation.Market.nextPrice(prices[i],BASE[i],random.nextDouble(),<span class="number">0</span>);}history[history.length-<span class="number">1</span>]=prices[<span class="number">0</span>];<span class="keyword">if</span>(selectedTab==<span class="number">2</span>)refreshQuotes();}
+<span class="lineno">  86 </span>  <span class="keyword">void</span> industryFilter(){String[] labels=<span class="keyword">new</span> String[GameContent.INDUSTRIES.length+<span class="number">2</span>];labels[<span class="number">0</span>]=<span class="string">"All industries"</span>;labels[<span class="number">1</span>]=<span class="string">"Owned businesses"</span>;System.arraycopy(GameContent.INDUSTRIES,<span class="number">0</span>,labels,<span class="number">2</span>,GameContent.INDUSTRIES.length);<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(<span class="string">"Choose an industry"</span>).setItems(labels,(dialog,which)->{businessFilter=which-<span class="number">1</span>;showTab(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+<span class="caretline"><span class="lineno">  87 </span>  <span class="keyword">void</span> refreshQuotes(){<span class="keyword">if</span>(marketChart!=<span class="keyword">null</span>)marketChart.invalidate();<span class="keyword">if</span>(newsView!=<span class="keyword">null</span>)newsView.setText(marketNews);<span class="keyword">if</span>(portfolioView!=<span class="keyword">null</span>)portfolioView.setText(<span class="warning"><span class="string">"Portfolio value: "</span></span>+money(stockValue()));<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;STOCKS.length;i++){<span class="keyword">if</span>(quoteViews[i]!=<span class="keyword">null</span>)quoteViews[i].setText(SYMBOLS[i]+<span class="string">" • "</span>+Simulation.Market.SECTORS[i]+<span class="string">" • "</span>+money(prices[i]));<span class="keyword">if</span>(returnViews[i]!=<span class="keyword">null</span>)returnViews[i].setText(<span class="string">"Unrealized return "</span>+money(shares[i]*prices[i]-simulation.basis[i]));}}</span>
+<span class="lineno">  88 </span>  <span class="keyword">void</span> tradeStock(<span class="keyword">int</span> j,<span class="keyword">boolean</span> buy){<span class="keyword">final</span> <span class="keyword">double</span> quote=prices[j];confirm((buy?<span class="string">"Buy "</span>:<span class="string">"Sell "</span>)+STOCKS[j]+<span class="string">"?"</span>,money(quote)+<span class="string">" for one fictional share"</span>,()->{<span class="keyword">if</span>(prices[j]!=quote){toast(<span class="string">"Price moved. Please review a new quote."</span>);<span class="keyword">return</span>;}<span class="keyword">if</span>(buy){<span class="keyword">if</span>(shares[j]>=<span class="number">1000000</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(quote))<span class="keyword">return</span>;shares[j]++;simulation.basis[j]=Simulation.safe(simulation.basis[j]+quote);}<span class="keyword">else</span>{<span class="keyword">if</span>(shares[j]&lt;=<span class="number">0</span>){toast(<span class="string">"No shares owned"</span>);<span class="keyword">return</span>;}settle();<span class="keyword">double</span> unit=simulation.basis[j]/shares[j];shares[j]--;simulation.basis[j]=Math.max(<span class="number">0</span>,simulation.basis[j]-unit);simulation.realized=Simulation.safe(simulation.realized+quote);cash=Simulation.safe(cash+quote);}earnXp(buy?<span class="number">5</span>:<span class="number">2</span>);complete(<span class="number">2</span>);});}
+<span class="lineno">  89 </span>  <span class="keyword">void</span> complete(<span class="keyword">int</span> tab){save();showTab(tab);}
+<span class="lineno">  90 </span>  <span class="keyword">void</span> businessActions(<span class="keyword">int</span> j){String[] labels={<span class="string">"Upgrade • "</span>+money(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])),<span class="string">"Recruit employee • "</span>+money(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])),<span class="string">"Train team • "</span>+money(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])),<span class="string">"Hire manager • "</span>+money(COST[j]*.<span class="number">8</span>),<span class="string">"Automation • "</span>+money(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])),<span class="string">"Sell one • "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))};<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(NAMES[j]+<span class="string">" • team "</span>+simulation.staff[j]+<span class="string">" • training "</span>+simulation.training[j]).setItems(labels,(dialog,which)->{<span class="keyword">if</span>(owned[j]&lt;=<span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">switch</span>(which){<span class="keyword">case</span> <span class="number">0</span>:<span class="keyword">if</span>(simulation.upgrades[j]>=<span class="number">20</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])))<span class="keyword">return</span>;simulation.upgrades[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">1</span>:<span class="keyword">if</span>(simulation.staff[j]>=Math.min(<span class="number">20</span>,owned[j]*<span class="number">5</span>))<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])))<span class="keyword">return</span>;simulation.staff[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">2</span>:<span class="keyword">if</span>(simulation.staff[j]==<span class="number">0</span>||simulation.training[j]>=<span class="number">10</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])))<span class="keyword">return</span>;simulation.training[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">3</span>:<span class="keyword">if</span>(simulation.managers[j]><span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(COST[j]*.<span class="number">8</span>))<span class="keyword">return</span>;simulation.managers[j]=<span class="number">1</span>;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">4</span>:<span class="keyword">if</span>(simulation.automation[j]>=<span class="number">5</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])))<span class="keyword">return</span>;simulation.automation[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">5</span>:confirm(<span class="string">"Sell one "</span>+NAMES[j]+<span class="string">"?"</span>,<span class="string">"Sale returns "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))+<span class="string">". Selling the last unit closes its team."</span>,()->{settle();owned[j]--;cash=Simulation.safe(cash+Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]));<span class="keyword">if</span>(owned[j]==<span class="number">0</span>){simulation.staff[j]=<span class="number">0</span>;simulation.training[j]=<span class="number">0</span>;simulation.managers[j]=<span class="number">0</span>;simulation.automation[j]=<span class="number">0</span>;simulation.upgrades[j]=<span class="number">0</span>;}complete(<span class="number">1</span>);});<span class="keyword">return</span>;}earnXp(<span class="number">20</span>);complete(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:87</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno">  84 </span>  <span class="keyword">void</span> save(){sanitize();<span class="keyword">if</span>(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();saveFailureShown=<span class="keyword">false</span>;}<span class="keyword">else</span> <span class="keyword">if</span>(!saveFailureShown){saveFailureShown=<span class="keyword">true</span>;toast(<span class="string">"Progress could not be saved. Check free storage."</span>);}}
+<span class="lineno">  85 </span>  <span class="keyword">void</span> marketMove(){marketNews=<span class="keyword">new</span> String[]{<span class="string">"Fictional news: technology hiring strengthens."</span>,<span class="string">"Fictional news: monsoon optimism supports retail."</span>,<span class="string">"Fictional news: logistics costs rise."</span>,<span class="string">"Fictional news: energy demand improves."</span>}[random.nextInt(<span class="number">4</span>)];<span class="keyword">for</span>(<span class="keyword">int</span> k=<span class="number">0</span>;k&lt;history.length-<span class="number">1</span>;k++)history[k]=history[k+<span class="number">1</span>];<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;prices.length;i++){prices[i]=Simulation.Market.nextPrice(prices[i],BASE[i],random.nextDouble(),<span class="number">0</span>);}history[history.length-<span class="number">1</span>]=prices[<span class="number">0</span>];<span class="keyword">if</span>(selectedTab==<span class="number">2</span>)refreshQuotes();}
+<span class="lineno">  86 </span>  <span class="keyword">void</span> industryFilter(){String[] labels=<span class="keyword">new</span> String[GameContent.INDUSTRIES.length+<span class="number">2</span>];labels[<span class="number">0</span>]=<span class="string">"All industries"</span>;labels[<span class="number">1</span>]=<span class="string">"Owned businesses"</span>;System.arraycopy(GameContent.INDUSTRIES,<span class="number">0</span>,labels,<span class="number">2</span>,GameContent.INDUSTRIES.length);<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(<span class="string">"Choose an industry"</span>).setItems(labels,(dialog,which)->{businessFilter=which-<span class="number">1</span>;showTab(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+<span class="caretline"><span class="lineno">  87 </span>  <span class="keyword">void</span> refreshQuotes(){<span class="keyword">if</span>(marketChart!=<span class="keyword">null</span>)marketChart.invalidate();<span class="keyword">if</span>(newsView!=<span class="keyword">null</span>)newsView.setText(marketNews);<span class="keyword">if</span>(portfolioView!=<span class="keyword">null</span>)portfolioView.setText(<span class="string">"Portfolio value: "</span>+money(stockValue()));<span class="keyword">for</span>(<span class="keyword">int</span> i=<span class="number">0</span>;i&lt;STOCKS.length;i++){<span class="keyword">if</span>(quoteViews[i]!=<span class="keyword">null</span>)quoteViews[i].setText(SYMBOLS[i]+<span class="string">" • "</span>+Simulation.Market.SECTORS[i]+<span class="string">" • "</span>+money(prices[i]));<span class="keyword">if</span>(returnViews[i]!=<span class="keyword">null</span>)returnViews[i].setText(<span class="warning"><span class="string">"Unrealized return "</span></span>+money(shares[i]*prices[i]-simulation.basis[i]));}}</span>
+<span class="lineno">  88 </span>  <span class="keyword">void</span> tradeStock(<span class="keyword">int</span> j,<span class="keyword">boolean</span> buy){<span class="keyword">final</span> <span class="keyword">double</span> quote=prices[j];confirm((buy?<span class="string">"Buy "</span>:<span class="string">"Sell "</span>)+STOCKS[j]+<span class="string">"?"</span>,money(quote)+<span class="string">" for one fictional share"</span>,()->{<span class="keyword">if</span>(prices[j]!=quote){toast(<span class="string">"Price moved. Please review a new quote."</span>);<span class="keyword">return</span>;}<span class="keyword">if</span>(buy){<span class="keyword">if</span>(shares[j]>=<span class="number">1000000</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(quote))<span class="keyword">return</span>;shares[j]++;simulation.basis[j]=Simulation.safe(simulation.basis[j]+quote);}<span class="keyword">else</span>{<span class="keyword">if</span>(shares[j]&lt;=<span class="number">0</span>){toast(<span class="string">"No shares owned"</span>);<span class="keyword">return</span>;}settle();<span class="keyword">double</span> unit=simulation.basis[j]/shares[j];shares[j]--;simulation.basis[j]=Math.max(<span class="number">0</span>,simulation.basis[j]-unit);simulation.realized=Simulation.safe(simulation.realized+quote);cash=Simulation.safe(cash+quote);}earnXp(buy?<span class="number">5</span>:<span class="number">2</span>);complete(<span class="number">2</span>);});}
+<span class="lineno">  89 </span>  <span class="keyword">void</span> complete(<span class="keyword">int</span> tab){save();showTab(tab);}
+<span class="lineno">  90 </span>  <span class="keyword">void</span> businessActions(<span class="keyword">int</span> j){String[] labels={<span class="string">"Upgrade • "</span>+money(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])),<span class="string">"Recruit employee • "</span>+money(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])),<span class="string">"Train team • "</span>+money(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])),<span class="string">"Hire manager • "</span>+money(COST[j]*.<span class="number">8</span>),<span class="string">"Automation • "</span>+money(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])),<span class="string">"Sell one • "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))};<span class="keyword">new</span> android.app.AlertDialog.Builder(<span class="keyword">this</span>).setTitle(NAMES[j]+<span class="string">" • team "</span>+simulation.staff[j]+<span class="string">" • training "</span>+simulation.training[j]).setItems(labels,(dialog,which)->{<span class="keyword">if</span>(owned[j]&lt;=<span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">switch</span>(which){<span class="keyword">case</span> <span class="number">0</span>:<span class="keyword">if</span>(simulation.upgrades[j]>=<span class="number">20</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])))<span class="keyword">return</span>;simulation.upgrades[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">1</span>:<span class="keyword">if</span>(simulation.staff[j]>=Math.min(<span class="number">20</span>,owned[j]*<span class="number">5</span>))<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])))<span class="keyword">return</span>;simulation.staff[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">2</span>:<span class="keyword">if</span>(simulation.staff[j]==<span class="number">0</span>||simulation.training[j]>=<span class="number">10</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])))<span class="keyword">return</span>;simulation.training[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">3</span>:<span class="keyword">if</span>(simulation.managers[j]><span class="number">0</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(COST[j]*.<span class="number">8</span>))<span class="keyword">return</span>;simulation.managers[j]=<span class="number">1</span>;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">4</span>:<span class="keyword">if</span>(simulation.automation[j]>=<span class="number">5</span>)<span class="keyword">return</span>;<span class="keyword">if</span>(!spend(Economy.price(COST[j],<span class="number">1.8</span>,simulation.automation[j])))<span class="keyword">return</span>;simulation.automation[j]++;<span class="keyword">break</span>;<span class="keyword">case</span> <span class="number">5</span>:confirm(<span class="string">"Sell one "</span>+NAMES[j]+<span class="string">"?"</span>,<span class="string">"Sale returns "</span>+money(Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]))+<span class="string">". Selling the last unit closes its team."</span>,()->{settle();owned[j]--;cash=Simulation.safe(cash+Simulation.Business.saleValue(COST[j],<span class="number">1</span>,simulation.upgrades[j]));<span class="keyword">if</span>(owned[j]==<span class="number">0</span>){simulation.staff[j]=<span class="number">0</span>;simulation.training[j]=<span class="number">0</span>;simulation.managers[j]=<span class="number">0</span>;simulation.automation[j]=<span class="number">0</span>;simulation.upgrades[j]=<span class="number">0</span>;}complete(<span class="number">1</span>);});<span class="keyword">return</span>;}earnXp(<span class="number">20</span>);complete(<span class="number">1</span>);}).setNegativeButton(<span class="string">"Close"</span>,<span class="keyword">null</span>).show();}
+</pre>
+
+<button class="mdl-button mdl-js-button mdl-button--primary" id="SetTextI18nDivLink" onclick="reveal('SetTextI18nDiv');" />+ 4 More Occurrences...</button>
+<div id="SetTextI18nDiv" style="display: none">
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:121</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
+<span class="lineno"> 118 </span>          LinearLayout.LayoutParams pp=<span class="keyword">new</span> LinearLayout.LayoutParams(dp(<span class="number">56</span>),dp(landscape?<span class="number">26</span>:<span class="number">32</span>));pp.gravity=Gravity.CENTER_HORIZONTAL;pp.bottomMargin=dp(landscape?<span class="number">2</span>:<span class="number">4</span>);cell.addView(pill,pp);
+<span class="lineno"> 119 </span>          TextView label=FigmaUi.style(text(tabs[i],<span class="number">11</span>,on?GOLD:FigmaUi.TERTIARY_TEXT,<span class="keyword">true</span>),FigmaUi.Style.LABEL_S);label.setLetterSpacing(<span class="number">0</span>);label.setSingleLine(<span class="keyword">true</span>);label.setGravity(Gravity.CENTER);FigmaUi.fitWidth(label,<span class="number">6</span>);cell.addView(label,<span class="keyword">new</span> LinearLayout.LayoutParams(-<span class="number">1</span>,-<span class="number">2</span>));
+<span class="lineno"> 120 </span>          nav.addView(cell,<span class="keyword">new</span> LinearLayout.LayoutParams(<span class="number">0</span>,-<span class="number">2</span>,<span class="number">1</span>));cell.setFocusable(<span class="keyword">true</span>);cell.setContentDescription(tabs[i]+(on?<span class="string">", selected"</span>:<span class="string">""</span>));cell.setOnClickListener(v->showTab(idx));}}
+<span class="caretline"><span class="lineno"> 121 </span>  <span class="keyword">void</span> updateHeader(){<span class="keyword">if</span>(moneyView==<span class="keyword">null</span>)<span class="keyword">return</span>;moneyView.setText(money(cash));incomeView.setText(<span class="warning"><span class="string">"Net "</span>+rate(income())</span>);levelView.setText(<span class="string">"LV "</span>+level()+<span class="string">" · "</span>+FigmaUi.levelTitle(level()).toUpperCase(Locale.US));refreshHome();}</span>
+<span class="lineno"> 122 </span>  <span class="keyword">void</span> refreshHome(){<span class="keyword">if</span>(selectedTab!=<span class="number">0</span>||homeNetWorth==<span class="keyword">null</span>)<span class="keyword">return</span>;<span class="keyword">double</span> worth=cash+assets();homeNetWorth.setText(money(worth));homeCash.setText(money(cash));homeIncome.setText(rate(income()));homeDelta.setText(deltaText(worth));}
+<span class="lineno"> 123 </span>  <span class="keyword">void</span> showTab(<span class="keyword">int</span> tab){selectedTab=tab;homeNetWorth=<span class="keyword">null</span>;<span class="keyword">if</span>(content==<span class="keyword">null</span>)<span class="keyword">return</span>;content.removeAllViews();drawNav();<span class="keyword">if</span>(tab==<span class="number">0</span>)home();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">1</span>)business();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">2</span>)stocks();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">3</span>)realEstate();<span class="keyword">else</span> profile();updateHeader();scroll.scrollTo(<span class="number">0</span>,<span class="number">0</span>);<span class="keyword">if</span>(android.os.Build.VERSION.SDK_INT&lt;<span class="number">26</span> || android.animation.ValueAnimator.areAnimatorsEnabled()){content.setAlpha(.<span class="number">65f</span>);content.animate().alpha(<span class="number">1f</span>).setDuration(<span class="number">180</span>).start();}}
+<span class="lineno"> 124 </span>  <span class="keyword">void</span> heading(String title,String subtitle){<span class="keyword">boolean</span> landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;add(content,text(title,landscape?<span class="number">18</span>:<span class="number">25</span>,WHITE,<span class="keyword">true</span>),landscape?<span class="number">3</span>:<span class="number">5</span>);add(content,text(subtitle,landscape?<span class="number">11</span>:<span class="number">13</span>,MUTED,<span class="keyword">false</span>),landscape?<span class="number">8</span>:<span class="number">18</span>);}
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:121</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
+<span class="lineno"> 118 </span>          LinearLayout.LayoutParams pp=<span class="keyword">new</span> LinearLayout.LayoutParams(dp(<span class="number">56</span>),dp(landscape?<span class="number">26</span>:<span class="number">32</span>));pp.gravity=Gravity.CENTER_HORIZONTAL;pp.bottomMargin=dp(landscape?<span class="number">2</span>:<span class="number">4</span>);cell.addView(pill,pp);
+<span class="lineno"> 119 </span>          TextView label=FigmaUi.style(text(tabs[i],<span class="number">11</span>,on?GOLD:FigmaUi.TERTIARY_TEXT,<span class="keyword">true</span>),FigmaUi.Style.LABEL_S);label.setLetterSpacing(<span class="number">0</span>);label.setSingleLine(<span class="keyword">true</span>);label.setGravity(Gravity.CENTER);FigmaUi.fitWidth(label,<span class="number">6</span>);cell.addView(label,<span class="keyword">new</span> LinearLayout.LayoutParams(-<span class="number">1</span>,-<span class="number">2</span>));
+<span class="lineno"> 120 </span>          nav.addView(cell,<span class="keyword">new</span> LinearLayout.LayoutParams(<span class="number">0</span>,-<span class="number">2</span>,<span class="number">1</span>));cell.setFocusable(<span class="keyword">true</span>);cell.setContentDescription(tabs[i]+(on?<span class="string">", selected"</span>:<span class="string">""</span>));cell.setOnClickListener(v->showTab(idx));}}
+<span class="caretline"><span class="lineno"> 121 </span>  <span class="keyword">void</span> updateHeader(){<span class="keyword">if</span>(moneyView==<span class="keyword">null</span>)<span class="keyword">return</span>;moneyView.setText(money(cash));incomeView.setText(<span class="string">"Net "</span>+rate(income()));levelView.setText(<span class="warning"><span class="string">"LV "</span>+level()+<span class="string">" · "</span>+FigmaUi.levelTitle(level()).toUpperCase(Locale.US)</span>);refreshHome();}</span>
+<span class="lineno"> 122 </span>  <span class="keyword">void</span> refreshHome(){<span class="keyword">if</span>(selectedTab!=<span class="number">0</span>||homeNetWorth==<span class="keyword">null</span>)<span class="keyword">return</span>;<span class="keyword">double</span> worth=cash+assets();homeNetWorth.setText(money(worth));homeCash.setText(money(cash));homeIncome.setText(rate(income()));homeDelta.setText(deltaText(worth));}
+<span class="lineno"> 123 </span>  <span class="keyword">void</span> showTab(<span class="keyword">int</span> tab){selectedTab=tab;homeNetWorth=<span class="keyword">null</span>;<span class="keyword">if</span>(content==<span class="keyword">null</span>)<span class="keyword">return</span>;content.removeAllViews();drawNav();<span class="keyword">if</span>(tab==<span class="number">0</span>)home();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">1</span>)business();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">2</span>)stocks();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">3</span>)realEstate();<span class="keyword">else</span> profile();updateHeader();scroll.scrollTo(<span class="number">0</span>,<span class="number">0</span>);<span class="keyword">if</span>(android.os.Build.VERSION.SDK_INT&lt;<span class="number">26</span> || android.animation.ValueAnimator.areAnimatorsEnabled()){content.setAlpha(.<span class="number">65f</span>);content.animate().alpha(<span class="number">1f</span>).setDuration(<span class="number">180</span>).start();}}
+<span class="lineno"> 124 </span>  <span class="keyword">void</span> heading(String title,String subtitle){<span class="keyword">boolean</span> landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;add(content,text(title,landscape?<span class="number">18</span>:<span class="number">25</span>,WHITE,<span class="keyword">true</span>),landscape?<span class="number">3</span>:<span class="number">5</span>);add(content,text(subtitle,landscape?<span class="number">11</span>:<span class="number">13</span>,MUTED,<span class="keyword">false</span>),landscape?<span class="number">8</span>:<span class="number">18</span>);}
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:121</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 118 </span>          LinearLayout.LayoutParams pp=<span class="keyword">new</span> LinearLayout.LayoutParams(dp(<span class="number">56</span>),dp(landscape?<span class="number">26</span>:<span class="number">32</span>));pp.gravity=Gravity.CENTER_HORIZONTAL;pp.bottomMargin=dp(landscape?<span class="number">2</span>:<span class="number">4</span>);cell.addView(pill,pp);
+<span class="lineno"> 119 </span>          TextView label=FigmaUi.style(text(tabs[i],<span class="number">11</span>,on?GOLD:FigmaUi.TERTIARY_TEXT,<span class="keyword">true</span>),FigmaUi.Style.LABEL_S);label.setLetterSpacing(<span class="number">0</span>);label.setSingleLine(<span class="keyword">true</span>);label.setGravity(Gravity.CENTER);FigmaUi.fitWidth(label,<span class="number">6</span>);cell.addView(label,<span class="keyword">new</span> LinearLayout.LayoutParams(-<span class="number">1</span>,-<span class="number">2</span>));
+<span class="lineno"> 120 </span>          nav.addView(cell,<span class="keyword">new</span> LinearLayout.LayoutParams(<span class="number">0</span>,-<span class="number">2</span>,<span class="number">1</span>));cell.setFocusable(<span class="keyword">true</span>);cell.setContentDescription(tabs[i]+(on?<span class="string">", selected"</span>:<span class="string">""</span>));cell.setOnClickListener(v->showTab(idx));}}
+<span class="caretline"><span class="lineno"> 121 </span>  <span class="keyword">void</span> updateHeader(){<span class="keyword">if</span>(moneyView==<span class="keyword">null</span>)<span class="keyword">return</span>;moneyView.setText(money(cash));incomeView.setText(<span class="warning"><span class="string">"Net "</span></span>+rate(income()));levelView.setText(<span class="string">"LV "</span>+level()+<span class="string">" · "</span>+FigmaUi.levelTitle(level()).toUpperCase(Locale.US));refreshHome();}</span>
+<span class="lineno"> 122 </span>  <span class="keyword">void</span> refreshHome(){<span class="keyword">if</span>(selectedTab!=<span class="number">0</span>||homeNetWorth==<span class="keyword">null</span>)<span class="keyword">return</span>;<span class="keyword">double</span> worth=cash+assets();homeNetWorth.setText(money(worth));homeCash.setText(money(cash));homeIncome.setText(rate(income()));homeDelta.setText(deltaText(worth));}
+<span class="lineno"> 123 </span>  <span class="keyword">void</span> showTab(<span class="keyword">int</span> tab){selectedTab=tab;homeNetWorth=<span class="keyword">null</span>;<span class="keyword">if</span>(content==<span class="keyword">null</span>)<span class="keyword">return</span>;content.removeAllViews();drawNav();<span class="keyword">if</span>(tab==<span class="number">0</span>)home();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">1</span>)business();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">2</span>)stocks();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">3</span>)realEstate();<span class="keyword">else</span> profile();updateHeader();scroll.scrollTo(<span class="number">0</span>,<span class="number">0</span>);<span class="keyword">if</span>(android.os.Build.VERSION.SDK_INT&lt;<span class="number">26</span> || android.animation.ValueAnimator.areAnimatorsEnabled()){content.setAlpha(.<span class="number">65f</span>);content.animate().alpha(<span class="number">1f</span>).setDuration(<span class="number">180</span>).start();}}
+<span class="lineno"> 124 </span>  <span class="keyword">void</span> heading(String title,String subtitle){<span class="keyword">boolean</span> landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;add(content,text(title,landscape?<span class="number">18</span>:<span class="number">25</span>,WHITE,<span class="keyword">true</span>),landscape?<span class="number">3</span>:<span class="number">5</span>);add(content,text(subtitle,landscape?<span class="number">11</span>:<span class="number">13</span>,MUTED,<span class="keyword">false</span>),landscape?<span class="number">8</span>:<span class="number">18</span>);}
+</pre>
+
+<span class="location"><a href="../../src/main/java/in/bharatempire/game/MainActivity.java">../../src/main/java/in/bharatempire/game/MainActivity.java</a>:121</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 118 </span>          LinearLayout.LayoutParams pp=<span class="keyword">new</span> LinearLayout.LayoutParams(dp(<span class="number">56</span>),dp(landscape?<span class="number">26</span>:<span class="number">32</span>));pp.gravity=Gravity.CENTER_HORIZONTAL;pp.bottomMargin=dp(landscape?<span class="number">2</span>:<span class="number">4</span>);cell.addView(pill,pp);
+<span class="lineno"> 119 </span>          TextView label=FigmaUi.style(text(tabs[i],<span class="number">11</span>,on?GOLD:FigmaUi.TERTIARY_TEXT,<span class="keyword">true</span>),FigmaUi.Style.LABEL_S);label.setLetterSpacing(<span class="number">0</span>);label.setSingleLine(<span class="keyword">true</span>);label.setGravity(Gravity.CENTER);FigmaUi.fitWidth(label,<span class="number">6</span>);cell.addView(label,<span class="keyword">new</span> LinearLayout.LayoutParams(-<span class="number">1</span>,-<span class="number">2</span>));
+<span class="lineno"> 120 </span>          nav.addView(cell,<span class="keyword">new</span> LinearLayout.LayoutParams(<span class="number">0</span>,-<span class="number">2</span>,<span class="number">1</span>));cell.setFocusable(<span class="keyword">true</span>);cell.setContentDescription(tabs[i]+(on?<span class="string">", selected"</span>:<span class="string">""</span>));cell.setOnClickListener(v->showTab(idx));}}
+<span class="caretline"><span class="lineno"> 121 </span>  <span class="keyword">void</span> updateHeader(){<span class="keyword">if</span>(moneyView==<span class="keyword">null</span>)<span class="keyword">return</span>;moneyView.setText(money(cash));incomeView.setText(<span class="string">"Net "</span>+rate(income()));levelView.setText(<span class="warning"><span class="string">"LV "</span></span>+level()+<span class="string">" · "</span>+FigmaUi.levelTitle(level()).toUpperCase(Locale.US));refreshHome();}</span>
+<span class="lineno"> 122 </span>  <span class="keyword">void</span> refreshHome(){<span class="keyword">if</span>(selectedTab!=<span class="number">0</span>||homeNetWorth==<span class="keyword">null</span>)<span class="keyword">return</span>;<span class="keyword">double</span> worth=cash+assets();homeNetWorth.setText(money(worth));homeCash.setText(money(cash));homeIncome.setText(rate(income()));homeDelta.setText(deltaText(worth));}
+<span class="lineno"> 123 </span>  <span class="keyword">void</span> showTab(<span class="keyword">int</span> tab){selectedTab=tab;homeNetWorth=<span class="keyword">null</span>;<span class="keyword">if</span>(content==<span class="keyword">null</span>)<span class="keyword">return</span>;content.removeAllViews();drawNav();<span class="keyword">if</span>(tab==<span class="number">0</span>)home();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">1</span>)business();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">2</span>)stocks();<span class="keyword">else</span> <span class="keyword">if</span>(tab==<span class="number">3</span>)realEstate();<span class="keyword">else</span> profile();updateHeader();scroll.scrollTo(<span class="number">0</span>,<span class="number">0</span>);<span class="keyword">if</span>(android.os.Build.VERSION.SDK_INT&lt;<span class="number">26</span> || android.animation.ValueAnimator.areAnimatorsEnabled()){content.setAlpha(.<span class="number">65f</span>);content.animate().alpha(<span class="number">1f</span>).setDuration(<span class="number">180</span>).start();}}
+<span class="lineno"> 124 </span>  <span class="keyword">void</span> heading(String title,String subtitle){<span class="keyword">boolean</span> landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;add(content,text(title,landscape?<span class="number">18</span>:<span class="number">25</span>,WHITE,<span class="keyword">true</span>),landscape?<span class="number">3</span>:<span class="number">5</span>);add(content,text(subtitle,landscape?<span class="number">11</span>:<span class="number">13</span>,MUTED,<span class="keyword">false</span>),landscape?<span class="number">8</span>:<span class="number">18</span>);}
+</pre>
+
+</div>
+</div>
+<div class="metadata"><div class="explanation" id="explanationSetTextI18n" style="display: none;">
+When calling <code>TextView#setText</code><br/>
+* Never call <code>Number#toString()</code> to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using <code>String#format</code> with proper format specifications (<code>%d</code> or <code>%f</code>) instead.<br/>
+* Do not pass a string literal (e.g. "Hello") to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.<br/>
+* Do not build messages by concatenating text chunks. Such messages can not be properly translated.<br/><div class="moreinfo">More info: <a href="https://developer.android.com/guide/topics/resources/localization.html">https://developer.android.com/guide/topics/resources/localization.html</a>
+</div>To suppress this error, use the issue id "SetTextI18n" as explained in the <a href="#SuppressInfo">Suppressing Warnings and Errors</a> section.<br/>
+<br/></div>
+</div>
+</div>
+<div class="chips">
+<span class="mdl-chip">
+    <span class="mdl-chip__text">SetTextI18n</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Internationalization</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Warning</span>
+</span>
+<span class="mdl-chip">
+    <span class="mdl-chip__text">Priority 6/10</span>
+</span>
+</div>
+              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="explanationSetTextI18nLink" onclick="reveal('explanationSetTextI18n');">
+Explain</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="SetTextI18nCardLink" onclick="hideid('SetTextI18nCard');">
+Dismiss</button>            </div>
+            </div>
+          </section>
+<a name="MissingIssues"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="MissingIssuesCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Disabled Checks</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+One or more issues were not run by lint, either
+because the check is not enabled by default, or because
+it was disabled with a command line flag or via one or
+more <code>lint.xml</code> configuration files in the project directories.
+<div id="SuppressedIssues" style="display: none;"><br/><br/><div class="issue">
+<div class="id">AppCompatMethod<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+When using the appcompat library, there are some methods you should be calling instead of the normal ones; for example, <code>getSupportActionBar()</code> instead of <code>getActionBar()</code>. This lint check looks for calls to the wrong method.<br/><div class="moreinfo">More info: <a href="https://developer.android.com/topic/libraries/support-library/">https://developer.android.com/topic/libraries/support-library/</a>
+</div>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">AppLinksAutoVerify<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Ensures that app links are correctly set and associated with website.<br/><div class="moreinfo">More info: <a href="https://g.co/appindexing/applinks">https://g.co/appindexing/applinks</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">BackButton<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+According to the Android Design Guide,<br/>
+<br/>
+"Other platforms use an explicit back button with label to allow the user to navigate up the application's hierarchy. Instead, Android uses the main action bar's app icon for hierarchical navigation and the navigation bar's back button for temporal navigation."<br/>
+<br/>
+This check is not very sophisticated (it just looks for buttons with the label "Back"), so it is disabled by default to not trigger on common scenarios like pairs of Back/Next buttons to paginate through screens.<br/><div class="moreinfo">More info: <a href="https://d.android.com/r/studio-ui/designer/material/design">https://d.android.com/r/studio-ui/designer/material/design</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">ConvertToWebp<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+The WebP format is typically more compact than PNG and JPEG. As of Android 4.2.1 it supports transparency and lossless conversion as well. Note that there is a quickfix in the IDE which lets you perform conversion.<br/>
+<br/>
+Previously, launcher icons were required to be in the PNG format but that restriction is no longer there, so lint now flags these.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">DalvikOverride<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+The Dalvik virtual machine will treat a package private method in one class as overriding a package private method in its super class, even if they are in separate packages.<br/>
+<br/>
+If you really did intend for this method to override the other, make the method <code>protected</code> instead.<br/>
+<br/>
+If you did <b>not</b> intend the override, consider making the method private, or changing its name or signature.<br/>
+<br/>
+Note that this check is disabled be default, because ART (the successor to Dalvik) no longer has this behavior.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">DefaultEncoding<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Some APIs will implicitly use the default system character encoding instead of UTF-8 when converting to or from bytes, such as when creating a default <code>FileReader</code>.<br/>
+<br/>
+This is <i>usually</i> not correct; you only want to do this if you need to read files created by other programs where they have deliberately written in the same encoding. The default encoding varies from platform to platform and can vary from locale to locale, so this makes it difficult to interpret files containing non-ASCII characters.<br/>
+<br/>
+We recommend using UTF-8 everywhere.<br/>
+<br/>
+Note that on Android, the default file encoding is always UTF-8 (see <a href="https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset(">https://developer.android.com/reference/java/nio/charset/Charset#defaultCharset(</a>) for more), so this lint check deliberately does not flag any problems in Android code, since it is always safe to rely on the default character encoding there.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">DuplicateStrings<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Duplicate strings can make applications larger unnecessarily.<br/>
+<br/>
+This lint check looks for duplicate strings, including differences for strings where the only difference is in capitalization. Title casing and all uppercase can all be adjusted in the layout or in code.<br/><div class="moreinfo">More info: <a href="https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType">https://developer.android.com/reference/android/widget/TextView.html#attr_android:inputType</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">EasterEgg<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+An "easter egg" is code deliberately hidden in the code, both from potential users and even from other developers. This lint check looks for code which looks like it may be hidden from sight.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">ExpensiveAssertion<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+In Kotlin, assertions are not handled the same way as from the Java programming language. In particular, they're just implemented as a library call, and inside the library call the error is only thrown if assertions are enabled.<br/>
+<br/>
+This means that the arguments to the <code>assert</code> call will <b>always</b> be evaluated. If you're doing any computation in the expression being asserted, that computation will unconditionally be performed whether or not assertions are turned on. This typically turns into wasted work in release builds.<br/>
+<br/>
+This check looks for cases where the assertion condition is nontrivial, e.g. it is performing method calls or doing more work than simple comparisons on local variables or fields.<br/>
+<br/>
+You can work around this by writing your own inline assert method instead:<br/>
+
+<pre>
+@Suppress("INVISIBLE_REFERENCE", "INVISIBLE_MEMBER")
+inline fun assert(condition: () -> Boolean) {
+    if (_Assertions.ENABLED &amp;&amp; !condition()) {
+        throw AssertionError()
+    }
+}
+</pre>
+<br/>
+In Android, because assertions are not enforced at runtime, instead use this:<br/>
+
+<pre>
+inline fun assert(condition: () -> Boolean) {
+    if (BuildConfig.DEBUG &amp;&amp; !condition()) {
+        throw AssertionError()
+    }
+}
+</pre>
+<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">IconExpectedSize<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+There are predefined sizes (for each density) for launcher icons. You should follow these conventions to make sure your icons fit in with the overall look of the platform.<br/><div class="moreinfo">More info: <a href="https://d.android.com/r/studio-ui/designer/material/iconography">https://d.android.com/r/studio-ui/designer/material/iconography</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">ImplicitSamInstance<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Kotlin's support for SAM (single accessor method) interfaces lets you pass a lambda to the interface. This will create a new instance on the fly even though there is no explicit constructor call. If you pass one of these lambdas or method references into a method which (for example) stores or compares the object identity, unexpected results may happen.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">InvalidPackage<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+This check scans through libraries looking for calls to APIs that are not included in Android.<br/>
+<br/>
+When you create Android projects, the classpath is set up such that you can only access classes in the API packages that are included in Android. However, if you add other projects to your libs/ folder, there is no guarantee that those .jar files were built with an Android specific classpath, and in particular, they could be accessing unsupported APIs such as java.applet.<br/>
+<br/>
+This check scans through library jars and looks for references to API packages that are not included in Android and flags these. This is only an error if your code calls one of the library classes which wind up referencing the unsupported package.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">KotlinPropertyAccess<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+For a method to be represented as a property in Kotlin, strict &#8220;bean&#8221;-style prefixing must be used.<br/>
+<br/>
+Accessor methods require a <code>get</code> prefix or for boolean-returning methods an <code>is</code> prefix can be used.<br/><div class="moreinfo">More info: <a href="https://android.github.io/kotlin-guides/interop.html#property-prefixes">https://android.github.io/kotlin-guides/interop.html#property-prefixes</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">KotlincFE10<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+K2, the new version of Kotlin compiler, which encompasses the new frontend, is coming. Try to avoid using internal APIs from the old frontend if possible.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">LambdaLast<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+To improve calling this code from Kotlin, parameter types eligible for SAM conversion should be last.<br/><div class="moreinfo">More info: <a href="https://android.github.io/kotlin-guides/interop.html#lambda-parameters-last">https://android.github.io/kotlin-guides/interop.html#lambda-parameters-last</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">LintDocExample<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Lint's tool for generating documentation for each issue has special support for including a code example which shows how to trigger the report. It will pick the first unit test it can find and pick out the source file referenced from the error message, but you can instead designate a unit test to be the documentation example, and in that case, all the files are included.<br/>
+<br/>
+To designate a unit test as the documentation example for an issue, name the test <code>testDocumentationExample</code>, or if your detector reports multiple issues, <code>testDocumentationExample</code>&lt;Id>, such as <code>testDocumentationExampleMyId</code>.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">LintImplPsiEquals<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+You should never compare two PSI elements for equality with <code>equals</code>; use <code>isEquivalentTo(PsiElement)</code> instead.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">LintImplUnexpectedDomain<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+This checks flags URLs to domains that have not been explicitly allowed for use as a documentation source.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">LogConditional<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+The <code>BuildConfig</code> class provides a constant, <code>DEBUG</code>, which indicates whether the code is being built in release mode or in debug mode. In release mode, you typically want to strip out all the logging calls. Since the compiler will automatically remove all code which is inside a <code>if (false)</code> check, surrounding your logging calls with a check for <code>BuildConfig.DEBUG</code> is a good idea.<br/>
+<br/>
+If you <b>really</b> intend for the logging to be present in release mode, you can suppress this warning with a <code>@SuppressLint</code> annotation for the intentional logging calls.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">MangledCRLF<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+On Windows, line endings are typically recorded as carriage return plus newline: \r\n.<br/>
+<br/>
+This detector looks for invalid line endings with repeated carriage return characters (without newlines). Previous versions of the ADT plugin could accidentally introduce these into the file, and when editing the file, the editor could produce confusing visual artifacts.<br/><div class="moreinfo">More info: <a href="https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421">https://bugs.eclipse.org/bugs/show_bug.cgi?id=375421</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">MinSdkTooLow<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+The value of the <code>minSdkVersion</code> property is too low and can be incremented without noticeably reducing the number of supported devices.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">NegativeMargin<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Margin values should be positive. Negative values are generally a sign that you are making assumptions about views surrounding the current one, or may be tempted to turn off child clipping to allow a view to escape its parent. Turning off child clipping to do this not only leads to poor graphical performance, it also results in wrong touch event handling since touch events are based strictly on a chain of parent-rect hit tests. Finally, making assumptions about the size of strings can lead to localization problems.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">NewerVersionAvailable<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+This detector checks with a central repository to see if there are newer versions available for the dependencies used by this project. This is similar to the <code>GradleDependency</code> check, which checks for newer versions available in the Android SDK tools and libraries, but this works with any MavenCentral dependency, and connects to the library every time, which makes it more flexible but also <b>much</b> slower.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">NoHardKeywords<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Do not use Kotlin&#8217;s hard keywords as the name of methods or fields. These require the use of backticks to escape when calling from Kotlin. Soft keywords, modifier keywords, and special identifiers are allowed.<br/>
+<br/>
+For example, ActionEvent's <code>getWhen()</code> method requires backticks when used from Kotlin:
+<pre>
+val timestamp = event.`when`
+</pre>
+<br/><div class="moreinfo">More info: <a href="https://android.github.io/kotlin-guides/interop.html#no-hard-keywords">https://android.github.io/kotlin-guides/interop.html#no-hard-keywords</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">NoOp<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+This check looks for code which looks like it's a no-op -- usually leftover expressions from interactive debugging, but in some cases bugs where you had intended to do something with the expression such as assign it to a field.<br/><br/>
+This check can be configured via the following options:<br/><br/>
+<div class="options">
+<b>pure-getters</b> (default is false):<br/>
+Whether to assume methods with getter-names have no side effects.<br/>
+<br/>
+Getter methods (where names start with <code>get</code> or <code>is</code>, and have non-void return types, and no arguments) should not have side effects. With this option turned on, lint will assume that is the case and will list any getter calls whose results are ignored as suspicious code.<br/>
+<br/>
+To configure this option, use a `lint.xml` file in the project or source folder using an <code>&lt;option&gt;</code> block like the following:
+<pre class="errorlines">
+<span class="lineno"> 1 </span><span class="tag">&lt;lint></span>
+<span class="lineno"> 2 </span>    <span class="tag">&lt;issue</span><span class="attribute"> id</span>=<span class="value">"NoOp"</span>>
+<span class="caretline"><span class="lineno"> 3 </span>        <span class="tag">&lt;option</span><span class="attribute"> name</span>=<span class="warning"><span class="value">"pure-getters"</span> <span class="attribute">value</span>=<span class="value">"false"</span></span> />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 4 </span>    <span class="tag">&lt;/issue></span>
+<span class="lineno"> 5 </span><span class="tag">&lt;/lint></span>
+</pre>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">PermissionNamingConvention<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Permissions should be prefixed with an app's package name, using reverse-domain-style naming. This prefix should be followed by <code>.permission.</code>, and then a description of the capability that the permission represents, in upper SNAKE_CASE. For example, <code>com.example.myapp.permission.ENGAGE_HYPERSPACE</code>.<br/>
+<br/>
+Following this recommendation avoids naming collisions, and helps clearly identify the owner and intention of a custom permission.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">Registered<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Activities, services and content providers should be registered in the <code>AndroidManifest.xml</code> file using <code>&lt;activity></code>, <code>&lt;service></code> and <code>&lt;provider></code> tags.<br/>
+<br/>
+If your activity is simply a parent class intended to be subclassed by other "real" activities, make it an abstract class.<br/><div class="moreinfo">More info: <a href="https://developer.android.com/guide/topics/manifest/manifest-intro.html">https://developer.android.com/guide/topics/manifest/manifest-intro.html</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">RequiredSize<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+All views must specify an explicit <code>layout_width</code> and <code>layout_height</code> attribute. There is a runtime check for this, so if you fail to specify a size, an exception is thrown at runtime.<br/>
+<br/>
+It's possible to specify these widths via styles as well. GridLayout, as a special case, does not require you to specify a size.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">SelectableText<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+If a <code>&lt;TextView></code> is used to display data, the user might want to copy that data and paste it elsewhere. To allow this, the <code>&lt;TextView></code> should specify <code>android:textIsSelectable="true"</code>.<br/>
+<br/>
+This lint check looks for TextViews which are likely to be displaying data: views whose text is set dynamically.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">StopShip<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Using the comment <code>// STOPSHIP</code> can be used to flag code that is incomplete but checked in. This comment marker can be used to indicate that the code should not be shipped until the issue is addressed, and lint will look for these. In Gradle projects, this is only checked for non-debug (release) builds.<br/>
+<br/>
+In Kotlin, the <code>TODO()</code> method is also treated as a stop ship marker; you can use it to make incomplete code compile, but it will throw an exception at runtime and therefore should be fixed before shipping releases.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">StringFormatTrivial<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Every call to <code>String.format</code> creates a new <code>Formatter</code> instance, which will decrease the performance of your app. <code>String.format</code> should only be used when necessary--if the formatted string contains only trivial conversions (e.g. <code>b</code>, <code>s</code>, <code>c</code>) and there are no translation concerns, it will be more efficient to replace them and concatenate with <code>+</code>.<br/><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">SyntheticAccessor<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+A private inner class which is accessed from the outer class will force the compiler to insert a synthetic accessor; this means that you are causing extra overhead. This is not important in small projects, but is important for large apps running up against the 64K method handle limit, and especially for <b>libraries</b> where you want to make sure your library is as small as possible for the cases where your library is used in an app running up against the 64K limit.<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">TypographyQuotes<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Straight single quotes and double quotes, when used as a pair, can be replaced by "curvy quotes" (or directional quotes). Use the right single quotation mark for apostrophes. Never use generic quotes ", ' or free-standing accents `, ´ for quotation marks, apostrophes, or primes. This can make the text more readable.<br/><div class="moreinfo">More info: <a href="https://en.wikipedia.org/wiki/Quotation_mark">https://en.wikipedia.org/wiki/Quotation_mark</a>
+</div>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">UnknownNullness<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+To improve referencing this code from Kotlin, consider adding explicit nullness information here with either <code>@NonNull</code> or <code>@Nullable</code>.<br/><br/>
+This check can be configured via the following options:<br/><br/>
+<div class="options">
+<b>ignore-deprecated</b> (default is false):<br/>
+Whether to ignore classes and members that have been annotated with <code>@Deprecated</code>.<br/>
+<br/>
+Normally this lint check will flag all unannotated elements, but by setting this option to <code>true</code> it will skip any deprecated elements.<br/>
+<br/>
+To configure this option, use a `lint.xml` file in the project or source folder using an <code>&lt;option&gt;</code> block like the following:
+<pre class="errorlines">
+<span class="lineno"> 1 </span><span class="tag">&lt;lint></span>
+<span class="lineno"> 2 </span>    <span class="tag">&lt;issue</span><span class="attribute"> id</span>=<span class="value">"UnknownNullness"</span>>
+<span class="caretline"><span class="lineno"> 3 </span>        <span class="tag">&lt;option</span><span class="attribute"> name</span>=<span class="warning"><span class="value">"ignore-deprecated"</span> <span class="attribute">value</span>=<span class="value">"false"</span></span> />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 4 </span>    <span class="tag">&lt;/issue></span>
+<span class="lineno"> 5 </span><span class="tag">&lt;/lint></span>
+</pre>
+</div><div class="moreinfo">More info: <a href="https://developer.android.com/kotlin/interop#nullability_annotations">https://developer.android.com/kotlin/interop#nullability_annotations</a>
+</div>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">UnsupportedChromeOsHardware<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+The <code>&lt;uses-feature></code> element should not require this unsupported large screen hardware feature. Any &lt;uses-feature> not explicitly marked with <code>required="false"</code> is necessary on the device to be installed on. Ensure that any features that might prevent it from being installed on a ChromeOS, large screen, or foldable device are reviewed and marked as not required in the manifest.<br/><div class="moreinfo">More info: <a href="https://developer.android.com/topic/arc/manifest.html#incompat-entries">https://developer.android.com/topic/arc/manifest.html#incompat-entries</a>
+</div>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">UnusedIds<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+This resource id definition appears not to be needed since it is not referenced from anywhere. Having id definitions, even if unused, is not necessarily a bad idea since they make working on layouts and menus easier, so there is not a strong reason to delete these.<br/>
+<br/>
+<br/>
+The unused resource check can ignore tests. If you want to include resources that are only referenced from tests, consider packaging them in a test source set instead.<br/>
+<br/>
+You can include test sources in the unused resource check by setting the system property lint.unused-resources.include-tests =true, and to exclude them (usually for performance reasons), use lint.unused-resources.exclude-tests =true.<br/>
+<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">ValidActionsXml<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Ensures that an actions XML file is properly formed<br/>Note: This issue has an associated quickfix operation in Android Studio and IntelliJ IDEA.<br>
+<br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">VulnerableCordovaVersion<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+The version of Cordova used in the app is vulnerable to security issues. Please update to the latest Apache Cordova version.<br/><div class="moreinfo">More info: <a href="https://cordova.apache.org/announcements/2015/11/20/security.html">https://cordova.apache.org/announcements/2015/11/20/security.html</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+<div class="issue">
+<div class="id">WrongThreadInterprocedural<div class="issueSeparator"></div>
+</div>
+<div class="metadata">Disabled By: Default<br/>
+<div class="explanation">
+Searches for interprocedural call paths that violate thread annotations in the program. Tracks the flow of instantiated types and lambda expressions to increase accuracy across method boundaries.<br/><div class="moreinfo">More info: <a href="https://developer.android.com/guide/components/processes-and-threads.html#Threads">https://developer.android.com/guide/components/processes-and-threads.html#Threads</a>
+</div><br/>
+<br/></div>
+</div>
+</div>
+</div>
+              </div>
+              <div class="mdl-card__actions mdl-card--border">
+<button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="SuppressedIssuesLink" onclick="reveal('SuppressedIssues');">
+List Missing Issues</button><button class="mdl-button mdl-js-button mdl-js-ripple-effect" id="MissingIssuesCardLink" onclick="hideid('MissingIssuesCard');">
+Dismiss</button>            </div>
+            </div>
+          </section>
+<a name="SuppressInfo"></a>
+<section class="section--center mdl-grid mdl-grid--no-spacing mdl-shadow--2dp" id="SuppressCard" style="display: block;">
+            <div class="mdl-card mdl-cell mdl-cell--12-col">
+  <div class="mdl-card__title">
+    <h2 class="mdl-card__title-text">Suppressing Warnings and Errors</h2>
+  </div>
+              <div class="mdl-card__supporting-text">
+Lint errors can be suppressed in a variety of ways:<br/>
+<br/>
+1. With a <code>@SuppressLint</code> annotation in the Java code<br/>
+2. With a <code>tools:ignore</code> attribute in the XML file<br/>
+3. With a //noinspection comment in the source code<br/>
+4. With ignore flags specified in the <code>build.gradle</code> file, as explained below<br/>
+5. With a <code>lint.xml</code> configuration file in the project<br/>
+6. With a <code>lint.xml</code> configuration file passed to lint via the --config flag<br/>
+7. With the --ignore flag passed to lint.<br/>
+<br/>
+To suppress a lint warning with an annotation, add a <code>@SuppressLint("id")</code> annotation on the class, method or variable declaration closest to the warning instance you want to disable. The id can be one or more issue id's, such as <code>"UnusedResources"</code> or <code>{"UnusedResources","UnusedIds"}</code>, or it can be <code>"all"</code> to suppress all lint warnings in the given scope.<br/>
+<br/>
+To suppress a lint warning with a comment, add a <code>//noinspection id</code> comment on the line before the statement with the error.<br/>
+<br/>
+To suppress a lint warning in an XML file, add a <code>tools:ignore="id"</code> attribute on the element containing the error, or one of its surrounding elements. You also need to define the namespace for the tools prefix on the root element in your document, next to the <code>xmlns:android</code> declaration:<br/>
+<code>xmlns:tools="http://schemas.android.com/tools"</code><br/>
+<br/>
+To suppress a lint warning in a <code>build.gradle</code> file, add a section like this:<br/>
+
+<pre>
+android {
+    lintOptions {
+        disable 'TypographyFractions','TypographyQuotes'
+    }
+}
+</pre>
+<br/>
+Here we specify a comma separated list of issue id's after the disable command. You can also use <code>warning</code> or <code>error</code> instead of <code>disable</code> to change the severity of issues.<br/>
+<br/>
+To suppress lint warnings with a configuration XML file, create a file named <code>lint.xml</code> and place it at the root directory of the module in which it applies.<br/>
+<br/>
+The format of the <code>lint.xml</code> file is something like the following:<br/>
+
+<pre>
+&lt;?xml version="1.0" encoding="UTF-8"?>
+&lt;lint>
+    &lt;!-- Ignore everything in the test source set -->
+    &lt;issue id="all">
+        &lt;ignore path="\*/test/\*" />
+    &lt;/issue>
+
+    &lt;!-- Disable this given check in this project -->
+    &lt;issue id="IconMissingDensityFolder" severity="ignore" />
+
+    &lt;!-- Ignore the ObsoleteLayoutParam issue in the given files -->
+    &lt;issue id="ObsoleteLayoutParam">
+        &lt;ignore path="res/layout/activation.xml" />
+        &lt;ignore path="res/layout-xlarge/activation.xml" />
+        &lt;ignore regexp="(foo|bar)\.java" />
+    &lt;/issue>
+
+    &lt;!-- Ignore the UselessLeaf issue in the given file -->
+    &lt;issue id="UselessLeaf">
+        &lt;ignore path="res/layout/main.xml" />
+    &lt;/issue>
+
+    &lt;!-- Change the severity of hardcoded strings to "error" -->
+    &lt;issue id="HardcodedText" severity="error" />
+&lt;/lint>
+</pre>
+<br/>
+To suppress lint checks from the command line, pass the --ignore flag with a comma separated list of ids to be suppressed, such as:<br/>
+<code>$ lint --ignore UnusedResources,UselessLeaf /my/project/path</code><br/>
+<br/>
+For more information, see <a href="https://developer.android.com/studio/write/lint.html#config">https://developer.android.com/studio/write/lint.html#config</a><br/>
+
+            </div>
+            </div>
+          </section>    </div>
+  </main>
+</div>
+</body>
+</html>
