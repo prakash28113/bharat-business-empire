@@ -98,6 +98,9 @@ jobs:
           profile: pixel_2
           disable-animations: false
           script: |
+            timeout 30s adb shell settings put global hide_error_dialogs 1 || true
+            timeout 30s adb shell input keyevent 82 || true
+            sleep 20
             timeout 30s adb shell wm size 1080x2400
             timeout 30s adb shell wm density ${{ matrix.density }}
             timeout 600s bash -c 'bash tools/device-checks.sh > device-checks.log 2>&1' 
