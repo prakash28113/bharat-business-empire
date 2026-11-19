@@ -27,6 +27,13 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Businesses milestone — 19 Nov 2026 evening (commit 5657f52, CI run 44544443014)
+- Figma 12:2 list (×1/×10/MAX bulk buy, chips, search, sort), 15:224 detail (tabs, sticky Sell/Upgrade, back), 15:349 buy sheet. Economy formulas unchanged; actions shared via `runBusinessAction`.
+- Device tests 22/22 + save/restart PASS on API 29 and API 35. New test `figmaBusinessesListDetailAndBulkBuy`.
+- CI now hides system ANR dialogs (Android 15 launcher ANR stole focus once).
+- Deviations: no per-business revenue history chart (breakdown instead), no tax bill card, no level-25 milestones; 37:556 filter sheet and 15:465 not built as separate screens.
+- Next: Markets tab (Figma page 6), then Properties.
+
 ## Next
 1. Businesses tab 12:2 + filters 37:556 + detail 15:224 + buy sheets 15:349/15:465 against Figma.
 2. Markets tab (per-stock history + candlesticks, 24/7 offline catch-up — needs versioned save migration).
