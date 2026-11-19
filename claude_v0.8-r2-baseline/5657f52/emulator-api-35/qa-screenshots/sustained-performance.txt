@@ -1,0 +1,127 @@
+Applications Graphics Acceleration Info:
+Uptime: 138613 Realtime: 138613
+
+** Graphics info for pid 2337 [in.bharatempire.game.qa] **
+
+Stats since: 120814124871ns
+Total frames rendered: 119
+Janky frames: 119 (100.00%)
+Janky frames (legacy): 119 (100.00%)
+50th percentile: 150ms
+90th percentile: 300ms
+95th percentile: 300ms
+99th percentile: 450ms
+Number Missed Vsync: 119
+Number High input latency: 0
+Number Slow UI thread: 0
+Number Slow bitmap uploads: 119
+Number Slow issue draw commands: 119
+Number Frame deadline missed: 119
+Number Frame deadline missed (legacy): 119
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=0 34ms=0 36ms=0 38ms=0 40ms=0 42ms=0 44ms=0 46ms=1 48ms=0 53ms=0 57ms=0 61ms=0 65ms=1 69ms=1 73ms=2 77ms=2 81ms=3 85ms=1 89ms=2 93ms=2 97ms=0 101ms=3 105ms=2 109ms=1 113ms=0 117ms=1 121ms=3 125ms=2 129ms=0 133ms=7 150ms=41 200ms=22 250ms=10 300ms=7 350ms=3 400ms=0 450ms=1 500ms=1 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=119
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 806.17 KB (1 entry)
+  Glyph Count: 121 
+Total CPU memory usage:
+  825516 bytes, 806.17 KB (0.00 bytes is purgeable)
+GPU Caches:
+  SW Path Mask:
+    Texture: 407.46 KB (2 entries)
+  Other:
+    Other: 46.25 KB (1 entry)
+    Buffer Object: 914.00 bytes (4 entries)
+    StencilAttachment: 1.69 MB (4 entries)
+  Image:
+    Texture: 0.00 bytes (1 entry)
+  Scratch:
+    RenderTarget: 109.09 MB (17 entries)
+    Buffer Object: 350.00 KB (8 entries)
+    Texture: 4.00 MB (3 entries)
+Total GPU memory usage:
+  121177832 bytes, 115.56 MB (109.76 MB is purgeable)
+
+GraphicBufferAllocator buffers:
+        Handle |        Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+0x74ed96c52cd0 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#11(BLAST Consumer)11
+0x74ed96c531e0 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#11(BLAST Consumer)11
+0x74ed96c53930 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#11(BLAST Consumer)11
+Total allocated by GraphicBufferAllocator (estimate): 0.00 KB
+GoldfishAllocator::dumpDebugInfo is not implemented
+Profile data in ms:
+
+	in.bharatempire.game.qa/in.bharatempire.game.MainActivity/android.view.ViewRootImpl@8a75044 (visibility=0)
+View hierarchy:
+
+  in.bharatempire.game.qa/in.bharatempire.game.MainActivity/android.view.ViewRootImpl@8a75044
+  97 views, 185.31 kB of render nodes
+
+
+Total ViewRootImpl   : 1
+Total attached Views : 97
+Total RenderNode     : 185.31 kB (used) / 633.42 kB (capacity)
+
+
+Applications Memory Usage (in Kilobytes):
+Uptime: 138631 Realtime: 138631
+
+** MEMINFO in pid 2337 [in.bharatempire.game.qa] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    18718    18648        0        0    22664    44212    23598    16208
+  Dalvik Heap     2710     2560        0        0    10136     6847     3424     3423
+ Dalvik Other     8020     1780        0        0    14876                           
+        Stack      848      848        0        0      852                           
+       Ashmem       13        0        0        0      572                           
+    Other dev       14        0       12        0      328                           
+     .so mmap     2634      152       28        0    37412                           
+    .jar mmap     2661        0       20        0    44532                           
+    .apk mmap      162        0        0        0     1780                           
+    .ttf mmap     1726        0     1552        0     2152                           
+    .dex mmap       59        8        0        0      996                           
+    .oat mmap       32        0        0        0     1784                           
+    .art mmap     8514     8068        0        0    29532                           
+   Other mmap     3806        4      292        0     9092                           
+      Unknown    10955    10948        0        0    11812                           
+        TOTAL    60872    43016     1904        0   188520    51059    27022    19631
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    10628                          39668
+         Native Heap:    18648                          22664
+                Code:     1904                         101268
+               Stack:      848                            852
+            Graphics:        0                              0
+       Private Other:    12892
+              System:    15952
+             Unknown:                                   24068
+ 
+           TOTAL PSS:    60872            TOTAL RSS:   188520      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:      233         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:       10        AssetManagers:        0
+       Local Binders:       28        Proxy Binders:       55
+       Parcel memory:        8         Parcel count:       35
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+

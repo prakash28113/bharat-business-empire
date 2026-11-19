@@ -1,0 +1,6 @@
+PASS: 519 economy regression assertions
+PASS: 4850 save migration, truncation, corruption and round-trip assertions
+PASS: 2186 business, payroll, bank, loan, property and v0.8 migration assertions
+PASS: 53 finance display and rate-unit assertions
+PASS: 19 SaveStore host recovery contract assertions (Android shims; no durability claim)
+PASS: 9 crash classification regression cases

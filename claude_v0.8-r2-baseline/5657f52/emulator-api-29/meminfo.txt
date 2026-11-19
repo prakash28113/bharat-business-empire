@@ -1,0 +1,56 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 282984 Realtime: 282984
+
+** MEMINFO in pid 4067 [in.bharatempire.game.qa] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    22350    22200        0        2    21924    20927      996
+  Dalvik Heap     2287     2224        0        0     2962     1426     1536
+ Dalvik Other     2630     2492        0        0                           
+        Stack       56       56        0        0                           
+       Ashmem        7        0        0        0                           
+    Other dev       12        0       12        0                           
+     .so mmap     2653      164       60       15                           
+    .jar mmap     1804        0       28        0                           
+    .apk mmap      878        0      176        0                           
+    .ttf mmap      385        0      236        0                           
+    .dex mmap      170        4      164        0                           
+    .oat mmap       76        0        0        0                           
+    .art mmap     5845     5548        0        0                           
+   Other mmap      495       32        0        0                           
+      Unknown      792      748        0        0                           
+        TOTAL    40457    33468      676       17    24886    22353     2532
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     7772
+         Native Heap:    22200
+                Code:      832
+               Stack:       56
+            Graphics:        0
+       Private Other:     3284
+              System:     6313
+ 
+               TOTAL:    40457       TOTAL SWAP PSS:       17
+ 
+ Objects
+               Views:      145         ViewRootImpl:        2
+         AppContexts:        6           Activities:        1
+              Assets:        6        AssetManagers:        0
+       Local Binders:       10        Proxy Binders:       29
+       Parcel memory:        3         Parcel count:       12
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 
+ Asset Allocations
+    : 96K
+    : 96K
+    : 96K
+    : 89K
