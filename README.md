@@ -1,4 +1,4 @@
-> Latest recovered source checkpoint: [CURRENT_CHECKPOINT.md](CURRENT_CHECKPOINT.md). This snapshot has unbuilt local changes; earlier QA results below do not verify it.
+> Latest checkpoint: [CURRENT_CHECKPOINT.md](CURRENT_CHECKPOINT.md). Branch `claude/v0.8-r2-baseline` is built and emulator-verified (API 29/35) by `.github/workflows/claude-ci.yml`; evidence is on the `ci-results` branch.
 
 # Bharat Business Empire — v0.8 development candidate
 

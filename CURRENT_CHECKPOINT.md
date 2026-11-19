@@ -1,3 +1,37 @@
+# Claude continuation — 19 November 2026 (branch `claude/v0.8-r2-baseline`)
+
+Supersedes the "no APK / not built" statements below for this branch.
+
+## Repository reconciliation
+- Remote `dev/v0.8-simulator` head is `0f0cfc5` (16 Nov), the same head the r2 handoff last verified. No newer remote work exists. r2 is a strict superset of r1.
+- r2 was committed unchanged on top of `0f0cfc5` as `5cb7ada`. `main`, `dev/v0.8-simulator`, `dev/v0.7.1-reliability`, PR #1 and PR #2 are untouched. No force push, no merge.
+- The Claude workspace cannot reach Google Maven/Gradle (network policy), so all Android builds run in GitHub Actions: `.github/workflows/claude-ci.yml` on `claude/**` pushes. It commits APKs, logs and screenshots to the `ci-results` branch (one folder per commit). Uses only the built-in GITHUB_TOKEN.
+
+## Verified results (CI run 44525128758, commit a202589)
+| Check | Result |
+|---|---|
+| Host regressions (local and CI) | 7,610 domain/display + 19 SaveStore + 9 crash cases PASS |
+| Gradle unit tests, Android lint, assemble production/qa/androidTest | PASS (JDK 17, SDK 35, Gradle 8.9, AGP 8.7.3) |
+| APK signatures (apksigner) | PASS |
+| GameDeviceTest API 29 (Android 10) | 21/21 PASS |
+| GameDeviceTest API 35 (Android 15) | 21/21 PASS |
+| Save → force-stop → restart (Lifecycle seed/verify) API 29 + 35 | PASS |
+| Three cold starts each API | PASS (3.1–4.1 s on CI software emulator; not a device benchmark) |
+
+Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-currency header, landscape large-font viewport). Both fixed. The lifecycle seed previously inherited leftover saves from GameDeviceTest (including a future-version fixture that correctly blocks writes); it now resets saves like every other device test.
+
+## Changes
+- `FinanceDisplay`: balances ≥ ₹10^16 render as `₹a×10^n` (all existing formats unchanged).
+- `FigmaUi`: Figma tokens, Manrope + Bricolage Grotesque bundled (SIL OFL, licences in `assets/fonts`), outline icon set, jaali motif, composition bar.
+- Shell: Figma top bar (avatar → Empire, cash, level/title, net income chip); bottom nav with icon pills. In landscape the top bar scrolls with content.
+- Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
+- Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
+
+## Next
+1. Businesses tab 12:2 + filters 37:556 + detail 15:224 + buy sheets 15:349/15:465 against Figma.
+2. Markets tab (per-stock history + candlesticks, 24/7 offline catch-up — needs versioned save migration).
+3. Properties, Empire, then tax screens 76–82 and the 60%/80% offline migration (needs approval).
+
 # v0.8 recovery and Figma handoff checkpoint — 17 November 2026
 
 ## Continuation r2 — current status
