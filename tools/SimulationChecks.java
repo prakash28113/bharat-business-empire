@@ -48,7 +48,17 @@ public class SimulationChecks {
   Map<String,Object> legacy=new HashMap<>();legacy.put("b0",7);legacy.put("s0",2);legacy.put("p0",Double.doubleToRawLongBits(130));Simulation old=new Simulation();Map<String,String> migrated=SaveCodec.decode(legacyEnvelope(legacy,2),1000);old.load(migrated);check(migrated.get("b0").equals("7"));near(old.savings,0);near(old.debt,0);near(old.basis[0],260);
   for(String key:new String[]{"savings","debt","basis0"})legacy.put(key,Double.doubleToRawLongBits(Double.NaN));legacy.put("w0",Integer.MAX_VALUE);legacy.put("bu0",-100);Map<String,String> repaired=SaveCodec.normalize(legacy,1000);Simulation safe=new Simulation();safe.load(repaired);near(safe.savings,0);near(safe.debt,0);check(safe.staff[0]==20&&safe.upgrades[0]==0);
   check(Simulation.Progression.cityFor(100000000)==4);check(Simulation.Market.nextPrice(100,100,0,0)>=25);
-  try{SaveCodec.decode(legacyEnvelope(legacy,99),1000);throw new AssertionError("Future save version accepted");}catch(java.io.IOException expected){passed++;}
+  try{SaveCodec.decode(legacyEnvelope(legacy,99),1000);throw new AssertionError("Future save version accepted");}catch(java.io.IOException expected){check(expected instanceof SaveCodec.UnsupportedVersionException);}
+  byte[] fixtureV071=java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("app/src/androidTest/assets/v071-migration.save"));int fixtureHeader=0;while(fixtureV071[fixtureHeader]!='\n')fixtureHeader++;Properties fixtureProperties=new Properties();fixtureProperties.load(new java.io.ByteArrayInputStream(fixtureV071,fixtureHeader+1,fixtureV071.length-fixtureHeader-1));check("2".equals(fixtureProperties.getProperty("version")));
+  Map<String,String> actualV071=SaveCodec.decode(fixtureV071,1700000010000L);
+  for(int i=0;i<10;i++)check(actualV071.get("b"+i).equals(Integer.toString(i+1)));
+  check(actualV071.get("b10").equals("0"));check(actualV071.get("b11").equals("0"));
+  for(int i=0;i<5;i++)check(actualV071.get("r"+i).equals(Integer.toString(i+1)));
+  for(int i=0;i<4;i++){check(actualV071.get("s"+i).equals(Integer.toString(i+2)));near(Simulation.bits(actualV071,"p"+i),GameContent.STOCK_BASE[i]+10);near(Simulation.bits(actualV071,"basis"+i),(GameContent.STOCK_BASE[i]+10)*(i+2));}
+  for(int i=4;i<8;i++){check(actualV071.get("s"+i).equals("0"));near(Simulation.bits(actualV071,"p"+i),GameContent.STOCK_BASE[i]);near(Simulation.bits(actualV071,"basis"+i),0);}
+  Simulation migratedV071=new Simulation();migratedV071.load(actualV071);
+  for(int i=0;i<Simulation.BUSINESSES;i++){check(migratedV071.staff[i]==0);check(migratedV071.training[i]==0);check(migratedV071.managers[i]==0);check(migratedV071.automation[i]==0);check(migratedV071.upgrades[i]==0);}
+  near(migratedV071.savings,0);near(migratedV071.debt,0);check(actualV071.equals(SaveCodec.decode(SaveCodec.encode(actualV071,1700000010000L),1700000010000L)));
   System.out.println("PASS: "+passed+" business, payroll, bank, loan, property and v0.8 migration assertions");
  }
 }

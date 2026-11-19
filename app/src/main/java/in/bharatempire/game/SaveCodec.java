@@ -8,6 +8,9 @@ import java.util.zip.CRC32;
 /** Versioned, checksummed snapshot. No Android dependencies: migration is host-testable. */
 final class SaveCodec {
     static final int VERSION=3;
+    static final class UnsupportedVersionException extends IOException {
+        UnsupportedVersionException(){super("Unsupported save version; keep original progress and use a compatible game version");}
+    }
     static Map<String,String> normalize(Map<String,?> input,long now){
         Map<String,String> out=new TreeMap<>();
         putBits(out,"cash",bits(input,"cash",1000));putBits(out,"xp",bits(input,"xp",0));
@@ -50,7 +53,7 @@ final class SaveCodec {
         String header=new String(bytes,0,newline,StandardCharsets.UTF_8);CRC32 crc=new CRC32();crc.update(bytes,newline+1,bytes.length-newline-1);
         if(!header.equals("BBE2 "+Long.toHexString(crc.getValue())))throw new IOException("Save checksum mismatch");
         Properties props=new Properties();props.load(new ByteArrayInputStream(bytes,newline+1,bytes.length-newline-1));
-        String version=props.getProperty("version");if(!"1".equals(version)&&!"2".equals(version)&&!"3".equals(version))throw new IOException("Unsupported save version");
+        String version=props.getProperty("version");if(!"1".equals(version)&&!"2".equals(version)&&!"3".equals(version))throw new UnsupportedVersionException();
         Map<String,String> source=new HashMap<>();for(String key:props.stringPropertyNames())source.put(key,props.getProperty(key));return normalize(source,now);
     }
 }

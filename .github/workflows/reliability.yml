@@ -29,7 +29,10 @@ jobs:
           gradle-version: '8.9'
       - name: Economy and save migration regressions
         working-directory: game
-        run: java tools/RunRegression.java
+        run: |
+          java tools/RunRegression.java
+          java tools/RunSaveStoreChecks.java
+          python3 tools/check-crashes.py --self-test
       - name: Compile, unit tests, lint and APKs
         working-directory: game
         run: gradle --no-daemon :app:testProductionDebugUnitTest :app:lintProductionDebug :app:assembleProductionDebug :app:assembleQaDebug :app:assembleQaDebugAndroidTest

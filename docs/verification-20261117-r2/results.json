@@ -1,0 +1,67 @@
+{
+  "executed_at_utc": "2026-11-17T07:52:31.835000+00:00",
+  "results": [
+    {
+      "check": "domain-regressions",
+      "command": [
+        "java",
+        "tools/RunRegression.java"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "assertions": 7604
+    },
+    {
+      "check": "save-recovery-contract",
+      "command": [
+        "java",
+        "tools/RunSaveStoreChecks.java"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "crash-classification",
+      "command": [
+        "python3",
+        "tools/check-crashes.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "java-syntax",
+      "command": [
+        "java",
+        "/tmp/ParseAndroid.java"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "shell-syntax",
+      "command": [
+        "bash",
+        "-n",
+        "tools/device-checks.sh"
+      ],
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    {
+      "check": "android-build",
+      "command": [
+        "./gradlew",
+        ":app:testProductionDebugUnitTest",
+        ":app:lintProductionDebug",
+        ":app:assembleProductionDebug",
+        ":app:assembleQaDebug",
+        ":app:assembleQaDebugAndroidTest",
+        "--no-daemon"
+      ],
+      "exit_code": 1,
+      "status": "BLOCKED"
+    }
+  ]
+}

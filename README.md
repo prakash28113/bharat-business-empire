@@ -1,3 +1,5 @@
+> Latest recovered source checkpoint: [CURRENT_CHECKPOINT.md](CURRENT_CHECKPOINT.md). This snapshot has unbuilt local changes; earlier QA results below do not verify it.
+
 # Bharat Business Empire — v0.8 development candidate
 
 A native Android, offline Indian business tycoon game. All companies, banking, prices and financial news are fictional gameplay. No real money, securities or financial services.

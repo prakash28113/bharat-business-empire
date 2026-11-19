@@ -1,0 +1,22 @@
+package in.bharatempire.game;
+public class BankMathSmokeTest {
+  static void check(boolean b){if(!b)throw new AssertionError();}
+  public static void main(String[] args){
+    long t=1_700_000_000_000L;
+    check(BankMath.accrue(1000,t,t)==1000);
+    check(BankMath.accrue(1000,t,t-1000)==1000);
+    check(BankMath.accrue(1000,t,t+86400000)>1000);
+    check(BankMath.accrue(1000,t,t+86400000)==BankMath.accrue(1000,t,t+86400000*3));
+    check(BankMath.accrue(Double.NaN,t,t+1000)==0);
+    check(!BankMath.canWithdraw(100,101));
+    check(!BankMath.canWithdraw(100,Double.NaN));
+    check(BankMath.canWithdraw(100,100));
+    check(BankMath.canDeposit(1000,1000,0));
+    check(!BankMath.canDeposit(999,1000,0));
+    check(!BankMath.canDeposit(1e308,1e308,1e308));
+    check(!BankMath.canDeposit(Double.NaN,1000,0));
+    check(BankMath.accrue(1e301,t,t+86400000)>=1e301);
+    check(BankMath.accrue(Double.MAX_VALUE,t,t+86400000)==Double.MAX_VALUE);
+    System.out.println("BankMath: 14 assertions passed");
+  }
+}

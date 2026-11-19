@@ -1,0 +1,322 @@
+[
+  {
+    "path": ".github/workflows/android-apk.yml",
+    "bytes": 1637,
+    "sha256": "1750835c0c7125aa981445a74fe26d1dc7470386e2f607eedaca36e6cff4b8dd"
+  },
+  {
+    "path": ".github/workflows/reliability.yml",
+    "bytes": 4177,
+    "sha256": "13f00c08e0ef04329e9bb852bb2c42aabec6e3f301a8f60817f7c33aa40ecc1f"
+  },
+  {
+    "path": ".gitignore",
+    "bytes": 66,
+    "sha256": "7ead84dea8548a68db338b961e984674fd03310de42806ce064189e1ab670e38"
+  },
+  {
+    "path": "CHANGELOG.md",
+    "bytes": 2141,
+    "sha256": "875f8a6038c8a1ba0f44776f19141b412fe39c07633e6a9b13987f647920aa22"
+  },
+  {
+    "path": "CURRENT_CHECKPOINT.md",
+    "bytes": 9593,
+    "sha256": "a1a3da968958afd2757a840b508d464fdab713ca9c2d3e71b24ab1d9a7c8751b"
+  },
+  {
+    "path": "QA_REPORT.md",
+    "bytes": 2887,
+    "sha256": "28266c3efe351569716528792fdb344a63745a35dd94710ba616b143b344db55"
+  },
+  {
+    "path": "README.md",
+    "bytes": 4049,
+    "sha256": "600f7745cd0ed5791031614ce9089eae1e66fe2da83ad5d13dede532719abee6"
+  },
+  {
+    "path": "app/build.gradle",
+    "bytes": 1021,
+    "sha256": "f19bd1e705582bd9f24778abea74a24394eb7aa1ba6229775ffc664acfdc1f22"
+  },
+  {
+    "path": "app/src/androidTest/assets/v071-migration-README.md",
+    "bytes": 1553,
+    "sha256": "90347b5dfc71c3218a56ac5042612dba820477176d125d7eb39c410a0007388e"
+  },
+  {
+    "path": "app/src/androidTest/assets/v071-migration.save",
+    "bytes": 396,
+    "sha256": "f5495a82b148a00d7de8a21c134cfa5c1a8dffe63d66a915cee82b3e386d24fb"
+  },
+  {
+    "path": "app/src/androidTest/java/in/bharatempire/game/GameDeviceTest.java",
+    "bytes": 23364,
+    "sha256": "c2606e94058c96f65ff9e407f7d4c61f2f74495a67dce95cfde2f83169deea31"
+  },
+  {
+    "path": "app/src/androidTest/java/in/bharatempire/game/LifecycleSeedTest.java",
+    "bytes": 763,
+    "sha256": "63317f0765f7e5c32338fcdb07d3432c7c847c1889ed53272581c4f7b1ee6b04"
+  },
+  {
+    "path": "app/src/androidTest/java/in/bharatempire/game/LifecycleVerifyTest.java",
+    "bytes": 784,
+    "sha256": "43e2c6264490284b48b61b5d5a03fd5fa7afd7731d09ac4c083c2544edebbe8d"
+  },
+  {
+    "path": "app/src/main/AndroidManifest.xml",
+    "bytes": 474,
+    "sha256": "dddb835c88e781c9038ae55042fe3c9f9b6c28d50058782fb40ca2374b22a606"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/Economy.java",
+    "bytes": 974,
+    "sha256": "20860842dc199f4e1ecca3477d9120a241b0c0d11db91b7fa2ce1d5f0a93aaca"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/FigmaDarkTheme.java",
+    "bytes": 550,
+    "sha256": "f59859ac5951ba422606defd8252bb358fdddccf6991dd58474c011e4d43a70e"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/FinanceDisplay.java",
+    "bytes": 2458,
+    "sha256": "3d4a03cbe75a4c7eec9f0f35b3b3d9c9ec35a698fe818964a811785830efc33a"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/GameContent.java",
+    "bytes": 1731,
+    "sha256": "65a00de90e9ed5ed32a2a2fd5cf9a6b365f52f0f29d881227d30fa6335c59d8b"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/MainActivity.java",
+    "bytes": 42009,
+    "sha256": "957c31be2b4175925cc1e0b914507ec5bb0573ab3759e25635d63428f9533510"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/SaveCodec.java",
+    "bytes": 4911,
+    "sha256": "78684277c28fe2cfb9fdd6d0731b226108bbb8fac2174a0e46f703ba0c8c8406"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/SaveStore.java",
+    "bytes": 3359,
+    "sha256": "4a108353c86483ad7078b4a4d29e6e5fb68e02b88e68039dfc846894cf8d30f2"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/Simulation.java",
+    "bytes": 7165,
+    "sha256": "dd7d02e29c6a932923fc01ceb3acc978ccf0d3f7b8a0517938696a8d7a2818be"
+  },
+  {
+    "path": "app/src/test/java/in/bharatempire/game/EconomyTest.java",
+    "bytes": 891,
+    "sha256": "8a24f77ea155e511cfc0730771a27b84bc2aa741bc797849290fa3fd896cc453"
+  },
+  {
+    "path": "app/src/test/java/in/bharatempire/game/FinanceDisplayTest.java",
+    "bytes": 1074,
+    "sha256": "992c4fa84a662c31f8d517cec4d53c330bfa2727b0ba0409870c71c6b1879e94"
+  },
+  {
+    "path": "app/src/test/java/in/bharatempire/game/SaveCodecTest.java",
+    "bytes": 1386,
+    "sha256": "c6cdacef5c4dd4baa7ba067982f72a230d7511dcb4e72dc2677530d204513c46"
+  },
+  {
+    "path": "app/src/test/java/in/bharatempire/game/SimulationTest.java",
+    "bytes": 1287,
+    "sha256": "f0f9ff4bff412cf610611a623240e336945ab92ae4a73289b5cdd3b96ab31f3f"
+  },
+  {
+    "path": "build.gradle",
+    "bytes": 73,
+    "sha256": "c3c0cf04da0fc239f391c774554d97d890018ab6e37e87cc62f6070d0c8c9909"
+  },
+  {
+    "path": "docs/figma/handoff-v2.md",
+    "bytes": 3837,
+    "sha256": "b55d28dccfa100dbe8ddad57520f9b3a3b8e7ef7f7a35ff0d638ee0b4a0c1212"
+  },
+  {
+    "path": "docs/figma/rate-units.md",
+    "bytes": 1037,
+    "sha256": "ad5d4c58dc4c61f048323863cbef9ee88ad7df594b651c05841bcb6253074391"
+  },
+  {
+    "path": "docs/figma/screen-acceptance.csv",
+    "bytes": 21525,
+    "sha256": "aff23e746600127b8b9bfab86f430ae21fa51302acc56cc653a097eacb936a5e"
+  },
+  {
+    "path": "docs/figma/source-comparison.json",
+    "bytes": 2956,
+    "sha256": "0347e1d4268e7ec81d55a94ca194f8fe57c135c2abd9134b378bc4cae627e7ed"
+  },
+  {
+    "path": "docs/recovery/iteration4-reference/BankMath.java.txt",
+    "bytes": 1411,
+    "sha256": "46cc975ebd4e0c123162b2848fcc9034ed848a0603803226897d5c3fe1d14a6d"
+  },
+  {
+    "path": "docs/recovery/iteration4-reference/BankMathSmokeTest.java.txt",
+    "bytes": 1009,
+    "sha256": "7506db96fbba5b9016247511a23d27ab0b44a231e46366c679aead1851165da7"
+  },
+  {
+    "path": "docs/recovery/iteration4-reference/CHANGELOG-v0.8-iteration4.md.txt",
+    "bytes": 1183,
+    "sha256": "7f93a52a22622f2552ba954119e3cb44aab13243caece9850ed586cdec2bb21b"
+  },
+  {
+    "path": "docs/verification-20261117/android-build.log",
+    "bytes": 2166,
+    "sha256": "57ca4bcd44f2dd41da6e16d1110044902574da0980b9c2556c7a93d9871c7f36"
+  },
+  {
+    "path": "docs/verification-20261117/crash-classification.log",
+    "bytes": 46,
+    "sha256": "8938f4c8756d4fb89c34bc72b56ae43546612c34192ce4da13ab06fe0b17167d"
+  },
+  {
+    "path": "docs/verification-20261117/domain-regressions.log",
+    "bytes": 197,
+    "sha256": "a1294c78e199a42a17e7af01e7b22cdb80325bcef894b3e4b4cffeb0c5775f0e"
+  },
+  {
+    "path": "docs/verification-20261117/java-syntax.log",
+    "bytes": 60,
+    "sha256": "097c89aaaa3e6ecbade3ad2513679cafce2f1f480980b96caa19accc488af10d"
+  },
+  {
+    "path": "docs/verification-20261117/results.json",
+    "bytes": 1226,
+    "sha256": "a2f484dbd51eb3f0c2a8651283b9d59ad642cd38a421386067317b1df212e327"
+  },
+  {
+    "path": "docs/verification-20261117/save-recovery-contract.log",
+    "bytes": 89,
+    "sha256": "d3c1b12139b091af4b240e24944b659cd9ed42edd433b64d5b151f575d987be2"
+  },
+  {
+    "path": "docs/verification-20261117/shell-syntax.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "docs/verification-20261117-r2/android-build.log",
+    "bytes": 2166,
+    "sha256": "57ca4bcd44f2dd41da6e16d1110044902574da0980b9c2556c7a93d9871c7f36"
+  },
+  {
+    "path": "docs/verification-20261117-r2/crash-classification.log",
+    "bytes": 46,
+    "sha256": "8938f4c8756d4fb89c34bc72b56ae43546612c34192ce4da13ab06fe0b17167d"
+  },
+  {
+    "path": "docs/verification-20261117-r2/domain-regressions.log",
+    "bytes": 247,
+    "sha256": "89ac19cbbf5b53ea3365366c094105d6a14ee4c451bec63f861eaeff948c2ba4"
+  },
+  {
+    "path": "docs/verification-20261117-r2/java-syntax.log",
+    "bytes": 60,
+    "sha256": "8e7010f908310833137b87c0c4f78a1f77489e2579d825cfd2aff732ae2bc8e8"
+  },
+  {
+    "path": "docs/verification-20261117-r2/results.json",
+    "bytes": 1366,
+    "sha256": "6c3562a9e92a22adaf1cdf858c609742fb49f2f70c6bb7977d027ab117cf5532"
+  },
+  {
+    "path": "docs/verification-20261117-r2/save-recovery-contract.log",
+    "bytes": 90,
+    "sha256": "26220ab24a8af0c4c0bb69604b5141845fd4b8e30d5529f5e2df921208f763e0"
+  },
+  {
+    "path": "docs/verification-20261117-r2/shell-syntax.log",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "gradle/wrapper/gradle-wrapper.jar",
+    "bytes": 43504,
+    "sha256": "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17"
+  },
+  {
+    "path": "gradle/wrapper/gradle-wrapper.properties",
+    "bytes": 337,
+    "sha256": "40ad196c886842d44adb88e1c64445c55720cf0855fa0c5585f35449e7fc2385"
+  },
+  {
+    "path": "gradle.properties",
+    "bytes": 76,
+    "sha256": "4d4c82226865844bdc85391d907a383da4a35d3a3f5348985d5ec3997ab932fe"
+  },
+  {
+    "path": "gradlew",
+    "bytes": 8784,
+    "sha256": "9cbbb4d68ff7fb5211c4d58f598ac9d8664c05fdcd1e5f59b7f2c3ac1ee00af0"
+  },
+  {
+    "path": "gradlew.bat",
+    "bytes": 2894,
+    "sha256": "0f3ed8f03b50934cb8c48b15a470d5c20a30a5385825e48b55bcc8ea3d8f8e18"
+  },
+  {
+    "path": "settings.gradle",
+    "bytes": 281,
+    "sha256": "4c48c17e4d3dffe080bc5c3b19929919ee2e65b2fe69e4799d1348a3234ae930"
+  },
+  {
+    "path": "tools/EconomyChecks.java",
+    "bytes": 1339,
+    "sha256": "92ab7bd41e1ee739789413ddbdc7f27a803399cdb0bbdfb2aaebe2454c7eaeae"
+  },
+  {
+    "path": "tools/FinanceDisplayChecks.java",
+    "bytes": 2484,
+    "sha256": "e8ff138d6cfef0443c264b6b49f2999c366af12870c7faaca547664fdc1df99a"
+  },
+  {
+    "path": "tools/GenerateV071Fixture.java",
+    "bytes": 967,
+    "sha256": "54f79f6e30055467f374467d7f3cc8c088d59f0ce20a28fa750c6f5c036cd541"
+  },
+  {
+    "path": "tools/RunRegression.java",
+    "bytes": 1071,
+    "sha256": "2a3119c649ba22288cbea1f028f81324166f3216c083259e225734a1ddf0ba86"
+  },
+  {
+    "path": "tools/RunSaveStoreChecks.java",
+    "bytes": 2369,
+    "sha256": "5be263d8b764a46dfd25be699a57d7ebf914e7ca2e2d146e69d5293ab01f1ee9"
+  },
+  {
+    "path": "tools/SaveChecks.java",
+    "bytes": 2419,
+    "sha256": "6b6c5e95d92cd7f5b2a56669e71a4d4d6ed4bed98d0ef828132e7094f608e55a"
+  },
+  {
+    "path": "tools/SaveStoreChecks.java",
+    "bytes": 3596,
+    "sha256": "11a2808df4391f702f540f83519c9c7f420b6e11f42609d70d6ff4abc3ee194a"
+  },
+  {
+    "path": "tools/SimulationChecks.java",
+    "bytes": 7044,
+    "sha256": "795777c2a867d1b0eff2e41868a1b30be373af55530877754e9187d0c9427540"
+  },
+  {
+    "path": "tools/check-crashes.py",
+    "bytes": 3302,
+    "sha256": "42452c5a66af216a6118eb87ddc0c4afc9d8c31a51123d2e8701e89a6b52275b"
+  },
+  {
+    "path": "tools/device-checks.sh",
+    "bytes": 2409,
+    "sha256": "61d3f98d3e260da071cb726189448f7ca52ff361c1caea7c900ad3e29d6d9e43"
+  }
+]

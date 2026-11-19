@@ -1,0 +1,26 @@
+package in.bharatempire.game;
+
+/** Deterministic fictional banking arithmetic. No real financial services. */
+public final class BankMath {
+    private BankMath() {}
+    public static final double ANNUAL_RATE = 0.04;
+    public static final long MAX_ELAPSED_MS = 86_400_000L;
+    public static double accrue(double balance, long lastTimestamp, long now) {
+        if (!Double.isFinite(balance) || balance <= 0) return 0;
+        if (lastTimestamp <= 0 || now <= lastTimestamp) return balance;
+        long elapsed = Math.min(MAX_ELAPSED_MS, now - lastTimestamp);
+        double interest = balance * ANNUAL_RATE * (elapsed / 31_536_000_000.0);
+        if (!Double.isFinite(interest) || interest <= 0) return balance;
+        // Never reduce an existing balance when interest approaches floating-point limits.
+        double next = balance + interest;
+        return Double.isFinite(next) ? Math.max(balance, next) : balance;
+    }
+    public static boolean canDeposit(double cash, double amount, double savings) {
+        return Double.isFinite(cash) && Double.isFinite(amount) && Double.isFinite(savings)
+                && cash >= amount && amount > 0 && savings >= 0
+                && Double.isFinite(savings + amount);
+    }
+    public static boolean canWithdraw(double balance, double amount) {
+        return Double.isFinite(balance) && Double.isFinite(amount) && amount > 0 && balance >= amount;
+    }
+}

@@ -1,0 +1,53 @@
+# v0.8 recovery and Figma handoff checkpoint — 17 November 2026
+
+## Continuation r2 — current status
+
+- Added `FinanceDisplay`: Indian digit grouping, lakh/crore labels, the approved `cr` format above 1,000 crore, two decimal places at most, negative/zero handling and explicit invalid-value placeholders. Large finite values no longer become scientific notation or overflow during rate conversion. Actual text clipping at extreme balances is NOT TESTED.
+- Converted every native income/revenue/payroll/rent rate display, including the HUD, bank statement and property confirmation, from legacy per-second calculations to numerically equivalent per-minute values. Example: 0.44/second displays as ₹26.4/min. Existing prices, elapsed-time settlement, balances, save indexes and offline earnings are unchanged. The handoff's 60%/80% offline efficiency migration remains pending; current gameplay is still 50% with an eight-hour cap.
+- Added a typed unsupported-save-version error. SaveStore examines both snapshot generations before selecting a supported save; an unsupported valid generation now blocks loading/writing instead of falling back to an older backup. Writes revalidate files even when called without a prior load. The recovery dialog explains version incompatibility.
+- Added 47 executed formatter/rate host assertions, expanded host SaveStore contract coverage to 19 assertions, added three JUnit methods and two Android device tests. Android tests now contain 20 GameDeviceTest methods, plus separate lifecycle seed/verify classes. Newly added JUnit/device tests are NOT TESTED under Android Gradle.
+- Final executed host totals: **7,604 domain/display assertions + 19 SaveStore contract assertions + 9 crash-classifier cases**. Java syntax parsing passed for 15 Android source/test files; shell syntax passed. See `docs/verification-20261117-r2/` for commands, logs and result JSON. Host API shims do not verify Android filesystem durability.
+- Fresh GitHub branch read still returned HTTP 404. No new branch, commit, push or PR update. A fresh production/QA Gradle build attempt was BLOCKED by `Network is unreachable` while downloading Gradle 8.9. No current APK, Android unit/lint results, emulator results, screenshots or performance measurements exist for r2.
+- All 91 Figma screen acceptance rows remain unaccepted: functional text changes and host checks do not establish layout fidelity. Five-tab baseline APK remains the first release milestone.
+
+This r2 section supersedes the current-result statements in the original recovery notes below; those notes remain as provenance.
+
+This is a complete Android Studio source snapshot, not a verified APK or a completed v0.8 release. No new commit or push was possible in this session. Do not replace a newer remote checkout with this directory.
+
+## Source provenance
+
+Working source: `phase3/BharatBusinessEmpire` recovered from the existing workspace. It retains the previous reliability/simulator work and the pending landscape, long-list, workforce and actual v0.7.1 fixture changes. The latest Library source archive found was Iteration 4; a search did not locate Iteration 26. `docs/figma/source-comparison.json` compares all 13 files from Iteration 4 with the working source. Four are identical, four differ and five exist only in the archive. The old BankMath implementation uses a different interest model; it has been preserved as a noncompiled reference, not installed over the current bank engine.
+
+Private GitHub default-branch README, v0.8 source fetch and PR #2 reads returned HTTP 404. The current remote head/default branch and PR state could not be verified. There is no local Git checkout. Last previously verified remote head: `0f0cfc58a596cf13829fbc3014a7c0a5b444647e`, branch `dev/v0.8-simulator`; PR https://github.com/prakash28113/bharat-business-empire/pull/2 was draft at that earlier verification. These are historical references, not verification of this snapshot. Both remote branches and PRs are untouched.
+
+## Changes in this checkpoint
+
+- Protect unrecoverable existing save snapshots: loading throws a recovery exception instead of normalizing defaults or stale preferences. The same SaveStore refuses subsequent writes. The Activity shows a noncancelable recovery message and does not run income ticks, resume saves or pause saves. No reset/delete action is offered.
+- Add nine executed host SaveStore policy assertions. These use Android API shims and do not establish real AtomicFile durability. Add an Android instrumentation test covering blocked recovery, recreation and original-byte preservation; it is NOT TESTED here.
+- Add those host checks and the nine crash-classifier cases to the existing CI workflow.
+- Begin approved dark-theme implementation with exact semantic colours from live Figma Home frame `6:2`. Apply to surfaces, cards, borders, text and primary buttons. Remove the previous blue header gradient. Layout, fonts and artwork are not yet Figma implementations; visual acceptance is pending.
+- Read the actual current Figma developer handoff `62:2079` rather than superseded `21:179`. Export its 91-row live inventory, economy, tax and typography specifications. Track every frame in `docs/figma/screen-acceptance.csv`; partial native predecessors are explicitly identified.
+
+## Implementation inventory
+
+Native Java Activity with five tabs, native dialogs, custom Canvas chart and procedural art. AGP/Gradle project, Gradle 8.9 wrapper, JDK 17, compile/target SDK 35, min SDK 23. Production and disposable `.qa` variants. JUnit, Espresso and UiAutomator are test-only dependencies. Existing modular code: Economy, Simulation, GameContent, SaveCodec and SaveStore.
+
+Existing systems: 12 businesses and filtering, business buying/selling/upgrades, employees/training/managers/automation/payroll, eight fictional stocks with single-share trades/watch toggles/basis/dividends and one chart, five property categories with buying/selling/upgrades/maintenance, savings and loans, missions/daily rewards/achievements/city milestones/prestige milestones. These are partial native predecessors, not accepted Figma screens.
+
+Not implemented to the approved handoff: onboarding/profile flow, full financial history/FD schedules, tax ledger/payment/ad flows, AdMob, Play Billing/restore/consent, full city map/expansion, luxury showroom, online leaderboards, complete events, per-stock interactive history/candlesticks/offline market catch-up, all screen states and approved typography/assets/layouts. Existing screens use per-second economics and 50% capped offline income; approved handoff specifies per-minute economics and 60%/80%. This conflict needs a versioned configurable migration, not a label-only or silent economic change. Sample Figma balances must not be hardcoded as live state.
+
+## Verification and blockers
+
+Current executed results and exact logs are in `docs/verification-20261117/`. Host regression suite: 7,555 domain assertions on the final run (the earlier run passed 7,557; byte-by-byte save coverage count varies with serialized checksum/header length); additional SaveStore contract suite: nine assertions; classifier: nine cases. Java syntax parsing is not Android compilation. The new Android corruption/lifecycle test and prior pending emulator tests remain NOT TESTED.
+
+Android build/unit/lint command was attempted, but Gradle distribution download failed with `java.net.SocketException: Network is unreachable`. No SDK/adb/emulator is available locally. Android 10 and 15 QA: BLOCKED for this snapshot. No new emulator screenshots, performance measurements or APK were produced. No physical device was used. Previous CI success must not be attributed to these local changes.
+
+Figma Home and economy screenshots were reviewed from actual design context; these are design references, not emulator evidence. All 91 screen acceptance rows remain unaccepted. For the screen-level weighted score (visual 30%, functional 30%, persistence 15%, navigation 10%, responsive 5%, tests 10%), verified acceptance is 0% because no current Figma screen has completed those checks. This is not a claim that existing game code has zero functionality. Overall release completion cannot be responsibly estimated while source recency and Android verification are blocked.
+
+## Resume and build
+
+1. Restore authorized repository/CI access. Fetch the real branch and compare this snapshot before applying changes in small commits. Never force-push this recovered directory or replace newer code. Preserve PR #1, PR #2 and v0.7.1 branch.
+2. With JDK17 and SDK35 available, run `java tools/RunRegression.java`, `java tools/RunSaveStoreChecks.java`, `python3 tools/check-crashes.py --self-test`, then `./gradlew :app:testProductionDebugUnitTest :app:lintProductionDebug :app:assembleProductionDebug :app:assembleQaDebug :app:assembleQaDebugAndroidTest`. Existing reliability CI packages signed debug APKs and runs API29/API35 QA. Execute the new recovery test before release. Restore Gradle/network access rather than removing checks.
+3. Deliver an installed-and-launched five-tab APK baseline first, then implement Home `6:2` from approved assets/typography and plan the per-minute/offline economy migration. Continue across the 91-frame acceptance table with screenshots and persistent gameplay verification.
+
+Expected APK outputs after a successful build: `app/build/outputs/apk/production/debug/app-production-debug.apk` and `app/build/outputs/apk/qa/debug/app-qa-debug.apk`. They do not exist in this checkpoint. No APK download link is available for this snapshot.

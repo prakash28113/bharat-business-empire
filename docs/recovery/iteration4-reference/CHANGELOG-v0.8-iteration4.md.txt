@@ -1,0 +1,13 @@
+# v0.8 iteration 4 — banking arithmetic hardening
+
+- Corrected an edge case where bank interest accrual could **reduce** a pre-existing very large balance because the previous implementation clamped the result to `1e300`.
+- Added `BankMath.canDeposit` validation for sufficient funds, finite values and arithmetic overflow; the in-game ₹1,000 deposit action now checks it before spending cash.
+- Expanded standalone Java banking smoke checks from 8 to 14 assertions, including large-balance interest, invalid deposits and overflow.
+- Verified locally using `javac` and `java`: `BankMath: 14 assertions passed`.
+- Android APK build, Android UI tests, emulator and physical-device tests **not performed**: Android SDK/Gradle are unavailable in this runtime.
+- Retained existing `empire_save_v1` persistence keys and all previously saved business, property, manager and stock indices. No production migration or GitHub push attempted.
+
+## Follow-up
+- Add Android instrumentation tests for save/restore and migration on actual devices.
+- Verify Android Gradle build and UI rendering with Android SDK 35.
+- Audit large-number handling across other economy operations and persistence.

@@ -1,0 +1,3 @@
+PASS: 519 economy regression assertions
+PASS: 4850 save migration, truncation, corruption and round-trip assertions
+PASS: 2186 business, payroll, bank, loan, property and v0.8 migration assertions

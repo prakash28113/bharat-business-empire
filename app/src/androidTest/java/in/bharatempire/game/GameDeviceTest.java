@@ -38,6 +38,9 @@ public class GameDeviceTest {
  }
  void fixture(){Map<String,Object> state=new HashMap<>();state.put("cash",Double.doubleToRawLongBits(100000000));state.put("xp",Double.doubleToRawLongBits(40000));state.put("saved",System.currentTimeMillis());assertTrue(new SaveStore(context).save(state,System.currentTimeMillis()));}
  void screenshot(String name)throws Exception {InstrumentationRegistry.getInstrumentation().waitForIdleSync();UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();File folder=new File(context.getExternalFilesDir(null),"qa-screenshots");assertTrue(folder.isDirectory()||folder.mkdirs());File target=new File(folder,name+".png");assertTrue(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(target));android.graphics.Bitmap original=android.graphics.BitmapFactory.decodeFile(target.getAbsolutePath());android.graphics.Bitmap preview=android.graphics.Bitmap.createScaledBitmap(original,270,Math.max(1,original.getHeight()*270/original.getWidth()),true);ByteArrayOutputStream image=new ByteArrayOutputStream();preview.compress(android.graphics.Bitmap.CompressFormat.JPEG,65,image);String encoded=android.util.Base64.encodeToString(image.toByteArray(),android.util.Base64.NO_WRAP);int parts=(encoded.length()+2999)/3000;for(int part=0;part<parts;part++)System.out.println("QA_IMAGE_"+name+"_"+part+"_"+parts+"="+encoded.substring(part*3000,Math.min(encoded.length(),(part+1)*3000)));preview.recycle();if(original!=preview)original.recycle();}
+ @Test public void displayedRatesUseMinutesWithoutChangingIncome(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+  scenario.onActivity(app->{app.owned[0]=1;app.updateHeader();assertEquals(.44,app.income(),.0000001);assertEquals("Net ₹26.4/min",app.incomeView.getText().toString());app.showTab(1);assertNotNull(find(app.root,"Base revenue ₹30/min per unit"));assertNotNull(find(app.root,"Costs & payroll ₹3.6/min"));app.showTab(3);assertNotNull(find(app.root,"Base rent ₹15/min per unit"));app.showTab(4);assertNotNull(find(app.root,"Passive income: ₹26.4/min"));});
+ }}
  @Test public void dashboardNavigationAndScreenshots()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->{app.showTab(selected);assertEquals(selected,app.selectedTab);assertTrue(app.moneyView.isShown());assertTrue(app.nav.getHeight()>0);});screenshot("tab-"+tab);}scenario.onActivity(app->{app.showTab(3);app.onBackPressed();assertEquals(0,app.selectedTab);});}}
  @Test public void businessPurchaseAndHustleUpgradePersist(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(1);click(app,"BUY BUSINESS");assertEquals(1,app.owned[0]);assertEquals(.44,app.income(),.001);app.showTab(0);click(app,"UPGRADE");assertEquals(1,app.tapLevel);assertEquals("Upgrade must be durable before pause", "1",new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()).get("tapLevel"));});scenario.recreate();scenario.onActivity(app->{assertEquals(1,app.owned[0]);assertEquals(1,app.tapLevel);});}}
  @Test public void stockAndPropertyConfirmation()throws Exception{fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
@@ -47,6 +50,29 @@ public class GameDeviceTest {
   scenario.onActivity(app->{assertEquals(1,app.properties[0]);app.save();});scenario.recreate();scenario.onActivity(app->assertEquals(1,app.properties[0]));
  }}
  @Test public void dailyRewardAndAchievementCannotRepeat(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(0);click(app,"CLAIM ₹1,000");assertEquals(app.utcDay(),app.dailyClaimDay);assertNull(find(app.root,"CLAIM ₹1,000"));app.owned[0]=1;app.showTab(4);click(app,"CLAIM REWARD");assertEquals(1,app.rewardMask&1);app.save();});scenario.recreate();scenario.onActivity(app->assertEquals(1,app.rewardMask&1));}}
+ @Test public void futureSaveIsNotReplacedByOlderBackup()throws Exception {
+  fixture();byte[] prior;
+  File primary=new File(context.getFilesDir(),"empire_v2.save"),previous=new File(context.getFilesDir(),"empire_v2.previous");
+  try(FileInputStream in=new FileInputStream(primary);ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[1024];int n;while((n=in.read(b))!=-1)out.write(b,0,n);prior=out.toByteArray();}
+  try(FileOutputStream out=new FileOutputStream(previous)){out.write(prior);}
+  Properties props=new Properties();props.setProperty("version","99");props.setProperty("b0","900");ByteArrayOutputStream body=new ByteArrayOutputStream();props.store(body,"future version fixture");byte[] payload=body.toByteArray();java.util.zip.CRC32 crc=new java.util.zip.CRC32();crc.update(payload);
+  ByteArrayOutputStream encoded=new ByteArrayOutputStream();encoded.write(("BBE2 "+Long.toHexString(crc.getValue())+"\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));encoded.write(payload);byte[] future=encoded.toByteArray();
+  try(FileOutputStream out=new FileOutputStream(primary)){out.write(future);}
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{assertTrue(app.recoveryBlocked);assertFalse(app.running);});scenario.recreate();scenario.onActivity(app->assertTrue(app.recoveryBlocked));}
+  for(File file:new File[]{primary,previous})try(FileInputStream in=new FileInputStream(file);ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[1024];int n;while((n=in.read(b))!=-1)out.write(b,0,n);assertArrayEquals(file.equals(primary)?future:prior,out.toByteArray());}
+ }
+ @Test public void unrecoverableSnapshotsRemainProtected()throws Exception {
+  byte[] corrupt={3,1,4};
+  for(String name:new String[]{"empire_v2.save","empire_v2.previous"})try(FileOutputStream out=new FileOutputStream(new File(context.getFilesDir(),name))){out.write(corrupt);}
+  SaveStore store=new SaveStore(context);
+  try{store.load(Collections.emptyMap(),1000);fail("Corruption must not become a new game");}catch(SaveStore.RecoveryRequiredException expected){}
+  assertFalse(store.save(Collections.singletonMap("b0",99),1000));
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{assertTrue(app.recoveryBlocked);assertFalse(app.running);});
+   scenario.recreate();scenario.onActivity(app->assertTrue(app.recoveryBlocked));
+  }
+  for(String name:new String[]{"empire_v2.save","empire_v2.previous"})try(FileInputStream in=new FileInputStream(new File(context.getFilesDir(),name))){byte[] actual=new byte[3];assertEquals(3,in.read(actual));assertArrayEquals(corrupt,actual);assertEquals(-1,in.read());}
+ }
  @Test public void corruptedPrimaryRecoversPrevious()throws Exception {SaveStore store=new SaveStore(context);Map<String,Object> state=new HashMap<>();state.put("b0",3);assertTrue(store.save(state,1000));state.put("b0",4);assertTrue(store.save(state,1000));try(FileOutputStream out=new FileOutputStream(new File(context.getFilesDir(),"empire_v2.save"))){out.write(new byte[]{1,2});}assertEquals("3",store.load(Collections.emptyMap(),1000).get("b0"));}
  @Test public void offlineCapAndPassiveIncome(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.owned[0]=10;assertEquals(4.4,app.income(),.00001);assertEquals(63360,Economy.offline(app.income(),0,86400000),.00001);assertEquals(0,Economy.offline(app.income(),10000,0),0);});}}
 
@@ -74,7 +100,7 @@ public class GameDeviceTest {
    for(int mode=0;mode<modes.length;mode++){
     int[] size=modes[mode];device.executeShellCommand("wm size "+size[0]+"x"+size[1]);device.executeShellCommand("wm density "+size[2]);device.executeShellCommand("settings put system font_scale "+(mode==2?"1.3":"1.5"));
     try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-     device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(48));for(int i=0;i<5;i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped: "+label.getText()+" width="+label.getWidth()+" line="+label.getLayout().getLineWidth(line)+" font="+app.getResources().getConfiguration().fontScale,label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
+     device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(app.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE?180:48));for(int i=0;i<5;i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped: "+label.getText()+" width="+label.getWidth()+" line="+label.getLayout().getLineWidth(line)+" font="+app.getResources().getConfiguration().fontScale,label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
     }
    }
   }finally{device.executeShellCommand("settings put system font_scale 1.0");device.executeShellCommand("wm size 1080x2400");device.executeShellCommand("wm density "+density);}
@@ -108,4 +134,43 @@ public class GameDeviceTest {
   scenario.onActivity(app->{initial[0]=app.cash;app.tradeStock(0,true);app.prices[0]*=1.01;});chooseDialogItem("Confirm","moved stock quote");
   scenario.onActivity(app->{assertEquals(0,app.shares[0]);assertEquals("Stale quote cannot debit cash",initial[0],app.cash,0);});
  }}
+
+ @Test public void longListsReachLastEntriesByTouch()throws Exception{
+  fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_ICONS[11]+"  "+GameContent.BUSINESS_NAMES[11],"📊  "+GameContent.STOCK_NAMES[7],GameContent.PROPERTY_ICONS[4]+"  "+GameContent.PROPERTY_NAMES[4]};
+   for(int i=0;i<tabs.length;i++){
+    final int tab=tabs[i];final String title=last[i];scenario.onActivity(app->app.showTab(tab));device.waitForIdle();
+    new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(20);
+    device.waitForIdle();scenario.onActivity(app->{assertFalse("List did not reach bottom",app.scroll.canScrollVertically(1));View end=find(app.root,title);assertNotNull("Missing final list entry",end);android.graphics.Rect rect=new android.graphics.Rect();assertTrue("Final entry not visible",end.getGlobalVisibleRect(rect));});
+    screenshot("list-end-tab-"+tab);
+   }
+  }
+ }
+ @Test public void v071FileMigratesWithStableBusinessIndexes()throws Exception{
+  ByteArrayOutputStream fixtureBytes=new ByteArrayOutputStream();try(InputStream asset=InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("v071-migration.save")){byte[] buffer=new byte[4096];int count;while((count=asset.read(buffer))!=-1)fixtureBytes.write(buffer,0,count);}
+  android.util.AtomicFile file=new android.util.AtomicFile(new File(context.getFilesDir(),"empire_v2.save"));FileOutputStream out=file.startWrite();try{out.write(fixtureBytes.toByteArray());file.finishWrite(out);}catch(Exception error){file.failWrite(out);throw error;}
+  Map<String,String> migrated=new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis());assertEquals(130,Simulation.bits(migrated,"p0"),0);
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{assertEquals(1,app.owned[0]);assertEquals(10,app.owned[9]);assertEquals(0,app.owned[10]);assertEquals(0,app.owned[11]);assertEquals(2,app.shares[0]);assertEquals(3,app.tapLevel);assertTrue(app.cash>=54321);assertEquals(0,app.simulation.savings,0);assertEquals(0,app.simulation.staff[0]);});
+   scenario.recreate();scenario.onActivity(app->{assertEquals(10,app.owned[9]);assertEquals(2,app.shares[0]);});
+  }
+ }
+ @Test public void workforceUpgradesLoansAndRepaymentPersist()throws Exception{
+  fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.owned[0]=2;app.properties[0]=1;app.simulation.staff[0]=1;app.simulation.savings=1000;app.save();});device.waitForIdle();
+   for(String action:new String[]{"Upgrade •","Train team","Hire manager","Automation"}){
+    scenario.onActivity(app->app.businessActions(0));chooseDialogItem(action,"workforce-"+action.replace(' ','-').replace('•','-'));
+   }
+   scenario.onActivity(app->{assertEquals(1,app.simulation.upgrades[0]);assertEquals(1,app.simulation.training[0]);assertEquals(1,app.simulation.managers[0]);assertEquals(1,app.simulation.automation[0]);assertTrue(app.simulation.businessCosts(0,.5,2)>Simulation.Business.expense(app.simulation.businessGross(0,.5,2)));app.banking();});
+   chooseDialogItem("Borrow ₹5,000","borrow loan");
+   scenario.onActivity(app->assertTrue("Loan immediately durable",Simulation.bits(new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()),"debt")>=5000));
+   scenario.recreate();scenario.onActivity(app->{assertTrue(app.simulation.debt>=5000);assertEquals(1,app.simulation.training[0]);assertEquals(1,app.simulation.managers[0]);assertEquals(1,app.simulation.automation[0]);app.banking();});
+   chooseDialogItem("Withdraw ₹1,000","withdraw savings");scenario.onActivity(app->{assertTrue(app.simulation.savings<1);app.banking();});
+   chooseDialogItem("Repay up to ₹1,000","partial loan repayment");scenario.onActivity(app->{assertTrue(app.simulation.debt>0&&app.simulation.debt<4100);app.banking();});
+   chooseDialogItem("Repay entire balance","full loan repayment");
+   scenario.recreate();scenario.onActivity(app->{assertEquals(0,app.simulation.debt,0);assertEquals(0,app.simulation.loanSeconds,0);assertEquals(1,app.simulation.upgrades[0]);assertEquals(1,app.simulation.training[0]);app.showTab(4);});screenshot("loan-settled-empire");
+  }
+ }
 }
