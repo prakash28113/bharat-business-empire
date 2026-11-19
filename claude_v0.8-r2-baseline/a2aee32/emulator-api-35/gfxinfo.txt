@@ -1,0 +1,4 @@
+Applications Graphics Acceleration Info:
+Uptime: 335902 Realtime: 335902
+
+** Graphics info for pid 2918 [in.bharatempire.game.qa] **
