@@ -170,7 +170,7 @@ public class GameDeviceTest {
  @Test public void longListsReachLastEntriesByTouch()throws Exception{
   fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_ICONS[11]+"  "+GameContent.BUSINESS_NAMES[11],"📊  "+GameContent.STOCK_NAMES[7],GameContent.PROPERTY_ICONS[4]+"  "+GameContent.PROPERTY_NAMES[4]};
+   int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_NAMES[11],"📊  "+GameContent.STOCK_NAMES[7],GameContent.PROPERTY_ICONS[4]+"  "+GameContent.PROPERTY_NAMES[4]};
    for(int i=0;i<tabs.length;i++){
     final int tab=tabs[i];final String title=last[i];scenario.onActivity(app->app.showTab(tab));device.waitForIdle();
     new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(20);
