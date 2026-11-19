@@ -120,12 +120,12 @@ final class FigmaUi {
     /** Decorative jaali lattice (eight-point stars), as in the Wealth hero "Jaali motif" 6:95. */
     static final class Jaali extends View {
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Jaali(Context context) { super(context); paint.setStyle(Paint.Style.STROKE); paint.setColor(0x1ff0a23b); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        Jaali(Context context) { super(context); paint.setStyle(Paint.Style.STROKE); paint.setColor(0x16f0a23b); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
         @Override protected void onDraw(Canvas canvas) {
             float d = getResources().getDisplayMetrics().density, cell = 44 * d, r = 15 * d;
             paint.setStrokeWidth(1.2f * d);
-            float left = getWidth() - 200 * d;
-            for (float y = -cell / 2; y < 190 * d; y += cell)
+            float left = getWidth() - 170 * d;
+            for (float y = -cell / 2; y < 150 * d; y += cell)
                 for (float x = left + cell / 2; x < getWidth() + cell; x += cell) {
                     Path star = new Path();
                     for (int i = 0; i < 16; i++) {

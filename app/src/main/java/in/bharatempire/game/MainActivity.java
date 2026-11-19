@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
             c.setOnClickListener(x->businessActions(i));c.setContentDescription(NAMES[i]+", "+owned[i]+" owned, net "+rate(net[i]));add(content,c,10);}
         if(shown==0){LinearLayout c=card();add(c,FigmaUi.style(text("No businesses yet",15,WHITE,true),FigmaUi.Style.TITLE_S),4);add(c,FigmaUi.style(text("Open a chai stall or startup to start earning passive income.",12,MUTED,false),FigmaUi.Style.BODY_S),12);button(c,"BROWSE BUSINESSES",()->showTab(1));add(content,c,10);}
         spacer(content,8);}
-    void hustle(){LinearLayout c=card();add(c,text("⚡  THE HUSTLE",12,GOLD,true),8);add(c,text("Every empire starts with one move.",17,WHITE,true),8);line(c,"Earn "+money(tapValue)+" per tap and unlock bigger opportunities.",MUTED);button(c,"✦  TAP TO EARN  "+money(tapValue),()->{cash+=tapValue;moneyView.animate().cancel();moneyView.setScaleX(1.04f);moneyView.setScaleY(1.04f);moneyView.animate().scaleX(1).scaleY(1).setDuration(180).start();earnXp(2);updateHeader();save();});add(content,c,13);LinearLayout up=card();add(up,text("🚀  Upgrade your hustle",18,WHITE,true),8);double cost=Economy.price(250,1.8,tapLevel);line(up,"Tap income  "+money(tapValue)+"  →  "+money(tapValue+10),MUTED);buttonColor(up,"UPGRADE  •  "+money(cost),PANEL2,GOLD,()->{if(tapLevel>=200){toast("Hustle fully upgraded");return;}if(!spend(cost))return;tapLevel++;tapValue+=10;earnXp(30);save();showTab(0);});add(content,up,18);}
+    void hustle(){LinearLayout c=card();add(c,FigmaUi.style(text("THE HUSTLE",11,GOLD,true),FigmaUi.Style.LABEL_S),6);add(c,FigmaUi.style(text("Every empire starts with one move.",17,WHITE,true),FigmaUi.Style.TITLE_M),8);line(c,"Earn "+money(tapValue)+" per tap and unlock bigger opportunities.",MUTED);button(c,"✦  TAP TO EARN  "+money(tapValue),()->{cash+=tapValue;moneyView.animate().cancel();moneyView.setScaleX(1.04f);moneyView.setScaleY(1.04f);moneyView.animate().scaleX(1).scaleY(1).setDuration(180).start();earnXp(2);updateHeader();save();});add(content,c,13);LinearLayout up=card();add(up,text("🚀  Upgrade your hustle",18,WHITE,true),8);double cost=Economy.price(250,1.8,tapLevel);line(up,"Tap income  "+money(tapValue)+"  →  "+money(tapValue+10),MUTED);buttonColor(up,"UPGRADE  •  "+money(cost),PANEL2,GOLD,()->{if(tapLevel>=200){toast("Hustle fully upgraded");return;}if(!spend(cost))return;tapLevel++;tapValue+=10;earnXp(30);save();showTab(0);});add(content,up,18);}
     void wealthJourney(){
         double worth=cash+assets();double[] goals={10000,100000,1000000,10000000,100000000};
         String[] ranks={"Street Hustler","Local Entrepreneur","City Tycoon","Crorepati","Empire Legend"};
@@ -217,14 +217,11 @@ public class MainActivity extends Activity {
     }
     int utcDay(){return (int)(System.currentTimeMillis()/86400000L);}
     void claimDaily(){if(dailyClaimDay>=utcDay())return;dailyClaimDay=utcDay();cash+=1000;earnXp(20);save();showTab(0);toast("Daily reward claimed!");}
-    void dailyReward(){
-        LinearLayout c=card();add(c,text("🎁  DAILY ENTREPRENEUR BONUS",16,GOLD,true),8);
-        boolean claimed=dailyClaimDay>=utcDay();
-        line(c,claimed?"Come back tomorrow for your next reward.":"Claim ₹1,000 to grow your empire today.",MUTED);
-        if(claimed)line(c,"✓ Today's bonus claimed",GREEN);
-        else button(c,"CLAIM ₹1,000",()->claimDaily());
-        add(content,c,13);
-    }
+    /** Daily reward banner in the Home collect-card style (Figma 6:192 pattern); hidden once claimed. */
+    void dailyReward(){if(dailyClaimDay>=utcDay())return;LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(14),dp(13),dp(13),dp(13));GradientDrawable bg=shape(FigmaUi.LUXURY_SOFT,16);bg.setStroke(dp(1),FigmaUi.LUXURY);c.setBackground(bg);
+        LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(dp(40),dp(40));tl.rightMargin=dp(12);c.addView(iconTile("gift",FigmaUi.ON_ACCENT,FigmaUi.LUXURY,40,22,20),tl);
+        LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text("Daily reward ready",12,MUTED,false),FigmaUi.Style.BODY_S),3);TextView amount=FigmaUi.style(text("₹1,000 + 20 XP",17,WHITE,true),FigmaUi.Style.TITLE_M);amount.setSingleLine(true);FigmaUi.fitWidth(amount,11);add(col,amount,0);
+        TextView claim=FigmaUi.style(text("CLAIM ₹1,000",13,FigmaUi.ON_ACCENT,true),FigmaUi.Style.LABEL_M);claim.setGravity(Gravity.CENTER);claim.setBackground(shape(SAFFRON,12));claim.setPadding(dp(14),0,dp(14),0);claim.setFocusable(true);claim.setClickable(true);claim.setOnClickListener(v->claimDaily());LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,dp(44));cl.leftMargin=dp(8);c.addView(claim,cl);add(content,c,16);}
     class MarketChartView extends View {
         final Paint p=new Paint(3); int selected=-1;
         @Override public boolean onTouchEvent(android.view.MotionEvent event){if(event.getAction()==android.view.MotionEvent.ACTION_DOWN || event.getAction()==android.view.MotionEvent.ACTION_MOVE){selected=Math.max(0,Math.min(history.length-1,Math.round(event.getX()/Math.max(1,getWidth())*(history.length-1))));getParent().requestDisallowInterceptTouchEvent(true);invalidate();return true;}if(event.getAction()==android.view.MotionEvent.ACTION_UP){performClick();return true;}return true;}
