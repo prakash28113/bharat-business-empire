@@ -168,10 +168,15 @@ final class FigmaUi {
         }
     }
 
+    /** Tooltip text for a chart point (minSdk 23: no java.util.function). */
+    interface Label { String of(double value, double time); }
+    /** Index picker callback. */
+    interface Pick { void pick(int value); }
+
     /** Area line chart with dashed baseline and drag tooltip (Figma 9:2 index chart). */
     static final class LineChart extends View {
         double[] values = new double[0], times = new double[0]; int color = 0xff5bd39a; boolean fill = true, touch = true; int selected = -1;
-        java.util.function.Function<double[], String> label;  // {value, time} -> tooltip
+        Label label;
         final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), area = new Paint(Paint.ANTI_ALIAS_FLAG), grid = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
         LineChart(Context context) { super(context); line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND); grid.setStyle(Paint.Style.STROKE); setFocusable(true); }
         void set(double[][] series, int color) { values = series[0]; times = series[1]; this.color = color; selected = -1; invalidate(); }
@@ -197,7 +202,7 @@ final class FigmaUi {
             if (selected >= 0 && label != null) {
                 float x = xs[selected]; grid.setColor(0xccdcd3c2); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
                 area.setShader(null); area.setColor(color); c.drawCircle(x, ys[selected], 4 * d, area);
-                String[] lines = label.apply(new double[]{values[selected], times[selected]}).split("\n");
+                String[] lines = label.of(values[selected], times[selected]).split("\n");
                 text.setTypeface(bold()); text.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity); float tw = 0; for (String l : lines) tw = Math.max(tw, text.measureText(l));
                 float bw = tw + 20 * d, bh = (lines.length * 16 + 10) * d, bx = Math.max(0, Math.min(w - bw, x - bw / 2)), by = top;
                 area.setColor(0xf01a2b30); c.drawRoundRect(new RectF(bx, by, bx + bw, by + bh), 8 * d, 8 * d, area);
