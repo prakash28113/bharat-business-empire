@@ -12,7 +12,7 @@ public class RunSaveStoreChecks {
   };
   java.util.List<String> cmd=new java.util.ArrayList<>();cmd.add("-d");cmd.add(src.toString());
   for(String[] f:files){Path p=src.resolve(f[0]);Files.createDirectories(p.getParent());Files.writeString(p,f[1]);cmd.add(p.toString());}
-  for(String file:new String[]{"Economy.java","GameContent.java","Simulation.java","SaveCodec.java","SaveStore.java"})cmd.add("app/src/main/java/in/bharatempire/game/"+file);
+  for(String file:new String[]{"Economy.java","GameContent.java","Simulation.java","SaveCodec.java","Luxury.java","FinanceDisplay.java","SaveStore.java"})cmd.add("app/src/main/java/in/bharatempire/game/"+file);
   cmd.add("tools/SaveStoreChecks.java");
   if(ToolProvider.getSystemJavaCompiler().run(null,null,null,cmd.toArray(new String[0]))!=0)throw new AssertionError("Compile failed");
   try(var loader=new java.net.URLClassLoader(new java.net.URL[]{src.toUri().toURL()})){loader.loadClass("in.bharatempire.game.SaveStoreChecks").getMethod("main",String[].class).invoke(null,(Object)new String[0]);}
