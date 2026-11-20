@@ -1,0 +1,29 @@
+PASS: 521 economy regression assertions
+PASS: 5024 save migration, truncation, corruption and round-trip assertions
+PASS: 2186 business, payroll, bank, loan, property and v0.8 migration assertions
+PASS: 53 finance display and rate-unit assertions
+Market24Checks PASS: 2401 (history 128 ms)
+LuxuryChecks PASS: 51
+app/src/main/java/in/bharatempire/game/Simulation.java:14: error: cannot find symbol
+    final int[] upgrades=new int[BUSINESSES], staff=new int[BUSINESSES], training=new int[BUSINESSES], managers=new int[BUSINESSES], automation=new int[BUSINESSES], propertyUpgrades=new int[PROPERTIES], watch=new int[STOCKS],luxury=new int[Luxury.COUNT];
+                                                                                                                                                                                                                                                ^
+  symbol:   variable Luxury
+  location: class Simulation
+app/src/main/java/in/bharatempire/game/Simulation.java:66: error: cannot find symbol
+        for(int i=0;i<STOCKS;i++){basis[i]=bits(map,"basis"+i);watch[i]=integer(map,"watch"+i);}for(int i=0;i<Luxury.COUNT;i++)luxury[i]=integer(map,"lux"+i);
+                                                                                                              ^
+  symbol:   variable Luxury
+  location: class Simulation
+app/src/main/java/in/bharatempire/game/Simulation.java:72: error: cannot find symbol
+        for(int i=0;i<STOCKS;i++){map.put("basis"+i,Double.doubleToRawLongBits(basis[i]));map.put("watch"+i,watch[i]);}for(int i=0;i<Luxury.COUNT;i++)map.put("lux"+i,luxury[i]);
+                                                                                                                                     ^
+  symbol:   variable Luxury
+  location: class Simulation
+app/src/main/java/in/bharatempire/game/SaveCodec.java:27: error: cannot find symbol
+        for(int i=0;i<8;i++){putBits(out,"basis"+i,bits(input,"basis"+i,bits(input,"p"+i,base[i])*longValue(input.get("s"+i),0,0,1000000)));putInt(out,input,"watch"+i,0,1,0);}for(int i=0;i<Luxury.COUNT;i++)putInt(out,input,"lux"+i,0,1,0);
+                                                                                                                                                                                             ^
+  symbol:   variable Luxury
+  location: class SaveCodec
+4 errors
+Exception in thread "main" java.lang.AssertionError: Compile failed
+	at RunSaveStoreChecks.main(RunSaveStoreChecks.java:17)
