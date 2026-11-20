@@ -27,6 +27,12 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Markets milestone — 20 Nov 2026 (commit ffc5f8f, CI run 44673446225)
+- `Market24`: deterministic 24/7 market. Prices are a seeded mean-reverting random walk of wall-clock time (5-minute steps from 2026-01-01, market factor, scheduled sector rallies ~8% of days and corrections ~6%, 3 h each). Offline catch-up is exact; 1D/1W/1M/1Y/ALL history recomputed; no new save keys. Existing saved prices are replaced by the market price on load (same 0.25×–4× clamp). 2,401 host assertions (`tools/Market24Checks.java`).
+- Figma 9:2 Markets, 19:143 stock detail, 19:270 order sheet implemented. Device tests 23/23 + save/restart PASS on API 29 and API 35.
+- Lint caught java.util.function on minSdk 23 — replaced with own interfaces.
+- Next: Properties (page 7), then Empire, banking screens 38–42, tax 76–82, luxury, monetization.
+
 ## Businesses milestone — 19 Nov 2026 evening (commit 5657f52, CI run 44544443014)
 - Figma 12:2 list (×1/×10/MAX bulk buy, chips, search, sort), 15:224 detail (tabs, sticky Sell/Upgrade, back), 15:349 buy sheet. Economy formulas unchanged; actions shared via `runBusinessAction`.
 - Device tests 22/22 + save/restart PASS on API 29 and API 35. New test `figmaBusinessesListDetailAndBulkBuy`.
