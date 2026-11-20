@@ -168,6 +168,79 @@ final class FigmaUi {
         }
     }
 
+    /** Area line chart with dashed baseline and drag tooltip (Figma 9:2 index chart). */
+    static final class LineChart extends View {
+        double[] values = new double[0], times = new double[0]; int color = 0xff5bd39a; boolean fill = true, touch = true; int selected = -1;
+        java.util.function.Function<double[], String> label;  // {value, time} -> tooltip
+        final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), area = new Paint(Paint.ANTI_ALIAS_FLAG), grid = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
+        LineChart(Context context) { super(context); line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND); grid.setStyle(Paint.Style.STROKE); setFocusable(true); }
+        void set(double[][] series, int color) { values = series[0]; times = series[1]; this.color = color; selected = -1; invalidate(); }
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            if (!touch || values.length < 2) return super.onTouchEvent(e);
+            int a = e.getActionMasked();
+            if (a == android.view.MotionEvent.ACTION_DOWN || a == android.view.MotionEvent.ACTION_MOVE) { selected = Math.max(0, Math.min(values.length - 1, Math.round(e.getX() / Math.max(1, getWidth()) * (values.length - 1)))); getParent().requestDisallowInterceptTouchEvent(true); invalidate(); return true; }
+            if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) { performClick(); return true; }
+            return true;
+        }
+        @Override public boolean performClick() { super.performClick(); return true; }
+        @Override protected void onDraw(Canvas c) {
+            float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), top = 6 * d, bottom = h - 4 * d;
+            grid.setColor(0xff24393f); grid.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, grid);
+            if (values.length < 2) return;
+            double min = Double.MAX_VALUE, max = -Double.MAX_VALUE; for (double v : values) { min = Math.min(min, v); max = Math.max(max, v); }
+            double span = Math.max(max - min, Math.abs(max) * 1e-6 + 1e-9);
+            Path p = new Path(); float[] xs = new float[values.length], ys = new float[values.length];
+            for (int k = 0; k < values.length; k++) { xs[k] = w * k / (values.length - 1f); ys[k] = (float) (bottom - (values[k] - min) / span * (bottom - top)); if (k == 0) p.moveTo(xs[k], ys[k]); else p.lineTo(xs[k], ys[k]); }
+            if (fill) { Path a = new Path(p); a.lineTo(w, h); a.lineTo(0, h); a.close(); area.setShader(new android.graphics.LinearGradient(0, top, 0, h, (color & 0x00ffffff) | 0x55000000, color & 0x00ffffff, android.graphics.Shader.TileMode.CLAMP)); c.drawPath(a, area); }
+            grid.setColor(0x80a9a091); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, ys[0], w, ys[0], grid); grid.setPathEffect(null);
+            line.setColor(color); line.setStrokeWidth(2.2f * d); c.drawPath(p, line);
+            if (selected >= 0 && label != null) {
+                float x = xs[selected]; grid.setColor(0xccdcd3c2); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
+                area.setShader(null); area.setColor(color); c.drawCircle(x, ys[selected], 4 * d, area);
+                String[] lines = label.apply(new double[]{values[selected], times[selected]}).split("\n");
+                text.setTypeface(bold()); text.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity); float tw = 0; for (String l : lines) tw = Math.max(tw, text.measureText(l));
+                float bw = tw + 20 * d, bh = (lines.length * 16 + 10) * d, bx = Math.max(0, Math.min(w - bw, x - bw / 2)), by = top;
+                area.setColor(0xf01a2b30); c.drawRoundRect(new RectF(bx, by, bx + bw, by + bh), 8 * d, 8 * d, area);
+                grid.setColor(0xff24393f); c.drawRoundRect(new RectF(bx, by, bx + bw, by + bh), 8 * d, 8 * d, grid);
+                for (int k = 0; k < lines.length; k++) { text.setColor(k == 0 ? 0xffa9a091 : 0xfff6f0e4); c.drawText(lines[k], bx + 10 * d, by + (17 + k * 16) * d, text); }
+            }
+        }
+    }
+
+    /** Compact trend line for list rows. */
+    static final class Sparkline extends View {
+        final double[] values; final int color; final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Sparkline(Context context, double[] values, int color) { super(context); this.values = values; this.color = color; paint.setStyle(Paint.Style.STROKE); paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeJoin(Paint.Join.ROUND); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        @Override protected void onDraw(Canvas c) {
+            if (values.length < 2) return; float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), pad = 2 * d;
+            double min = Double.MAX_VALUE, max = -Double.MAX_VALUE; for (double v : values) { min = Math.min(min, v); max = Math.max(max, v); } double span = Math.max(max - min, 1e-9);
+            Path p = new Path(); for (int k = 0; k < values.length; k++) { float x = w * k / (values.length - 1f), y = (float) (h - pad - (values[k] - min) / span * (h - 2 * pad)); if (k == 0) p.moveTo(x, y); else p.lineTo(x, y); }
+            paint.setColor(color); paint.setStrokeWidth(1.8f * d); c.drawPath(p, paint);
+        }
+    }
+
+    /** Candlestick chart (Figma 19:143) with a dashed last-price line. */
+    static final class CandleChart extends View {
+        double[][] candles = new double[0][]; final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); int up = 0xff5bd39a, down = 0xfff27a66;
+        CandleChart(Context context) { super(context); }
+        void set(double[][] value) { candles = value; invalidate(); }
+        @Override protected void onDraw(Canvas c) {
+            float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), top = 6 * d, bottom = h - 6 * d;
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(0xff24393f); paint.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, paint);
+            if (candles.length == 0) return;
+            double min = Double.MAX_VALUE, max = -Double.MAX_VALUE; for (double[] cd : candles) { min = Math.min(min, cd[2]); max = Math.max(max, cd[1]); } double span = Math.max(max - min, 1e-9);
+            float slot = w / candles.length, body = Math.max(2 * d, slot * .55f);
+            for (int k = 0; k < candles.length; k++) {
+                double[] cd = candles[k]; boolean rising = cd[3] >= cd[0]; paint.setColor(rising ? up : down);
+                float cx = slot * k + slot / 2, yo = (float) (bottom - (cd[0] - min) / span * (bottom - top)), yc = (float) (bottom - (cd[3] - min) / span * (bottom - top)), yh = (float) (bottom - (cd[1] - min) / span * (bottom - top)), yl = (float) (bottom - (cd[2] - min) / span * (bottom - top));
+                paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(1.2f * d); c.drawLine(cx, yh, cx, yl, paint);
+                paint.setStyle(Paint.Style.FILL); c.drawRoundRect(new RectF(cx - body / 2, Math.min(yo, yc), cx + body / 2, Math.max(Math.max(yo, yc), Math.min(yo, yc) + 1.5f * d)), 1.5f * d, 1.5f * d, paint);
+            }
+            double last = candles[candles.length - 1][3]; float yl = (float) (bottom - (last - min) / span * (bottom - top));
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(0x995bd39a); paint.setStrokeWidth(d); paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, yl, w, yl, paint); paint.setPathEffect(null);
+        }
+    }
+
     /** Integer percentages that always total 100 (largest remainder method). */
     static int[] percentages(double[] values) {
         int[] out = new int[values.length]; double total = 0; for (double v : values) total += Math.max(0, v);

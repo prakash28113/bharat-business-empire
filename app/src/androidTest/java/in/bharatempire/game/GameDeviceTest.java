@@ -159,9 +159,26 @@ public class GameDeviceTest {
    scenario.recreate();scenario.onActivity(app->{assertEquals(11,app.owned[0]);assertEquals(1,app.simulation.upgrades[0]);});
   }
  }
+ @Test public void figmaMarketsStockDetailAndOrderSheet()throws Exception {
+  fixture();final double[] quote=new double[1];try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.cash=1000000;app.save();app.showTab(2);
+    long now=System.currentTimeMillis();Market24 fresh=new Market24(GameContent.STOCK_BASE);fresh.advanceTo(now);
+    assertEquals("App prices follow the deterministic 24/7 market",fresh.livePrice(0,now),app.market.livePrice(0,now),0);
+    assertNotNull(find(app.root,"BHARAT 50 · SIMULATED INDEX"));assertNotNull(find(app.root,"Trending"));assertTrue(app.indexChart.values.length>200);
+    click(app,"1W");assertEquals(1,app.marketRange);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-markets-9-2");
+   scenario.onActivity(app->{app.openStock(0);assertNotNull(find(app.root,"Key stats"));assertEquals(View.VISIBLE,app.actionBar.getVisibility());});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-stock-detail-19-143");
+   scenario.onActivity(app->{quote[0]=app.prices[0];click(app,"Buy");});
+   chooseDialogItem("Buy 10 shares","order-sheet-19-270");
+   scenario.onActivity(app->{assertEquals("Order sheet bought 10 shares",10,app.shares[0]);assertTrue(app.simulation.basis[0]>0);assertEquals(0,app.stockDetail);assertNotNull("Position card",find(app.root,"YOUR POSITION"));
+    app.onBackPressed();assertEquals(-1,app.stockDetail);app.marketFilter=4;app.showTab(2);assertNotNull("Holdings filter lists owned stock",find(app.root,GameContent.STOCK_SYMBOLS[0]));});
+   scenario.recreate();scenario.onActivity(app->assertEquals(10,app.shares[0]));
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
- @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);MainActivity.MarketChartView chart=app.marketChart;app.marketMove();assertSame(chart,app.marketChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
+ @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
  @Test public void movedStockQuoteCannotChargePlayer()throws Exception{fixture();final double[] initial=new double[1];try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
   scenario.onActivity(app->{initial[0]=app.cash;app.tradeStock(0,true);app.prices[0]*=1.01;});chooseDialogItem("Confirm","moved stock quote");
   scenario.onActivity(app->{assertEquals(0,app.shares[0]);assertEquals("Stale quote cannot debit cash",initial[0],app.cash,0);});
@@ -170,7 +187,7 @@ public class GameDeviceTest {
  @Test public void longListsReachLastEntriesByTouch()throws Exception{
   fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_NAMES[11],"📊  "+GameContent.STOCK_NAMES[7],GameContent.PROPERTY_ICONS[4]+"  "+GameContent.PROPERTY_NAMES[4]};
+   int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_NAMES[11],"Simulated market. No real money or securities involved.",GameContent.PROPERTY_ICONS[4]+"  "+GameContent.PROPERTY_NAMES[4]};
    for(int i=0;i<tabs.length;i++){
     final int tab=tabs[i];final String title=last[i];scenario.onActivity(app->app.showTab(tab));device.waitForIdle();
     new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(20);
