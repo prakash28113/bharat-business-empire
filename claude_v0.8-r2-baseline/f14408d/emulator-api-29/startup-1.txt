@@ -1,0 +1,7 @@
+Starting: Intent { cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.android.launcher3/.Launcher
+TotalTime: 37
+WaitTime: 76
+Complete
