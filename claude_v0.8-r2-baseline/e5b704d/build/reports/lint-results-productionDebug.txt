@@ -1,0 +1,223 @@
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/build.gradle:3: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+    defaultConfig { applicationId 'in.bharatempire.game'; minSdk 23; targetSdk 35; versionCode 9; versionName '0.8-dev1'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+                                                                     ~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application runs on a version of Android that is more recent than
+   your targetSdkVersion specifies that it has been tested with, various
+   compatibility modes kick in. This ensures that your application continues
+   to work, but it may look out of place. For example, if the targetSdkVersion
+   is less than 14, your app may get an option button in the UI.
+
+   To fix this issue, set the targetSdkVersion to the highest available value.
+   Then test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/build.gradle:17: Warning: A newer version of androidx.test.espresso:espresso-core than 3.6.1 is available: 3.7.0 [GradleDependency]
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/build.gradle:18: Warning: A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0 [GradleDependency]
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/build.gradle:19: Warning: A newer version of androidx.test:rules than 1.6.1 is available: 1.7.0 [GradleDependency]
+    androidTestImplementation 'androidx.test:rules:1.6.1'
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/build.gradle:20: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/build.gradle:21: Warning: A newer version of androidx.test.uiautomator:uiautomator than 2.3.0 is available: 2.4.1 [GradleDependency]
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:95: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            Path p = new Path();
+                     ~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:98: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "briefcase": p.addRoundRect(new RectF(3, 7, 21, 20), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(9, 7); p.lineTo(9, 4.5f); p.lineTo(15, 4.5f); p.lineTo(15, 7); p.moveTo(3, 12.5f); p.lineTo(21, 12.5f); break;
+                                                 ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:100: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "building": p.addRect(new RectF(4.5f, 3, 14.5f, 21), Path.Direction.CW); p.moveTo(14.5f, 9); p.lineTo(19.5f, 9); p.lineTo(19.5f, 21); p.moveTo(3, 21); p.lineTo(21, 21); for (int y = 7; y <= 15; y += 4) { p.moveTo(7.5f, y); p.lineTo(11.5f, y); } break;
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:102: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "wallet": p.addRoundRect(new RectF(3, 6, 21, 19.5f), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(15, 10); p.lineTo(21, 10); p.lineTo(21, 15.5f); p.lineTo(15, 15.5f); p.close(); p.moveTo(5.5f, 6); p.lineTo(15.5f, 3); p.lineTo(16.5f, 6); break;
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:104: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "gift": p.addRect(new RectF(4.5f, 11, 19.5f, 21), Path.Direction.CW); p.addRect(new RectF(3, 7.5f, 21, 11), Path.Direction.CW); p.moveTo(12, 7.5f); p.lineTo(12, 21); p.moveTo(12, 7.5f); p.cubicTo(9, 7.5f, 6.5f, 3, 9.2f, 3); p.cubicTo(11, 3, 12, 5.5f, 12, 7.5f); p.cubicTo(12, 5.5f, 13, 3, 14.8f, 3); p.cubicTo(17.5f, 3, 15, 7.5f, 12, 7.5f); break;
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:104: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "gift": p.addRect(new RectF(4.5f, 11, 19.5f, 21), Path.Direction.CW); p.addRect(new RectF(3, 7.5f, 21, 11), Path.Direction.CW); p.moveTo(12, 7.5f); p.lineTo(12, 21); p.moveTo(12, 7.5f); p.cubicTo(9, 7.5f, 6.5f, 3, 9.2f, 3); p.cubicTo(11, 3, 12, 5.5f, 12, 7.5f); p.cubicTo(12, 5.5f, 13, 3, 14.8f, 3); p.cubicTo(17.5f, 3, 15, 7.5f, 12, 7.5f); break;
+                                                                                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:112: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "truck": p.addRoundRect(new RectF(2.5f, 6, 14.5f, 16.5f), 1.5f, 1.5f, Path.Direction.CW); p.moveTo(14.5f, 9.5f); p.lineTo(18.5f, 9.5f); p.lineTo(21.5f, 13); p.lineTo(21.5f, 16.5f); p.lineTo(14.5f, 16.5f); p.addCircle(7, 18, 2, Path.Direction.CW); p.addCircle(17.5f, 18, 2, Path.Direction.CW); break;
+                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:113: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "chip": p.addRoundRect(new RectF(6, 6, 18, 18), 2, 2, Path.Direction.CW); p.addRect(new RectF(9.5f, 9.5f, 14.5f, 14.5f), Path.Direction.CW); for (int k = 9; k <= 15; k += 3) { p.moveTo(k, 3); p.lineTo(k, 6); p.moveTo(k, 18); p.lineTo(k, 21); p.moveTo(3, k); p.lineTo(6, k); p.moveTo(18, k); p.lineTo(21, k); } break;
+                                            ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:113: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "chip": p.addRoundRect(new RectF(6, 6, 18, 18), 2, 2, Path.Direction.CW); p.addRect(new RectF(9.5f, 9.5f, 14.5f, 14.5f), Path.Direction.CW); for (int k = 9; k <= 15; k += 3) { p.moveTo(k, 3); p.lineTo(k, 6); p.moveTo(k, 18); p.lineTo(k, 21); p.moveTo(3, k); p.lineTo(6, k); p.moveTo(18, k); p.lineTo(21, k); } break;
+                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:118: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "pill": p.addRoundRect(new RectF(3, 8.5f, 21, 15.5f), 3.5f, 3.5f, Path.Direction.CW); p.moveTo(12, 8.5f); p.lineTo(12, 15.5f); break;
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:124: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                case "lock": p.addRoundRect(new RectF(5, 10.5f, 19, 20.5f), 2, 2, Path.Direction.CW); p.moveTo(8, 10.5f); p.lineTo(8, 7.5f); p.cubicTo(8, 2.5f, 16, 2.5f, 16, 7.5f); p.lineTo(16, 10.5f); break;
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:143: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                    Path star = new Path();
+                                ~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:162: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            if (total <= 0) { paint.setColor(FigmaDarkTheme.RAISED); canvas.drawRoundRect(new RectF(0, 0, getWidth(), h), h / 2, h / 2, paint); return; }
+                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:166: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                paint.setColor(colors[i]); canvas.drawRoundRect(new RectF(x, 0, x + Math.max(w, h), h), h / 2, h / 2, paint);
+                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:198: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            Path p = new Path(); float[] xs = new float[values.length], ys = new float[values.length];
+                     ~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:198: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            Path p = new Path(); float[] xs = new float[values.length], ys = new float[values.length];
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:198: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            Path p = new Path(); float[] xs = new float[values.length], ys = new float[values.length];
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:200: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            if (fill) { Path a = new Path(p); a.lineTo(w, h); a.lineTo(0, h); a.close(); area.setShader(new android.graphics.LinearGradient(0, top, 0, h, (color & 0x00ffffff) | 0x55000000, color & 0x00ffffff, android.graphics.Shader.TileMode.CLAMP)); c.drawPath(a, area); }
+                                 ~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:200: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            if (fill) { Path a = new Path(p); a.lineTo(w, h); a.lineTo(0, h); a.close(); area.setShader(new android.graphics.LinearGradient(0, top, 0, h, (color & 0x00ffffff) | 0x55000000, color & 0x00ffffff, android.graphics.Shader.TileMode.CLAMP)); c.drawPath(a, area); }
+                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:201: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            grid.setColor(0x80a9a091); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, ys[0], w, ys[0], grid); grid.setPathEffect(null);
+                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:201: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            grid.setColor(0x80a9a091); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, ys[0], w, ys[0], grid); grid.setPathEffect(null);
+                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:204: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                float x = xs[selected]; grid.setColor(0xccdcd3c2); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
+                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:204: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                float x = xs[selected]; grid.setColor(0xccdcd3c2); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
+                                                                                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:209: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                area.setColor(0xf01a2b30); c.drawRoundRect(new RectF(bx, by, bx + bw, by + bh), 8 * d, 8 * d, area);
+                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:210: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                grid.setColor(0xff24393f); c.drawRoundRect(new RectF(bx, by, bx + bw, by + bh), 8 * d, 8 * d, grid);
+                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:223: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            Path p = new Path(); for (int k = 0; k < values.length; k++) { float x = w * k / (values.length - 1f), y = (float) (h - pad - (values[k] - min) / span * (h - 2 * pad)); if (k == 0) p.moveTo(x, y); else p.lineTo(x, y); }
+                     ~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:243: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                paint.setStyle(Paint.Style.FILL); c.drawRoundRect(new RectF(cx - body / 2, Math.min(yo, yc), cx + body / 2, Math.max(Math.max(yo, yc), Math.min(yo, yc) + 1.5f * d)), 1.5f * d, 1.5f * d, paint);
+                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:246: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(0x995bd39a); paint.setStrokeWidth(d); paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, yl, w, yl, paint); paint.setPathEffect(null);
+                                                                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:246: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(0x995bd39a); paint.setStrokeWidth(d); paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, yl, w, yl, paint); paint.setPathEffect(null);
+                                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:256: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            paint.setShader(new android.graphics.LinearGradient(0, 0, 0, h, residential ? 0xff1e6b5f : 0xff2a2f6e, residential ? 0xff0f2e2b : 0xff151a3a, android.graphics.Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, paint); paint.setShader(null);
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:258: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            java.util.Random r = new java.util.Random(seed * 7919L + (residential ? 1 : 2));
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:449: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            Path path=new Path();for(int i=0;i<history.length;i++){float x=w*i/(history.length-1f);float y=(float)(h*.82-(history[i]-min)/range*h*.62);if(i==0)path.moveTo(x,y);else path.lineTo(x,y);}
+                      ~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:457: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            p.setShader(new LinearGradient(0,0,w,h,new int[]{0xff294b78,0xff12243e},null,Shader.TileMode.CLAMP));c.drawRoundRect(new RectF(0,0,w,h),dp(12),dp(12),p);p.setShader(null);
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:457: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            p.setShader(new LinearGradient(0,0,w,h,new int[]{0xff294b78,0xff12243e},null,Shader.TileMode.CLAMP));c.drawRoundRect(new RectF(0,0,w,h),dp(12),dp(12),p);p.setShader(null);
+                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:457: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            p.setShader(new LinearGradient(0,0,w,h,new int[]{0xff294b78,0xff12243e},null,Shader.TileMode.CLAMP));c.drawRoundRect(new RectF(0,0,w,h),dp(12),dp(12),p);p.setShader(null);
+                                                                                                                                 ~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:465: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            p.setColor(0xfff7d898);Path roof=new Path();roof.moveTo(bx-dp(9),by);roof.lineTo(bx+bw/2,h*.09f);roof.lineTo(bx+bw+dp(9),by);roof.close();c.drawPath(roof,p);
+                                             ~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:467: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            p.setColor(0xff1a3555);for(int k=0;k<3;k++)c.drawRoundRect(new RectF(bx+dp(10)+k*bw/3,by+dp(9),bx+dp(25)+k*bw/3,h*.72f),dp(2),dp(2),p);
+                                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:515: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+                c.drawRoundRect(new RectF(x,159+i%3,x+9,161+i%3),1,1,paint);
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DrawAllocation":
+   You should avoid allocating objects during a drawing or layout operation.
+   These are called frequently, so a smooth UI can be interrupted by garbage
+   collection pauses caused by the object allocations.
+
+   The way this is generally handled is to allocate the needed objects up
+   front and to reuse them for each drawing operation.
+
+   Some methods allocate memory on your behalf (such as Bitmap.create), and
+   these should be handled in the same way.
+
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:83: Warning: Custom view Icon is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+    static final class Icon extends View {
+                       ~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:155: Warning: Custom view SegmentBar is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+    static final class SegmentBar extends View {
+                       ~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:217: Warning: Custom view Sparkline is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+    static final class Sparkline extends View {
+                       ~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/FigmaUi.java:251: Warning: Custom view Skyline is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+    static final class Skyline extends View {
+                       ~~~~~~~
+
+   Explanation for issues of type "ViewConstructor":
+   Some layout tools (such as the Android layout editor) need to find a
+   constructor with one of the following signatures:
+   * View(Context context)
+   * View(Context context, AttributeSet attrs)
+   * View(Context context, AttributeSet attrs, int defStyle)
+
+   If your custom view needs to perform initialization which does not apply
+   when used in a layout editor, you can surround the given code with a check
+   to see if View#isInEditMode() is false, since that method will return false
+   at runtime but true within a user interface editor.
+
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:125: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+    void updateHeader(){if(moneyView==null)return;moneyView.setText(money(cash));incomeView.setText("Net "+rate(income()));levelView.setText("LV "+level()+" · "+FigmaUi.levelTitle(level()).toUpperCase(Locale.US));refreshHome();}
+                                                                                                    ~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:125: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+    void updateHeader(){if(moneyView==null)return;moneyView.setText(money(cash));incomeView.setText("Net "+rate(income()));levelView.setText("LV "+level()+" · "+FigmaUi.levelTitle(level()).toUpperCase(Locale.US));refreshHome();}
+                                                                                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:125: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+    void updateHeader(){if(moneyView==null)return;moneyView.setText(money(cash));incomeView.setText("Net "+rate(income()));levelView.setText("LV "+level()+" · "+FigmaUi.levelTitle(level()).toUpperCase(Locale.US));refreshHome();}
+                                                                                                    ~~~~~~
+/home/runner/work/bharat-business-empire/bharat-business-empire/app/src/main/java/in/bharatempire/game/MainActivity.java:125: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+    void updateHeader(){if(moneyView==null)return;moneyView.setText(money(cash));incomeView.setText("Net "+rate(income()));levelView.setText("LV "+level()+" · "+FigmaUi.levelTitle(level()).toUpperCase(Locale.US));refreshHome();}
+                                                                                                                                             ~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+0 errors, 52 warnings
