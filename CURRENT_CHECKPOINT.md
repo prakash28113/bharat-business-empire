@@ -27,6 +27,11 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Properties milestone — 20 Nov 2026 (commit 7cc94d4, CI run 44680996822)
+- Figma 10:2 tab, 26:215 detail, 26:428 upgrades, 26:299 sell implemented; buy uses the shared confirm sheet. Formulas unchanged; `propertyActions` dialog kept for compatibility.
+- Payback time replaces annual yield: at the idle-scale economy a ₹25,000 studio earns ₹13.8/min (pays back in ~30 min), so yields read as 29,000%+. No occupancy, payout countdown, value history, install timers or city switcher (not modelled).
+- Device tests 24/24 + save/restart PASS on API 29 and API 35.
+
 ## Offline rules v2 — 20 Nov 2026 (commit ae42cba, CI run 44676046374)
 - Approved by the owner on 20 Nov 2026: offline efficiency 60%, 80% for businesses with a manager, 8 h cap unchanged. Property rent and dividends use 60%. Savings interest accrual unchanged.
 - Rules live in `Simulation` (`OFFLINE_EFFICIENCY`, `MANAGER_OFFLINE_EFFICIENCY`, `OFFLINE_CAP_SECONDS`, `OFFLINE_RULES_VERSION=2`). No save-format change; offline time comes from the existing saved timestamp.
