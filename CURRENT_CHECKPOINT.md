@@ -27,6 +27,13 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Empire & Luxury milestone — 20 Nov 2026 (commit 2b2e046, CI run 44712282276)
+- New `Luxury` system: 12 fictional items (3 supercars, 3 mansions, 3 private jets, 3 yachts). Luxury Score → reputation +1% business and rent income per 400 score (max +25%); per-item upkeep (60% offline); 70% resale; items persist across prestige; counted in net worth at resale value. Unlocks: mansions ₹1 crore net worth, yachts ₹10 crore, jets Prestige 3, some items Prestige 2–5. Default balance values — tunable in `Luxury.java`.
+- Save: new keys lux0..lux11 (0/1, default 0). Older saves load with nothing owned. 51 host assertions; save round-trip suite extended (5,024).
+- Figma 11:2 Empire hub, 34:183 Luxury, 34:319/34:444/34:571 categories implemented with code-drawn flat illustrations (placeholder for final art).
+- Device tests 25/25 + save/restart PASS on API 29 and API 35. `RunSaveStoreChecks` compile list now includes Luxury/FinanceDisplay.
+- Next: Taxes (55:273–55:669, needs approved rates), Crypto tab, badges, monetization/cloud save.
+
 ## Properties milestone — 20 Nov 2026 (commit 7cc94d4, CI run 44680996822)
 - Figma 10:2 tab, 26:215 detail, 26:428 upgrades, 26:299 sell implemented; buy uses the shared confirm sheet. Formulas unchanged; `propertyActions` dialog kept for compatibility.
 - Payback time replaces annual yield: at the idle-scale economy a ₹25,000 studio earns ₹13.8/min (pays back in ~30 min), so yields read as 29,000%+. No occupancy, payout countdown, value history, install timers or city switcher (not modelled).
