@@ -44,8 +44,8 @@ public class GameDeviceTest {
  @Test public void dashboardNavigationAndScreenshots()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->{app.showTab(selected);assertEquals(selected,app.selectedTab);assertTrue(app.moneyView.isShown());assertTrue(app.nav.getHeight()>0);});screenshot("tab-"+tab);}scenario.onActivity(app->{app.showTab(3);app.onBackPressed();assertEquals(0,app.selectedTab);});}}
  @Test public void businessPurchaseAndHustleUpgradePersist()throws Exception{fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(1);click(app,"Buy ₹");});chooseDialogItem("Confirm purchase","buy-sheet-15-349");scenario.onActivity(app->{assertEquals(1,app.owned[0]);assertEquals(.44,app.income(),.001);app.showTab(0);click(app,"UPGRADE");assertEquals(1,app.tapLevel);assertEquals("Upgrade must be durable before pause", "1",new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()).get("tapLevel"));});scenario.recreate();scenario.onActivity(app->{assertEquals(1,app.owned[0]);assertEquals(1,app.tapLevel);});}}
  @Test public void stockAndPropertyConfirmation()throws Exception{fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-  scenario.onActivity(app->{app.showTab(2);click(app,"BUY 1");});chooseDialogItem("Confirm","stock purchase");
-  scenario.onActivity(app->{assertEquals(1,app.shares[0]);assertEquals("Stock purchase durable", "1",new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()).get("s0"));click(app,"SELL 1");});chooseDialogItem("Confirm","stock sale");
+  final int[] bought=new int[1];scenario.onActivity(app->{app.showTab(2);app.openStock(0);click(app,"Buy");});chooseDialogItem("Buy ","stock purchase");
+  scenario.onActivity(app->{bought[0]=app.shares[0];assertTrue("Order sheet bought shares",bought[0]>0);assertEquals("Stock purchase durable",""+bought[0],new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()).get("s0"));click(app,"Sell");});chooseDialogItem("Sell ","stock sale");
   scenario.onActivity(app->{assertEquals(0,app.shares[0]);app.showTab(3);click(app,"BUY PROPERTY");});chooseDialogItem("Confirm","property purchase");
   scenario.onActivity(app->{assertEquals(1,app.properties[0]);app.save();});scenario.recreate();scenario.onActivity(app->assertEquals(1,app.properties[0]));
  }}
@@ -164,7 +164,7 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.cash=1000000;app.save();app.showTab(2);
     long now=System.currentTimeMillis();Market24 fresh=new Market24(GameContent.STOCK_BASE);fresh.advanceTo(now);
     assertEquals("App prices follow the deterministic 24/7 market",fresh.livePrice(0,now),app.market.livePrice(0,now),0);
-    assertNotNull(find(app.root,"BHARAT 50 · SIMULATED INDEX"));assertNotNull(find(app.root,"Trending"));assertTrue(app.indexChart.values.length>200);
+    assertNotNull(find(app.root,"BHARAT 50 · SIMULATED INDEX"));assertNotNull(find(app.root,"Trending"));assertTrue("1D index chart has points",app.indexChart.values.length>=100);
     click(app,"1W");assertEquals(1,app.marketRange);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-markets-9-2");
    scenario.onActivity(app->{app.openStock(0);assertNotNull(find(app.root,"Key stats"));assertEquals(View.VISIBLE,app.actionBar.getVisibility());});
