@@ -24,7 +24,7 @@ final class SaveCodec {
         for(int i=0;i<base.length;i++){putInt(out,input,"s"+i,0,1000000,0);putBits(out,"p"+i,Economy.stock(bits(input,"p"+i,base[i]),base[i]));}
         for(int i=0;i<Simulation.BUSINESSES;i++){putInt(out,input,"bu"+i,0,20,0);putInt(out,input,"w"+i,0,20,0);putInt(out,input,"t"+i,0,10,0);putInt(out,input,"m"+i,0,1,0);putInt(out,input,"a"+i,0,5,0);}
         for(int i=0;i<5;i++)putInt(out,input,"pu"+i,0,10,0);
-        for(int i=0;i<8;i++){putBits(out,"basis"+i,bits(input,"basis"+i,bits(input,"p"+i,base[i])*longValue(input.get("s"+i),0,0,1000000)));putInt(out,input,"watch"+i,0,1,0);}
+        for(int i=0;i<8;i++){putBits(out,"basis"+i,bits(input,"basis"+i,bits(input,"p"+i,base[i])*longValue(input.get("s"+i),0,0,1000000)));putInt(out,input,"watch"+i,0,1,0);}for(int i=0;i<Luxury.COUNT;i++)putInt(out,input,"lux"+i,0,1,0);
         for(String key:new String[]{"savings","debt","loanSeconds","dividends","realized","interestPaid","revenueEarned","expensesPaid"})putBits(out,key,key.equals("loanSeconds")?Math.min(86400,bits(input,key,0)):bits(input,key,0));
         putInt(out,input,"missionDay",-1,Integer.MAX_VALUE,-1);putInt(out,input,"missionMask",0,7,0);putInt(out,input,"city",0,4,0);putInt(out,input,"prestige",0,100,0);
         for(int i=0;i<32;i++)putBits(out,"h"+i,Economy.stock(bits(input,"h"+i,base[0]),base[0]));

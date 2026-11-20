@@ -272,6 +272,53 @@ final class FigmaUi {
         }
     }
 
+    /** Flat luxury illustrations in the Figma 34:183 style: 0 car, 1 mansion, 2 jet, 3 yacht. */
+    static final class LuxuryArt extends View {
+        final int kind, color, variant; final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        LuxuryArt(Context context, int kind, int color, int variant) { super(context); this.kind = kind; this.color = color; this.variant = variant; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density;
+            int top = kind == 2 ? 0xff2a2f6e : kind == 3 ? 0xff1e6b5f : kind == 1 ? 0xff3a1d2e : 0xff3a1622, bottom = kind == 2 ? 0xff151a3a : kind == 3 ? 0xff0f2e2b : 0xff1a1015;
+            p.setShader(new android.graphics.LinearGradient(0, 0, 0, h, top, bottom, android.graphics.Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, p); p.setShader(null);
+            float s = Math.min(w / 320f, h / 140f), cx = w / 2, base = h * .82f;
+            if (kind == 1 || kind == 3) { p.setColor(0xfff3e2b8); c.drawCircle(w * .84f, h * .2f, 11 * s, p); }
+            if (kind == 0) {
+                p.setColor(0xff0b1416); c.drawRect(0, base, w, h, p); p.setColor(0x33f6f0e4); c.drawRect(0, base - 1 * d, w, base, p);
+                float L = 250 * s, x0 = cx - L / 2, bodyTop = base - 42 * s - (variant == 2 ? 6 * s : 0);
+                Path body = new Path(); body.moveTo(x0, base - 14 * s); body.cubicTo(x0, bodyTop + 6 * s, x0 + 20 * s, bodyTop, x0 + 60 * s, bodyTop);
+                body.lineTo(x0 + (variant == 1 ? 95 : 80) * s, bodyTop - (variant == 1 ? 14 : 22) * s); body.lineTo(x0 + (variant == 1 ? 165 : 160) * s, bodyTop - (variant == 1 ? 14 : 22) * s);
+                body.lineTo(x0 + 205 * s, bodyTop); body.cubicTo(x0 + 240 * s, bodyTop + 2 * s, L + x0, bodyTop + 10 * s, x0 + L, base - 14 * s); body.close();
+                p.setColor(color); c.drawPath(body, p);
+                p.setColor(0xaa1a2b30); Path glass = new Path(); glass.moveTo(x0 + (variant == 1 ? 100 : 86) * s, bodyTop - (variant == 1 ? 11 : 18) * s); glass.lineTo(x0 + 158 * s, bodyTop - (variant == 1 ? 11 : 18) * s); glass.lineTo(x0 + 190 * s, bodyTop); glass.lineTo(x0 + 72 * s, bodyTop); glass.close(); c.drawPath(glass, p);
+                p.setColor(0xfff3e2b8); c.drawRect(x0 + L - 10 * s, bodyTop + 6 * s, x0 + L - 2 * s, bodyTop + 10 * s, p);
+                for (float wx : new float[]{x0 + 55 * s, x0 + L - 55 * s}) { p.setColor(0xff0b1416); c.drawCircle(wx, base - 12 * s, 17 * s, p); p.setColor(0xffa9a091); c.drawCircle(wx, base - 12 * s, 13 * s, p); p.setColor(0xff1a2b30); c.drawCircle(wx, base - 12 * s, 9 * s, p); }
+            } else if (kind == 1) {
+                p.setColor(0xff1e6b5f); c.drawRect(0, base, w, h, p);
+                float bw = (150 + variant * 30) * s, bx = cx - bw / 2, bh = (52 + variant * 8) * s;
+                p.setColor(0xff0b1416); c.drawRect(bx, base - bh, bx + bw, base, p);
+                Path roof = new Path(); roof.moveTo(bx - 10 * s, base - bh); roof.lineTo(cx, base - bh - 28 * s); roof.lineTo(bx + bw + 10 * s, base - bh); roof.close(); p.setColor(0xff1a2b30); c.drawPath(roof, p);
+                p.setColor(0xfff6f0e4); int cols = 4 + variant * 2; for (int k = 0; k < cols; k++) { float px = bx + 12 * s + k * (bw - 24 * s) / (cols - 1); c.drawRect(px - 3 * s, base - bh + 6 * s, px + 3 * s, base, p); }
+                p.setColor(color); c.drawRoundRect(new RectF(cx - 9 * s, base - 30 * s, cx + 9 * s, base), 9 * s, 9 * s, p);
+                p.setColor(0xff0f2e2b); for (int side = -1; side <= 1; side += 2) { float tx = cx + side * (bw / 2 + 28 * s); c.drawOval(new RectF(tx - 12 * s, base - 46 * s, tx + 12 * s, base), p); }
+            } else if (kind == 2) {
+                p.setColor(0x33f6f0e4); c.drawOval(new RectF(cx - 120 * s, h * .62f, cx + 120 * s, h * .7f), p);
+                float L = (210 + variant * 20) * s, y = h * .45f, x0 = cx - L / 2;
+                Path wing = new Path(); wing.moveTo(cx - 10 * s, y); wing.lineTo(cx + 30 * s, y + 46 * s); wing.lineTo(cx + 46 * s, y + 46 * s); wing.lineTo(cx + 30 * s, y); wing.close(); p.setColor(0xffa9a091); c.drawPath(wing, p);
+                Path tail = new Path(); tail.moveTo(x0 + 10 * s, y); tail.lineTo(x0 - 6 * s, y - 30 * s); tail.lineTo(x0 + 12 * s, y - 30 * s); tail.lineTo(x0 + 40 * s, y - 4 * s); tail.close(); p.setColor(0xfff0a23b); c.drawPath(tail, p);
+                p.setColor(color); c.drawRoundRect(new RectF(x0, y - 9 * s, x0 + L, y + 9 * s), 9 * s, 9 * s, p);
+                Path nose = new Path(); nose.moveTo(x0 + L - 12 * s, y - 9 * s); nose.quadTo(x0 + L + 18 * s, y, x0 + L - 12 * s, y + 9 * s); nose.close(); c.drawPath(nose, p);
+                p.setColor(0xff1a2b30); for (int k = 0; k < 7 + variant * 2; k++) c.drawCircle(x0 + 40 * s + k * 18 * s, y - 2 * s, 2.5f * s, p);
+            } else {
+                p.setColor(0xff0f2e2b); c.drawRect(0, base - 6 * s, w, h, p);
+                float L = (190 + variant * 35) * s, x0 = cx - L / 2, deck = base - 10 * s;
+                Path hull = new Path(); hull.moveTo(x0, deck - 18 * s); hull.lineTo(x0 + L, deck - 18 * s); hull.lineTo(x0 + L - 30 * s, deck); hull.lineTo(x0 + 18 * s, deck); hull.close(); p.setColor(color); c.drawPath(hull, p);
+                p.setColor(0xfff6f0e4); c.drawRect(x0 + 40 * s, deck - 34 * s, x0 + L - 60 * s, deck - 18 * s, p); c.drawRect(x0 + 70 * s, deck - 48 * s, x0 + L - 95 * s, deck - 34 * s, p); if (variant >= 1) c.drawRect(x0 + 95 * s, deck - 60 * s, x0 + L - 125 * s, deck - 48 * s, p);
+                p.setColor(0xff1a2b30); for (float k = x0 + 48 * s; k < x0 + L - 66 * s; k += 14 * s) c.drawRect(k, deck - 30 * s, k + 8 * s, deck - 24 * s, p);
+                p.setColor(0x55f6f0e4); for (int k = 0; k < 4; k++) c.drawRect(x0 - 10 * s + k * 70 * s, base + 2 * s, x0 + 30 * s + k * 70 * s, base + 4 * s, p);
+            }
+        }
+    }
+
     /** Integer percentages that always total 100 (largest remainder method). */
     static int[] percentages(double[] values) {
         int[] out = new int[values.length]; double total = 0; for (double v : values) total += Math.max(0, v);

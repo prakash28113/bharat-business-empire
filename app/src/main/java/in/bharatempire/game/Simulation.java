@@ -11,7 +11,7 @@ final class Simulation {
     static double offlineEfficiency(boolean managed){return managed?MANAGER_OFFLINE_EFFICIENCY:OFFLINE_EFFICIENCY;}
 
     static final int BUSINESSES=GameContent.BUSINESS_NAMES.length, PROPERTIES=GameContent.PROPERTY_NAMES.length, STOCKS=GameContent.STOCK_NAMES.length;
-    final int[] upgrades=new int[BUSINESSES], staff=new int[BUSINESSES], training=new int[BUSINESSES], managers=new int[BUSINESSES], automation=new int[BUSINESSES], propertyUpgrades=new int[PROPERTIES], watch=new int[STOCKS];
+    final int[] upgrades=new int[BUSINESSES], staff=new int[BUSINESSES], training=new int[BUSINESSES], managers=new int[BUSINESSES], automation=new int[BUSINESSES], propertyUpgrades=new int[PROPERTIES], watch=new int[STOCKS],luxury=new int[Luxury.COUNT];
     final double[] basis=new double[STOCKS];
     double savings,debt,loanSeconds,dividends,realized,interestPaid,revenueEarned,expensesPaid;
     int missionDay=-1,missionMask,city,prestige;
@@ -63,13 +63,13 @@ final class Simulation {
     void load(Map<String,String> map){
         for(int i=0;i<BUSINESSES;i++){upgrades[i]=integer(map,"bu"+i);staff[i]=integer(map,"w"+i);training[i]=integer(map,"t"+i);managers[i]=integer(map,"m"+i);automation[i]=integer(map,"a"+i);}
         for(int i=0;i<PROPERTIES;i++)propertyUpgrades[i]=integer(map,"pu"+i);
-        for(int i=0;i<STOCKS;i++){basis[i]=bits(map,"basis"+i);watch[i]=integer(map,"watch"+i);}
+        for(int i=0;i<STOCKS;i++){basis[i]=bits(map,"basis"+i);watch[i]=integer(map,"watch"+i);}for(int i=0;i<Luxury.COUNT;i++)luxury[i]=integer(map,"lux"+i);
         savings=bits(map,"savings");debt=bits(map,"debt");loanSeconds=bits(map,"loanSeconds");dividends=bits(map,"dividends");realized=bits(map,"realized");interestPaid=bits(map,"interestPaid");revenueEarned=bits(map,"revenueEarned");expensesPaid=bits(map,"expensesPaid");missionDay=map.containsKey("missionDay")?Integer.parseInt(map.get("missionDay")):-1;missionMask=integer(map,"missionMask");city=integer(map,"city");prestige=integer(map,"prestige");
     }
     void save(Map<String,Object> map){
         for(int i=0;i<BUSINESSES;i++){map.put("bu"+i,upgrades[i]);map.put("w"+i,staff[i]);map.put("t"+i,training[i]);map.put("m"+i,managers[i]);map.put("a"+i,automation[i]);}
         for(int i=0;i<PROPERTIES;i++)map.put("pu"+i,propertyUpgrades[i]);
-        for(int i=0;i<STOCKS;i++){map.put("basis"+i,Double.doubleToRawLongBits(basis[i]));map.put("watch"+i,watch[i]);}
+        for(int i=0;i<STOCKS;i++){map.put("basis"+i,Double.doubleToRawLongBits(basis[i]));map.put("watch"+i,watch[i]);}for(int i=0;i<Luxury.COUNT;i++)map.put("lux"+i,luxury[i]);
         String[] keys={"savings","debt","loanSeconds","dividends","realized","interestPaid","revenueEarned","expensesPaid"};double[] values={savings,debt,loanSeconds,dividends,realized,interestPaid,revenueEarned,expensesPaid};for(int i=0;i<keys.length;i++)map.put(keys[i],Double.doubleToRawLongBits(safe(values[i])));
         map.put("missionDay",missionDay);map.put("missionMask",missionMask);map.put("city",city);map.put("prestige",prestige);
     }
