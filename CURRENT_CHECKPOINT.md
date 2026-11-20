@@ -27,6 +27,11 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Offline rules v2 — 20 Nov 2026 (commit ae42cba, CI run 44676046374)
+- Approved by the owner on 20 Nov 2026: offline efficiency 60%, 80% for businesses with a manager, 8 h cap unchanged. Property rent and dividends use 60%. Savings interest accrual unchanged.
+- Rules live in `Simulation` (`OFFLINE_EFFICIENCY`, `MANAGER_OFFLINE_EFFICIENCY`, `OFFLINE_CAP_SECONDS`, `OFFLINE_RULES_VERSION=2`). No save-format change; offline time comes from the existing saved timestamp.
+- Away card shows a businesses / rent / dividends breakdown. Device tests 23/23 + save/restart PASS API 29/35.
+
 ## Markets milestone — 20 Nov 2026 (commit ffc5f8f, CI run 44673446225)
 - `Market24`: deterministic 24/7 market. Prices are a seeded mean-reverting random walk of wall-clock time (5-minute steps from 2026-01-01, market factor, scheduled sector rallies ~8% of days and corrections ~6%, 3 h each). Offline catch-up is exact; 1D/1W/1M/1Y/ALL history recomputed; no new save keys. Existing saved prices are replaced by the market price on load (same 0.25×–4× clamp). 2,401 host assertions (`tools/Market24Checks.java`).
 - Figma 9:2 Markets, 19:143 stock detail, 19:270 order sheet implemented. Device tests 23/23 + save/restart PASS on API 29 and API 35.

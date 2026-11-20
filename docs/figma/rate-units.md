@@ -4,6 +4,6 @@ The approved handoff uses per-minute rates. Existing `GameContent`, `Simulation`
 
 Do not divide existing content rates by 60 or relabel raw rates as `/min`: either would reduce displayed or actual earnings incorrectly. All existing native rate labels now use the shared converter. Payroll is part of the displayed operating costs; net income subtracts it once.
 
-The actual handoff changes to offline efficiency, fixed-deposit terms and complete financial schedules are separate unfinished gameplay work. Current offline efficiency remains explicitly shown as 50%, rather than claiming the handoff's 60%/80% rules have been implemented.
+The actual handoff changes to offline efficiency, fixed-deposit terms and complete financial schedules are separate unfinished gameplay work. Offline efficiency now follows the handoff's 60%/80% rules (offline rules v2, approved 20 Nov 2026) have been implemented.
 
 Visual QA at large fonts and very large balances remains pending on Android.
