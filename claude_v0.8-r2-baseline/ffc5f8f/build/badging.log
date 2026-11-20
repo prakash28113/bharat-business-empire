@@ -1,0 +1,15 @@
+package: name='in.bharatempire.game' versionCode='9' versionName='0.8-dev1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'23'
+targetSdkVersion:'35'
+application: label='Bharat Business Empire' icon=''
+application-debuggable
+package: name='in.bharatempire.game.qa.test' versionCode='' versionName='' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'23'
+targetSdkVersion:'35'
+uses-permission: name='android.permission.REORDER_TASKS'
+application: label='' icon=''
+package: name='in.bharatempire.game.qa' versionCode='9' versionName='0.8-dev1-qa' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+minSdkVersion:'23'
+targetSdkVersion:'35'
+application: label='Bharat Business Empire' icon=''
+application-debuggable

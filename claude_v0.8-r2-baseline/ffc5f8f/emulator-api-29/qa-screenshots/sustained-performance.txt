@@ -1,0 +1,117 @@
+Applications Graphics Acceleration Info:
+Uptime: 85377 Realtime: 85377
+
+** Graphics info for pid 3526 [in.bharatempire.game.qa] **
+
+Stats since: 70077607185ns
+Total frames rendered: 129
+Janky frames: 129 (100.00%)
+50th percentile: 113ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 300ms
+Number Missed Vsync: 67
+Number High input latency: 33
+Number Slow UI thread: 47
+Number Slow bitmap uploads: 20
+Number Slow issue draw commands: 96
+Number Frame deadline missed: 96
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=0 32ms=2 34ms=0 36ms=0 38ms=0 40ms=0 42ms=3 44ms=1 46ms=1 48ms=1 53ms=1 57ms=1 61ms=0 65ms=5 69ms=5 73ms=4 77ms=2 81ms=6 85ms=4 89ms=1 93ms=6 97ms=3 101ms=9 105ms=5 109ms=3 113ms=4 117ms=9 121ms=2 125ms=1 129ms=4 133ms=5 150ms=36 200ms=3 250ms=0 300ms=2 350ms=0 400ms=0 450ms=0 500ms=0 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+Font Cache (CPU):
+  Size: 1012.55 kB 
+  Glyph Count: 113 
+CPU Caches:
+GPU Caches:
+  Other:
+    Other: 143.52 KB (1 entry)
+    Buffer Object: 32.05 KB (3 entries)
+  SW Path Mask:
+    Texture: 952.16 KB (40 entries)
+  Scratch:
+    RenderTarget: 76.69 MB (8 entries)
+    Texture: 4.12 MB (20 entries)
+    Buffer Object: 176.00 KB (5 entries)
+Other Caches:
+                         Current / Maximum
+  VectorDrawableAtlas    0.00 kB /   0.00 KB (entries = 0)
+  Layers Total           0.00 KB (numLayers = 0)
+Total GPU memory usage:
+  86071288 bytes, 82.08 MB (77.90 MB is purgeable)
+
+
+Pipeline=Skia (OpenGL)
+
+Layout Cache Info:
+  Usage: 745/5000 entries
+  Hit ratio: 40257/41002 (0.981830)
+Profile data in ms:
+
+	in.bharatempire.game.qa/in.bharatempire.game.MainActivity/android.view.ViewRootImpl@2e8c64c (visibility=0)
+View hierarchy:
+
+  in.bharatempire.game.qa/in.bharatempire.game.MainActivity/android.view.ViewRootImpl@2e8c64c
+  98 views, 134.87 kB of display lists
+
+
+Total ViewRootImpl: 1
+Total Views:        98
+Total DisplayList:  134.87 kB
+
+
+Applications Memory Usage (in Kilobytes):
+Uptime: 85386 Realtime: 85386
+
+** MEMINFO in pid 3526 [in.bharatempire.game.qa] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    29979    29888        0        0    29852    27187     2664
+  Dalvik Heap     2858     2796        0        0     4393     2197     2196
+ Dalvik Other     1390     1252        0        0                           
+        Stack       64       64        0        0                           
+       Ashmem        5        0        0        0                           
+    Other dev       12        0       12        0                           
+     .so mmap     2914      164        8        7                           
+    .jar mmap     2283        0       48        0                           
+    .apk mmap      924        0      172        0                           
+    .ttf mmap      687        0      488        0                           
+    .dex mmap    10562    10544        0        0                           
+    .oat mmap       65        0        0        0                           
+    .art mmap     6043     5752        4        0                           
+   Other mmap     1886      544       80        0                           
+      Unknown      999      956        0        0                           
+        TOTAL    60678    51960      812        7    34245    29384     4860
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     8552
+         Native Heap:    29888
+                Code:    11424
+               Stack:       64
+            Graphics:        0
+       Private Other:     2844
+              System:     7906
+ 
+               TOTAL:    60678       TOTAL SWAP PSS:        7
+ 
+ Objects
+               Views:      233         ViewRootImpl:        1
+         AppContexts:        7           Activities:        1
+              Assets:        7        AssetManagers:        0
+       Local Binders:       22        Proxy Binders:       32
+       Parcel memory:        7         Parcel count:       29
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+ 
+ Asset Allocations
+    : 96K
+    : 96K
+    : 96K
+    : 89K
+
