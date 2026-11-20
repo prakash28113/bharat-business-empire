@@ -120,6 +120,7 @@ final class FigmaUi {
                 case "search": p.addCircle(10.5f, 10.5f, 6.5f, Path.Direction.CW); p.moveTo(15.5f, 15.5f); p.lineTo(20.5f, 20.5f); break;
                 case "trend": p.moveTo(3, 17); p.lineTo(9, 11); p.lineTo(13, 15); p.lineTo(21, 7); p.moveTo(15.5f, 7); p.lineTo(21, 7); p.lineTo(21, 12.5f); break;
                 case "back": p.moveTo(15, 5); p.lineTo(8, 12); p.lineTo(15, 19); break;
+                case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break;
                 case "lock": p.addRoundRect(new RectF(5, 10.5f, 19, 20.5f), 2, 2, Path.Direction.CW); p.moveTo(8, 10.5f); p.lineTo(8, 7.5f); p.cubicTo(8, 2.5f, 16, 2.5f, 16, 7.5f); p.lineTo(16, 10.5f); break;
                 default: p.addCircle(12, 12, 8, Path.Direction.CW);
             }
@@ -243,6 +244,31 @@ final class FigmaUi {
             }
             double last = candles[candles.length - 1][3]; float yl = (float) (bottom - (last - min) / span * (bottom - top));
             paint.setStyle(Paint.Style.STROKE); paint.setColor(0x995bd39a); paint.setStrokeWidth(d); paint.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, yl, w, yl, paint); paint.setPathEffect(null);
+        }
+    }
+
+    /** Illustrated skyline header for property cards (Figma 10:2 / 26:215): deterministic per seed. */
+    static final class Skyline extends View {
+        final int seed; final boolean residential; final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Skyline(Context context, int seed, boolean residential) { super(context); this.seed = seed; this.residential = residential; setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        @Override protected void onDraw(Canvas c) {
+            float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight();
+            paint.setShader(new android.graphics.LinearGradient(0, 0, 0, h, residential ? 0xff1e6b5f : 0xff2a2f6e, residential ? 0xff0f2e2b : 0xff151a3a, android.graphics.Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, paint); paint.setShader(null);
+            if (residential) { paint.setColor(0xfff3e2b8); c.drawCircle(w * .82f, h * .3f, 16 * d, paint); }
+            java.util.Random r = new java.util.Random(seed * 7919L + (residential ? 1 : 2));
+            float ground = h * .86f, x = w * .1f;
+            while (x < w * .92f) {
+                float bw = (36 + r.nextInt(40)) * d, bh = h * (.32f + r.nextFloat() * .4f);
+                if (!residential && r.nextBoolean()) bh = h * (.55f + r.nextFloat() * .3f);
+                paint.setColor(residential ? 0xff142a2a : 0xff1a1f3f); c.drawRect(x, ground - bh, Math.min(w, x + bw), ground, paint);
+                paint.setColor(residential ? 0xfff0a23b : 0xff8b97f0);
+                float win = 7 * d, gap = 10 * d;
+                for (float wy = ground - bh + 12 * d; wy < ground - 14 * d; wy += win + gap * .9f)
+                    for (float wx = x + 10 * d; wx < x + bw - 12 * d; wx += win + gap)
+                        if (r.nextFloat() < (residential ? .55f : .7f)) { if (residential) c.drawRect(wx, wy, wx + win, wy + win * .8f, paint); else c.drawRect(wx, wy, wx + win * 2.2f, wy + 2 * d, paint); }
+                x += bw + (8 + r.nextInt(14)) * d;
+            }
+            paint.setColor(0xff0b1416); c.drawRect(0, ground, w, h, paint);
         }
     }
 

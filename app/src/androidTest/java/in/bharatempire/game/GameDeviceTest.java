@@ -46,7 +46,7 @@ public class GameDeviceTest {
  @Test public void stockAndPropertyConfirmation()throws Exception{fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
   final int[] bought=new int[1];scenario.onActivity(app->{app.showTab(2);app.openStock(0);click(app,"Buy");});chooseDialogItem("Buy ","stock purchase");
   scenario.onActivity(app->{bought[0]=app.shares[0];assertTrue("Order sheet bought shares",bought[0]>0);assertEquals("Stock purchase durable",""+bought[0],new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()).get("s0"));click(app,"Sell");});chooseDialogItem("Sell ","stock sale");
-  scenario.onActivity(app->{assertEquals(0,app.shares[0]);app.showTab(3);click(app,"BUY PROPERTY");});chooseDialogItem("Confirm","property purchase");
+  scenario.onActivity(app->{assertEquals(0,app.shares[0]);app.showTab(3);click(app,"Buy ₹");});chooseDialogItem("Confirm purchase","property purchase");
   scenario.onActivity(app->{assertEquals(1,app.properties[0]);app.save();});scenario.recreate();scenario.onActivity(app->assertEquals(1,app.properties[0]));
  }}
  @Test public void dailyRewardAndAchievementCannotRepeat(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(0);click(app,"CLAIM ₹1,000");assertEquals(app.utcDay(),app.dailyClaimDay);assertNull(find(app.root,"CLAIM ₹1,000"));app.owned[0]=1;app.showTab(4);click(app,"CLAIM REWARD");assertEquals(1,app.rewardMask&1);app.save();});scenario.recreate();scenario.onActivity(app->assertEquals(1,app.rewardMask&1));}}
@@ -179,6 +179,21 @@ public class GameDeviceTest {
    scenario.recreate();scenario.onActivity(app->assertEquals(10,app.shares[0]));
   }
  }
+ @Test public void figmaPropertiesDetailUpgradeAndSell()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.cash=5000000;app.properties[1]=2;app.save();app.showTab(3);assertNotNull(find(app.root,"RENTAL INCOME"));assertNotNull(find(app.root,"Featured listings"));
+    click(app,"Commercial");assertEquals(3,app.propertyFilter);assertNull("Commercial filter hides residential",find(app.root,GameContent.PROPERTY_NAMES[0]));click(app,"Marketplace");});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-properties-10-2");
+   scenario.onActivity(app->{app.openProperty(1);assertNotNull(find(app.root,"Rent breakdown"));assertNotNull(find(app.root,"Amenities"));assertEquals(View.VISIBLE,app.actionBar.getVisibility());});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-property-detail-26-215");
+   scenario.onActivity(app->{click(app,"Manage");assertTrue(app.propertyUpgradeView);double before=app.income();double cost=Simulation.Property.upgradeCost(GameContent.PROPERTY_COST[1],0);double cash=app.cash;click(app,FinanceDisplay.money(cost));assertEquals("Upgrade installed",1,app.simulation.propertyUpgrades[1]);assertTrue("Rent rose",app.income()>before);assertEquals(cash-cost,app.cash,Math.max(1,cost*1e-6));});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-property-upgrades-26-428");
+   scenario.onActivity(app->{app.onBackPressed();assertFalse(app.propertyUpgradeView);assertEquals(1,app.propertyDetail);click(app,"Sell");});
+   chooseDialogItem("Confirm sale","property-sell-26-299");
+   scenario.onActivity(app->{assertEquals("Sold one unit",1,app.properties[1]);assertEquals("Upgrades kept while units remain",1,app.simulation.propertyUpgrades[1]);app.onBackPressed();assertEquals(-1,app.propertyDetail);});
+   scenario.recreate();scenario.onActivity(app->{assertEquals(1,app.properties[1]);assertEquals(1,app.simulation.propertyUpgrades[1]);});
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
@@ -190,7 +205,7 @@ public class GameDeviceTest {
  @Test public void longListsReachLastEntriesByTouch()throws Exception{
   fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_NAMES[11],"Simulated market. No real money or securities involved.",GameContent.PROPERTY_ICONS[4]+"  "+GameContent.PROPERTY_NAMES[4]};
+   int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_NAMES[11],"Simulated market. No real money or securities involved.",GameContent.PROPERTY_NAMES[4]};
    for(int i=0;i<tabs.length;i++){
     final int tab=tabs[i];final String title=last[i];scenario.onActivity(app->app.showTab(tab));device.waitForIdle();
     new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(20);
