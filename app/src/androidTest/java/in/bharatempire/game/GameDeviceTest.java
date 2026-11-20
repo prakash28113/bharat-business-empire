@@ -74,7 +74,10 @@ public class GameDeviceTest {
   for(String name:new String[]{"empire_v2.save","empire_v2.previous"})try(FileInputStream in=new FileInputStream(new File(context.getFilesDir(),name))){byte[] actual=new byte[3];assertEquals(3,in.read(actual));assertArrayEquals(corrupt,actual);assertEquals(-1,in.read());}
  }
  @Test public void corruptedPrimaryRecoversPrevious()throws Exception {SaveStore store=new SaveStore(context);Map<String,Object> state=new HashMap<>();state.put("b0",3);assertTrue(store.save(state,1000));state.put("b0",4);assertTrue(store.save(state,1000));try(FileOutputStream out=new FileOutputStream(new File(context.getFilesDir(),"empire_v2.save"))){out.write(new byte[]{1,2});}assertEquals("3",store.load(Collections.emptyMap(),1000).get("b0"));}
- @Test public void offlineCapAndPassiveIncome(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.owned[0]=10;assertEquals(4.4,app.income(),.00001);assertEquals(63360,Economy.offline(app.income(),0,86400000),.00001);assertEquals(0,Economy.offline(app.income(),10000,0),0);});}}
+ @Test public void offlineCapAndPassiveIncome(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.owned[0]=10;assertEquals(4.4,app.income(),.00001);assertEquals(76032,Economy.offline(app.income(),0,86400000),.00001);
+    double before=app.cash;double gained=app.advance(3600,true);assertEquals("No manager: 60% offline",4.4*3600*.6,gained,1e-6);assertEquals(before+gained,app.cash,1e-6);
+    app.simulation.managers[0]=1;double managed=app.offlineRates()[0];assertEquals("Manager: 80% of net offline",(app.simulation.businessGross(0,app.RATE[0],10)-app.simulation.businessCosts(0,app.RATE[0],10))*.8,managed,1e-9);
+    assertEquals("Offline capped at 8 h",app.offlineRates()[0]*28800,app.advance(100000,true)-0,Math.max(1e-6,app.offlineRates()[0]*1e-9));assertEquals(0,Economy.offline(app.income(),10000,0),0);});}}
 
  @Test public void interruptedAtomicWriteRecoversCommittedProgress()throws Exception {
   SaveStore store=new SaveStore(context);Map<String,Object> state=new HashMap<>();state.put("b0",7);

@@ -13,7 +13,7 @@ public class FinanceDisplayTest {
   double net=game.businessGross(0,.5,1)-game.businessCosts(0,.5,1);
   assertEquals(.44,net,.0000001);
   assertEquals("₹26.4/min",FinanceDisplay.perMinute(net));
-  assertEquals(792,Economy.offline(net,0,3600000),.00001);
+  assertEquals(950.4,Economy.offline(net,0,3600000),.00001);
  }
  @Test public void invalidAndExtremeValuesStayReadableNumbers(){
   assertEquals("—",FinanceDisplay.money(Double.NaN));

@@ -4,6 +4,12 @@ import java.util.Map;
 
 /** Android-independent v0.8 rules. All money and investments are fictional. */
 final class Simulation {
+    /** Offline economy rules v2 (approved 20 Nov 2026, Figma handoff): 60% offline efficiency,
+     * 80% for businesses with a manager, 8-hour cap. Replaces the v1 flat 50%. */
+    static final double OFFLINE_EFFICIENCY=.6,MANAGER_OFFLINE_EFFICIENCY=.8;
+    static final int OFFLINE_CAP_SECONDS=28800,OFFLINE_RULES_VERSION=2;
+    static double offlineEfficiency(boolean managed){return managed?MANAGER_OFFLINE_EFFICIENCY:OFFLINE_EFFICIENCY;}
+
     static final int BUSINESSES=GameContent.BUSINESS_NAMES.length, PROPERTIES=GameContent.PROPERTY_NAMES.length, STOCKS=GameContent.STOCK_NAMES.length;
     final int[] upgrades=new int[BUSINESSES], staff=new int[BUSINESSES], training=new int[BUSINESSES], managers=new int[BUSINESSES], automation=new int[BUSINESSES], propertyUpgrades=new int[PROPERTIES], watch=new int[STOCKS];
     final double[] basis=new double[STOCKS];

@@ -16,8 +16,8 @@ public class EconomyChecks {
   check(!Economy.canSpend(499.99999999,500));
   check(Economy.canSpend(500,500));
   check(Economy.offline(10,10000,5000)==0);
-  check(Economy.offline(10,0,86400000)==144000);
-  check(Economy.offline(10,0,1000)==5);
+  check(Math.abs(Economy.offline(10,0,86400000)-172800)<1e-6);check(Math.abs(Economy.offline(10,0,86400000,.8)-230400)<1e-6);check(Simulation.offlineEfficiency(false)==.6&&Simulation.offlineEfficiency(true)==.8&&Simulation.OFFLINE_CAP_SECONDS==28800);
+  check(Math.abs(Economy.offline(10,0,1000)-6)<1e-9);
   check(Economy.offline(0,0,86400000)==0);
   check(Economy.stock(Double.NaN,120)==120);
   check(Economy.stock(-50,120)==30);
