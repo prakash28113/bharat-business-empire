@@ -48,7 +48,10 @@ final class CityView extends View {
     static volatile boolean animations = true;
     Host host;
     final int[] owned = new int[LOTS];
-    final boolean[] buildable = new boolean[LOTS];
+    final boolean[] buildable = new boolean[LOTS], closed = new boolean[LOTS];
+    private final long[] closedAt = new long[LOTS], openedAt = new long[LOTS];
+    private static final long SHUTTER_MS = 700;
+    private android.graphics.ColorMatrixColorFilter grey;
     boolean night;
 
     private final Map<Integer, Bitmap> bitmaps = new HashMap<>();
@@ -84,13 +87,17 @@ final class CityView extends View {
     }
 
     /** Binds live state. Newly built businesses get their first coin bubble after a few seconds. */
-    void set(int[] ownedCounts, boolean[] canBuild, boolean isNight) {
+    void set(int[] ownedCounts, boolean[] canBuild, boolean isNight) { set(ownedCounts, canBuild, null, isNight); }
+
+    void set(int[] ownedCounts, boolean[] canBuild, boolean[] closedNow, boolean isNight) {
         long now = SystemClock.uptimeMillis();
         for (int i = 0; i < LOTS; i++) {
             int n = i < ownedCounts.length ? Math.max(0, ownedCounts[i]) : 0;
             if (n > 0 && (owned[i] == 0 || nextBubble[i] == 0)) nextBubble[i] = now + 5_000 + random.nextInt(12_000);
             owned[i] = n;
             buildable[i] = canBuild != null && i < canBuild.length && canBuild[i];
+            closed[i] = closedNow != null && i < closedNow.length && closedNow[i] && n > 0;
+            if (closed[i]) bubble[i] = false;
         }
         night = isNight;
         invalidate();
@@ -213,8 +220,24 @@ final class CityView extends View {
             float s = age >= 0 && age < BOUNCE_MS ? 1 + .12f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
             canvas.save();
             canvas.scale(s, s, mx, bottom);
-            paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
-            canvas.drawBitmap(b, null, lotRect[j], paint);
+            float shut = shutter(j, now);
+            if (shut > 0) {
+                int layer = canvas.saveLayer(lotRect[j], null);
+                paint.setColorFilter(closed[j] ? greyFilter() : null);
+                canvas.drawBitmap(b, null, lotRect[j], paint);
+                paint.setColorFilter(null);
+                paint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
+                float top = lotRect[j].bottom - lotRect[j].height() * .62f * shut;
+                paint.setStyle(Paint.Style.FILL); paint.setColor(0xd96d7280);
+                canvas.drawRect(lotRect[j].left, top, lotRect[j].right, lotRect[j].bottom, paint);
+                paint.setColor(0x66303440);
+                for (float yy = top + 5 * density; yy < lotRect[j].bottom; yy += 6 * density) canvas.drawRect(lotRect[j].left, yy, lotRect[j].right, yy + 1.4f * density, paint);
+                paint.setXfermode(null);
+                canvas.restoreToCount(layer);
+            } else {
+                paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+                canvas.drawBitmap(b, null, lotRect[j], paint);
+            }
             canvas.restore();
             paint.setColorFilter(null);
         } else {
@@ -244,6 +267,7 @@ final class CityView extends View {
 
     private void drawChips(Canvas canvas) {
         if (host == null) return;
+        for (int j = 0; j < LOTS; j++) if (owned[j] > 0 && closed[j] && lotRect[j].width() > 0) closedChip(canvas, lotRect[j].centerX(), lotRect[j].top + lotRect[j].height() * .42f);
         for (int j = 0; j < LOTS; j++) {
             if (owned[j] > 0) continue;
             String text = host.lotLabel(j);
@@ -252,6 +276,38 @@ final class CityView extends View {
             chip(canvas, text, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f) + th * .28f, buildable[j] ? SAFFRON : CREAM, buildable[j]);
         }
     }
+
+    private void closedChip(Canvas canvas, float x, float y) {
+        label.setTextSize(11.5f * density);
+        String t = "CLOSED · TAX";
+        float w = label.measureText(t) + 16 * density, h = 22 * density;
+        rect.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+        paint.setStyle(Paint.Style.FILL); paint.setColor(0xffc33a33);
+        canvas.drawRoundRect(rect, h / 2, h / 2, paint);
+        label.setColor(0xffffffff);
+        canvas.drawText(t, x, y + 4f * density, label);
+        label.setColor(INK);
+    }
+
+    /** 0 = open, 1 = fully shuttered; animates over SHUTTER_MS after markClosed / markReopened. */
+    private float shutter(int j, long now) {
+        if (closed[j]) { long a = now - closedAt[j]; return closedAt[j] == 0 || a >= SHUTTER_MS ? 1 : a / (float) SHUTTER_MS; }
+        long a = now - openedAt[j];
+        return openedAt[j] == 0 || a >= SHUTTER_MS ? 0 : 1 - a / (float) SHUTTER_MS;
+    }
+
+    private android.graphics.ColorMatrixColorFilter greyFilter() {
+        if (grey == null) { android.graphics.ColorMatrix m = new android.graphics.ColorMatrix(); m.setSaturation(.15f); android.graphics.ColorMatrix dark = new android.graphics.ColorMatrix(); dark.setScale(.8f, .8f, .82f, 1); m.postConcat(dark); grey = new android.graphics.ColorMatrixColorFilter(m); }
+        return grey;
+    }
+
+    /** Shutters roll down on a business that has just been suspended. */
+    void markClosed(int j) { if (j >= 0 && j < LOTS) { closed[j] = owned[j] > 0; closedAt[j] = SystemClock.uptimeMillis(); bubble[j] = false; invalidate(); } }
+
+    /** Shutters roll up and confetti flies when a business reopens. */
+    void markReopened(int j) { if (j >= 0 && j < LOTS) { closed[j] = false; openedAt[j] = SystemClock.uptimeMillis(); nextBubble[j] = SystemClock.uptimeMillis() + 4_000; celebrate(j); } }
+
+    boolean isClosed(int j) { return j >= 0 && j < LOTS && closed[j]; }
 
     private void chip(Canvas canvas, String text, float x, float y, int fill, boolean plus) {
         label.setTextSize(11.5f * density);
@@ -317,7 +373,7 @@ final class CityView extends View {
     private void drawBubbles(Canvas canvas, long now) {
         if (host == null) return;
         for (int j = 0; j < LOTS; j++) {
-            if (owned[j] <= 0) { bubble[j] = false; continue; }
+            if (owned[j] <= 0 || closed[j]) { bubble[j] = false; continue; }
             if (!bubble[j] && nextBubble[j] > 0 && now >= nextBubble[j]) bubble[j] = true;
             if (!bubble[j]) continue;
             String text = "+" + host.money(host.bubbleValue(j));
@@ -396,7 +452,7 @@ final class CityView extends View {
     }
 
     boolean hasBubble(int j) { return j >= 0 && j < LOTS && bubble[j]; }
-    void forceBubble(int j) { if (j >= 0 && j < LOTS && owned[j] > 0) { bubble[j] = true; nextBubble[j] = SystemClock.uptimeMillis(); invalidate(); } }
+    void forceBubble(int j) { if (j >= 0 && j < LOTS && owned[j] > 0 && !closed[j]) { bubble[j] = true; nextBubble[j] = SystemClock.uptimeMillis(); invalidate(); } }
 
     /** Collect a coin bubble: coins burst toward the wallet, and the next bubble comes 25–45 s later. */
     void collect(int j) {

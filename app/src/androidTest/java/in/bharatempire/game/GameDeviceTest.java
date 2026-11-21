@@ -296,6 +296,46 @@ public class GameDeviceTest {
   }
  }
  static android.widget.EditText findEdit(View v){if(v instanceof android.widget.EditText)return (android.widget.EditText)v;if(v instanceof android.view.ViewGroup){android.view.ViewGroup g=(android.view.ViewGroup)v;for(int i=0;i<g.getChildCount();i++){android.widget.EditText e=findEdit(g.getChildAt(i));if(e!=null)return e;}}return null;}
+ @Test public void taxBillsOverdueSuspensionAndRestoration()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{long now=System.currentTimeMillis();for(int j=0;j<app.owned.length;j++)app.owned[j]=0;app.owned[0]=10;app.owned[3]=5;Tax.Book t=app.simulation.tax;
+    t.next[0]=now-1;t.accrued[0]=100000;app.accrueTaxes(1,false,now);assertTrue("Bill generated at the 24 h boundary",t.bill[0]>=5000-1);assertEquals(Tax.DUE,t.status(0,now));
+    double bill=t.bill[0];t.issued[0]=now-(72+30)*Tax.HOUR;assertEquals(Tax.OVERDUE,t.status(0,now));assertEquals("2% late fee",bill*1.02,t.owed(0,now),bill*1e-6);
+    t.issued[0]=now-(72+50)*Tax.HOUR;assertEquals("0.5% interest after a completed extra day",bill*1.025,t.owed(0,now),bill*1e-6);
+    t.issued[0]=now-(72+73)*Tax.HOUR;assertTrue("Suspended after 72 h overdue",app.taxSuspended(0));
+    double expected=0;for(int j=1;j<app.owned.length;j++)expected+=app.simulation.businessGross(j,app.RATE[j],app.owned[j]);for(int i=0;i<app.properties.length;i++)expected+=Simulation.Property.rent(app.PROPERTY_RENT[i],app.properties[i],app.simulation.propertyUpgrades[i]);assertEquals("Suspended business earns nothing",expected,app.grossRevenue(),Math.max(1e-6,expected*1e-9));
+    int units=app.owned[0];app.buyUnits(0,1,0);assertEquals("Expansion blocked while closed",units,app.owned[0]);int up=app.simulation.upgrades[0];app.runBusinessAction(0,0);assertEquals("Upgrades blocked while closed",up,app.simulation.upgrades[0]);
+    app.showTab(0);assertTrue("City shows the shutters",app.cityView.isClosed(0));assertTrue(app.munimLine.getText().toString().contains("closed"));
+    app.cash=1;assertFalse("Insufficient cash",app.payTax(0));assertTrue(app.taxSuspended(0));assertEquals(1,app.cash,1e-9);
+    app.cash=1e9;double owe=t.owed(0,System.currentTimeMillis()),c0=app.cash;assertTrue(app.payTax(0));assertFalse("Restored",app.taxSuspended(0));assertEquals("Charged original + fee + interest",c0-owe,app.cash,Math.max(1,owe*1e-6));assertFalse("A repeated payment charges nothing",app.payTax(0));assertEquals(c0-owe,app.cash,Math.max(1,owe*1e-6));
+    app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   scenario.onActivity(app->{assertFalse("Shutters up",app.cityView.isClosed(0));assertTrue(app.simulation.taxPaid>0);});
+   scenario.recreate();scenario.onActivity(app->{assertEquals("Paid state survives restart",Tax.NONE,app.simulation.tax.status(0,System.currentTimeMillis()));assertTrue(app.simulation.taxPaid>0);assertTrue("Cycle persists",app.simulation.tax.next[0]>0);});
+  }
+ }
+ @Test public void payAllTaxesNeedsAdAndChargesOnce()throws Exception {
+  fixture();Ads.available=true;try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{long now=System.currentTimeMillis();app.owned[0]=10;app.owned[3]=5;Tax.Book t=app.simulation.tax;t.bill[0]=4000;t.issued[0]=now-(72+80)*Tax.HOUR;t.bill[3]=9000;t.issued[3]=now-Tax.HOUR;app.cash=1e8;app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-closed");
+   scenario.onActivity(app->{app.showTab(4);app.openEmpire(6);assertNotNull(find(app.root,"TOTAL TAX DUE"));});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("tax-center");
+   scenario.onActivity(app->{long now=System.currentTimeMillis();Tax.Book t=app.simulation.tax;double total=t.totalOwed(now),c0=app.cash;
+    Ads.available=false;int shown=Ads.shown;app.payAllTaxes();assertEquals("No ad, no charge",c0,app.cash,1e-6);assertTrue(t.bill[0]>0&&t.bill[3]>0);
+    Ads.available=true;app.payAllTaxes();assertEquals("One ad",shown+1,Ads.shown);assertEquals("Full deduction",c0-total,app.cash,Math.max(1,total*1e-6));assertEquals(0,t.totalOwed(System.currentTimeMillis()),1e-9);assertFalse(app.taxSuspended(0));
+    double c1=app.cash;app.payAllTaxes();assertEquals("Nothing left to charge",c1,app.cash,1e-9);
+    t.bill[0]=500;t.issued[0]=now;app.cash=10;app.payAllTaxes();assertEquals("Insufficient cash: no ad, no charge",10,app.cash,1e-9);});
+  }finally{Ads.available=true;}
+ }
+ @Test public void offlineIncomeStopsAtSuspension()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++)app.owned[j]=0;for(int i=0;i<app.properties.length;i++)app.properties[i]=0;for(int i=0;i<app.shares.length;i++)app.shares[i]=0;app.owned[2]=20;app.simulation.staff[2]=0;long now=System.currentTimeMillis();Tax.Book t=app.simulation.tax;
+    t.bill[2]=0;t.issued[2]=0;app.advance(7200,true);double full=app.awayBusinesses;
+    t.bill[2]=1000;t.issued[2]=now-(144*Tax.HOUR)-3600_000L;app.advance(7200,true);double half=app.awayBusinesses;
+    t.issued[2]=now-(144*Tax.HOUR)-3*3600_000L;app.advance(7200,true);double none=app.awayBusinesses;
+    assertTrue("Income cut part-way",half<full&&half>none);assertTrue("Less again once closed for the whole window",none<half);});
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
