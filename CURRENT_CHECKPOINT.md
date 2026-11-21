@@ -27,6 +27,12 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Taxes + city-first Home — 22 Nov 2026 (commit dfe4a4c)
+Master prompt (Part 9) tax rules implemented: 5/8/10/12% on positive net profit by size; bills every 24 h real time per business, due 72 h; 2% late fee; 0.5%/completed extra overdue day simple interest; >72 h overdue suspends (no revenue/upgrades/expansion, interest continues); pay individually (no ad) or Pay All (one rewarded ad, re-checked after reward, in-flight guard); offline catch-up accrues tax and cuts revenue at suspension; city shutters + CLOSED tag; restoration animation; Taxes screen; tax strip on business detail; Munim-ji warnings; tax/close/restore sounds; silent mode respected.
+Home: city first, stats behind "Show empire stats"; rolling cash counter; buildings rise from dust when bought.
+Verified: TaxChecks 31 host assertions; 38 device tests + lifecycle on API 29/35/36.
+Interpretation to confirm: interest counts completed 24 h periods after the first overdue day (so 0.5% at 48 h overdue, 1% at 72 h). A new bill while one is unpaid merges into it and keeps the older deadline.
+
 ## Property + luxury art — 21 Nov 2026 (commit ac0bf03)
 5 property and 12 luxury illustrations in the city style replace the code-drawn night scenes (listings, detail headers, luxury hub/category/featured, rental hero). Sprite clean-up removes stray fragments. 34 device tests + lifecycle pass on API 29/35/36.
 
