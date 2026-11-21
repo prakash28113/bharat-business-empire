@@ -37,6 +37,11 @@ final class CityArt {
             AUTO = R.drawable.city_auto, BUS = R.drawable.city_bus, PLANTS = R.drawable.city_plants, MARIGOLD = R.drawable.city_marigold,
             MUNIM = R.drawable.city_munim, SKY_DAY = R.drawable.city_skyday, SKY_NIGHT = R.drawable.city_skynight;
 
+    /** Property art in GameContent.PROPERTY_NAMES order (Pune studio … Mumbai sea-view tower). */
+    static final int[] PROPERTIES = {R.drawable.city_prop0, R.drawable.city_prop1, R.drawable.city_prop2, R.drawable.city_prop3, R.drawable.city_prop4};
+    /** Luxury art in Luxury.NAME order: 3 cars, 3 homes, 3 jets, 3 yachts. */
+    static final int[] LUXURY = {R.drawable.city_lux00, R.drawable.city_lux01, R.drawable.city_lux02, R.drawable.city_lux03, R.drawable.city_lux04, R.drawable.city_lux05,
+            R.drawable.city_lux06, R.drawable.city_lux07, R.drawable.city_lux08, R.drawable.city_lux09, R.drawable.city_lux10, R.drawable.city_lux11};
     /** 0 = not built, else 1..4. */
     static int stage(int owned) {
         int s = 0;
