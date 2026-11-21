@@ -420,6 +420,21 @@ public class GameDeviceTest {
     click(app,"City ambience");assertTrue(Music.ambienceOn);click(app,"Music");assertFalse(Music.musicOn);assertTrue(Music.ambienceOn);click(app,"City ambience");assertFalse(Music.ambienceOn);});
   }
  }
+ /** Measures the animated city (frame pacing, memory) in full and battery-saver graphics. Logs QA_PERF lines; thresholds are loose emulator budgets. */
+ @Test public void cityPerformanceBudget()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=(j+1)*10;app.simulation.staff[j]=6;}app.showTab(0);});
+   UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
+   for(int mode=0;mode<2;mode++){final boolean saver=mode==1;final java.util.List<Long> stamps=java.util.Collections.synchronizedList(new java.util.ArrayList<>());final long[] f0=new long[1];
+    scenario.onActivity(app->{CityView.lowPower=saver;CityView.animations=true;f0[0]=app.cityView.frames;app.cityView.invalidate();android.view.Choreographer.getInstance().postFrameCallback(new android.view.Choreographer.FrameCallback(){public void doFrame(long t){stamps.add(t);if(stamps.size()<600&&CityView.animations)android.view.Choreographer.getInstance().postFrameCallback(this);}});});
+    Thread.sleep(5000);
+    final long[] drawn=new long[1];scenario.onActivity(app->{CityView.animations=false;drawn[0]=app.cityView.frames-f0[0];});
+    double cityFps=drawn[0]/5.0;java.util.List<Long> st=new java.util.ArrayList<>(stamps);java.util.List<Double> gaps=new java.util.ArrayList<>();for(int i=1;i<st.size();i++)gaps.add((st.get(i)-st.get(i-1))/1e6);java.util.Collections.sort(gaps);double p90=gaps.isEmpty()?0:gaps.get((int)(gaps.size()*.9)),p99=gaps.isEmpty()?0:gaps.get(Math.min(gaps.size()-1,(int)(gaps.size()*.99)));int jank=0;for(double g:gaps)if(g>33.4)jank++;
+    android.os.Debug.MemoryInfo mi=new android.os.Debug.MemoryInfo();android.os.Debug.getMemoryInfo(mi);Runtime rt=Runtime.getRuntime();double heap=(rt.totalMemory()-rt.freeMemory())/1048576.0,pss=mi.getTotalPss()/1024.0;
+    System.out.println(String.format(java.util.Locale.US,"QA_PERF city mode=%s cityFps=%.1f vsyncFrames=%d p90=%.1fms p99=%.1fms jank>33ms=%d heap=%.1fMB pss=%.1fMB",saver?"battery":"full",cityFps,gaps.size(),p90,p99,jank,heap,pss));
+    assertTrue("City animates ("+cityFps+" fps)",cityFps>=(saver?8:12));if(saver)assertTrue("Battery saver caps the city near 20 fps ("+cityFps+")",cityFps<=24);assertTrue("Memory budget (PSS "+pss+" MB)",pss<400);}
+  }finally{CityView.animations=false;CityView.lowPower=false;}
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}

@@ -43,7 +43,7 @@ jobs:
           while IFS= read -r -d '' apk; do
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk" | tee -a results/build/apksigner.log
             "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | head -5 >> results/build/badging.log || true
-            cp "$apk" results/apk/
+            case "$apk" in *production*) cp "$apk" results/apk/ ;; esac
           done < <(find app/build/outputs/apk -path '*debug*' -name '*.apk' -print0)
           (cd results/apk && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
@@ -97,14 +97,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - api: 29
-            density: 480
-          - api: 35
-            density: 420
-          - api: 36
-            density: 420
-            target: google_apis
+        # Saves Actions minutes: Android 15 only, unless the commit message contains [full-qa].
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[full-qa]') && '[{"api":29,"density":480,"target":"default"},{"api":35,"density":420,"target":"default"},{"api":36,"density":420,"target":"google_apis"}]' || '[{"api":35,"density":420,"target":"default"}]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5

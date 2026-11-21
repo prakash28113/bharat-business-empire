@@ -232,7 +232,8 @@ final class CityView extends View {
         drawBubbles(canvas, now);
         drawParticles(canvas, dt);
         canvas.restore();
-        if (animations && isShown() && hasWindowFocus()) postInvalidateDelayed(33);
+        frames++;
+        if (animations && isShown() && hasWindowFocus()) { if (lowPower) postInvalidateDelayed(50); else postInvalidateOnAnimation(); }
     }
 
     private void drawRoads(Canvas canvas, int w, int h, long now) {
@@ -617,6 +618,8 @@ final class CityView extends View {
 
     /** Confetti over a building that just reached a new look. */
     int celebrations;
+    /** Frames drawn (for the performance test). */
+    long frames;
 
     void celebrate(int j) {
         if (j < 0 || j >= LOTS) return;
