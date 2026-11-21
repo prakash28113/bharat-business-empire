@@ -79,6 +79,11 @@ final class CityView extends View {
     /** Fewer people and effects for low-power devices. */
     static volatile boolean lowPower;
     private int walkerSeed = -1;
+    /** Camera: 1 = whole city; up to MAX_ZOOM with panning. */
+    static final float MAX_ZOOM = 2.4f;
+    float zoom = 1, panX, panY;
+    private android.view.ScaleGestureDetector scaler;
+    private float downX, downY, lastX, lastY; private boolean dragging, scaling;
 
     CityView(Context context) {
         super(context);
@@ -91,6 +96,47 @@ final class CityView extends View {
         dash.setStyle(Paint.Style.STROKE);
         setFocusable(true);
         setClickable(true);
+        scaler = new android.view.ScaleGestureDetector(context, new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override public boolean onScaleBegin(android.view.ScaleGestureDetector d) { scaling = true; if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true); return true; }
+            @Override public boolean onScale(android.view.ScaleGestureDetector d) { zoomAround(zoom * d.getScaleFactor(), d.getFocusX(), d.getFocusY()); return true; }
+        });
+    }
+
+    /** Sets the zoom keeping the screen point (fx, fy) fixed, then clamps the pan to the city edges. */
+    void zoomAround(float z, float fx, float fy) {
+        float nz = Math.max(1, Math.min(MAX_ZOOM, z));
+        float wx = (fx - panX) / zoom, wy = (fy - panY) / zoom;
+        zoom = nz; panX = fx - wx * zoom; panY = fy - wy * zoom;
+        clampPan(); invalidate();
+    }
+    void zoomBy(float factor) {
+        final float target = Math.max(1, Math.min(MAX_ZOOM, zoom * factor)), cx0 = getWidth() / 2f, cy0 = getHeight() * .55f;
+        if (!animations) { zoomAround(target, cx0, cy0); return; }
+        final float from = zoom;
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1); a.setDuration(260);
+        a.addUpdateListener(v -> zoomAround(from + (target - from) * (float) v.getAnimatedValue(), cx0, cy0)); a.start();
+    }
+    void resetZoom() { zoom = 1; panX = 0; panY = 0; invalidate(); }
+    private void clampPan() {
+        float w = getWidth(), h = getHeight();
+        panX = Math.min(0, Math.max(w - w * zoom, panX)); panY = Math.min(0, Math.max(h - h * zoom, panY));
+    }
+    /** Business plot under a screen point at the current zoom, or -1. */
+    int lotAt(float sxp, float syp) {
+        float x = (sxp - panX) / zoom, y = (syp - panY) / zoom;
+        int hit = -1; float best = -1;
+        for (int j = 0; j < LOTS; j++) {
+            RectF r = lotRect[j];
+            boolean inside = owned[j] > 0 ? (x >= r.left + r.width() * .12f && x <= r.right - r.width() * .12f && y >= r.top + r.height() * .15f && y <= r.bottom) : r.contains(x, y);
+            float d = CELLS[j][0] + CELLS[j][1];
+            if (inside && d > best) { best = d; hit = j; }
+        }
+        return hit;
+    }
+    /** Screen position of a plot's centre at the current zoom (for tests and hints). */
+    float[] lotScreenCenter(int j) {
+        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
+        return new float[]{sx(u0 + .5f, v0 + .5f) * zoom + panX, (sy(u0 + .5f, v0 + .5f) - th * .2f) * zoom + panY};
     }
 
     /** Binds live state. Newly built businesses get their first coin bubble after a few seconds. */
@@ -153,6 +199,9 @@ final class CityView extends View {
         lastFrame = now;
         int w = getWidth(), h = getHeight();
         canvas.drawColor(night ? groundNight : groundDay);
+        canvas.save();
+        canvas.translate(panX, panY);
+        canvas.scale(zoom, zoom);
         Bitmap sky = bitmap(night ? CityArt.SKY_NIGHT : CityArt.SKY_DAY);
         if (sky != null) { rect.set(0, 0, w, skyH); paint.setColorFilter(null); paint.setAlpha(255); canvas.drawBitmap(sky, null, rect, paint); }
         drawRoads(canvas, w, h, now);
@@ -182,6 +231,7 @@ final class CityView extends View {
         drawChips(canvas);
         drawBubbles(canvas, now);
         drawParticles(canvas, dt);
+        canvas.restore();
         if (animations && isShown() && hasWindowFocus()) postInvalidateDelayed(33);
     }
 
@@ -507,20 +557,35 @@ final class CityView extends View {
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
-        if (e.getAction() == MotionEvent.ACTION_DOWN) return true;
-        if (e.getAction() != MotionEvent.ACTION_UP) return super.onTouchEvent(e);
-        float x = e.getX(), y = e.getY();
-        for (int j = 0; j < LOTS; j++) if (bubble[j] && bubbleRect[j].contains(x, y)) { collect(j); performClick(); return true; }
-        int hit = -1; float best = -1;
-        for (int j = 0; j < LOTS; j++) {
-            RectF r = lotRect[j];
-            boolean inside = owned[j] > 0 ? (x >= r.left + r.width() * .12f && x <= r.right - r.width() * .12f && y >= r.top + r.height() * .15f && y <= r.bottom) : r.contains(x, y);
-            float d = CELLS[j][0] + CELLS[j][1];
-            if (inside && d > best) { best = d; hit = j; }
+        scaler.onTouchEvent(e);
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                downX = lastX = e.getX(); downY = lastY = e.getY(); dragging = false; scaling = false;
+                if (zoom > 1.01f && getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                if (scaling || e.getPointerCount() > 1) { lastX = e.getX(); lastY = e.getY(); return true; }
+                if (zoom > 1.01f) {
+                    if (Math.hypot(e.getX() - downX, e.getY() - downY) > 8 * density) dragging = true;
+                    if (dragging) { panX += e.getX() - lastX; panY += e.getY() - lastY; clampPan(); invalidate(); }
+                }
+                lastX = e.getX(); lastY = e.getY();
+                return true;
+            case MotionEvent.ACTION_UP:
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+                if (scaling || dragging || Math.hypot(e.getX() - downX, e.getY() - downY) > 12 * density) { scaling = false; dragging = false; return true; }
+                float x = (e.getX() - panX) / zoom, y = (e.getY() - panY) / zoom;
+                for (int k = 0; k < LOTS; k++) if (bubble[k] && bubbleRect[k].contains(x, y)) { collect(k); performClick(); return true; }
+                int hit = lotAt(e.getX(), e.getY());
+                if (hit >= 0) tapLot(hit);
+                performClick();
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                scaling = false; dragging = false;
+                return true;
+            default:
+                return true;
         }
-        if (hit >= 0) tapLot(hit);
-        performClick();
-        return true;
     }
 
     @Override public boolean performClick() { return super.performClick(); }

@@ -401,6 +401,18 @@ public class GameDeviceTest {
    scenario.onActivity(app->{assertFalse("Back to light",FigmaDarkTheme.dark);assertEquals(0xfff4f1ea,app.BG);});
   }finally{FigmaDarkTheme.apply(false);}
  }
+ @Test public void cityZoomAndPanKeepTapsAccurate()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++)app.owned[j]=j<6?(j+1)*8:0;app.showTab(0);});
+   UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
+   scenario.onActivity(app->{CityView c=app.cityView;assertTrue(c.getWidth()>0);float[] p0=c.lotScreenCenter(4);assertEquals("Tap maps to the plot",4,c.lotAt(p0[0],p0[1]));
+    c.zoomAround(2f,p0[0],p0[1]);assertEquals(2f,c.zoom,1e-3);float[] p1=c.lotScreenCenter(4);assertEquals("Plot stays under the finger",p0[0],p1[0],2);assertEquals("Tap still maps after zooming",4,c.lotAt(p1[0],p1[1]));
+    c.zoomAround(9f,0,0);assertEquals("Zoom is capped",CityView.MAX_ZOOM,c.zoom,1e-3);assertTrue("Pan stays inside the city",c.panX<=0&&c.panX>=c.getWidth()-c.getWidth()*c.zoom-0.5f&&c.panY<=0&&c.panY>=c.getHeight()-c.getHeight()*c.zoom-0.5f);
+    c.zoomAround(2f,p0[0],p0[1]);});
+   device.waitForIdle();screenshot("home-city-zoomed");
+   scenario.onActivity(app->{CityView c=app.cityView;c.zoomBy(1/10f);assertEquals("Zoom out returns to the whole city",1f,c.zoom,1e-3);assertEquals(0,c.panX,1e-3);assertEquals(0,c.panY,1e-3);});
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
