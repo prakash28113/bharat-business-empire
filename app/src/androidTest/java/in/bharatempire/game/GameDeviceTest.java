@@ -360,6 +360,15 @@ public class GameDeviceTest {
    scenario.onActivity(app->{Tax.Book t=app.simulation.tax;assertEquals(1,t.count(0));assertEquals(dates[1],t.issuedAt[0][0]);assertTrue(app.payBill(0,0));double p=app.simulation.taxPaid,c=app.cash;assertFalse("Idempotent",app.payBill(0,0));assertFalse(app.payTax(0));assertEquals(p,app.simulation.taxPaid,1e-9);assertEquals(c,app.cash,1e-9);});
   }
  }
+ @Test public void cityCrowdGrowsWithEmpireAndStaff()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.staff[j]=0;}app.owned[0]=30;app.owned[1]=12;app.owned[2]=3;app.owned[3]=1;app.showTab(0);
+    CityView c=app.cityView;assertEquals("4 walkers + one per business type",8,c.walkerCount());int before=c.customers(1);app.simulation.staff[1]=6;c.setStaff(app.simulation.staff);assertTrue("Hiring makes a shop busier",c.customers(1)>before);assertEquals(3,c.customers(1));
+    c.markClosed(1);assertEquals("Closed shop has no crowd",0,c.customers(1));CityView.lowPower=true;try{assertTrue("Low power trims the crowd",c.walkerCount()<=6&&c.customers(0)<=1);}finally{CityView.lowPower=false;}
+    app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-people");
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}

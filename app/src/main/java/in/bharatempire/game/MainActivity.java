@@ -197,7 +197,7 @@ public class MainActivity extends Activity {
     CityView cityView;TextView munimLine;
     /** Living City: the Home hero. Plots for all 12 businesses, growth-stage art, coin bubbles, Munim-ji and quick boosts. */
     void cityCard(){android.widget.FrameLayout f=new android.widget.FrameLayout(this);GradientDrawable bg=shape(0xffe6cfa6,20);f.setBackground(bg);f.setClipToOutline(true);
-        cityView=new CityView(this);cityView.host=cityHost;cityView.set(owned,cityBuildable(),cityClosed(),CityArt.isNight(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)));for(int j=0;j<CityView.LOTS;j++){if(freshClosed[j]){freshClosed[j]=false;cityView.markClosed(j);}if(freshReopened[j]){freshReopened[j]=false;final int b=j;cityView.post(()->cityView.markReopened(b));}}
+        cityView=new CityView(this);cityView.host=cityHost;cityView.setStaff(simulation.staff);cityView.set(owned,cityBuildable(),cityClosed(),CityArt.isNight(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)));for(int j=0;j<CityView.LOTS;j++){if(freshClosed[j]){freshClosed[j]=false;cityView.markClosed(j);}if(freshReopened[j]){freshReopened[j]=false;final int b=j;cityView.post(()->cityView.markReopened(b));}}
         int types=typesOwned();cityView.setContentDescription(Simulation.Progression.CITIES[Math.max(0,Math.min(Simulation.Progression.CITIES.length-1,simulation.city))]+" city: "+types+" of "+NAMES.length+" businesses built. Tap a building to open it, or an empty plot to build.");
         f.addView(cityView,new android.widget.FrameLayout.LayoutParams(-1,-2));
         // Munim-ji guide, top-left over the sky.

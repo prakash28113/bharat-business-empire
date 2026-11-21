@@ -71,8 +71,14 @@ final class CityView extends View {
     private float tw, th, cx, y0, skyH;
     private int groundDay = 0xffe6cfa6, groundNight = 0xff5d5168;
     private long lastFrame;
-    private final Integer[] order = new Integer[LOTS + 12];
-    private final float[] depth = new float[LOTS + 12];
+    private final Integer[] order = new Integer[LOTS + 12 + 16 + 40];
+    private final float[] depth = new float[LOTS + 12 + 16 + 40];
+    /** Walkers: {axis (0 = along v, 1 = along u), fixed coordinate, start, speed, sprite, phase}. */
+    private final List<float[]> walkers = new ArrayList<>();
+    final int[] staff = new int[LOTS];
+    /** Fewer people and effects for low-power devices. */
+    static volatile boolean lowPower;
+    private int walkerSeed = -1;
 
     CityView(Context context) {
         super(context);
@@ -157,6 +163,9 @@ final class CityView extends View {
         float t = now / 1000f;
         float[] vehicleDepth = vehicles(t);
         for (int k = 0; k < 3; k++) { order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
+        ensureWalkers();
+        for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); order[count] = 300 + k; depth[count++] = p[0] + p[1] + .1f; }
+        for (int j = 0; j < LOTS && count < order.length - 3; j++) { int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerPos(j, c); order[count] = 400 + j * 3 + c; depth[count++] = p[0] + p[1] + .05f; } }
         Integer[] items = Arrays.copyOf(order, count);
         final float[] dd = Arrays.copyOf(depth, count);
         Integer[] idx = new Integer[count];
@@ -166,7 +175,9 @@ final class CityView extends View {
             int item = items[k];
             if (item < LOTS) drawLot(canvas, item, now);
             else if (item < 200) drawDecor(canvas, item - 100);
-            else drawVehicle(canvas, item - 200, t);
+            else if (item < 300) drawVehicle(canvas, item - 200, t);
+            else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], walkers.get(item - 300)[0] == 1, t * 9 + walkers.get(item - 300)[5], true); }
+            else { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerPos(j, c); drawPerson(canvas, (j * 3 + c) % CityArt.PEOPLE.length, p[0], p[1], c % 2 == 1, t * 2 + j + c, false); }
         }
         drawChips(canvas);
         drawBubbles(canvas, now);
@@ -353,6 +364,63 @@ final class CityView extends View {
         canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
     }
+
+    /** Pedestrian count grows with the empire: 4 + one per business type (max 14; 6 in low power). */
+    private void ensureWalkers() {
+        int types = 0; for (int n : owned) if (n > 0) types++;
+        int want = Math.min(lowPower ? 6 : 14, 4 + types);
+        if (want == walkerSeed) return;
+        walkerSeed = want; walkers.clear();
+        Random r = new Random(42);
+        for (int k = 0; k < want; k++) {
+            int axis = k % 2, lane = 1 + r.nextInt(4); boolean nearSide = r.nextBoolean();
+            float fixed = nearSide ? lane * S + .07f : lane * S - ROAD - .07f;
+            walkers.add(new float[]{axis, fixed, -6 + r.nextFloat() * 20, .14f + r.nextFloat() * .1f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6});
+        }
+    }
+
+    /** Iso position {u, v} of walker k at time t, looping along its pavement. */
+    private float[] walkerPos(int k, float t) {
+        float[] w = walkers.get(k);
+        float pos = -6 + ((w[2] + 6 + t * w[3]) % 22f);
+        return w[0] == 0 ? new float[]{w[1], pos} : new float[]{pos, w[1]};
+    }
+
+    /** Customers outside an open business: one per growth look plus one per two staff (max 3). */
+    int customers(int j) {
+        if (owned[j] <= 0 || closed[j]) return 0;
+        int n = Math.min(3, CityArt.stage(owned[j]) / 2 + 1 + staff[j] / 2);
+        return lowPower ? Math.min(1, n) : n;
+    }
+
+    private float[] customerPos(int j, int c) {
+        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
+        float[][] spots = {{u0 + .18f, v0 + 1.07f}, {u0 + .48f, v0 + 1.1f}, {u0 + 1.07f, v0 + .8f}};
+        return spots[c];
+    }
+
+    private void drawPerson(Canvas canvas, int sprite, float u, float v, boolean mirror, float phase, boolean walking) {
+        Bitmap b = bitmap(CityArt.PEOPLE[Math.max(0, sprite) % CityArt.PEOPLE.length]);
+        if (b == null) return;
+        float x = sx(u, v), y = sy(u, v);
+        if (y < skyH * .86f || y > getHeight() + th) return;
+        float dh = tw * .23f, dw = dh * b.getWidth() / b.getHeight();
+        float bob = walking ? (float) Math.abs(Math.sin(phase)) * -1.6f * density : (float) Math.sin(phase) * .8f * density;
+        canvas.save();
+        if (mirror) canvas.scale(-1, 1, x, y);
+        if (walking) canvas.rotate((float) Math.sin(phase) * 3f, x, y);
+        paint.setStyle(Paint.Style.FILL); paint.setColor(0x33000000);
+        rect.set(x - dw * .32f, y - dh * .05f, x + dw * .32f, y + dh * .05f); canvas.drawOval(rect, paint);
+        rect.set(x - dw / 2, y - dh + bob, x + dw / 2, y + bob);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        canvas.drawBitmap(b, null, rect, paint);
+        paint.setColorFilter(null);
+        canvas.restore();
+    }
+
+    /** Staff per business: busier shops draw more customers. */
+    void setStaff(int[] counts) { for (int i = 0; i < LOTS; i++) staff[i] = counts != null && i < counts.length ? Math.max(0, counts[i]) : 0; invalidate(); }
+    int walkerCount() { ensureWalkers(); return walkers.size(); }
 
     private final float[] vu = new float[3], vv = new float[3];
 

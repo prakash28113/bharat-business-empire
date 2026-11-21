@@ -42,6 +42,8 @@ final class CityArt {
     /** Luxury art in Luxury.NAME order: 3 cars, 3 homes, 3 jets, 3 yachts. */
     static final int[] LUXURY = {R.drawable.city_lux00, R.drawable.city_lux01, R.drawable.city_lux02, R.drawable.city_lux03, R.drawable.city_lux04, R.drawable.city_lux05,
             R.drawable.city_lux06, R.drawable.city_lux07, R.drawable.city_lux08, R.drawable.city_lux09, R.drawable.city_lux10, R.drawable.city_lux11};
+    /** Pedestrians walking toward the viewer's bottom-left (mirrored for the other street direction). */
+    static final int[] PEOPLE = {R.drawable.city_person0, R.drawable.city_person1, R.drawable.city_person2, R.drawable.city_person3, R.drawable.city_person4, R.drawable.city_person5, R.drawable.city_person6};
     /** 0 = not built, else 1..4. */
     static int stage(int owned) {
         int s = 0;
