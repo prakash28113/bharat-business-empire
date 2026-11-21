@@ -1,0 +1,1225 @@
+--------- beginning of main
+11-21 12:32:41.486  3354  3372 I droid.gallery3: Waiting for a blocking GC ProfileSaver
+11-21 12:32:41.584  2067  2067 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+11-21 12:32:41.589  3354  3372 I droid.gallery3: WaitForGcToComplete blocked ProfileSaver on ClassLinker for 103.408ms
+--------- beginning of system
+11-21 12:32:41.600  1919  1957 I PackageManager: Un-granting permission android.permission.GLOBAL_SEARCH from package com.android.quicksearchbox (protectionLevel=18 flags=0x3088be45)
+11-21 12:32:41.614  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:41.617  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 311296
+11-21 12:32:41.619  1919  1957 I PackageManager: Un-granting permission android.permission.BIND_WALLPAPER from package com.android.camera2 (protectionLevel=18 flags=0x20d8bc45)
+11-21 12:32:41.649  1919  1957 I PackageManager: Un-granting permission android.permission.CONNECTIVITY_USE_RESTRICTED_NETWORKS from package com.android.captiveportallogin (protectionLevel=18 flags=0x38c8be45)
+11-21 12:32:41.649  1919  1957 I PackageManager: Un-granting permission android.permission.NETWORK_BYPASS_PRIVATE_DNS from package com.android.captiveportallogin (protectionLevel=2 flags=0x38c8be45)
+11-21 12:32:41.654  2067  2067 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{8f37c82 V.E...... ......ID 7,0-46,58 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+11-21 12:32:41.654  2067  2067 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{e27cf93 V.E...... ......ID 7,0-46,58 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+11-21 12:32:41.686  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:41.723  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 311296
+11-21 12:32:41.725  2067  2301 I OpenGLRenderer: Davey! duration=960ms; Flags=1, IntendedVsync=45104726414, Vsync=45938059714, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=45952976890, AnimationStart=45953025410, PerformTraversalsStart=45958661680, DrawStart=46034383600, SyncQueued=46034957550, SyncStart=46063397030, IssueDrawCommandsStart=46068071070, SwapBuffers=46090252480, FrameCompleted=46093270990, DequeueBufferDuration=922000, QueueBufferDuration=265000, 
+11-21 12:32:41.731  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 622592
+11-21 12:32:41.731  1919  1957 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+11-21 12:32:41.731  1919  1957 D PackageManager: Clear ephemeral installer activity
+11-21 12:32:41.733  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:41.736  2067  2512 D HostConnection: HostConnection::get() New Host Connection established 0x7f10d53e0cc0, tid 2512
+11-21 12:32:41.750  2067  2512 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:32:41.758  1919  1957 V BackupManagerService: restoreAtInstall pkg=in.bharatempire.game.qa token=1 restoreSet=0
+11-21 12:32:41.759  1919  1957 V BackupManagerService: Finishing install immediately
+11-21 12:32:41.777  2067  2512 D EGL_emulation: eglCreateContext: 0x7f10d53e0d60: maj 3 min 0 rcv 3
+11-21 12:32:41.779  2067  2512 D EGL_emulation: eglMakeCurrent: 0x7f10d53e0d60: ver 3 0 (tinfo 0x7f1043d59660)
+11-21 12:32:41.789  2079  2128 E BackupHelper: Could not parse delayed permissions
+11-21 12:32:41.789  2079  2128 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:496)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:600)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at com.android.packageinstaller.permission.service.BackupHelper.restoreDelayedState(BackupHelper.java:338)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at com.android.packageinstaller.permission.service.PermissionControllerServiceImpl.onRestoreDelayedRuntimePermissionsBackup(PermissionControllerServiceImpl.java:358)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at com.android.packageinstaller.permission.service.PermissionControllerServiceImpl.lambda$onRestoreDelayedRuntimePermissionsBackup$3$PermissionControllerServiceImpl(PermissionControllerServiceImpl.java:352)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at com.android.packageinstaller.permission.service.-$$Lambda$PermissionControllerServiceImpl$wHAhob5PsX8wKMTaFp8IJWkb1LE.run(Unknown Source:8)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:289)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at java.lang.Thread.run(Thread.java:919)
+11-21 12:32:41.789  2079  2128 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at libcore.io.Linux.open(Native Method)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:252)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7255)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:482)
+11-21 12:32:41.789  2079  2128 E BackupHelper: 	... 10 more
+11-21 12:32:41.790  1662  1863 I netd    : trafficSetNetPermForUids(0, [10116]) <0.04ms>
+11-21 12:32:41.802  1765  1994 E         : Couldn't opendir /data/app/vmdl1408632124.tmp: No such file or directory
+11-21 12:32:41.802  1765  1994 E installd: Failed to delete /data/app/vmdl1408632124.tmp: No such file or directory
+11-21 12:32:41.803  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:41.825  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:41.840  1919  2838 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+11-21 12:32:41.847  1919  1945 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+11-21 12:32:41.847  1919  1945 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+11-21 12:32:41.815  1706  1736 I chatty  : uid=1000(system) HwBinder:1706_2 identical 1 line
+11-21 12:32:41.818  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:41.850  1919  1919 W Binder:1919_6: type=1400 audit(0.0:21): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-21 12:32:41.872  1919  1938 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-21 12:32:41.850  1919  1919 I chatty  : uid=1000 system_server identical 1 line
+11-21 12:32:41.850  1919  1919 W Binder:1919_6: type=1400 audit(0.0:23): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-21 12:32:41.885  3479  3479 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+11-21 12:32:41.891  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:41.924  2630  2630 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-21 12:32:41.962  1919  2012 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-21 12:32:41.986  3479  3479 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+11-21 12:32:42.076  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:42.177  3438  3455 I android.traceu: Waiting for a blocking GC ProfileSaver
+11-21 12:32:42.182  3438  3455 I android.traceu: WaitForGcToComplete blocked ProfileSaver on ClassLinker for 5.143ms
+11-21 12:32:41.968  1919  1938 I chatty  : uid=1000(system) android.io identical 3 lines
+11-21 12:32:41.971  1919  1938 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-21 12:32:42.188  1919  2838 W ActivityManager: Slow operation: 206ms so far, now at startProcess: done starting proc!
+11-21 12:32:42.190  1919  1946 W ActivityManager: Slow operation: 209ms so far, now at startProcess: asking zygote to start proc
+11-21 12:32:42.191  1919  2007 W system_server: Long monitor contention with owner Binder:1919_D (2838) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=0 in int com.android.server.am.ActivityManagerService$LocalService.broadcastIntentInPackage(java.lang.String, int, int, int, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String, android.os.Bundle, boolean, boolean, int, boolean) for 203ms
+11-21 12:32:42.268  1663  1663 D Zygote  : Forked child process 3496
+11-21 12:32:42.276  1919  1944 W VoiceInteractionManagerService: no available voice recognition services found for user 0
+11-21 12:32:42.281  1919  1946 W ActivityManager: Slow operation: 300ms so far, now at startProcess: returned from zygote!
+11-21 12:32:42.281  1919  1946 W ActivityManager: Slow operation: 300ms so far, now at startProcess: done updating battery stats
+11-21 12:32:42.281  1919  1946 W ActivityManager: Slow operation: 300ms so far, now at startProcess: building log message
+11-21 12:32:42.281  1919  1946 I ActivityManager: Start proc 3496:com.android.keychain/1000 for service {com.android.keychain/com.android.keychain.KeyChainService}
+11-21 12:32:42.281  1919  1946 W ActivityManager: Slow operation: 300ms so far, now at startProcess: starting to update pids map
+11-21 12:32:42.282  1919  1946 W ActivityManager: Slow operation: 301ms so far, now at startProcess: done updating pids map
+11-21 12:32:42.336  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:42.350  3496  3496 W ndroid.keychai: Unexpected CPU variant for X86 using defaults: x86_64
+11-21 12:32:41.850  1751  1751 W adbd    : type=1400 audit(0.0:24): avc: denied { shutdown } for scontext=u:r:adbd:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-21 12:32:42.381  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:42.390  2630  2630 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-21 12:32:42.398  1919  1939 W WindowManager: Window freeze timeout expired.
+11-21 12:32:42.398  1919  1939 W WindowManager: Force clearing orientation change: Window{78e343c u0 NavigationBar0}
+11-21 12:32:42.398  1919  1939 W WindowManager: Force clearing orientation change: Window{1a17f79 u0 StatusBar}
+11-21 12:32:42.407  1919  1940 I WindowManager: Screen frozen for +2s521ms due to Window{78e343c u0 NavigationBar0}
+11-21 12:32:42.413  1919  1919 W Looper  : Slow dispatch took 588ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@a34b974 m=0
+11-21 12:32:42.414  1919  1919 W Looper  : Slow delivery took 587ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@42076e3 m=0
+11-21 12:32:42.416  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:42.418  1919  1919 V BackupManagerConstants: getFullBackupIntervalMilliseconds(...) returns 86400000
+11-21 12:32:42.418  1919  1919 V BackupManagerConstants: getFullBackupRequiredNetworkType(...) returns 2
+11-21 12:32:42.418  1919  1919 V BackupManagerConstants: getFullBackupRequireCharging(...) returns true
+11-21 12:32:42.434  3496  3496 I ndroid.keychai: The ClassLoaderContext is a special shared library.
+11-21 12:32:42.479  1919  1936 W Looper  : Slow dispatch took 246ms android.fg h=android.os.Handler c=<recycled PooledLambda@22de455> m=0
+11-21 12:32:42.480  1919  1936 W Looper  : Slow delivery took 292ms android.fg h=android.os.Handler c=<recycled PooledLambda@7da4e6a> m=0
+11-21 12:32:42.537  2323  2323 D CarrierConfigLoader: mHandler: 9 phoneId: 0
+11-21 12:32:42.556  2067  2082 I ndroid.systemu: NativeAlloc concurrent copying GC freed 52340(2853KB) AllocSpace objects, 29(644KB) LOS objects, 49% free, 5644KB/11MB, paused 678us total 753.250ms
+11-21 12:32:42.600  1919  1919 W Looper  : Drained
+11-21 12:32:42.689  1919  1936 W Looper  : Slow dispatch took 144ms android.fg h=android.os.Handler c=<recycled PooledLambda@fb570d1> m=0
+11-21 12:32:42.747  3496  3496 W ndroid.keychai: Verification of boolean com.android.keychain.KeyChainService$1.deleteCertificateEntry(java.lang.String) took 194.893ms
+11-21 12:32:42.805  1919  1936 W Looper  : Drained
+11-21 12:32:42.835  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:42.835  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:43.036  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 622592
+11-21 12:32:43.128  2067  2301 I OpenGLRenderer: Davey! duration=2291ms; Flags=1, IntendedVsync=45104726414, Vsync=45938059714, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=45952976890, AnimationStart=45953025410, PerformTraversalsStart=45958661680, DrawStart=46101402170, SyncQueued=46651434210, SyncStart=46751545430, IssueDrawCommandsStart=46751623680, SwapBuffers=47342274060, FrameCompleted=47496297450, DequeueBufferDuration=76784000, QueueBufferDuration=6145000, 
+11-21 12:32:43.194  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:43.206  1919  2012 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-21 12:32:43.408  1919  2261 W system_server: Long monitor contention with owner Binder:1919_E (2901) at void com.android.server.wm.WindowManagerService.setInsetsWindow(com.android.server.wm.Session, android.view.IWindow, int, android.graphics.Rect, android.graphics.Rect, android.graphics.Region)(WindowManagerService.java:1888) waiters=0 in void com.android.server.wm.WindowManagerService.setDockedStackDividerTouchRegion(android.graphics.Rect) for 137ms
+11-21 12:32:43.456  1919  1957 W system_server: Long monitor contention with owner ActivityManager (1945) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=1 in int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 198ms
+11-21 12:32:43.567  1919  1919 W Looper  : Slow dispatch took 339ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@787554b m=0
+11-21 12:32:43.583  1919  1939 W system_server: Long monitor contention with owner main (1919) at android.content.res.Resources android.app.ResourcesManager.getOrCreateResources(android.os.IBinder, android.content.res.ResourcesKey, java.lang.ClassLoader)(ResourcesManager.java:762) waiters=0 in android.content.res.Resources android.app.ResourcesManager.getOrCreateResources(android.os.IBinder, android.content.res.ResourcesKey, java.lang.ClassLoader) for 310ms
+11-21 12:32:43.590  1919  1930 I system_server: Background concurrent copying GC freed 88546(5111KB) AllocSpace objects, 37(1984KB) LOS objects, 38% free, 9974KB/15MB, paused 119.319ms total 1.793s
+11-21 12:32:43.597  1919  2012 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-21 12:32:43.612  1919  2012 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-21 12:32:43.617  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:43.638  1919  2012 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-21 12:32:43.669  1919  1957 W PackageParser: Unknown element under <manifest>: queries at /data/app/vmdl280972861.tmp/base.apk Binary XML file line #16
+11-21 12:32:43.669  1919  1957 W PackageParser: No actions in intent filter at /data/app/vmdl280972861.tmp/base.apk Binary XML file line #33
+11-21 12:32:43.669  1919  1957 W PackageParser: No actions in intent filter at /data/app/vmdl280972861.tmp/base.apk Binary XML file line #41
+11-21 12:32:43.669  1919  1957 W PackageParser: No actions in intent filter at /data/app/vmdl280972861.tmp/base.apk Binary XML file line #49
+11-21 12:32:43.669  1919  1957 I PackageParser: Parse times for '/data/app/vmdl280972861.tmp': parse=190ms, update_cache=0 ms
+11-21 12:32:43.688  1919  1957 I PackageManager: Un-granting permission android.permission.GLOBAL_SEARCH from package com.android.quicksearchbox (protectionLevel=18 flags=0x3088be45)
+11-21 12:32:43.689  1919  1957 I PackageManager: Un-granting permission android.permission.BIND_WALLPAPER from package com.android.camera2 (protectionLevel=18 flags=0x20d8bc45)
+11-21 12:32:42.360  1919  1919 W Binder:1919_6: type=1400 audit(0.0:29): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-21 12:32:43.706  1919  1957 I PackageManager: Un-granting permission android.permission.CONNECTIVITY_USE_RESTRICTED_NETWORKS from package com.android.captiveportallogin (protectionLevel=18 flags=0x38c8be45)
+11-21 12:32:43.706  1919  1957 I PackageManager: Un-granting permission android.permission.NETWORK_BYPASS_PRIVATE_DNS from package com.android.captiveportallogin (protectionLevel=2 flags=0x38c8be45)
+11-21 12:32:43.880  1919  1957 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+11-21 12:32:43.880  1919  1957 D PackageManager: Clear ephemeral installer activity
+11-21 12:32:43.880  1919  1945 W system_server: Long monitor contention with owner PackageManager (1957) at void com.android.server.pm.PackageManagerService.installPackagesLI(java.util.List)(PackageManagerService.java:17017) waiters=1 in boolean com.android.server.pm.PackageManagerService$PackageManagerInternalImpl.isPermissionsReviewRequired(java.lang.String, int) for 187ms
+11-21 12:32:43.914  1919  1936 W Looper  : Slow dispatch took 217ms android.fg h=android.os.Handler c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@859e51c m=0
+11-21 12:32:43.914  1919  1936 W Looper  : Slow delivery took 240ms android.fg h=android.os.Handler c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@1bd4525 m=0
+11-21 12:32:43.958  1919  2012 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-21 12:32:43.990  1919  2012 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-21 12:32:44.001  1919  1919 W system_server: Long monitor contention with owner ActivityManager (1945) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=1 in boolean com.android.server.am.ActivityManagerService.isAppBad(android.content.pm.ApplicationInfo) for 433ms
+11-21 12:32:44.001  1919  1919 W Looper  : Slow delivery took 372ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@845e6fa m=0
+11-21 12:32:44.001  1919  1919 W Looper  : Slow dispatch took 434ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@845e6fa m=0
+11-21 12:32:44.002  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.035  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.035  1919  1936 W Looper  : Slow dispatch took 117ms android.fg h=com.android.server.DropBoxManagerService$DropBoxManagerBroadcastHandler c=null m=2
+11-21 12:32:44.036  1919  1936 W Looper  : Drained
+11-21 12:32:44.047  1919  1944 W VoiceInteractionManagerService: no available voice interaction services found for user 0
+11-21 12:32:44.047  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.062  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.066  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.090  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.167  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:44.248  1919  1919 W Looper  : Slow dispatch took 153ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@e220ea1 m=0
+11-21 12:32:44.252  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.260  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.282  1919  1957 V BackupManagerService: restoreAtInstall pkg=in.bharatempire.game.qa.test token=2 restoreSet=0
+11-21 12:32:44.282  1919  1957 V BackupManagerService: Finishing install immediately
+11-21 12:32:44.184  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:44.299  2067  2067 D StatusBar: disable<e i a s b h r c s > disable2<q i n >
+11-21 12:32:44.306  1919  1944 W VoiceInteractionManagerService: no available voice interaction services found for user 0
+11-21 12:32:44.309  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.312  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.315  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.316  1662  1863 I netd    : trafficSetNetPermForUids(0, [10117]) <0.02ms>
+11-21 12:32:44.319  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:44.319  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.322  1919  2105 I system_server: IncrementDisableThreadFlip blocked for 5.466ms
+11-21 12:32:44.326  1919  1944 I system_server: IncrementDisableThreadFlip blocked for 10.172ms
+11-21 12:32:44.332  1765  1765 E         : Couldn't opendir /data/app/vmdl280972861.tmp: No such file or directory
+11-21 12:32:44.332  1765  1765 E installd: Failed to delete /data/app/vmdl280972861.tmp: No such file or directory
+11-21 12:32:44.330  1919  1919 W Binder:1919_6: type=1400 audit(0.0:30): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-21 12:32:44.355  1919  1945 I ActivityManager: Killing 3135:com.android.carrierconfig/u0a98 (adj 985): empty #17
+11-21 12:32:44.356  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.371  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.330  1919  1919 I chatty  : uid=1000 system_server identical 1 line
+11-21 12:32:44.330  1919  1919 W Binder:1919_6: type=1400 audit(0.0:32): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-21 12:32:44.330  1751  1751 W adbd    : type=1400 audit(0.0:33): avc: denied { shutdown } for scontext=u:r:adbd:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-21 12:32:44.402  1663  1663 I Zygote  : Process 3135 exited due to signal 9 (Killed)
+11-21 12:32:44.410  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:44.414  1919  1939 I system_server: Waiting for a blocking GC Explicit
+11-21 12:32:44.429  1919  1945 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa.test flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+11-21 12:32:44.431  1919  1945 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa.test flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+11-21 12:32:44.431  1919  1945 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa.test flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+11-21 12:32:44.431  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.437  1919  1947 I libprocessgroup: Successfully killed process cgroup uid 10098 pid 3135 in 80ms
+11-21 12:32:44.441  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.456  1919  1930 I system_server: Background young concurrent copying GC freed 48997(4283KB) AllocSpace objects, 64(5688KB) LOS objects, 31% free, 10MB/15MB, paused 798us total 196.013ms
+11-21 12:32:44.456  1919  1939 I system_server: WaitForGcToComplete blocked Explicit on HeapTrim for 41.800ms
+11-21 12:32:44.479  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.496  1919  1919 I RoleManagerService: Granting default permissions...
+11-21 12:32:44.497  1919  1944 W VoiceInteractionManagerService: no available voice interaction services found for user 0
+11-21 12:32:44.515  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:44.565  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:44.588  1919  1939 I system_server: Explicit concurrent copying GC freed 21928(1679KB) AllocSpace objects, 24(2596KB) LOS objects, 42% free, 8328KB/14MB, paused 872us total 132.255ms
+11-21 12:32:44.590  1919  2012 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-21 12:32:44.571  1919  1944 I chatty  : uid=1000(system) android.bg identical 1 line
+11-21 12:32:44.581  1919  1944 W VoiceInteractionManagerService: no available voice interaction services found for user 0
+11-21 12:32:44.606  1919  1919 W Looper  : Slow dispatch took 110ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@291274e m=0
+11-21 12:32:44.624  1919  1919 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT@AEs
+11-21 12:32:44.626  1919  1919 V BackupManagerConstants: getFullBackupIntervalMilliseconds(...) returns 86400000
+11-21 12:32:44.626  1919  1919 V BackupManagerConstants: getFullBackupRequiredNetworkType(...) returns 2
+11-21 12:32:44.626  1919  1919 V BackupManagerConstants: getFullBackupRequireCharging(...) returns true
+11-21 12:32:44.643  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:44.729  1919  1919 W Looper  : Drained
+11-21 12:32:44.688  2323  2323 I chatty  : uid=1001(radio) com.android.phone identical 1 line
+11-21 12:32:44.743  2323  2323 D CarrierSvcBindHelper: No carrier app for: 0
+11-21 12:32:44.752  2323  2323 D CarrierConfigLoader: mHandler: 9 phoneId: 0
+11-21 12:32:44.894  2630  2636 I droid.launcher: NativeAlloc concurrent copying GC freed 15753(900KB) AllocSpace objects, 7(480KB) LOS objects, 49% free, 3667KB/7334KB, paused 2.220ms total 234.151ms
+11-21 12:32:45.061  1919  1935 W system_server: Long monitor contention with owner android.bg (1944) at boolean com.android.providers.settings.SettingsProvider.mutateSecureSetting(java.lang.String, java.lang.String, java.lang.String, boolean, int, int, boolean, int)(SettingsProvider.java:1586) waiters=0 in com.android.providers.settings.SettingsState$Setting com.android.providers.settings.SettingsProvider.getSystemSetting(java.lang.String, int) for 208ms
+11-21 12:32:45.063  1919  1919 V SettingsProvider: Notifying for 0: content://settings/secure/input_methods_subtype_history
+11-21 12:32:45.185  1919  1944 W VoiceInteractionManagerService: no available voice interaction services found for user 0
+11-21 12:32:45.193  1919  1944 E system_server: No package ID 7f found for ID 0x7f080247.
+11-21 12:32:45.193  1919  1944 E system_server: No package ID 7f found for ID 0x7f121165.
+11-21 12:32:45.193  1919  1944 E system_server: No package ID 7f found for ID 0x7f080246.
+11-21 12:32:45.193  1919  1944 E system_server: No package ID 7f found for ID 0x7f1204d9.
+11-21 12:32:45.193  1919  1944 E system_server: No package ID 7f found for ID 0x7f080245.
+11-21 12:32:45.193  1919  1944 E system_server: No package ID 7f found for ID 0x7f120ad2.
+11-21 12:32:45.541  1919  2394 D AlarmManagerService: Kernel timezone updated to 0 minutes west of GMT
+11-21 12:32:45.556  2413  2413 I InputAttributes: InputType.TYPE_NULL is specified
+11-21 12:32:45.608  2067  2067 I Choreographer: Skipped 241 frames!  The application may be doing too much work on its main thread.
+11-21 12:32:45.865  2067  2067 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{cd91221 V.E...... ......ID 8,0-53,66 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+11-21 12:32:45.865  2067  2067 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{278f646 V.E...... ......ID 8,0-53,66 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+11-21 12:32:45.893  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:45.908  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 311296
+11-21 12:32:45.910  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:45.910  2067  2301 I OpenGLRenderer: Davey! duration=4297ms; Flags=0, IntendedVsync=45954765870, Vsync=49971432376, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=49976374910, AnimationStart=49976414500, PerformTraversalsStart=49976973370, DrawStart=50237344710, SyncQueued=50238023110, SyncStart=50264068190, IssueDrawCommandsStart=50266919320, SwapBuffers=50274881490, FrameCompleted=50278802060, DequeueBufferDuration=927000, QueueBufferDuration=1165000, 
+11-21 12:32:45.913  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:45.970  1706  1736 I chatty  : uid=1000(system) HwBinder:1706_2 identical 3 lines
+11-21 12:32:45.994  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:45.999  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:46.020  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 622592
+11-21 12:32:46.027  2067  2301 I OpenGLRenderer: Davey! duration=4439ms; Flags=0, IntendedVsync=45954765870, Vsync=49971432376, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=49976374910, AnimationStart=49976414500, PerformTraversalsStart=49976973370, DrawStart=50277678820, SyncQueued=50366392310, SyncStart=50367615050, IssueDrawCommandsStart=50367681410, SwapBuffers=50378139050, FrameCompleted=50395335610, DequeueBufferDuration=4786000, QueueBufferDuration=955000, 
+11-21 12:32:45.814  1919  1944 I chatty  : uid=1000(system) android.bg identical 2 lines
+11-21 12:32:46.023  1919  1944 W VoiceInteractionManagerService: no available voice interaction services found for user 0
+11-21 12:32:46.034  1919  2901 I ActivityManager: Killing 3090:com.android.cellbroadcastreceiver/u0a63 (adj 985): empty #17
+11-21 12:32:46.109  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:46.116  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:46.122  1663  1663 I Zygote  : Process 3090 exited due to signal 9 (Killed)
+11-21 12:32:46.155  1919  1947 I libprocessgroup: Successfully killed process cgroup uid 10063 pid 3090 in 120ms
+11-21 12:32:46.248  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:46.248  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:46.257  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:46.357  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:46.357  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:46.391  3536  3536 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-21 12:32:46.396  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:46.396  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:46.399  3536  3536 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+11-21 12:32:46.399  3536  3536 I AndroidRuntime: Using default boot image
+11-21 12:32:46.399  3536  3536 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+11-21 12:32:46.399  3536  3536 I AndroidRuntime: Leaving lock profiling enabled
+11-21 12:32:46.400  3536  3536 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+11-21 12:32:46.437  3536  3536 I app_process: Core platform API reporting enabled, enforcing=false
+11-21 12:32:46.597  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:46.597  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:46.646  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:46.646  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:46.686  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:46.686  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:46.985  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:46.985  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:46.390  3536  3536 W app_process: type=1400 audit(0.0:34): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+11-21 12:32:47.109  1919  1944 W VoiceInteractionManagerService: no available voice recognition services found for user 0
+11-21 12:32:47.554  1919  1944 I RoleUserState: Wrote roles.xml successfully
+11-21 12:32:46.390  3536  3536 I chatty  : uid=2000(shell) app_process identical 1 line
+11-21 12:32:46.390  3536  3536 W app_process: type=1400 audit(0.0:36): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+11-21 12:32:47.607  2413  2413 I LatinIME: Timeout waiting for dictionary load
+11-21 12:32:47.989  3536  3536 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+11-21 12:32:48.004  3536  3536 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+11-21 12:32:48.012  3536  3536 I app_process: The ClassLoaderContext is a special shared library.
+11-21 12:32:48.043  3536  3536 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+11-21 12:32:48.047  3536  3536 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+11-21 12:32:48.048  1919  1944 I RoleUserState: Wrote roles.xml successfully
+11-21 12:32:48.099  1919  2824 I ActivityManager: Force stopping in.bharatempire.game.qa appid=10116 user=0: start instr
+11-21 12:32:48.107  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:48.107  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:48.124  1663  1663 D Zygote  : Forked child process 3554
+11-21 12:32:48.127  1919  1946 I ActivityManager: Start proc 3554:in.bharatempire.game.qa/u0a116 for added application in.bharatempire.game.qa
+11-21 12:32:48.137  3554  3554 I tempire.game.q: Late-enabling -Xcheck:jni
+11-21 12:32:48.153  3554  3554 E tempire.game.q: Unknown bits set in runtime_flags: 0x8000
+11-21 12:32:48.154  3554  3554 W tempire.game.q: Unexpected CPU variant for X86 using defaults: x86_64
+11-21 12:32:48.160  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:48.160  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:48.312  2630  2636 I droid.launcher: Background young concurrent copying GC freed 20942(1168KB) AllocSpace objects, 20(2148KB) LOS objects, 49% free, 3720KB/7334KB, paused 1.115ms total 125.801ms
+11-21 12:32:48.315  3554  3554 I tempire.game.q: The ClassLoaderContext is a special shared library.
+11-21 12:32:48.515  3554  3554 I chatty  : uid=10116(in.bharatempire.game.qa) identical 2 lines
+11-21 12:32:48.515  3554  3554 I tempire.game.q: The ClassLoaderContext is a special shared library.
+11-21 12:32:48.608  3554  3554 W tempire.game.q: Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Landroid/app/Activity;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (greylist, linking, allowed)
+11-21 12:32:48.608  3554  3554 W tempire.game.q: Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Ljava/lang/String;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (greylist, linking, allowed)
+11-21 12:32:48.619  3554  3554 I AndroidJUnitRunner: newApplication android.app.Application
+11-21 12:32:48.627  3554  3554 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=100]
+11-21 12:32:48.631  3554  3554 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+11-21 12:32:48.652  3554  3554 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+11-21 12:32:48.654  3554  3574 D AndroidJUnitRunner: onStart is called.
+11-21 12:32:48.729  3554  3574 I TestRunner: run started: 34 tests
+11-21 12:32:48.732  3554  3574 I TestRunner: started: futureSaveIsNotReplacedByOlderBackup(in.bharatempire.game.GameDeviceTest)
+11-21 12:32:48.759  3554  3574 I UiDevice: Creating a new instance, old instance exists: false
+11-21 12:32:48.766  1919  1919 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+11-21 12:32:48.813  3554  3574 D UiDevice: Setting accessibility service flags: 65618
+11-21 12:32:48.861  3554  3574 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qisn't responding\E.*$'].
+11-21 12:32:50.684  3554  3574 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qisn't responding\E.*$'].
+11-21 12:32:50.691  3554  3574 I EmpireSave: Snapshot unavailable; trying recovery
+11-21 12:32:50.691  3554  3574 I EmpireSave: Snapshot unavailable; trying recovery
+11-21 12:32:50.713  3554  3574 D EmpireSave: durable_save_ms=23
+11-21 12:32:50.723  3554  3574 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+11-21 12:32:50.732  1919  2169 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity} from uid 10116
+11-21 12:32:50.757  1919  2702 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:50.757  1919  2702 I chatty  : uid=1000(system) Binder:1919_9 identical 8 lines
+11-21 12:32:50.757  1919  2702 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:50.861  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:51.012  1919  2702 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h728dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2256) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.100}
+11-21 12:32:51.071  1919  2702 I ActivityTaskManager: Override config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h728dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2256) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.100} for displayId=0
+11-21 12:32:51.084  1919  2702 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:51.084  1919  2702 I chatty  : uid=1000(system) Binder:1919_9 identical 18 lines
+11-21 12:32:51.084  1919  2702 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:51.094  3554  3554 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@98b8788
+11-21 12:32:51.095  1919  2901 W system_server: Long monitor contention with owner Binder:1919_9 (2702) at void com.android.server.wm.ActivityTaskManagerService.activityPaused(android.os.IBinder)(ActivityTaskManagerService.java:1696) waiters=1 in void com.android.server.wm.WindowManagerService.setShelfHeight(boolean, int) for 338ms
+11-21 12:32:51.099  1919  1940 W system_server: Long monitor contention with owner Binder:1919_9 (2702) at void com.android.server.wm.ActivityTaskManagerService.activityPaused(android.os.IBinder)(ActivityTaskManagerService.java:1696) waiters=2 in com.android.server.policy.WindowManagerPolicy$StartingSurface com.android.server.policy.PhoneWindowManager.addSplashScreen(android.os.IBinder, java.lang.String, int, android.content.res.CompatibilityInfo, java.lang.CharSequence, int, int, int, int, android.content.res.Configuration, int) for 339ms
+11-21 12:32:51.109  1919  1940 E system_server: Invalid ID 0x00000000.
+11-21 12:32:51.137  2630  2715 D ConfigMonitor: Available size changed from [Point(1080, 1017), Point(2274, 2211)] to [Point(1080, 1008), Point(2256, 2184)]
+11-21 12:32:51.150  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:51.234  2630  2853 D EGL_emulation: eglMakeCurrent: 0x7f1045a488a0: ver 3 0 (tinfo 0x7f1045ad43c0)
+11-21 12:32:51.301  1919  1940 D eglCodecCommon: allocate: Ask for block of size 0x9e4000
+11-21 12:32:51.301  1919  1940 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fee24000 size 0x9e5000
+11-21 12:32:51.328  1729  1805 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-21 12:32:51.345  1729  2010 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-21 12:32:51.362  3554  3583 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+11-21 12:32:51.372  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@1ae7d46 in: PRE_ON_CREATE
+11-21 12:32:51.373  3554  3554 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+11-21 12:32:51.386  3554  3583 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+11-21 12:32:51.417  3554  3583 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+11-21 12:32:51.418  3554  3583 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11-21 12:32:51.427  3554  3583 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+11-21 12:32:51.448  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:51.489  2630  2653 D LoaderTask: loadWorkspace: loading default favorites
+11-21 12:32:51.642  3554  3589 I OMXClient: IOmx service obtained
+11-21 12:32:51.643  1776  2125 I OMXMaster: makeComponentInstance(OMX.google.raw.decoder) in android.hardwar process
+11-21 12:32:51.645  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@1ae7d46 in: CREATED
+11-21 12:32:51.645  3554  3554 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=in.bharatempire.game.MainActivity@1ae7d46
+11-21 12:32:51.649  1776  2125 E OMXNodeInstance: getConfig(0xe9a1cfc0:google.raw.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+11-21 12:32:51.662  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@1ae7d46 in: STARTED
+11-21 12:32:51.663  3554  3554 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=in.bharatempire.game.MainActivity@1ae7d46
+11-21 12:32:51.664  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@1ae7d46 in: RESUMED
+11-21 12:32:51.664  3554  3554 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=in.bharatempire.game.MainActivity@1ae7d46
+11-21 12:32:51.665  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:51.683  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:51.703  2630  2653 D LoaderTask: loadWorkspace: loading default favorites
+11-21 12:32:51.743  1770  2170 D MediaBufferGroup: creating MemoryDealer
+11-21 12:32:51.748  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:51.752  1706  1736 I chatty  : uid=1000(system) HwBinder:1706_2 identical 1 line
+11-21 12:32:51.763  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:51.767  3554  3581 D HostConnection: HostConnection::get() New Host Connection established 0x7f0ffa6e7ae0, tid 3581
+11-21 12:32:51.782  3554  3581 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:32:51.801  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-21 12:32:51.821  3554  3581 D EGL_emulation: eglCreateContext: 0x7f0ffa6e7cc0: maj 3 min 0 rcv 3
+11-21 12:32:51.826  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:51.831  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:51.863  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4513792
+11-21 12:32:51.360  3554  3554 W RenderThread: type=1400 audit(0.0:37): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=in.bharatempire.game.qa
+11-21 12:32:51.895  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+11-21 12:32:51.896  3554  3581 W Gralloc3: mapper 3.x is not supported
+11-21 12:32:51.903  3554  3581 D HostConnection: createUnique: call
+11-21 12:32:51.906  3554  3581 D HostConnection: HostConnection::get() New Host Connection established 0x7f0ffa6e7e00, tid 3581
+11-21 12:32:51.910  3554  3581 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:32:51.916  3554  3581 D eglCodecCommon: allocate: Ask for block of size 0x1000
+11-21 12:32:51.917  3554  3581 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+11-21 12:32:51.918  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4513792
+11-21 12:32:51.919  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4513792
+11-21 12:32:51.921  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:52.045  2067  2301 D EGL_emulation: eglMakeCurrent: 0x7f1045a63360: ver 3 0 (tinfo 0x7f1045b4d3c0)
+11-21 12:32:52.140  2630  2630 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+11-21 12:32:52.265  3554  3595 I OMXClient: IOmx service obtained
+11-21 12:32:52.271  1776  3593 I OMXMaster: makeComponentInstance(OMX.google.raw.decoder) in android.hardwar process
+11-21 12:32:52.283  1776  2115 E OMXNodeInstance: getConfig(0xe9a1cfc0:google.raw.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+11-21 12:32:52.656  1770  2170 D MediaBufferGroup: creating MemoryDealer
+11-21 12:32:52.661  3554  3581 I OpenGLRenderer: Davey! duration=1123ms; Flags=1, IntendedVsync=55904657769, Vsync=56104657761, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=56110476250, AnimationStart=56112001730, PerformTraversalsStart=56112062060, DrawStart=56286586190, SyncQueued=56288846760, SyncStart=56290001970, IssueDrawCommandsStart=56290242690, SwapBuffers=56836858790, FrameCompleted=57029257080, DequeueBufferDuration=47000, QueueBufferDuration=282000, 
+11-21 12:32:52.728  2630  2630 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-21 12:32:52.730  3554  3598 I OMXClient: IOmx service obtained
+11-21 12:32:52.730  1776  2115 I OMXMaster: makeComponentInstance(OMX.google.raw.decoder) in android.hardwar process
+11-21 12:32:52.731  1776  3593 E OMXNodeInstance: getConfig(0xe9a1cfc0:google.raw.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+11-21 12:32:52.739  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:52.775  1770  2170 D MediaBufferGroup: creating MemoryDealer
+11-21 12:32:52.775  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:52.776  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:52.778  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:52.927  3554  3581 I OpenGLRenderer: Davey! duration=1387ms; Flags=1, IntendedVsync=55904657769, Vsync=56104657761, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=56110476250, AnimationStart=56112001730, PerformTraversalsStart=56112062060, DrawStart=57143277290, SyncQueued=57143705670, SyncStart=57146672600, IssueDrawCommandsStart=57147089080, SwapBuffers=57253049700, FrameCompleted=57295138800, DequeueBufferDuration=1907000, QueueBufferDuration=1745000, 
+11-21 12:32:52.934  3554  3554 I Choreographer: Skipped 70 frames!  The application may be doing too much work on its main thread.
+11-21 12:32:52.940  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:52.992  3554  3581 I OpenGLRenderer: Davey! duration=1230ms; Flags=0, IntendedVsync=56121349850, Vsync=57288016470, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=57302388230, AnimationStart=57302447060, PerformTraversalsStart=57302522140, DrawStart=57302636630, SyncQueued=57303026530, SyncStart=57311072270, IssueDrawCommandsStart=57315276150, SwapBuffers=57332513460, FrameCompleted=57360176820, DequeueBufferDuration=3793000, QueueBufferDuration=5190000, 
+11-21 12:32:53.047  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:53.086  1919  1939 W WindowManager: Window freeze timeout expired.
+11-21 12:32:53.086  1919  1939 W WindowManager: Force clearing orientation change: Window{76cf69c u0 in.bharatempire.game.qa/in.bharatempire.game.MainActivity}
+11-21 12:32:53.111  1919  1944 I ActivityTaskManager: Displayed in.bharatempire.game.qa/in.bharatempire.game.MainActivity: +2s376ms
+11-21 12:32:53.138  1919  1940 I WindowManager: Screen frozen for +2s381ms due to Window{76cf69c u0 in.bharatempire.game.qa/in.bharatempire.game.MainActivity}
+11-21 12:32:53.166  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@1ae7d46 in: PAUSED
+11-21 12:32:53.166  3554  3554 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=in.bharatempire.game.MainActivity@1ae7d46
+11-21 12:32:53.176  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:53.182  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@1ae7d46 in: STOPPED
+11-21 12:32:53.183  3554  3554 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=in.bharatempire.game.MainActivity@1ae7d46
+11-21 12:32:53.183  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@1ae7d46 in: DESTROYED
+11-21 12:32:53.184  3554  3554 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+11-21 12:32:53.194  1919  2838 E InputDispatcher: Window handle Window{76cf69c u0 in.bharatempire.game.qa/in.bharatempire.game.MainActivity} has no registered input channel
+11-21 12:32:53.199  3554  3554 E WindowManager: 
+11-21 12:32:53.199  3554  3554 E WindowManager: android.view.WindowLeaked: Activity in.bharatempire.game.MainActivity has leaked window DecorView@e9268e7[MainActivity] that was originally added here
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:597)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.view.WindowManagerGlobal.addView(WindowManagerGlobal.java:377)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.view.WindowManagerImpl.addView(WindowManagerImpl.java:95)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.Dialog.show(Dialog.java:342)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.AlertDialog$Builder.show(AlertDialog.java:1131)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:57)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.Activity.performCreate(Activity.java:7802)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.Activity.performCreate(Activity.java:7791)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.os.Looper.loop(Looper.java:214)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at java.lang.reflect.Method.invoke(Native Method)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+11-21 12:32:53.199  3554  3554 E WindowManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+11-21 12:32:53.210  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@2a666c7 in: PRE_ON_CREATE
+11-21 12:32:53.210  3554  3554 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was DESTROYED
+11-21 12:32:53.340  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@2a666c7 in: CREATED
+11-21 12:32:53.340  3554  3554 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=in.bharatempire.game.MainActivity@2a666c7
+11-21 12:32:53.341  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@2a666c7 in: STARTED
+11-21 12:32:53.341  3554  3554 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=in.bharatempire.game.MainActivity@2a666c7
+11-21 12:32:53.344  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@2a666c7 in: RESUMED
+11-21 12:32:53.344  3554  3554 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=in.bharatempire.game.MainActivity@2a666c7
+11-21 12:32:53.550  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4513792
+11-21 12:32:53.589  1706  1736 I chatty  : uid=1000(system) HwBinder:1706_2 identical 1 line
+11-21 12:32:53.590  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4513792
+11-21 12:32:53.595  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:53.620  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4513792
+11-21 12:32:53.666  3554  3554 D eglCodecCommon: allocate: Ask for block of size 0x44e000
+11-21 12:32:53.666  3554  3554 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffba7000 size 0x44f000
+11-21 12:32:53.716  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:53.737  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:53.766  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:53.802  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:53.857  1919  2394 E InputDispatcher: Window handle Window{18e96e9 u0 in.bharatempire.game.qa/in.bharatempire.game.MainActivity} has no registered input channel
+11-21 12:32:53.885  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:54.230  1919  1935 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=in.bharatempire.game.qa.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} from uid 10116
+11-21 12:32:54.238  1919  1940 E system_server: Invalid ID 0x00000000.
+11-21 12:32:54.240  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@2a666c7 in: PAUSED
+11-21 12:32:54.240  3554  3554 V ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=in.bharatempire.game.MainActivity@2a666c7
+11-21 12:32:54.241  1919  2394 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:54.242  1919  2394 I chatty  : uid=1000(system) Binder:1919_8 identical 18 lines
+11-21 12:32:54.242  1919  2394 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:54.293  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:54.293  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:54.346  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:54.483  1663  1663 D Zygote  : Forked child process 3603
+11-21 12:32:54.484  1919  1946 W ActivityManager: Slow operation: 237ms so far, now at startProcess: returned from zygote!
+11-21 12:32:54.484  1919  1946 W ActivityManager: Slow operation: 237ms so far, now at startProcess: done updating battery stats
+11-21 12:32:54.484  1919  1946 W ActivityManager: Slow operation: 237ms so far, now at startProcess: building log message
+11-21 12:32:54.484  1919  1946 I ActivityManager: Start proc 3603:in.bharatempire.game.qa.test/u0a117 for activity {in.bharatempire.game.qa.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity}
+11-21 12:32:54.484  1919  1946 W ActivityManager: Slow operation: 237ms so far, now at startProcess: starting to update pids map
+11-21 12:32:54.487  1919  1946 W ActivityManager: Slow operation: 240ms so far, now at startProcess: done updating pids map
+11-21 12:32:54.535  3603  3603 I re.game.qa.tes: Late-enabling -Xcheck:jni
+11-21 12:32:54.569  3603  3603 E re.game.qa.tes: Unknown bits set in runtime_flags: 0x8000
+11-21 12:32:54.587  3603  3603 W re.game.qa.tes: Unexpected CPU variant for X86 using defaults: x86_64
+11-21 12:32:54.615  1919  2394 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:54.628  1919  2394 I chatty  : uid=1000(system) Binder:1919_8 identical 28 lines
+11-21 12:32:54.628  1919  2394 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:54.634  1919  1940 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:54.635  1919  1940 I chatty  : uid=1000(system) android.anim identical 18 lines
+11-21 12:32:54.635  1919  1940 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:54.640  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:54.766  2630  2636 I droid.launcher: NativeAlloc concurrent copying GC freed 27148(1559KB) AllocSpace objects, 17(1624KB) LOS objects, 49% free, 3340KB/6680KB, paused 7.576ms total 67.871ms
+11-21 12:32:54.828  3603  3603 I re.game.qa.tes: The ClassLoaderContext is a special shared library.
+11-21 12:32:54.829  3603  3603 I re.game.qa.tes: The ClassLoaderContext is a special shared library.
+11-21 12:32:55.032  1919  2394 W system_server: Long monitor contention with owner android.anim (1940) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=1 in int com.android.server.wm.ActivityTaskManagerService.getLastResumedActivityUserId() for 389ms
+11-21 12:32:55.052  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:55.052  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:55.059  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:55.064  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:55.075  1919  2541 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+11-21 12:32:55.250  1729  2057 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-21 12:32:55.251  1729  1805 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-21 12:32:55.255  1729  2057 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-21 12:32:55.256  1919  3622 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+11-21 12:32:55.256  1729  1805 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-21 12:32:55.271  2630  2636 I droid.launcher: NativeAlloc concurrent copying GC freed 4086(247KB) AllocSpace objects, 4(352KB) LOS objects, 49% free, 3205KB/6411KB, paused 3.217ms total 158.193ms
+11-21 12:32:55.285  3603  3625 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+11-21 12:32:55.285  3603  3625 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+11-21 12:32:55.285  1919  3622 W libc    : Unable to set property "qemu.gles" to "1": error code: 0x18
+11-21 12:32:55.286  1919  3622 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+11-21 12:32:55.287  1919  3622 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11-21 12:32:55.288  1919  3622 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+11-21 12:32:55.296  2067  2082 I ndroid.systemu: NativeAlloc concurrent copying GC freed 49857(2642KB) AllocSpace objects, 27(540KB) LOS objects, 49% free, 5818KB/11MB, paused 6.985ms total 189.557ms
+11-21 12:32:55.318  3603  3625 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+11-21 12:32:55.319  3603  3625 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11-21 12:32:55.319  1919  3622 D HostConnection: HostConnection::get() New Host Connection established 0x7f0fef677000, tid 3622
+11-21 12:32:55.324  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@2a666c7 in: STOPPED
+11-21 12:32:55.324  3554  3554 V ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=in.bharatempire.game.MainActivity@2a666c7
+11-21 12:32:55.325  1919  1939 I ActivityManager: Killing 3032:com.android.calendar/u0a105 (adj 985): empty #17
+11-21 12:32:55.327  3603  3625 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+11-21 12:32:55.332  1919  3622 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:32:55.333  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:55.333  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:55.375  1919  3622 D EGL_emulation: eglCreateContext: 0x7f0fef677280: maj 3 min 0 rcv 3
+11-21 12:32:55.378  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@2a666c7 in: DESTROYED
+11-21 12:32:55.380  1919  2394 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:55.380  1919  2394 I chatty  : uid=1000(system) Binder:1919_8 identical 8 lines
+11-21 12:32:55.380  1919  2394 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:55.383  1919  3622 D EGL_emulation: eglMakeCurrent: 0x7f0fef677280: ver 3 0 (tinfo 0x7f1045b8a5c0)
+11-21 12:32:55.384  3554  3554 V ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
+11-21 12:32:55.397  1663  1663 I Zygote  : Process 3032 exited due to signal 9 (Killed)
+11-21 12:32:55.414  1919  1947 I libprocessgroup: Successfully killed process cgroup uid 10105 pid 3032 in 88ms
+11-21 12:32:55.422  3554  3554 E WindowManager: 
+11-21 12:32:55.422  3554  3554 E WindowManager: android.view.WindowLeaked: Activity in.bharatempire.game.MainActivity has leaked window DecorView@5bf2842[MainActivity] that was originally added here
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.view.ViewRootImpl.<init>(ViewRootImpl.java:597)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.view.WindowManagerGlobal.addView(WindowManagerGlobal.java:377)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.view.WindowManagerImpl.addView(WindowManagerImpl.java:95)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.Dialog.show(Dialog.java:342)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.AlertDialog$Builder.show(AlertDialog.java:1131)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:57)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.Activity.performCreate(Activity.java:7802)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.Activity.performCreate(Activity.java:7791)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ActivityThread.handleRelaunchActivityInner(ActivityThread.java:5279)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ActivityThread.handleRelaunchActivity(ActivityThread.java:5187)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.servertransaction.ActivityRelaunchItem.execute(ActivityRelaunchItem.java:69)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ClientTransactionHandler.executeTransaction(ClientTransactionHandler.java:57)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ActivityThread.handleRelaunchActivityLocally(ActivityThread.java:5238)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ActivityThread.access$3400(ActivityThread.java:219)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2026)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.os.Looper.loop(Looper.java:214)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at java.lang.reflect.Method.invoke(Native Method)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+11-21 12:32:55.422  3554  3554 E WindowManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+11-21 12:32:55.502  3603  3623 D HostConnection: HostConnection::get() New Host Connection established 0x7f1043cd83a0, tid 3623
+11-21 12:32:55.510  1919  1937 W Looper  : Slow dispatch took 103ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+11-21 12:32:55.280  3603  3603 W RenderThread: type=1400 audit(0.0:38): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c117,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=in.bharatempire.game.qa.test
+11-21 12:32:55.529  1919  1930 I system_server: NativeAlloc concurrent copying GC freed 87076(4938KB) AllocSpace objects, 34(1856KB) LOS objects, 42% free, 7152KB/12MB, paused 562us total 306.039ms
+11-21 12:32:55.550  3554  3574 I TestRunner: finished: futureSaveIsNotReplacedByOlderBackup(in.bharatempire.game.GameDeviceTest)
+11-21 12:32:55.563  3554  3574 I TestRunner: started: employeeBankAndPropertyProgressSurviveRecreation(in.bharatempire.game.GameDeviceTest)
+11-21 12:32:55.568  3554  3574 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qisn't responding\E.*$'].
+11-21 12:32:55.760  3603  3623 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:32:55.764  3603  3623 D EGL_emulation: eglCreateContext: 0x7f1043cd8580: maj 3 min 0 rcv 3
+11-21 12:32:55.765  3603  3623 D EGL_emulation: eglMakeCurrent: 0x7f1043cd8580: ver 3 0 (tinfo 0x7f1043d592e0)
+11-21 12:32:55.777  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:55.778  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+11-21 12:32:55.778  3603  3623 W Gralloc3: mapper 3.x is not supported
+11-21 12:32:55.780  3603  3623 D HostConnection: createUnique: call
+11-21 12:32:55.780  3603  3623 D HostConnection: HostConnection::get() New Host Connection established 0x7f1043cd8d00, tid 3623
+11-21 12:32:55.781  3603  3623 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:32:55.782  3603  3623 D eglCodecCommon: allocate: Ask for block of size 0x1000
+11-21 12:32:55.782  3603  3623 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffba5000 size 0x2000
+11-21 12:32:55.784  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:55.784  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:55.788  3603  3623 D EGL_emulation: eglMakeCurrent: 0x7f1043cd8580: ver 3 0 (tinfo 0x7f1043d592e0)
+11-21 12:32:55.880  1919  1939 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{9617a6 u0 in.bharatempire.game.qa.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t7 f}
+11-21 12:32:55.883  1919  1939 W ActivityTaskManager: Activity pause timeout for ActivityRecord{9617a6 u0 in.bharatempire.game.qa.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t7 f}
+11-21 12:32:55.887  1919  1939 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:55.887  1919  1939 I chatty  : uid=1000(system) android.display identical 8 lines
+11-21 12:32:55.887  1919  1939 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:55.896  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:55.896  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:55.996  3554  3574 W UiDevice: Active window root not found.
+11-21 12:32:56.095  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:56.104  1706  1735 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:56.112  1706  1735 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:56.134  2630  2853 D EGL_emulation: eglMakeCurrent: 0x7f1045a488a0: ver 3 0 (tinfo 0x7f1045ad43c0)
+11-21 12:32:56.136  3554  3574 W UiDevice: Skipping null root node for window: AccessibilityWindowInfo[title=null, id=9, type=TYPE_APPLICATION, layer=0, bounds=Rect(-69, 701 - 957, 1435), focused=true, active=true, pictureInPicture=false, hasParent=false, isAnchored=false, hasChildren=false]
+11-21 12:32:56.256  1919  1940 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:56.257  1919  1940 I chatty  : uid=1000(system) android.anim identical 18 lines
+11-21 12:32:56.257  1919  1940 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:56.267  1706  1735 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:56.328  3554  3574 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qisn't responding\E.*$'].
+11-21 12:32:56.328  3554  3574 I EmpireSave: Snapshot unavailable; trying recovery
+11-21 12:32:56.328  3554  3574 I EmpireSave: Snapshot unavailable; trying recovery
+11-21 12:32:56.416  3554  3574 D EmpireSave: durable_save_ms=88
+11-21 12:32:56.420  1919  1940 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:56.420  1919  1940 I chatty  : uid=1000(system) android.anim identical 8 lines
+11-21 12:32:56.420  1919  1940 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:56.423  3554  3574 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+11-21 12:32:56.436  1919  1935 W system_server: Long monitor contention with owner android.anim (1940) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=2 in int com.android.server.wm.WindowManagerService$LocalService.getDisplayIdForWindow(android.os.IBinder) for 159ms
+11-21 12:32:56.438  1919  2237 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity} from uid 10116
+11-21 12:32:56.439  1919  1939 W system_server: Long monitor contention with owner android.anim (1940) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=1 in void com.android.server.wm.WindowManagerService$H.handleMessage(android.os.Message) for 195ms
+11-21 12:32:56.439  1919  2394 W system_server: Long monitor contention with owner android.anim (1940) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=1 in void com.android.server.wm.ActivityTaskManagerService.activityTopResumedStateLost() for 195ms
+11-21 12:32:56.440  2630  2630 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-21 12:32:56.513  1919  1938 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-21 12:32:56.534  1919  1940 E system_server: Invalid ID 0x00000000.
+11-21 12:32:56.543  1919  1935 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:56.551  1919  1935 I chatty  : uid=1000(system) Binder:1919_2 identical 38 lines
+11-21 12:32:56.553  1919  1935 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:56.561  3554  3554 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@71d6816
+11-21 12:32:56.567  1729  1804 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10100 pid=2630
+11-21 12:32:56.567  1729  1804 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10100 => denied (134 us)
+11-21 12:32:56.590  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@4403597 in: PRE_ON_CREATE
+11-21 12:32:56.591  3554  3554 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+11-21 12:32:56.620  3603  3603 I Choreographer: Skipped 68 frames!  The application may be doing too much work on its main thread.
+11-21 12:32:56.535  1919  1938 I chatty  : uid=1000(system) android.io identical 3 lines
+11-21 12:32:56.540  1919  1938 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-21 12:32:56.664  1919  2838 W ActivityTaskManager: Finishing task with all activities already finished
+11-21 12:32:56.664  1919  2838 W ActivityTaskManager: Duplicate finish request for ActivityRecord{9617a6 u0 in.bharatempire.game.qa.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t7 f}
+11-21 12:32:56.681  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:56.681  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:56.782  1706  1735 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:56.804  3554  3632 I OMXClient: IOmx service obtained
+11-21 12:32:56.805  1776  2115 I OMXMaster: makeComponentInstance(OMX.google.raw.decoder) in android.hardwar process
+11-21 12:32:56.808  1776  2115 E OMXNodeInstance: getConfig(0xe9a1cfc0:google.raw.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+11-21 12:32:56.832  1770  1770 D MediaBufferGroup: creating MemoryDealer
+11-21 12:32:56.923  2902  2923 W d.process.acor: Suspending all threads took: 390.550ms
+11-21 12:32:56.941  3554  3554 I EmpireSave: Snapshot unavailable; trying recovery
+11-21 12:32:57.203  3603  3614 I re.game.qa.tes: Background young concurrent copying GC freed 18007(3610KB) AllocSpace objects, 0(0B) LOS objects, 85% free, 1076KB/7220KB, paused 512us total 627.795ms
+11-21 12:32:57.220  1919  1937 W system_server: Long monitor contention with owner android.bg (1944) at void com.android.server.am.ActivityManagerService$5.handleMessage(android.os.Message)(ActivityManagerService.java:1992) waiters=0 in void com.android.server.am.ActivityManagerService.dispatchProcessesChanged() for 510ms
+11-21 12:32:57.220  1919  1937 W Looper  : Slow dispatch took 510ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+11-21 12:32:57.224  1919  1937 W Looper  : Slow delivery took 539ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+11-21 12:32:57.224  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:57.224  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:57.237  2630  2636 I droid.launcher: NativeAlloc concurrent copying GC freed 14735(907KB) AllocSpace objects, 8(776KB) LOS objects, 49% free, 3267KB/6534KB, paused 2.899ms total 643.486ms
+11-21 12:32:57.442  1919  1940 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+11-21 12:32:57.445  1919  1940 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:57.446  1919  1937 W Looper  : Drained
+11-21 12:32:57.445  1919  1940 I chatty  : uid=1000(system) android.anim identical 8 lines
+11-21 12:32:57.445  1919  1940 W InputReader: Device has associated, but no associated display id.
+11-21 12:32:57.538  2630  2630 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+11-21 12:32:57.539  1729  1729 E Layer   : [Surface(name=AppWindowToken{9577c0d token=Token{64086a4 ActivityRecord{4095137 u0 com.android.launcher3/.Launcher t5}}})/@0xdb0e286 - animation-leash#0] No local sync point found
+11-21 12:32:57.660  1919  1919 W system_server: Long monitor contention with owner android.bg (1944) at void com.android.server.am.ActivityManagerService$5.handleMessage(android.os.Message)(ActivityManagerService.java:1992) waiters=0 in int com.android.server.am.ActivityManagerService.getMemoryTrimLevel() for 416ms
+11-21 12:32:57.672  1919  1919 W Looper  : Slow dispatch took 429ms main h=com.android.server.job.JobSchedulerService$JobHandler c=null m=4
+11-21 12:32:57.687  3554  3636 I OMXClient: IOmx service obtained
+11-21 12:32:57.698  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:32:57.698  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:32:57.704  1776  1838 I OMXMaster: makeComponentInstance(OMX.google.raw.decoder) in android.hardwar process
+11-21 12:32:57.707  1729  1729 E Layer   : [Surface(name=AppWindowToken{eb1a594 token=Token{b80d5e7 ActivityRecord{9617a6 u0 in.bharatempire.game.qa.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity t7}}})/@0x67241a7 - animation-leash#0] No local sync point found
+11-21 12:32:57.734  3603  3623 D EGL_emulation: eglMakeCurrent: 0x7f1043cd8580: ver 3 0 (tinfo 0x7f1043d592e0)
+11-21 12:32:57.786  1776  3635 E OMXNodeInstance: getConfig(0xe9a1cfc0:google.raw.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+11-21 12:32:57.847  2067  2082 I ndroid.systemu: NativeAlloc concurrent copying GC freed 12436(605KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 5470KB/10MB, paused 295.778ms total 1.281s
+11-21 12:32:57.851  2630  2853 I OpenGLRenderer: Davey! duration=942ms; Flags=0, IntendedVsync=61229232006, Vsync=61895898646, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=61906375920, AnimationStart=61906413710, PerformTraversalsStart=61924779960, DrawStart=61924937140, SyncQueued=61929260040, SyncStart=61976886150, IssueDrawCommandsStart=62008349300, SwapBuffers=62081882200, FrameCompleted=62219223270, DequeueBufferDuration=111062000, QueueBufferDuration=197000, 
+11-21 12:32:57.868  1770  1770 D MediaBufferGroup: creating MemoryDealer
+11-21 12:32:58.106  3554  3639 I OMXClient: IOmx service obtained
+11-21 12:32:58.106  1776  1838 I OMXMaster: makeComponentInstance(OMX.google.raw.decoder) in android.hardwar process
+11-21 12:32:58.106  1776  1838 E OMXNodeInstance: getConfig(0xe9a1cfc0:google.raw.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+11-21 12:32:58.118  1770  3025 D MediaBufferGroup: creating MemoryDealer
+11-21 12:32:58.144  3554  3565 I tempire.game.q: Background young concurrent copying GC freed 32703(1487KB) AllocSpace objects, 3(60KB) LOS objects, 0% free, 6395KB/6395KB, paused 7.481ms total 206.282ms
+11-21 12:32:58.278  3554  3554 I EmpireSave: Snapshot unavailable; trying recovery
+11-21 12:32:58.310  3554  3554 D EmpireSave: durable_save_ms=43
+11-21 12:32:58.371  3554  3554 I tempire.game.q: Waiting for a blocking GC ClassLinker
+11-21 12:32:58.376  2630  2853 D EGL_emulation: eglMakeCurrent: 0x7f1045a488a0: ver 3 0 (tinfo 0x7f1045ad43c0)
+11-21 12:32:58.384  3554  3565 I tempire.game.q: Background concurrent copying GC freed 156739(6202KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2796KB/5593KB, paused 2.841ms total 222.953ms
+11-21 12:32:58.386  3554  3554 I tempire.game.q: WaitForGcToComplete blocked ClassLinker on HeapTrim for 14.564ms
+11-21 12:32:58.554  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@4403597 in: CREATED
+11-21 12:32:58.554  3554  3554 V ActivityScenario: Update currentActivityStage to CREATED, currentActivity=in.bharatempire.game.MainActivity@4403597
+11-21 12:32:58.554  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@4403597 in: STARTED
+11-21 12:32:58.555  3554  3554 V ActivityScenario: Update currentActivityStage to STARTED, currentActivity=in.bharatempire.game.MainActivity@4403597
+11-21 12:32:58.575  3554  3554 D EmpireSave: durable_save_ms=19
+11-21 12:32:58.577  3554  3554 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@4403597 in: RESUMED
+11-21 12:32:58.577  3554  3554 V ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=in.bharatempire.game.MainActivity@4403597
+11-21 12:32:58.678  1919  3622 D HostConnection: HostConnection::get() New Host Connection established 0x7f0fef677000, tid 3622
+11-21 12:32:58.679  1919  3622 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:32:58.681  1919  3622 D EGL_emulation: eglCreateContext: 0x7f0fef677280: maj 3 min 0 rcv 3
+11-21 12:32:58.682  1919  3622 D EGL_emulation: eglMakeCurrent: 0x7f0fef677280: ver 3 0 (tinfo 0x7f1045b8a5c0)
+11-21 12:32:58.706  1706  1735 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:58.746  1706  1735 I chatty  : uid=1000(system) HwBinder:1706_1 identical 1 line
+11-21 12:32:58.771  1706  1735 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:32:58.981  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:32:59.075  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 47324(1783KB) AllocSpace objects, 8(352KB) LOS objects, 49% free, 1998KB/3996KB, paused 881us total 158.643ms
+11-21 12:32:59.290  1919  1939 I system_server: Explicit concurrent copying GC freed 6738(424KB) AllocSpace objects, 2(104KB) LOS objects, 42% free, 6642KB/11MB, paused 43.672ms total 130.973ms
+11-21 12:33:00.008  2067  2067 D KeyguardClockSwitch: Updating clock: 1233
+11-21 12:33:00.239  1919  2541 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+11-21 12:33:00.404  1712  1724 W hw-IPCThreadState: All binder threads in pool (2 threads) busy for 164 ms
+11-21 12:33:02.279  3554  3581 I OpenGLRenderer: Davey! duration=3908ms; Flags=1, IntendedVsync=62737468413, Vsync=62937468405, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=62952367430, AnimationStart=62952425000, PerformTraversalsStart=62953234730, DrawStart=63281889050, SyncQueued=63348707190, SyncStart=63349546160, IssueDrawCommandsStart=63350797670, SwapBuffers=66613240620, FrameCompleted=66646872240, DequeueBufferDuration=56000, QueueBufferDuration=2880000, 
+11-21 12:33:02.280  3554  3554 I Choreographer: Skipped 221 frames!  The application may be doing too much work on its main thread.
+11-21 12:33:02.297  1919  1944 I ActivityTaskManager: Displayed in.bharatempire.game.qa/in.bharatempire.game.MainActivity: +5s868ms
+11-21 12:33:03.054  3554  3581 I OpenGLRenderer: Davey! duration=4468ms; Flags=0, IntendedVsync=62954093172, Vsync=66637426358, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=66648721170, AnimationStart=66648760630, PerformTraversalsStart=66649298220, DrawStart=66649441280, SyncQueued=66652170470, SyncStart=66652302950, IssueDrawCommandsStart=66655587280, SwapBuffers=67413690940, FrameCompleted=67422295630, DequeueBufferDuration=47000, QueueBufferDuration=399000, 
+11-21 12:33:03.685  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:33:03.815  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:33:04.236  1919  1939 W ActivityTaskManager: Launch timeout has expired, giving up wake lock!
+11-21 12:33:04.637  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:04.637  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:04.748  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:04.748  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:04.767  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:04.767  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:04.780  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:04.780  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:04.892  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:04.892  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:04.922  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:04.922  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:04.968  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:04.968  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:05.012  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:05.012  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:05.049  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:05.049  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:05.053  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:05.053  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:05.058  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:05.058  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:06.556  1919  1939 I ActivityManager: Killing 3233:com.android.camera2/u0a112 (adj 985): empty #17
+11-21 12:33:06.557  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:06.557  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:06.567  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:06.567  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:06.602  1663  1663 I Zygote  : Process 3233 exited due to signal 9 (Killed)
+11-21 12:33:06.603  1919  1947 I libprocessgroup: Successfully killed process cgroup uid 10112 pid 3233 in 40ms
+11-21 12:33:08.094  1919  2237 I ActivityManager: Killing 3261:com.android.contacts/u0a95 (adj 985): empty #17
+11-21 12:33:08.168  1663  1663 I Zygote  : Process 3261 exited due to signal 9 (Killed)
+11-21 12:33:08.186  1919  1947 I libprocessgroup: Successfully killed process cgroup uid 10095 pid 3261 in 85ms
+11-21 12:33:08.242  1919  2541 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+11-21 12:33:09.589  1919  3649 I system_server: The ClassLoaderContext is a special shared library.
+11-21 12:33:09.666  1919  3649 I chatty  : uid=1000 system_server identical 18 lines
+11-21 12:33:09.667  1919  3649 I system_server: The ClassLoaderContext is a special shared library.
+11-21 12:33:09.738  1919  3649 I PackageManager.DexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/in.bharatempire.game.qa.test-bmbmjK9FPmj6ShqdLJlBSA==/base.apk pkg=in.bharatempire.game.qa.test isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/in.bharatempire.game.qa.test-bmbmjK9FPmj6ShqdLJlBSA==/oat classLoaderContext=PCL[]{PCL[/system/framework/android.test.mock.jar]{PCL[/system/framework/android.test.base.jar]}#PCL[/system/framework/android.test.runner.jar]{PCL[/system/framework/android.test.base.jar]#PCL[/system/framework/android.test.mock.jar]{PCL[/system/framework/android.test.base.jar]}}}
+11-21 12:33:09.738  1765  1994 V installd: DexInv: --- BEGIN '/data/app/in.bharatempire.game.qa.test-bmbmjK9FPmj6ShqdLJlBSA==/base.apk' ---
+11-21 12:33:09.849  3650  3650 W dex2oat : Unexpected CPU variant for X86 using defaults: x86_64
+11-21 12:33:09.850  3650  3650 I dex2oat : /apex/com.android.runtime/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/in.bharatempire.game.qa.test-bmbmjK9FPmj6ShqdLJlBSA== --class-loader-context=PCL[]{PCL[/system/framework/android.test.mock.jar]{PCL[/system/framework/android.test.base.jar]}#PCL[/system/framework/android.test.runner.jar]{PCL[/system/framework/android.test.base.jar]#PCL[/system/framework/android.test.mock.jar]{PCL[/system/framework/android.test.base.jar]}}} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+11-21 12:33:09.863  3650  3650 I dex2oat : setting boot class path to /apex/com.android.runtime/javalib/core-oj.jar:/apex/com.android.runtime/javalib/core-libart.jar:/apex/com.android.runtime/javalib/okhttp.jar:/apex/com.android.runtime/javalib/bouncycastle.jar:/apex/com.android.runtime/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/android.test.base.jar
+11-21 12:33:11.636  3650  3652 W dex2oat : Verification of int kotlin.collections.ArraysKt___ArraysJvmKt$asList$5.lastIndexOf(java.lang.Object) took 129.747ms
+11-21 12:33:13.451  3650  3650 I dex2oat : Explicit concurrent copying GC freed 16642(2260KB) AllocSpace objects, 0(0B) LOS objects, 95% free, 66KB/1602KB, paused 712us total 12.216ms
+11-21 12:33:13.476  3650  3650 I dex2oat : Explicit concurrent copying GC freed 76(14KB) AllocSpace objects, 0(0B) LOS objects, 95% free, 67KB/1603KB, paused 2.321ms total 8.260ms
+11-21 12:33:13.493  3650  3650 I dex2oat : Explicit concurrent copying GC freed 34(14KB) AllocSpace objects, 0(0B) LOS objects, 95% free, 68KB/1604KB, paused 1.204ms total 5.756ms
+11-21 12:33:13.649  3650  3650 I dex2oat : Explicit concurrent copying GC freed 612(78KB) AllocSpace objects, 0(0B) LOS objects, 95% free, 69KB/1605KB, paused 2.842ms total 7.711ms
+11-21 12:33:13.691  3650  3650 I dex2oat : dex2oat took 3.844s (2.653s cpu) (threads: 2) arena alloc=0B (0B) java alloc=69KB (70888B) native alloc=4007KB (4103760B) free=628KB (643504B)
+11-21 12:33:13.696  1765  1994 V installd: DexInv: --- END '/data/app/in.bharatempire.game.qa.test-bmbmjK9FPmj6ShqdLJlBSA==/base.apk' (success) ---
+11-21 12:33:13.703  1919  3649 I system_server: The ClassLoaderContext is a special shared library.
+11-21 12:33:13.732  1919  3649 I chatty  : uid=1000 system_server identical 6 lines
+11-21 12:33:13.733  1919  3649 I system_server: The ClassLoaderContext is a special shared library.
+11-21 12:33:13.735  1919  2702 D WificondControl: Scan result ready event
+11-21 12:33:13.749  1919  3649 I system_server: The ClassLoaderContext is a special shared library.
+11-21 12:33:13.990  1919  3649 I chatty  : uid=1000 system_server identical 44 lines
+11-21 12:33:13.997  1919  3649 I system_server: The ClassLoaderContext is a special shared library.
+11-21 12:33:14.001  1919  3649 I PackageManager.DexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/in.bharatempire.game.qa-CEl7jIkhZH4AD2d4EoxgFw==/base.apk pkg=in.bharatempire.game.qa isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/in.bharatempire.game.qa-CEl7jIkhZH4AD2d4EoxgFw==/oat classLoaderContext=PCL[]
+11-21 12:33:14.001  1765  1994 V installd: DexInv: --- BEGIN '/data/app/in.bharatempire.game.qa-CEl7jIkhZH4AD2d4EoxgFw==/base.apk' ---
+11-21 12:33:14.020  3659  3659 W dex2oat : Unexpected CPU variant for X86 using defaults: x86_64
+11-21 12:33:14.022  3659  3659 I dex2oat : /apex/com.android.runtime/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/in.bharatempire.game.qa-CEl7jIkhZH4AD2d4EoxgFw== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+11-21 12:33:14.025  3659  3659 I dex2oat : setting boot class path to /apex/com.android.runtime/javalib/core-oj.jar:/apex/com.android.runtime/javalib/core-libart.jar:/apex/com.android.runtime/javalib/okhttp.jar:/apex/com.android.runtime/javalib/bouncycastle.jar:/apex/com.android.runtime/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/android.test.base.jar
+11-21 12:33:14.081  3659  3659 I dex2oat : Explicit concurrent copying GC freed 14(15KB) AllocSpace objects, 0(0B) LOS objects, 99% free, 296B/1536KB, paused 471us total 5.741ms
+11-21 12:33:14.299  3659  3659 I dex2oat : Explicit concurrent copying GC freed 991(410KB) AllocSpace objects, 0(0B) LOS objects, 99% free, 12KB/1548KB, paused 474us total 7.520ms
+11-21 12:33:14.362  3659  3659 I dex2oat : dex2oat took 342.492ms (206.313ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=12KB (12312B) native alloc=1647KB (1686824B) free=484KB (496344B)
+11-21 12:33:14.367  1765  1994 V installd: DexInv: --- END '/data/app/in.bharatempire.game.qa-CEl7jIkhZH4AD2d4EoxgFw==/base.apk' (success) ---
+11-21 12:33:14.370  1919  3649 I system_server: The ClassLoaderContext is a special shared library.
+11-21 12:33:14.469  1919  3649 I chatty  : uid=1000 system_server identical 17 lines
+11-21 12:33:14.476  1919  3649 I system_server: The ClassLoaderContext is a special shared library.
+11-21 12:33:14.477  1919  3649 I BackgroundDexOptService: Pinning optimized code {in.bharatempire.game.qa.test, in.bharatempire.game.qa}
+11-21 12:33:14.603  3554  3554 D EmpireSave: durable_save_ms=66
+11-21 12:33:14.752  1919  1919 W Telecom : Logging: Stale Sessions Cleaned:
+11-21 12:33:14.752  1919  1919 W Telecom : CM.CCCR@AEs
+11-21 12:33:14.752  1919  1919 W Telecom : 	CM.CCCR->CM.UECNT@AEs
+11-21 12:33:23.530  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 23903(750KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2089KB/4179KB, paused 2.714ms total 165.185ms
+11-21 12:33:30.910  3554  3554 D EmpireSave: durable_save_ms=45
+11-21 12:33:33.235  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10451(370KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1989KB/3978KB, paused 7.194ms total 92.229ms
+11-21 12:33:34.892  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 2753(141KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1945KB/3890KB, paused 503us total 150.893ms
+11-21 12:33:37.457  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+11-21 12:33:37.457  3174  3174 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+11-21 12:33:37.460  3174  3174 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+11-21 12:33:37.463  3174  3174 I Dialer  : VvmTaskReceiver - task received
+11-21 12:33:37.463  3174  3174 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+11-21 12:33:37.463  3174  3174 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+11-21 12:33:37.463  3174  3174 I Dialer  : RetryPolicy - retry #1 for com.android.voicemail.impl.ActivationTask@b91bfa0 queued, executing in 5000
+11-21 12:33:37.463  3174  3174 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@b91bfa0 added
+11-21 12:33:37.463  3174  3174 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+11-21 12:33:37.464  3174  3174 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+11-21 12:33:37.468  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.468  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.474  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.474  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.478  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.478  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.481  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.481  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.485  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.485  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.488  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.488  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.491  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.491  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.493  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.493  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.496  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.496  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.500  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.501  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.504  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.504  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.506  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.508  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.509  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.509  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.513  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.513  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.517  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.517  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.522  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.522  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.525  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.525  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:37.526  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:33:37.526  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:33:42.502  3174  3457 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@b91bfa0
+11-21 12:33:42.503  3174  3457 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+11-21 12:33:42.561  2902  3282 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:33:42.564  3174  3457 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+11-21 12:33:42.564  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+11-21 12:33:42.621  2902  3255 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:33:42.631  2323  2872 I LocationAccessPolicy: Allowing com.android.dialer fine because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+11-21 12:33:42.632  2323  2872 I LocationAccessPolicy: Allowing com.android.dialer coarse because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+11-21 12:33:46.214  3554  3554 D EmpireSave: durable_save_ms=32
+11-21 12:33:47.897  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 31721(1039KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2082KB/4164KB, paused 6.199ms total 121.103ms
+11-21 12:33:51.851  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 17229(557KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2050KB/4101KB, paused 5.034ms total 60.141ms
+11-21 12:33:53.553  1919  2702 D WificondControl: Scan result ready event
+11-21 12:34:00.041  2067  2067 D KeyguardClockSwitch: Updating clock: 1234
+11-21 12:34:00.519  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 4066(168KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1949KB/3899KB, paused 5.302ms total 73.217ms
+11-21 12:34:02.094  3554  3554 D EmpireSave: durable_save_ms=54
+11-21 12:34:03.738  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:34:03.872  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:34:16.567  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8057(294KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1998KB/3996KB, paused 8.491ms total 76.770ms
+11-21 12:34:18.099  3554  3554 D EmpireSave: durable_save_ms=27
+11-21 12:34:19.258  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 19941(697KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 1972KB/3944KB, paused 485us total 164.338ms
+11-21 12:34:26.587  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 14254(475KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2028KB/4057KB, paused 2.630ms total 106.277ms
+11-21 12:34:28.141  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8731(313KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1984KB/3969KB, paused 7.492ms total 96.845ms
+11-21 12:34:31.224  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10873(370KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2019KB/4039KB, paused 507us total 181.232ms
+11-21 12:34:32.962  3554  3565 I tempire.game.q: WaitForGcToComplete blocked NativeAlloc on None for 5.845ms
+11-21 12:34:34.252  3554  3554 D EmpireSave: durable_save_ms=45
+11-21 12:34:36.659  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 27415(909KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2038KB/4077KB, paused 2.296ms total 152.843ms
+11-21 12:34:42.670  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+11-21 12:34:42.671  3174  3174 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+11-21 12:34:42.674  3174  3174 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+11-21 12:34:42.677  3174  3174 I Dialer  : VvmTaskReceiver - task received
+11-21 12:34:42.677  3174  3174 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+11-21 12:34:42.677  3174  3174 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+11-21 12:34:42.677  3174  3174 I Dialer  : RetryPolicy - retry #2 for com.android.voicemail.impl.ActivationTask@ea4015 queued, executing in 5000
+11-21 12:34:42.677  3174  3174 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@ea4015 added
+11-21 12:34:42.677  3174  3174 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+11-21 12:34:42.678  3174  3174 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+11-21 12:34:42.682  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:34:42.682  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:34:42.689  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:34:42.689  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:34:42.693  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:34:42.693  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:34:42.694  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:34:42.694  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:34:47.833  3174  3457 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@ea4015
+11-21 12:34:47.833  3174  3457 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+11-21 12:34:48.069  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 13302(444KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2092KB/4185KB, paused 122.194ms total 379.576ms
+11-21 12:34:48.080  2902  3255 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:34:48.082  3174  3457 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+11-21 12:34:48.082  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+11-21 12:34:48.091  2902  3282 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:34:48.102  2323  2872 I LocationAccessPolicy: Allowing com.android.dialer fine because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+11-21 12:34:48.105  2323  2872 I LocationAccessPolicy: Allowing com.android.dialer coarse because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+11-21 12:34:49.364  3554  3554 D EmpireSave: durable_save_ms=35
+11-21 12:35:00.014  2067  2067 D KeyguardClockSwitch: Updating clock: 1235
+11-21 12:35:03.792  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:35:03.924  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:35:05.024  3554  3554 D EmpireSave: durable_save_ms=48
+11-21 12:35:10.086  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 9777(343KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1993KB/3986KB, paused 487us total 194.558ms
+11-21 12:35:12.964  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 11120(379KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2020KB/4040KB, paused 764us total 120.643ms
+11-21 12:35:13.652  1919  3579 D WificondControl: Scan result ready event
+11-21 12:35:15.913  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 11980(406KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2019KB/4039KB, paused 609us total 175.037ms
+11-21 12:35:19.814  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 15257(495KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2050KB/4100KB, paused 501us total 137.817ms
+11-21 12:35:21.126  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7953(296KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1971KB/3942KB, paused 505us total 169.561ms
+11-21 12:35:21.291  3554  3554 D EmpireSave: durable_save_ms=52
+11-21 12:35:33.346  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 15862(519KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2023KB/4047KB, paused 1.711ms total 147.534ms
+11-21 12:35:37.628  3554  3554 D EmpireSave: durable_save_ms=173
+11-21 12:35:40.650  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 27024(891KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2042KB/4085KB, paused 6.763ms total 173.856ms
+11-21 12:35:48.183  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+11-21 12:35:48.184  3174  3174 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+11-21 12:35:48.184  3174  3174 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+11-21 12:35:48.190  3174  3174 I Dialer  : VvmTaskReceiver - task received
+11-21 12:35:48.190  3174  3174 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+11-21 12:35:48.190  3174  3174 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+11-21 12:35:48.190  3174  3174 I Dialer  : RetryPolicy - retry #3 for com.android.voicemail.impl.ActivationTask@bb6c3f6 queued, executing in 5000
+11-21 12:35:48.190  3174  3174 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@bb6c3f6 added
+11-21 12:35:48.191  3174  3174 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+11-21 12:35:48.191  3174  3174 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+11-21 12:35:53.222  3174  3457 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@bb6c3f6
+11-21 12:35:53.222  3174  3457 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+11-21 12:35:53.295  2902  3282 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:35:53.297  3174  3457 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+11-21 12:35:53.297  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+11-21 12:35:53.335  2902  3255 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:35:53.347  2323  2872 I LocationAccessPolicy: Allowing com.android.dialer fine because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+11-21 12:35:53.349  2323  2872 I LocationAccessPolicy: Allowing com.android.dialer coarse because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+11-21 12:35:53.660  3554  3554 D EmpireSave: durable_save_ms=64
+11-21 12:36:00.016  2067  2067 D KeyguardClockSwitch: Updating clock: 1236
+11-21 12:36:03.852  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:36:03.984  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:36:09.686  3554  3554 D EmpireSave: durable_save_ms=49
+11-21 12:36:09.812  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 18401(638KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2075KB/4150KB, paused 576us total 122.732ms
+11-21 12:36:10.745  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 3438(163KB) AllocSpace objects, 2(104KB) LOS objects, 49% free, 1958KB/3917KB, paused 492us total 116.966ms
+11-21 12:36:22.119  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7542(283KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1971KB/3943KB, paused 722us total 216.676ms
+11-21 12:36:24.938  3554  3554 D EmpireSave: durable_save_ms=39
+11-21 12:36:27.270  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7993(297KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1971KB/3942KB, paused 17.953ms total 78.113ms
+11-21 12:36:33.130  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 15155(485KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2063KB/4126KB, paused 506us total 193.916ms
+11-21 12:36:40.060  3554  3554 D EmpireSave: durable_save_ms=47
+11-21 12:36:42.401  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 35751(1144KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2099KB/4199KB, paused 578us total 111.654ms
+11-21 12:36:45.981  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 16933(549KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2041KB/4082KB, paused 491us total 219.747ms
+11-21 12:36:47.510  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8543(313KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1980KB/3960KB, paused 8.245ms total 109.225ms
+11-21 12:36:53.426  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+11-21 12:36:53.427  3174  3174 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+11-21 12:36:53.445  3174  3174 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+11-21 12:36:53.486  3174  3174 I Dialer  : VvmTaskReceiver - task received
+11-21 12:36:53.486  3174  3174 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+11-21 12:36:53.486  3174  3174 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+11-21 12:36:53.487  3174  3174 I Dialer  : RetryPolicy - retry #4 for com.android.voicemail.impl.ActivationTask@4832982 queued, executing in 5000
+11-21 12:36:53.526  3174  3174 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@4832982 added
+11-21 12:36:53.544  3174  3174 I Dialer  : VvmTaskExecutor - minimal wait time:4960
+11-21 12:36:53.544  3174  3174 I Dialer  : VvmTaskExecutor - sleep for 4960 millis
+11-21 12:36:53.558  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:36:53.558  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:36:55.616  3554  3554 D EmpireSave: durable_save_ms=43
+11-21 12:36:58.543  3174  3457 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@4832982
+11-21 12:36:58.543  3174  3457 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+11-21 12:36:58.609  2902  3255 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:36:58.614  3174  3457 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+11-21 12:36:58.614  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+11-21 12:36:58.640  2902  3282 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:36:58.647  2323  2706 I LocationAccessPolicy: Allowing com.android.dialer fine because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+11-21 12:36:58.648  2323  2706 I LocationAccessPolicy: Allowing com.android.dialer coarse because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+11-21 12:37:00.012  2067  2067 D KeyguardClockSwitch: Updating clock: 1237
+11-21 12:37:03.912  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:37:04.049  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:37:06.289  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7676(287KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1971KB/3943KB, paused 533us total 331.035ms
+11-21 12:37:08.847  3554  3565 I tempire.game.q: WaitForGcToComplete blocked NativeAlloc on None for 7.508ms
+11-21 12:37:10.780  3554  3554 D EmpireSave: durable_save_ms=15
+11-21 12:37:12.476  1919  3579 E memtrack: Couldn't load memtrack module
+11-21 12:37:12.476  1919  3579 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:37:18.146  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 12966(436KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2019KB/4039KB, paused 1.537ms total 180.994ms
+11-21 12:37:20.886  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 11973(406KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2019KB/4039KB, paused 703us total 103.938ms
+11-21 12:37:23.907  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 12605(418KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2023KB/4047KB, paused 2.503ms total 177.710ms
+11-21 12:37:26.115  3554  3554 D EmpireSave: durable_save_ms=12
+11-21 12:37:31.387  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8986(328KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1971KB/3942KB, paused 571us total 229.903ms
+11-21 12:37:35.822  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6776(262KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1962KB/3925KB, paused 609us total 139.919ms
+11-21 12:37:41.937  3554  3554 D EmpireSave: durable_save_ms=68
+11-21 12:37:42.118  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 17825(620KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2075KB/4150KB, paused 492us total 178.955ms
+11-21 12:37:52.108  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 9821(341KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2010KB/4021KB, paused 501us total 130.685ms
+11-21 12:37:53.652  1919  3579 D WificondControl: Scan result ready event
+11-21 12:37:55.016  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6915(256KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1984KB/3969KB, paused 603us total 155.852ms
+11-21 12:37:57.215  3554  3554 D EmpireSave: durable_save_ms=23
+11-21 12:37:57.342  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 20665(697KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2105KB/4211KB, paused 487us total 124.473ms
+11-21 12:37:58.720  3174  3457 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+11-21 12:37:58.720  3174  3174 I Dialer  : RetryPolicy - Retry limit for com.android.voicemail.impl.ActivationTask@4832982 reached
+11-21 12:37:58.721  3174  3174 I Dialer  : RetryPolicy - committing deferred status: configuration_state=4
+11-21 12:37:58.767  2902  3282 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+11-21 12:37:58.770  3174  3174 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+11-21 12:37:59.595  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 3336(115KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1949KB/3899KB, paused 742us total 103.580ms
+11-21 12:38:00.005  2067  2067 D KeyguardClockSwitch: Updating clock: 1238
+11-21 12:38:03.806  3174  3174 I Dialer  : VvmTaskExecutor - Stopping service
+11-21 12:38:03.806  3174  3174 I Dialer  : VvmTaskExecutor - finishing Job
+11-21 12:38:03.806  3174  3174 I Dialer  : TaskSchedulerJobService - finishing job
+11-21 12:38:03.811  3174  3174 I Dialer  : JobFinishedPoller.run - Job finished
+11-21 12:38:03.811  3174  3174 I Dialer  : VvmTaskExecutor - terminated
+11-21 12:38:03.942  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:38:04.070  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:38:12.875  3554  3554 D EmpireSave: durable_save_ms=11
+11-21 12:38:15.173  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 4667(186KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1958KB/3917KB, paused 14.967ms total 51.475ms
+11-21 12:38:17.571  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 3450(119KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1949KB/3899KB, paused 602us total 151.087ms
+11-21 12:38:19.626  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7072(259KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1993KB/3986KB, paused 506us total 204.809ms
+11-21 12:38:20.871  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6103(239KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1971KB/3943KB, paused 486us total 182.652ms
+11-21 12:38:28.273  3554  3554 D EmpireSave: durable_save_ms=76
+11-21 12:38:28.793  1712  1712 W hw-IPCThreadState: All binder threads in pool (2 threads) busy for 234 ms
+11-21 12:38:31.068  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 28392(937KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2024KB/4049KB, paused 3.180ms total 156.433ms
+11-21 12:38:34.324  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 13020(436KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2028KB/4057KB, paused 720us total 143.854ms
+11-21 12:38:39.481  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 19639(618KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2089KB/4179KB, paused 504us total 167.408ms
+11-21 12:38:41.833  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 12510(425KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2001KB/4003KB, paused 511us total 215.518ms
+11-21 12:38:43.731  3554  3554 D EmpireSave: durable_save_ms=190
+11-21 12:38:47.968  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 13498(445KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2032KB/4065KB, paused 514us total 156.334ms
+11-21 12:38:59.533  3554  3554 D EmpireSave: durable_save_ms=61
+11-21 12:39:00.010  2067  2067 D KeyguardClockSwitch: Updating clock: 1239
+11-21 12:39:01.862  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 46250(1451KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2182KB/4364KB, paused 528us total 186.733ms
+11-21 12:39:04.002  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:39:04.123  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:39:04.141  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 15475(517KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2001KB/4003KB, paused 1.429ms total 133.357ms
+11-21 12:39:11.314  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6780(262KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1962KB/3925KB, paused 518us total 124.523ms
+11-21 12:39:14.676  3554  3554 D EmpireSave: durable_save_ms=39
+11-21 12:39:15.388  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 24954(837KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2020KB/4041KB, paused 6.406ms total 53.076ms
+11-21 12:39:17.014  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7007(267KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2070KB/4141KB, paused 497us total 399.326ms
+11-21 12:39:24.333  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 14265(475KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2028KB/4057KB, paused 16.142ms total 276.623ms
+11-21 12:39:29.997  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 21160(672KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2136KB/4273KB, paused 2.769ms total 386.354ms
+11-21 12:39:30.638  3554  3554 D EmpireSave: durable_save_ms=61
+11-21 12:39:34.080  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 33313(1082KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2060KB/4120KB, paused 7.852ms total 133.645ms
+11-21 12:39:34.699  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6518(255KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1954KB/3908KB, paused 1.156ms total 404.437ms
+11-21 12:39:37.335  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7072(259KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1993KB/3986KB, paused 6.779ms total 123.347ms
+11-21 12:39:41.904  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 11297(379KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2023KB/4047KB, paused 581us total 170.131ms
+11-21 12:39:46.353  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 17153(550KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2068KB/4136KB, paused 604us total 119.630ms
+11-21 12:39:46.888  3554  3554 D EmpireSave: durable_save_ms=58
+11-21 12:40:00.003  2067  2067 D KeyguardClockSwitch: Updating clock: 1240
+11-21 12:40:00.227  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 26418(810KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2238KB/4477KB, paused 506us total 355.609ms
+11-21 12:40:02.082  3554  3554 D EmpireSave: durable_save_ms=11
+11-21 12:40:04.032  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:40:04.105  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 35584(1152KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2060KB/4120KB, paused 573us total 111.639ms
+11-21 12:40:04.182  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:40:09.105  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 3062(149KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1954KB/3908KB, paused 605us total 146.201ms
+11-21 12:40:11.094  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6603(251KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1989KB/3978KB, paused 611us total 163.622ms
+11-21 12:40:17.860  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 23408(735KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2138KB/4276KB, paused 498us total 129.954ms
+11-21 12:40:18.060  3554  3554 D EmpireSave: durable_save_ms=48
+11-21 12:40:19.750  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 3220(143KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1950KB/3900KB, paused 1.538ms total 145.477ms
+11-21 12:40:28.904  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 20337(640KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2089KB/4179KB, paused 671us total 197.672ms
+11-21 12:40:29.842  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8342(310KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1962KB/3925KB, paused 520us total 167.087ms
+11-21 12:40:33.706  1919  2394 D WificondControl: Scan result ready event
+11-21 12:40:33.818  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8943(316KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2001KB/4003KB, paused 1.487ms total 163.462ms
+11-21 12:40:34.282  3554  3554 D EmpireSave: durable_save_ms=28
+11-21 12:40:35.995  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 24169(816KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2003KB/4006KB, paused 760us total 153.341ms
+11-21 12:40:41.646  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 20578(644KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2107KB/4214KB, paused 6.787ms total 62.727ms
+11-21 12:40:44.007  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 13053(443KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2001KB/4003KB, paused 4.014ms total 116.296ms
+11-21 12:40:50.535  3554  3554 D EmpireSave: durable_save_ms=43
+11-21 12:40:54.563  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8195(296KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1984KB/3969KB, paused 486us total 133.207ms
+11-21 12:41:00.003  2067  2067 D KeyguardClockSwitch: Updating clock: 1241
+11-21 12:41:01.328  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 17490(553KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2081KB/4162KB, paused 533us total 147.264ms
+11-21 12:41:02.583  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8973(327KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1971KB/3943KB, paused 527us total 123.248ms
+11-21 12:41:04.092  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:41:04.242  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:41:06.016  3554  3554 D EmpireSave: durable_save_ms=48
+11-21 12:41:13.701  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 11894(396KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2032KB/4065KB, paused 590us total 190.493ms
+11-21 12:41:15.863  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10029(355KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1998KB/3996KB, paused 537us total 107.262ms
+11-21 12:41:17.818  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 3676(166KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1954KB/3908KB, paused 574us total 117.177ms
+11-21 12:41:21.127  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10720(365KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2028KB/4057KB, paused 606us total 167.666ms
+11-21 12:41:21.322  3554  3554 D EmpireSave: durable_save_ms=61
+11-21 12:41:23.165  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 4869(201KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1971KB/3943KB, paused 721us total 197.371ms
+11-21 12:41:30.550  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10814(383KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1980KB/3961KB, paused 511us total 157.665ms
+11-21 12:41:36.557  3554  3554 D EmpireSave: durable_save_ms=75
+11-21 12:41:36.805  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 25078(832KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2114KB/4229KB, paused 510us total 243.453ms
+11-21 12:41:51.715  3554  3554 D EmpireSave: durable_save_ms=37
+11-21 12:41:52.169  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 23500(804KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 1981KB/3963KB, paused 512us total 158.909ms
+11-21 12:41:52.964  1712  1724 W hw-IPCThreadState: All binder threads in pool (2 threads) busy for 166 ms
+11-21 12:41:55.048  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10746(368KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2019KB/4039KB, paused 8.584ms total 121.774ms
+11-21 12:41:56.642  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8443(304KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1984KB/3969KB, paused 5.265ms total 63.867ms
+11-21 12:41:58.348  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6704(256KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1980KB/3961KB, paused 504us total 174.597ms
+11-21 12:42:00.007  2067  2067 D KeyguardClockSwitch: Updating clock: 1242
+11-21 12:42:02.549  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 14867(481KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2059KB/4118KB, paused 580us total 109.638ms
+11-21 12:42:03.617  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7363(280KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1962KB/3925KB, paused 720us total 177.250ms
+11-21 12:42:04.150  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:42:04.302  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:42:04.979  1919  1939 I ActivityManager: Killing 2488:com.android.deskclock/u0a109 (adj 985): empty #17
+11-21 12:42:04.981  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:42:04.981  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:42:04.988  1919  1944 E memtrack: Couldn't load memtrack module
+11-21 12:42:04.988  1919  1944 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:42:05.035  1663  1663 I Zygote  : Process 2488 exited due to signal 9 (Killed)
+11-21 12:42:05.063  1919  1947 I libprocessgroup: Successfully killed process cgroup uid 10109 pid 2488 in 78ms
+11-21 12:42:07.943  3554  3554 D EmpireSave: durable_save_ms=47
+11-21 12:42:12.997  1919  2394 E memtrack: Couldn't load memtrack module
+11-21 12:42:12.997  1919  2394 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:42:13.234  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 20485(646KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2080KB/4160KB, paused 13.878ms total 110.464ms
+11-21 12:42:15.851  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 13067(441KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2010KB/4020KB, paused 492us total 141.770ms
+11-21 12:42:23.168  3554  3554 D EmpireSave: durable_save_ms=51
+11-21 12:42:23.313  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 24502(814KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2113KB/4227KB, paused 1.542ms total 140.051ms
+11-21 12:42:25.746  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10316(371KB) AllocSpace objects, 2(104KB) LOS objects, 49% free, 2010KB/4020KB, paused 3.204ms total 373.719ms
+11-21 12:42:29.303  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8245(294KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2035KB/4070KB, paused 2.631ms total 373.413ms
+11-21 12:42:35.298  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8973(327KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1970KB/3941KB, paused 581us total 173.208ms
+11-21 12:42:37.527  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 8655(307KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2001KB/4002KB, paused 2.333ms total 115.341ms
+11-21 12:42:38.757  3554  3554 D EmpireSave: durable_save_ms=53
+11-21 12:42:39.002  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 21525(740KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 1975KB/3951KB, paused 488us total 240.413ms
+11-21 12:42:50.831  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 30898(956KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2193KB/4386KB, paused 598us total 204.405ms
+11-21 12:42:54.333  3554  3554 D EmpireSave: durable_save_ms=37
+11-21 12:42:56.874  2067  2067 E Sensors : sendAck failure -1 1
+11-21 12:43:00.004  2067  2067 D KeyguardClockSwitch: Updating clock: 1243
+11-21 12:43:00.989  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 5811(231KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1961KB/3923KB, paused 7.532ms total 47.754ms
+11-21 12:43:04.202  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:43:04.304  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:43:09.973  3554  3554 D EmpireSave: durable_save_ms=37
+11-21 12:43:13.688  1919  2824 D WificondControl: Scan result ready event
+11-21 12:43:23.037  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 12435(419KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2018KB/4037KB, paused 856us total 113.543ms
+11-21 12:43:25.635  3554  3554 D EmpireSave: durable_save_ms=31
+11-21 12:43:33.413  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7286(274KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1979KB/3958KB, paused 13.731ms total 187.996ms
+11-21 12:43:36.900  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 13098(430KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2040KB/4081KB, paused 3ms total 128.635ms
+11-21 12:43:41.708  3554  3554 D EmpireSave: durable_save_ms=65
+11-21 12:43:47.255  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 13096(429KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2049KB/4099KB, paused 2.621ms total 217.906ms
+11-21 12:43:53.687  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 9151(330KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1988KB/3976KB, paused 522us total 112.009ms
+11-21 12:43:56.864  3554  3554 D EmpireSave: durable_save_ms=74
+11-21 12:43:57.091  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 21705(744KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 1984KB/3969KB, paused 603us total 214.167ms
+11-21 12:43:58.911  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 7629(282KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1988KB/3976KB, paused 4.352ms total 154.256ms
+11-21 12:44:00.005  2067  2067 D KeyguardClockSwitch: Updating clock: 1244
+11-21 12:44:04.203  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:44:04.340  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:44:05.064  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 13460(444KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2031KB/4063KB, paused 590us total 222.599ms
+11-21 12:44:11.675  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 18707(587KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2097KB/4195KB, paused 1.693ms total 109.782ms
+11-21 12:44:12.167  3554  3554 D EmpireSave: durable_save_ms=5
+11-21 12:44:24.005  3554  3565 I tempire.game.q: WaitForGcToComplete blocked NativeAlloc on None for 15.126ms
+11-21 12:44:26.664  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 9533(332KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2009KB/4019KB, paused 3.837ms total 122.875ms
+11-21 12:44:28.207  3554  3554 D EmpireSave: durable_save_ms=64
+11-21 12:44:29.723  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 26819(889KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2023KB/4047KB, paused 1.641ms total 239.016ms
+11-21 12:44:33.516  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 14528(475KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2074KB/4149KB, paused 520us total 296.600ms
+11-21 12:44:43.626  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 23907(754KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2119KB/4238KB, paused 5.211ms total 65.505ms
+11-21 12:44:44.230  3554  3554 D EmpireSave: durable_save_ms=52
+11-21 12:44:46.491  3554  3554 D EmpireSave: durable_save_ms=40
+11-21 12:44:47.454  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 46762(1543KB) AllocSpace objects, 6(248KB) LOS objects, 49% free, 2043KB/4087KB, paused 488us total 265.582ms
+11-21 12:44:47.887  3554  3574 W FileTestStorage: Output properties is not supported.
+11-21 12:44:47.891  3554  3574 W tempire.game.q: Accessing hidden method Landroid/os/Trace;->setAppTracingAllowed(Z)V (greylist, reflection, allowed)
+11-21 12:44:47.891  3554  3574 I Tracing : Tracer added: class androidx.test.platform.tracing.AndroidXTracer
+11-21 12:44:47.924  1706  1735 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 7258112
+11-21 12:44:47.959  1706  1735 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 7258112
+11-21 12:44:47.980  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 7258112
+11-21 12:44:47.983  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:48.034  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:48.306  3554  3574 D EventInjectionStrategy: Creating injection strategy with input manager.
+11-21 12:44:48.306  3554  3574 W tempire.game.q: Accessing hidden method Landroid/hardware/input/InputManager;->getInstance()Landroid/hardware/input/InputManager; (greylist, reflection, allowed)
+11-21 12:44:48.306  3554  3574 W tempire.game.q: Accessing hidden method Landroid/hardware/input/InputManager;->injectInputEvent(Landroid/view/InputEvent;I)Z (greylist, reflection, allowed)
+11-21 12:44:48.306  3554  3574 W tempire.game.q: Accessing hidden field Landroid/hardware/input/InputManager;->INJECT_INPUT_EVENT_MODE_WAIT_FOR_FINISH:I (greylist, reflection, allowed)
+11-21 12:44:48.424  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:49.083  3554  3581 I chatty  : uid=10116(in.bharatempire.game.qa) RenderThread identical 2 lines
+11-21 12:44:49.137  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:49.167  3554  3554 W tempire.game.q: Accessing hidden method Landroid/os/MessageQueue;->next()Landroid/os/Message; (greylist, reflection, allowed)
+11-21 12:44:49.167  3554  3554 W tempire.game.q: Accessing hidden field Landroid/os/MessageQueue;->mMessages:Landroid/os/Message; (greylist, reflection, allowed)
+11-21 12:44:49.167  3554  3554 W tempire.game.q: Accessing hidden method Landroid/os/Message;->recycleUnchecked()V (greylist, reflection, allowed)
+11-21 12:44:49.528  3554  3581 I OpenGLRenderer: Davey! duration=756ms; Flags=0, IntendedVsync=773087379731, Vsync=773454046383, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=773465860730, AnimationStart=773465913760, PerformTraversalsStart=773465968020, DrawStart=773466031940, SyncQueued=773466660310, SyncStart=773519238550, IssueDrawCommandsStart=773519386430, SwapBuffers=773888356840, FrameCompleted=773895965430, DequeueBufferDuration=59000, QueueBufferDuration=1343000, 
+11-21 12:44:49.676  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 12598(606KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2238KB/4476KB, paused 598us total 129.968ms
+11-21 12:44:50.210  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:50.346  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:50.732  3554  3581 I OpenGLRenderer: Davey! duration=759ms; Flags=0, IntendedVsync=774237492824, Vsync=774570826144, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=774579637430, AnimationStart=774579690690, PerformTraversalsStart=774579744250, DrawStart=774621904870, SyncQueued=774622596060, SyncStart=774726279320, IssueDrawCommandsStart=774728388080, SwapBuffers=775092845100, FrameCompleted=775100766560, DequeueBufferDuration=59000, QueueBufferDuration=3614000, 
+11-21 12:44:50.733  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:50.778  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:51.172  3554  3581 I OpenGLRenderer: Davey! duration=769ms; Flags=0, IntendedVsync=774737415167, Vsync=774737415167, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=774738628670, AnimationStart=774738682890, PerformTraversalsStart=774738735860, DrawStart=775112564710, SyncQueued=775113353800, SyncStart=775146791840, IssueDrawCommandsStart=775146948140, SwapBuffers=775532909210, FrameCompleted=775540594180, DequeueBufferDuration=54000, QueueBufferDuration=936000, 
+11-21 12:44:51.173  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:51.315  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:44:51.724  3554  3581 I OpenGLRenderer: Davey! duration=856ms; Flags=0, IntendedVsync=775154068403, Vsync=775537401721, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=775547243430, AnimationStart=775547291010, PerformTraversalsStart=775547336020, DrawStart=775595731790, SyncQueued=775606633740, SyncStart=775689221910, IssueDrawCommandsStart=775689364900, SwapBuffers=776084623080, FrameCompleted=776092765170, DequeueBufferDuration=50000, QueueBufferDuration=273000, 
+11-21 12:44:52.989  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 9339(314KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2312KB/4625KB, paused 22.336ms total 542.680ms
+11-21 12:45:00.006  2067  2067 D KeyguardClockSwitch: Updating clock: 1245
+11-21 12:45:01.599  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 19929(671KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2328KB/4657KB, paused 5.418ms total 62.535ms
+11-21 12:45:02.263  3554  3554 D EmpireSave: durable_save_ms=14
+11-21 12:45:04.263  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:45:04.392  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:45:08.239  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 14163(451KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2284KB/4568KB, paused 4.696ms total 131.870ms
+11-21 12:45:13.508  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10606(353KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2253KB/4507KB, paused 632us total 150.663ms
+11-21 12:45:18.445  3554  3554 D EmpireSave: durable_save_ms=60
+11-21 12:45:19.588  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 31756(1035KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2329KB/4659KB, paused 904us total 121.019ms
+11-21 12:45:21.992  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 5086(177KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2214KB/4429KB, paused 596us total 106.665ms
+11-21 12:45:22.725  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 3656(134KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2198KB/4396KB, paused 2.560ms total 119.114ms
+11-21 12:45:29.227  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 20361(651KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2361KB/4723KB, paused 2.618ms total 125.643ms
+11-21 12:45:33.642  3554  3554 D EmpireSave: durable_save_ms=54
+11-21 12:45:35.397  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 27243(902KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2268KB/4537KB, paused 6.779ms total 63.733ms
+11-21 12:45:37.531  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 9495(318KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2237KB/4474KB, paused 1.417ms total 104.795ms
+11-21 12:45:46.521  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 19366(622KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2320KB/4640KB, paused 496us total 104.351ms
+11-21 12:45:48.524  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 9602(317KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2257KB/4514KB, paused 605us total 381.955ms
+11-21 12:45:49.033  3554  3554 D EmpireSave: durable_save_ms=248
+11-21 12:45:49.974  3554  3554 D DeviceCapture: Found 2 global views to redraw
+11-21 12:45:50.625  3554  3554 I forceRedraw: FrameCommitCallback complete
+11-21 12:45:50.974  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:45:51.030  3554  3581 D EGL_emulation: eglMakeCurrent: 0x7f0ffa6e7cc0: ver 3 0 (tinfo 0x7f0ffa5cc040)
+11-21 12:45:51.042  3554  3554 I forceRedraw: FrameCommitCallback complete
+11-21 12:45:51.106  1729  1804 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=2000 => granted (2712 us)
+11-21 12:45:51.107  1706  1736 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-21 12:45:51.448  3554  3581 I OpenGLRenderer: Davey! duration=750ms; Flags=0, IntendedVsync=835004335573, Vsync=835004335573, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=835006829940, AnimationStart=835006884880, PerformTraversalsStart=835006930780, DrawStart=835342893940, SyncQueued=835343550790, SyncStart=835404975370, IssueDrawCommandsStart=835405146040, SwapBuffers=835800334510, FrameCompleted=835816747300, DequeueBufferDuration=59000, QueueBufferDuration=413000, 
+11-21 12:45:51.449  1568  1568 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+11-21 12:45:51.449  3536  3553 W Gralloc3: mapper 3.x is not supported
+11-21 12:45:51.500  3536  3553 D HostConnection: createUnique: call
+11-21 12:45:51.501  3536  3553 D HostConnection: HostConnection::get() New Host Connection established 0x76606e2b21c0, tid 3553
+11-21 12:45:51.516  3536  3553 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:45:51.518  3536  3553 D eglCodecCommon: allocate: Ask for block of size 0x1000
+11-21 12:45:51.518  3536  3553 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffba3000 size 0x2000
+11-21 12:45:51.549  1729  1804 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-21 12:45:51.556  1729  1804 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-21 12:45:51.564  3536  3687 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+11-21 12:45:51.579  3536  3687 W libc    : Unable to set property "qemu.gles" to "1": error code: 0x18
+11-21 12:45:51.580  3536  3687 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+11-21 12:45:51.580  3536  3687 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11-21 12:45:51.581  3536  3687 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+11-21 12:45:51.588  3536  3687 D HostConnection: HostConnection::get() New Host Connection established 0x765fdc873b80, tid 3687
+11-21 12:45:51.592  3536  3687 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-21 12:45:51.595  3536  3687 D EGL_emulation: eglCreateContext: 0x765fdc873cc0: maj 3 min 0 rcv 3
+11-21 12:45:51.596  3536  3687 D EGL_emulation: eglMakeCurrent: 0x765fdc873cc0: ver 3 0 (tinfo 0x765fdc818860)
+11-21 12:45:51.735  3554  3554 I DeviceCapture: got bitmap, returning
+11-21 12:45:51.752  3554  3574 D FileTestStorage: openOutputFile from /storage/emulated/0/Android/media/in.bharatempire.game.qa/additionalTestOutputDir/view-op-error-1.png
+11-21 12:45:52.022  3554  3581 I OpenGLRenderer: Davey! duration=968ms; Flags=0, IntendedVsync=835421031235, Vsync=835421031235, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=835423627000, AnimationStart=835423681380, PerformTraversalsStart=836105856320, DrawStart=836105941460, SyncQueued=836107512880, SyncStart=836107641270, IssueDrawCommandsStart=836107807840, SwapBuffers=836381044900, FrameCompleted=836389973130, DequeueBufferDuration=50000, QueueBufferDuration=308000, 
+11-21 12:45:52.239  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 27203(1069KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2394KB/4789KB, paused 608us total 197.209ms
+11-21 12:45:52.836  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 4640(160KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2318KB/4636KB, paused 6.290ms total 64.490ms
+11-21 12:45:53.732  1919  2105 D WificondControl: Scan result ready event
+11-21 12:45:56.639  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10732(339KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2401KB/4803KB, paused 503us total 115.593ms
+11-21 12:46:00.012  2067  2067 D KeyguardClockSwitch: Updating clock: 1246
+11-21 12:46:04.323  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:46:04.452  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:46:04.570  3554  3554 D EmpireSave: durable_save_ms=71
+11-21 12:46:05.723  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 43972(1396KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2558KB/5116KB, paused 2.703ms total 128.266ms
+11-21 12:46:14.660  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 16963(513KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2446KB/4892KB, paused 7.303ms total 60.321ms
+11-21 12:46:17.220  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 11787(380KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2371KB/4742KB, paused 3.328ms total 227.403ms
+11-21 12:46:19.754  3554  3554 D EmpireSave: durable_save_ms=45
+11-21 12:46:19.924  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 25379(805KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2506KB/5012KB, paused 2.760ms total 163.740ms
+11-21 12:46:20.908  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 5930(221KB) AllocSpace objects, 2(104KB) LOS objects, 49% free, 2332KB/4665KB, paused 575us total 117.128ms
+11-21 12:46:25.393  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 14429(445KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2432KB/4864KB, paused 1.128ms total 341.717ms
+11-21 12:46:26.214  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6555(225KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2324KB/4648KB, paused 525us total 151.300ms
+11-21 12:46:31.097  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 11025(346KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2393KB/4786KB, paused 615us total 112.531ms
+11-21 12:46:33.852  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6481(214KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2354KB/4709KB, paused 2.909ms total 154.791ms
+11-21 12:46:35.021  3554  3554 D EmpireSave: durable_save_ms=16
+11-21 12:46:36.333  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 23370(768KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2372KB/4744KB, paused 581us total 264.540ms
+11-21 12:46:38.916  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10225(316KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2379KB/4759KB, paused 1.635ms total 118.090ms
+11-21 12:46:46.437  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 18049(547KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2454KB/4909KB, paused 486us total 132.573ms
+11-21 12:46:50.119  3554  3554 D EmpireSave: durable_save_ms=44
+11-21 12:46:51.135  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 32906(1046KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2467KB/4935KB, paused 593us total 358.065ms
+11-21 12:47:00.004  2067  2067 D KeyguardClockSwitch: Updating clock: 1247
+11-21 12:47:04.382  1780  1780 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+11-21 12:47:04.453  1794  1794 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+11-21 12:47:05.815  3554  3554 D EmpireSave: durable_save_ms=254
+11-21 12:47:06.436  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 45225(1441KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2572KB/5144KB, paused 590us total 146.976ms
+11-21 12:47:13.611  1919  2105 E memtrack: Couldn't load memtrack module
+11-21 12:47:13.611  1919  2105 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:47:19.218  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 19655(606KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2432KB/4864KB, paused 530us total 142.201ms
+11-21 12:47:21.382  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 10525(340KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2362KB/4725KB, paused 2.630ms total 222.753ms
+11-21 12:47:21.514  3554  3554 D EmpireSave: durable_save_ms=56
+11-21 12:47:25.534  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 29132(928KB) AllocSpace objects, 3(124KB) LOS objects, 49% free, 2425KB/4850KB, paused 603us total 255.965ms
+11-21 12:47:27.241  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 9479(307KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2354KB/4709KB, paused 2.653ms total 243.328ms
+11-21 12:47:28.902  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 6491(209KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2349KB/4698KB, paused 7.052ms total 218.923ms
+11-21 12:47:36.679  3554  3554 D EmpireSave: durable_save_ms=51
+11-21 12:47:40.560  3554  3565 I tempire.game.q: NativeAlloc concurrent copying GC freed 18209(570KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2401KB/4803KB, paused 593us total 195.010ms
+11-21 12:47:41.359  1919  1953 W system_server: Long monitor contention with owner HwBinder:1919_1 (1954) at void com.android.server.power.PowerManagerService.acquireWakeLockInternal(android.os.IBinder, int, java.lang.String, java.lang.String, android.os.WorkSource, java.lang.String, int, int)(PowerManagerService.java:1044) waiters=0 in void com.android.server.power.PowerManagerService.handleSandman() for 157ms
+11-21 12:47:44.774  1919  2105 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@b9e8b55
+11-21 12:47:44.790  1919  1919 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+11-21 12:47:46.093  1919  2261 E memtrack: Couldn't load memtrack module
+11-21 12:47:46.094  1919  2261 W android.os.Debug: failed to get memory consumption info: -1
+11-21 12:47:46.258  3554  3588 I tempire.game.q: Explicit concurrent copying GC freed 21505(685KB) AllocSpace objects, 1(20KB) LOS objects, 49% free, 2448KB/4897KB, paused 618us total 162.819ms
+11-21 12:47:46.442  1919  1950 E BluetoothAdapter: Bluetooth binder is null
+11-21 12:47:46.459  1919  1950 E KernelCpuUidFreqTimeReader: Failed to read /proc/uid_time_in_state: java.nio.file.NoSuchFileException: /proc/uid_time_in_state
+11-21 12:47:46.468  1919  1950 W KernelCpuProcStringReader: File not found. It's normal if not implemented: /proc/uid_time_in_state
+11-21 12:47:46.468  1919  1950 W KernelCpuProcStringReader: File not found. It's normal if not implemented: /proc/uid_concurrent_active_time
+11-21 12:47:46.468  1919  1950 W KernelCpuProcStringReader: File not found. It's normal if not implemented: /proc/uid_concurrent_policy_time
+11-21 12:47:46.513  1662  1863 I netd    : trafficSwapActiveStatsMap() <34.26ms>
+11-21 12:47:46.529  1662  1863 I netd    : tetherGetStats() <14.76ms>
+11-21 12:47:46.536  1919  1950 D KernelCpuUidUserSysTimeReader: Removing uids 1037-1037
+11-21 12:47:47.647  1919  1925 I system_server: Compiler allocated 25MB to compile void android.os.BatteryStats.dumpLocked(android.content.Context, java.io.PrintWriter, java.lang.String, int, int, boolean)

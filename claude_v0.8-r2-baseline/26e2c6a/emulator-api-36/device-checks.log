@@ -1,0 +1,92 @@
+PASS: 9 crash classification regression cases
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.GameDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=34
+INSTRUMENTATION_STATUS: stream=
+in.bharatempire.game.GameDeviceTest:
+INSTRUMENTATION_STATUS: test=futureSaveIsNotReplacedByOlderBackup
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.GameDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=34
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=futureSaveIsNotReplacedByOlderBackup
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.GameDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=34
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=employeeBankAndPropertyProgressSurviveRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+adb: error: failed to stat remote object '/sdcard/Android/data/in.bharatempire.game.qa/files/qa-screenshots': No such file or directory
+11-21 12:34:32.868  2515  2703 D EmpireSave: durable_save_ms=61
+11-21 12:34:58.470  2515  2703 D EmpireSave: durable_save_ms=178
+11-21 12:35:04.782  2515  2515 D EmpireSave: durable_save_ms=15
+11-21 12:35:05.160  2515  2515 D EmpireSave: durable_save_ms=34
+11-21 12:35:21.196  2515  2515 D EmpireSave: durable_save_ms=86
+11-21 12:35:36.878  2515  2515 D EmpireSave: durable_save_ms=87
+11-21 12:35:52.063  2515  2515 D EmpireSave: durable_save_ms=99
+11-21 12:36:07.383  2515  2515 D EmpireSave: durable_save_ms=106
+11-21 12:36:23.938  2515  2515 D EmpireSave: durable_save_ms=45
+11-21 12:36:40.283  2515  2515 D EmpireSave: durable_save_ms=29
+11-21 12:36:55.588  2515  2515 D EmpireSave: durable_save_ms=82
+11-21 12:37:11.451  2515  2515 D EmpireSave: durable_save_ms=79
+11-21 12:37:26.653  2515  2515 D EmpireSave: durable_save_ms=35
+11-21 12:37:42.339  2515  2515 D EmpireSave: durable_save_ms=29
+11-21 12:37:57.681  2515  2515 D EmpireSave: durable_save_ms=68
+11-21 12:38:13.374  2515  2515 D EmpireSave: durable_save_ms=56
+11-21 12:38:28.585  2515  2515 D EmpireSave: durable_save_ms=41
+11-21 12:38:44.103  2515  2515 D EmpireSave: durable_save_ms=48
+11-21 12:39:00.180  2515  2515 D EmpireSave: durable_save_ms=24
+11-21 12:39:15.823  2515  2515 D EmpireSave: durable_save_ms=53
+11-21 12:39:31.283  2515  2515 D EmpireSave: durable_save_ms=39
+11-21 12:39:46.761  2515  2515 D EmpireSave: durable_save_ms=45
+11-21 12:40:02.596  2515  2515 D EmpireSave: durable_save_ms=55
+11-21 12:40:18.210  2515  2515 D EmpireSave: durable_save_ms=46
+11-21 12:40:33.725  2515  2515 D EmpireSave: durable_save_ms=36
+11-21 12:40:49.324  2515  2515 D EmpireSave: durable_save_ms=25
+11-21 12:41:04.830  2515  2515 D EmpireSave: durable_save_ms=45
+11-21 12:41:20.296  2515  2515 D EmpireSave: durable_save_ms=21
+11-21 12:41:36.026  2515  2515 D EmpireSave: durable_save_ms=43
+11-21 12:41:51.428  2515  2515 D EmpireSave: durable_save_ms=51
+11-21 12:42:06.828  2515  2515 D EmpireSave: durable_save_ms=30
+11-21 12:42:22.393  2515  2515 D EmpireSave: durable_save_ms=23
+11-21 12:42:37.698  2515  2515 D EmpireSave: durable_save_ms=27
+11-21 12:42:53.380  2515  2515 D EmpireSave: durable_save_ms=46
+11-21 12:43:08.868  2515  2515 D EmpireSave: durable_save_ms=49
+11-21 12:43:24.282  2515  2515 D EmpireSave: durable_save_ms=22
+11-21 12:43:39.731  2515  2515 D EmpireSave: durable_save_ms=60
+11-21 12:43:55.029  2515  2515 D EmpireSave: durable_save_ms=44
+11-21 12:44:10.339  2515  2515 D EmpireSave: durable_save_ms=28
+11-21 12:44:25.618  2515  2515 D EmpireSave: durable_save_ms=34
+11-21 12:44:40.839  2515  2515 D EmpireSave: durable_save_ms=38
+11-21 12:44:56.120  2515  2515 D EmpireSave: durable_save_ms=38
+11-21 12:45:11.481  2515  2515 D EmpireSave: durable_save_ms=45
+11-21 12:45:26.814  2515  2515 D EmpireSave: durable_save_ms=36
+11-21 12:45:42.344  2515  2515 D EmpireSave: durable_save_ms=25
+11-21 12:45:57.972  2515  2515 D EmpireSave: durable_save_ms=45
+11-21 12:46:13.715  2515  2515 D EmpireSave: durable_save_ms=27
+11-21 12:46:29.117  2515  2515 D EmpireSave: durable_save_ms=52
+11-21 12:46:44.475  2515  2515 D EmpireSave: durable_save_ms=44
+11-21 12:46:59.783  2515  2515 D EmpireSave: durable_save_ms=53
+11-21 12:47:15.035  2515  2515 D EmpireSave: durable_save_ms=28
+11-21 12:47:30.400  2515  2515 D EmpireSave: durable_save_ms=19
+11-21 12:47:45.693  2515  2515 D EmpireSave: durable_save_ms=52
+11-21 12:48:00.985  2515  2515 D EmpireSave: durable_save_ms=17
+11-21 12:48:16.599  2515  2515 D EmpireSave: durable_save_ms=39
+11-21 12:48:31.804  2515  2515 D EmpireSave: durable_save_ms=24
+11-21 12:48:47.006  2515  2515 D EmpireSave: durable_save_ms=28
+11-21 12:49:02.443  2515  2515 D EmpireSave: durable_save_ms=53
+11-21 12:49:17.714  2515  2515 D EmpireSave: durable_save_ms=34
+QA_EXIT_STATUS=124
+qa-evidence/gfxinfo.txt:Total frames rendered: 2178
+qa-evidence/gfxinfo.txt:Janky frames: 2178 (100.00%)
+qa-evidence/gfxinfo.txt:Janky frames (legacy): 2178 (100.00%)
+qa-evidence/meminfo.txt:           TOTAL PSS:    79138            TOTAL RSS:   131548       TOTAL SWAP PSS:    39001
