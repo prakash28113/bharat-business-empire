@@ -20,7 +20,7 @@ final class FigmaUi {
     static final int PRIMARY_SOFT=0xff4a2e0c, SECONDARY=0xff1e9c8f, SECONDARY_TEXT=0xff62cdbf, SECONDARY_SOFT=0xff0b2e2b;
     static final int MARKET=0xff8b97f0, MARKET_SOFT=0xff1c2147, LUXURY=0xffe46a95, LUXURY_SOFT=0xff3a1222, GAIN_SOFT=0xff0e3324;
 
-    private static Typeface medium, bold, extraBold, display;
+    private static Typeface medium, bold, extraBold, display, gameBold, gameHeavy;
 
     static void init(Context context) {
         if (bold != null) return;
@@ -28,6 +28,8 @@ final class FigmaUi {
         bold = load(context, "fonts/Manrope_700Bold.ttf", Typeface.BOLD);
         extraBold = load(context, "fonts/Manrope_800ExtraBold.ttf", Typeface.BOLD);
         display = load(context, "fonts/BricolageGrotesque_800ExtraBold.ttf", Typeface.BOLD);
+        gameBold = load(context, "fonts/Baloo2_700Bold.ttf", Typeface.BOLD);
+        gameHeavy = load(context, "fonts/Baloo2_800ExtraBold.ttf", Typeface.BOLD);
     }
 
     private static Typeface load(Context context, String path, int fallbackStyle) {
@@ -35,6 +37,8 @@ final class FigmaUi {
         catch (RuntimeException missing) { return Typeface.create("sans-serif", fallbackStyle); }
     }
 
+    static Typeface gameBold() { return gameBold != null ? gameBold : Typeface.DEFAULT_BOLD; }
+    static Typeface gameHeavy() { return gameHeavy != null ? gameHeavy : Typeface.DEFAULT_BOLD; }
     static Typeface medium() { return medium != null ? medium : Typeface.DEFAULT; }
     static Typeface bold() { return bold != null ? bold : Typeface.DEFAULT_BOLD; }
     static Typeface extraBold() { return extraBold != null ? extraBold : Typeface.DEFAULT_BOLD; }

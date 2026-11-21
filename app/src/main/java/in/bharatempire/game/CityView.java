@@ -1,0 +1,417 @@
+package in.bharatempire.game;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.DashPathEffect;
+import android.graphics.LightingColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.os.SystemClock;
+import android.view.MotionEvent;
+import android.view.View;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Living City: an isometric street grid under the city skyline. Each of the 12 businesses has a plot;
+ * owned businesses show the art for their growth stage, empty plots offer to build. Autos and a bus
+ * drive the roads, buildings pop coin bubbles to collect, and the city turns to night after 7 pm.
+ */
+final class CityView extends View {
+    interface Host {
+        void lotTapped(int business);
+        void bubbleCollected(int business);
+        double bubbleValue(int business);
+        /** Chip under an empty plot ("Build ₹5,000", "Lv 12"), or null for none. */
+        String lotLabel(int business);
+        String money(double value);
+    }
+
+    static final int LOTS = 12;
+    /** Plot cells on the iso grid, top to bottom: a three-lane band that zig-zags down the screen. */
+    static final int[][] CELLS = {{0, 0}, {1, 0}, {0, 1}, {1, 1}, {2, 1}, {1, 2}, {2, 2}, {3, 2}, {2, 3}, {3, 3}, {4, 3}, {3, 4}};
+    static final float S = 1.25f, ROAD = 0.25f, ASPECT = 1.84f;
+    static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
+    private static final int INK = 0xff3b2414, CREAM = 0xfffff6e5, SAFFRON = 0xfff5a623, GOLD = 0xfff7c948;
+
+    Host host;
+    final int[] owned = new int[LOTS];
+    final boolean[] buildable = new boolean[LOTS];
+    boolean night;
+
+    private final Map<Integer, Bitmap> bitmaps = new HashMap<>();
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dash = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
+    private final RectF rect = new RectF();
+    private final RectF[] lotRect = new RectF[LOTS], bubbleRect = new RectF[LOTS];
+    private final long[] nextBubble = new long[LOTS], bounceAt = new long[LOTS];
+    private final boolean[] bubble = new boolean[LOTS];
+    private final List<float[]> particles = new ArrayList<>(); // x, y, vx, vy, age, life, color, kind(0 coin, 1 confetti), rot
+    private final Random random = new Random();
+    private final float density;
+    private float tw, th, cx, y0, skyH;
+    private int groundDay = 0xffe6cfa6, groundNight = 0xff5d5168;
+    private long lastFrame;
+    private final Integer[] order = new Integer[LOTS + 12];
+    private final float[] depth = new float[LOTS + 12];
+
+    CityView(Context context) {
+        super(context);
+        density = context.getResources().getDisplayMetrics().density;
+        for (int i = 0; i < LOTS; i++) { lotRect[i] = new RectF(); bubbleRect[i] = new RectF(); }
+        label.setTypeface(FigmaUi.gameHeavy());
+        label.setTextAlign(Paint.Align.CENTER);
+        stroke.setStyle(Paint.Style.STROKE);
+        stroke.setStrokeJoin(Paint.Join.ROUND);
+        dash.setStyle(Paint.Style.STROKE);
+        setFocusable(true);
+        setClickable(true);
+    }
+
+    /** Binds live state. Newly built businesses get their first coin bubble after a few seconds. */
+    void set(int[] ownedCounts, boolean[] canBuild, boolean isNight) {
+        long now = SystemClock.uptimeMillis();
+        for (int i = 0; i < LOTS; i++) {
+            int n = i < ownedCounts.length ? Math.max(0, ownedCounts[i]) : 0;
+            if (n > 0 && (owned[i] == 0 || nextBubble[i] == 0)) nextBubble[i] = now + 5_000 + random.nextInt(12_000);
+            owned[i] = n;
+            buildable[i] = canBuild != null && i < canBuild.length && canBuild[i];
+        }
+        night = isNight;
+        invalidate();
+    }
+
+    @Override protected void onMeasure(int widthSpec, int heightSpec) {
+        int w = MeasureSpec.getSize(widthSpec);
+        setMeasuredDimension(w, Math.round(w * ASPECT));
+    }
+
+    @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+        tw = w / (1f + S);
+        th = tw / 2f;
+        cx = w / 2f;
+        skyH = w * 960f / 1440f;
+        y0 = skyH * 0.78f;
+        groundDay = sampleBottom(CityArt.SKY_DAY, groundDay);
+        groundNight = sampleBottom(CityArt.SKY_NIGHT, groundNight);
+    }
+
+    float sx(float u, float v) { return cx + (u - v) * tw / 2f; }
+    float sy(float u, float v) { return y0 + (u + v) * th / 2f; }
+
+    private Bitmap bitmap(int res) {
+        Bitmap b = bitmaps.get(res);
+        if (b == null) {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inScaled = false;
+            b = BitmapFactory.decodeResource(getResources(), res, o);
+            if (b != null) bitmaps.put(res, b);
+        }
+        return b;
+    }
+
+    private int sampleBottom(int res, int fallback) {
+        Bitmap b = bitmap(res);
+        if (b == null) return fallback;
+        long r = 0, g = 0, bl = 0; int n = 0, y = b.getHeight() - 3;
+        for (int x = 0; x < b.getWidth(); x += 16) { int c = b.getPixel(x, y); r += Color.red(c); g += Color.green(c); bl += Color.blue(c); n++; }
+        return n == 0 ? fallback : Color.rgb((int) (r / n), (int) (g / n), (int) (bl / n));
+    }
+
+    @Override protected void onDraw(Canvas canvas) {
+        long now = SystemClock.uptimeMillis();
+        float dt = lastFrame == 0 ? 0 : Math.min(.05f, (now - lastFrame) / 1000f);
+        lastFrame = now;
+        int w = getWidth(), h = getHeight();
+        canvas.drawColor(night ? groundNight : groundDay);
+        Bitmap sky = bitmap(night ? CityArt.SKY_NIGHT : CityArt.SKY_DAY);
+        if (sky != null) { rect.set(0, 0, w, skyH); paint.setColorFilter(null); canvas.drawBitmap(sky, null, rect, paint); }
+        drawRoads(canvas, w, h, now);
+        // Depth-sorted scene: plots, side decor and vehicles.
+        int count = 0;
+        for (int i = 0; i < LOTS; i++) { order[count] = i; depth[count++] = CELLS[i][0] * S + CELLS[i][1] * S + 1.6f; }
+        for (int d = 0; d < 4; d++) { order[count] = 100 + d * 2; depth[count++] = (2 * d * S + 1) + .4f; order[count] = 101 + d * 2; depth[count++] = (2 * d * S + 1) + .4f; }
+        float t = now / 1000f;
+        float[] vehicleDepth = vehicles(t);
+        for (int k = 0; k < 3; k++) { order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
+        Integer[] items = Arrays.copyOf(order, count);
+        final float[] dd = Arrays.copyOf(depth, count);
+        Integer[] idx = new Integer[count];
+        for (int i = 0; i < count; i++) idx[i] = i;
+        Arrays.sort(idx, (a, b) -> Float.compare(dd[a], dd[b]));
+        for (Integer k : idx) {
+            int item = items[k];
+            if (item < LOTS) drawLot(canvas, item, now);
+            else if (item < 200) drawDecor(canvas, item - 100);
+            else drawVehicle(canvas, item - 200, t);
+        }
+        drawBubbles(canvas, now);
+        drawParticles(canvas, dt);
+        if (isShown()) postInvalidateDelayed(33);
+    }
+
+    private void drawRoads(Canvas canvas, int w, int h, long now) {
+        canvas.save();
+        canvas.clipRect(0, skyH * 0.84f, w, h);
+        paint.setColorFilter(null);
+        paint.setStyle(Paint.Style.FILL);
+        int road = night ? 0xff4a4552 : 0xff8f8a86, edge = night ? 0xff6d6472 : 0xffcfc3b2;
+        dash.setColor(night ? 0xccffd66b : 0xeefff6e5);
+        dash.setStrokeWidth(2.2f * density);
+        dash.setPathEffect(new DashPathEffect(new float[]{9 * density, 9 * density}, 0));
+        stroke.setColor(edge);
+        stroke.setStrokeWidth(2f * density);
+        for (int i = -4; i <= 9; i++) {
+            float a = i * S - ROAD, b = i * S;
+            quad(a, -8, b, -8, b, 14, a, 14);
+            paint.setColor(road); canvas.drawPath(path, paint); canvas.drawPath(path, stroke);
+            float m = (a + b) / 2f; canvas.drawLine(sx(m, -8), sy(m, -8), sx(m, 14), sy(m, 14), dash);
+            quad(-8, a, 14, a, 14, b, -8, b);
+            paint.setColor(road); canvas.drawPath(path, paint); canvas.drawPath(path, stroke);
+            canvas.drawLine(sx(-8, m), sy(-8, m), sx(14, m), sy(14, m), dash);
+        }
+        canvas.restore();
+    }
+
+    private void quad(float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4) {
+        path.reset();
+        path.moveTo(sx(u1, v1), sy(u1, v1)); path.lineTo(sx(u2, v2), sy(u2, v2)); path.lineTo(sx(u3, v3), sy(u3, v3)); path.lineTo(sx(u4, v4), sy(u4, v4)); path.close();
+    }
+
+    private void drawLot(Canvas canvas, int j, long now) {
+        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
+        float bx = sx(u0 + 1, v0 + 1), by = sy(u0 + 1, v0 + 1), mx = sx(u0 + .5f, v0 + .5f), my = sy(u0 + .5f, v0 + .5f);
+        int stage = CityArt.stage(owned[j]);
+        if (stage > 0) {
+            Bitmap b = bitmap(CityArt.SPRITES[j][stage - 1]);
+            if (b == null) return;
+            float dw = tw * 1.04f, dh = dw * b.getHeight() / b.getWidth(), bottom = by + th * .06f;
+            lotRect[j].set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
+            if (night) {
+                paint.setColorFilter(null);
+                paint.setShader(new RadialGradient(mx, my, tw * .7f, 0x66ffb347, 0x00ffb347, Shader.TileMode.CLAMP));
+                canvas.drawCircle(mx, my, tw * .7f, paint);
+                paint.setShader(null);
+            }
+            float age = now - bounceAt[j];
+            float s = age >= 0 && age < BOUNCE_MS ? 1 + .12f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
+            canvas.save();
+            canvas.scale(s, s, mx, bottom);
+            paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+            canvas.drawBitmap(b, null, lotRect[j], paint);
+            canvas.restore();
+            paint.setColorFilter(null);
+        } else {
+            quad(u0, v0, u0 + 1, v0, u0 + 1, v0 + 1, u0, v0 + 1);
+            lotRect[j].set(sx(u0, v0 + 1), sy(u0, v0), sx(u0 + 1, v0), sy(u0 + 1, v0 + 1));
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(night ? 0xff4f6c55 : 0xff8fcb6e);
+            canvas.drawPath(path, paint);
+            stroke.setColor(INK); stroke.setAlpha(150); stroke.setStrokeWidth(2f * density);
+            canvas.drawPath(path, stroke);
+            stroke.setAlpha(255);
+            float in = .14f;
+            quad(u0 + in, v0 + in, u0 + 1 - in, v0 + in, u0 + 1 - in, v0 + 1 - in, u0 + in, v0 + 1 - in);
+            dash.setColor(buildable[j] ? SAFFRON : 0xccfff6e5);
+            dash.setStrokeWidth(2.4f * density);
+            dash.setPathEffect(new DashPathEffect(new float[]{7 * density, 6 * density}, (now / 40f) % (13 * density)));
+            canvas.drawPath(path, dash);
+            // Flag on the plot.
+            stroke.setColor(INK); stroke.setStrokeWidth(2.2f * density);
+            float fx = mx + tw * .06f, fy = my + th * .05f, pole = th * .9f;
+            canvas.drawLine(fx, fy, fx, fy - pole, stroke);
+            path.reset(); path.moveTo(fx, fy - pole); path.lineTo(fx + tw * .14f, fy - pole + th * .14f); path.lineTo(fx, fy - pole + th * .28f); path.close();
+            paint.setColor(buildable[j] ? SAFFRON : 0xffe8457c); canvas.drawPath(path, paint);
+            stroke.setStrokeWidth(1.6f * density); canvas.drawPath(path, stroke);
+            String chip = host == null ? null : host.lotLabel(j);
+            if (chip != null) chip(canvas, chip, mx, my + th * .3f, buildable[j] ? SAFFRON : CREAM, buildable[j]);
+        }
+    }
+
+    private void chip(Canvas canvas, String text, float x, float y, int fill, boolean plus) {
+        label.setTextSize(12.5f * density);
+        String shown = plus ? "+ " + text : text;
+        float w = label.measureText(shown) + 18 * density, h = 24 * density;
+        rect.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(INK); rect.offset(0, 2.5f * density); canvas.drawRoundRect(rect, h / 2, h / 2, paint); rect.offset(0, -2.5f * density);
+        paint.setColor(fill); canvas.drawRoundRect(rect, h / 2, h / 2, paint);
+        stroke.setColor(INK); stroke.setStrokeWidth(2f * density); canvas.drawRoundRect(rect, h / 2, h / 2, stroke);
+        label.setColor(INK);
+        canvas.drawText(shown, x, y + 4.4f * density, label);
+    }
+
+    /** Side decor at the even rows (where only the centre plot sits): trees, a lamp, a bench, flowers. */
+    private void drawDecor(Canvas canvas, int k) {
+        int row = k / 2; boolean left = k % 2 == 0;
+        float y = y0 + (2 * row * S + 1) * th / 2f + th * .55f, x = cx + (left ? -1 : 1) * tw * .98f;
+        int[] leftArt = {CityArt.TREE_NEEM, CityArt.LAMP, CityArt.TREE_PINK, CityArt.MARIGOLD};
+        int[] rightArt = {CityArt.TREE_PINK, CityArt.BENCH, CityArt.TREE_NEEM, CityArt.PLANTS};
+        int res = left ? leftArt[row % 4] : rightArt[row % 4];
+        Bitmap b = bitmap(res);
+        if (b == null) return;
+        float dw = tw * (res == CityArt.LAMP ? .3f : res == CityArt.BENCH || res == CityArt.MARIGOLD || res == CityArt.PLANTS ? .36f : .5f), dh = dw * b.getHeight() / b.getWidth();
+        if (night && res == CityArt.LAMP) {
+            paint.setShader(new RadialGradient(x, y - dh * .75f, tw * .45f, 0x88ffd66b, 0x00ffd66b, Shader.TileMode.CLAMP));
+            canvas.drawCircle(x, y - dh * .75f, tw * .45f, paint);
+            paint.setShader(null);
+        }
+        rect.set(x - dw / 2, y - dh, x + dw / 2, y);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        canvas.drawBitmap(b, null, rect, paint);
+        paint.setColorFilter(null);
+    }
+
+    private final float[] vu = new float[3], vv = new float[3];
+
+    /** Vehicle positions: two autos heading down-left, one bus heading down-right. Returns their depths. */
+    private float[] vehicles(float t) {
+        float[] d = new float[3];
+        float loop = 22f;
+        vu[0] = S - ROAD / 2; vv[0] = -6 + ((t * .55f) % loop);
+        vu[1] = 3 * S - ROAD / 2; vv[1] = -6 + ((t * .42f + 9) % loop);
+        vv[2] = 2 * S - ROAD / 2; vu[2] = -6 + ((t * .35f + 4) % loop);
+        for (int k = 0; k < 3; k++) d[k] = vu[k] + vv[k] + .2f;
+        return d;
+    }
+
+    private void drawVehicle(Canvas canvas, int k, float t) {
+        Bitmap b = bitmap(k == 2 ? CityArt.BUS : CityArt.AUTO);
+        if (b == null) return;
+        float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]) + th * .08f;
+        if (y < skyH * .86f || y > getHeight() + th) return;
+        float dw = tw * (k == 2 ? .5f : .34f), dh = dw * b.getHeight() / b.getWidth();
+        float bob = (float) Math.sin(t * 9 + k) * density * .6f;
+        canvas.save();
+        if (k == 2) canvas.scale(-1, 1, x, y);
+        rect.set(x - dw / 2, y - dh + bob, x + dw / 2, y + bob);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        canvas.drawBitmap(b, null, rect, paint);
+        paint.setColorFilter(null);
+        canvas.restore();
+    }
+
+    private void drawBubbles(Canvas canvas, long now) {
+        if (host == null) return;
+        for (int j = 0; j < LOTS; j++) {
+            if (owned[j] <= 0) { bubble[j] = false; continue; }
+            if (!bubble[j] && nextBubble[j] > 0 && now >= nextBubble[j]) bubble[j] = true;
+            if (!bubble[j]) continue;
+            String text = "+" + host.money(host.bubbleValue(j));
+            label.setTextSize(13.5f * density);
+            float bob = (float) Math.sin(now / 260.0 + j) * 3 * density;
+            float x = lotRect[j].centerX(), y = lotRect[j].top + th * .25f + bob;
+            float coin = 20 * density, w = label.measureText(text) + coin + 22 * density, h = 28 * density;
+            bubbleRect[j].set(x - w / 2, y - h, x + w / 2, y);
+            RectF r = bubbleRect[j];
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(INK); r.offset(0, 3 * density); canvas.drawRoundRect(r, h / 2, h / 2, paint); r.offset(0, -3 * density);
+            paint.setColor(CREAM); canvas.drawRoundRect(r, h / 2, h / 2, paint);
+            stroke.setColor(INK); stroke.setStrokeWidth(2.2f * density); canvas.drawRoundRect(r, h / 2, h / 2, stroke);
+            drawCoin(canvas, r.left + 4 * density + coin / 2, r.centerY(), coin / 2);
+            label.setColor(INK); label.setTextAlign(Paint.Align.LEFT);
+            canvas.drawText(text, r.left + coin + 9 * density, r.centerY() + 4.8f * density, label);
+            label.setTextAlign(Paint.Align.CENTER);
+            path.reset(); path.moveTo(x - 6 * density, y - 1); path.lineTo(x + 6 * density, y - 1); path.lineTo(x, y + 7 * density); path.close();
+            paint.setColor(INK); canvas.drawPath(path, paint);
+        }
+    }
+
+    private void drawCoin(Canvas canvas, float x, float y, float r) {
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(GOLD); canvas.drawCircle(x, y, r, paint);
+        stroke.setColor(0xff8a5500); stroke.setStrokeWidth(1.6f * density); canvas.drawCircle(x, y, r, stroke);
+        stroke.setColor(0xffe0a21b); stroke.setStrokeWidth(1.2f * density); canvas.drawCircle(x, y, r * .62f, stroke);
+    }
+
+    private void drawParticles(Canvas canvas, float dt) {
+        for (int i = particles.size() - 1; i >= 0; i--) {
+            float[] p = particles.get(i);
+            p[4] += dt;
+            if (p[4] >= p[5]) { particles.remove(i); continue; }
+            p[0] += p[2] * dt; p[1] += p[3] * dt;
+            p[3] += (p[7] == 0 ? -900 : 700) * density / 3 * dt;
+            p[8] += dt * 360;
+            float a = 1 - p[4] / p[5];
+            if (p[7] == 0) {
+                paint.setAlpha((int) (255 * a)); drawCoin(canvas, p[0], p[1], 8 * density); paint.setAlpha(255);
+            } else {
+                canvas.save(); canvas.rotate(p[8], p[0], p[1]);
+                paint.setStyle(Paint.Style.FILL); paint.setColor((int) p[6]); paint.setAlpha((int) (255 * a));
+                canvas.drawRect(p[0] - 4 * density, p[1] - 2.5f * density, p[0] + 4 * density, p[1] + 2.5f * density, paint);
+                paint.setAlpha(255); canvas.restore();
+            }
+        }
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        if (e.getAction() == MotionEvent.ACTION_DOWN) return true;
+        if (e.getAction() != MotionEvent.ACTION_UP) return super.onTouchEvent(e);
+        float x = e.getX(), y = e.getY();
+        for (int j = 0; j < LOTS; j++) if (bubble[j] && bubbleRect[j].contains(x, y)) { collect(j); performClick(); return true; }
+        int hit = -1; float best = -1;
+        for (int j = 0; j < LOTS; j++) {
+            RectF r = lotRect[j];
+            boolean inside = owned[j] > 0 ? (x >= r.left + r.width() * .12f && x <= r.right - r.width() * .12f && y >= r.top + r.height() * .15f && y <= r.bottom) : r.contains(x, y);
+            float d = CELLS[j][0] + CELLS[j][1];
+            if (inside && d > best) { best = d; hit = j; }
+        }
+        if (hit >= 0) tapLot(hit);
+        performClick();
+        return true;
+    }
+
+    @Override public boolean performClick() { return super.performClick(); }
+
+    /** Bounce the building, then let the host open it (or offer to build). */
+    void tapLot(int j) {
+        if (j < 0 || j >= LOTS) return;
+        bounceAt[j] = SystemClock.uptimeMillis();
+        invalidate();
+        final int business = j;
+        postDelayed(() -> { if (host != null) host.lotTapped(business); }, 140);
+    }
+
+    boolean hasBubble(int j) { return j >= 0 && j < LOTS && bubble[j]; }
+    void forceBubble(int j) { if (j >= 0 && j < LOTS && owned[j] > 0) { bubble[j] = true; nextBubble[j] = SystemClock.uptimeMillis(); invalidate(); } }
+
+    /** Collect a coin bubble: coins burst toward the wallet, and the next bubble comes 25–45 s later. */
+    void collect(int j) {
+        if (!hasBubble(j)) return;
+        bubble[j] = false;
+        nextBubble[j] = SystemClock.uptimeMillis() + BUBBLE_MIN_MS + random.nextInt((int) BUBBLE_SPREAD_MS);
+        float x = bubbleRect[j].centerX(), y = bubbleRect[j].centerY();
+        for (int i = 0; i < 9; i++) particles.add(new float[]{x, y, (random.nextFloat() - .5f) * 260 * density / 3, (-260 - random.nextFloat() * 220) * density / 3, 0, .75f + random.nextFloat() * .3f, 0, 0, 0});
+        if (host != null) host.bubbleCollected(j);
+        invalidate();
+    }
+
+    /** Confetti over a building that just reached a new look. */
+    void celebrate(int j) {
+        if (j < 0 || j >= LOTS) return;
+        RectF r = lotRect[j];
+        float x = r.width() > 0 ? r.centerX() : cx, y = r.height() > 0 ? r.top + r.height() * .3f : getHeight() / 3f;
+        int[] colors = {0xfff5a623, 0xffe8457c, 0xff2fb86a, 0xff4aa3df, 0xffffd66b};
+        for (int i = 0; i < 46; i++) {
+            double a = random.nextDouble() * Math.PI * 2; float sp = (140 + random.nextFloat() * 260) * density / 3;
+            particles.add(new float[]{x, y, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp - 220 * density / 3, 0, 1.1f + random.nextFloat() * .7f, colors[i % colors.length], 1, random.nextFloat() * 360});
+        }
+        bounceAt[j] = SystemClock.uptimeMillis();
+        invalidate();
+    }
+
+    int particleCount() { return particles.size(); }
+}

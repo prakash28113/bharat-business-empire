@@ -220,11 +220,18 @@ public class GameDeviceTest {
    scenario.recreate();scenario.onActivity(app->{assertEquals(2,app.simulation.founderShares);assertEquals(1,app.simulation.prestige);});
   }
  }
- @Test public void homeSkylineGrowsAndOpensBusinesses()throws Exception {
+ @Test public void livingCityShowsStagesBubblesAndCelebrations()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.owned[0]=12;app.owned[1]=3;app.owned[5]=1;app.simulation.staff[0]=6;app.simulation.upgrades[0]=8;app.save();app.showTab(0);assertNotNull(app.empireSkyline);assertNotNull(find(app.root,"3 / 12 built"));assertNotNull("Hustle stays lower once 3+ businesses",find(app.root,"Top earners"));
-    app.empireSkyline.listener.tapped(1);assertEquals("Tapping a building opens it",1,app.detailBusiness);assertEquals(1,app.selectedTab);app.showTab(0);});
-   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-skyline");
+   scenario.onActivity(app->{app.owned[0]=9;app.owned[1]=3;app.owned[5]=1;app.save();app.playerPrefs().edit().remove("cityStages").commit();app.showTab(0);
+    assertNotNull("City is the Home hero",app.cityView);assertNotNull(app.munimLine);assertEquals(1,CityArt.stage(app.cityView.owned[0]));assertNotNull("Hustle stays lower once 3+ businesses",find(app.root,"Top earners"));
+    app.cityView.forceBubble(0);assertTrue(app.cityView.hasBubble(0));double before=app.cash,v=app.bubbleValue(0);assertTrue(v>=1);app.cityView.collect(0);assertFalse("Bubble used",app.cityView.hasBubble(0));assertEquals("Bubble pays 15 s of income",before+v,app.cash,Math.max(1,v*1e-6));
+    app.cityHost.lotTapped(1);assertEquals("Tapping a building opens it",1,app.detailBusiness);assertEquals(1,app.selectedTab);
+    app.owned[0]=10;app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   scenario.onActivity(app->{assertEquals("Chai Cart grew into a Chai Stall",2,CityArt.stage(app.owned[0]));assertTrue("Confetti on a new look",app.cityView.particleCount()>0);assertTrue(app.playerPrefs().getString("cityStages","").startsWith("2,"));});
+   screenshot("home-city");
+   scenario.onActivity(app->{for(int j=0;j<12;j++)app.owned[j]=new int[]{60,30,12,1,0,0,0,0,0,0,0,0}[j];app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-grown");
   }
  }
  @Test public void onboardingGoalsUnlockTabsAndGiftShares()throws Exception {
