@@ -1,0 +1,4 @@
+signed=no
+real_ad_ids=no
+-rw-r--r-- 1 runner runner 6155150 Nov 21 18:12 app/build/outputs/apk/production/release/app-production-release-unsigned.apk
+-rw-r--r-- 1 runner runner 7779897 Nov 21 18:12 app/build/outputs/bundle/productionRelease/app-production-release.aab
