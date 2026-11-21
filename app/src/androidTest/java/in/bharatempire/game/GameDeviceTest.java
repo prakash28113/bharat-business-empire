@@ -226,7 +226,7 @@ public class GameDeviceTest {
   }
  }
  @Test public void onboardingGoalsUnlockTabsAndGiftShares()throws Exception {
-  fixture();InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().clear().commit();
+  fixture();Map<String,Object> fresh=new HashMap<>();fresh.put("cash",Double.doubleToRawLongBits(1000));fresh.put("xp",Double.doubleToRawLongBits(0));fresh.put("saved",System.currentTimeMillis());assertTrue("Brand-new player save",new SaveStore(context).save(fresh,System.currentTimeMillis()));InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().clear().commit();
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{assertFalse("Markets locked for a new player",app.tabUnlocked(2));assertFalse(app.tabUnlocked(3));assertFalse(app.tabUnlocked(4));assertNotNull(find(app.root,"Name your company"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("onboarding-name");
