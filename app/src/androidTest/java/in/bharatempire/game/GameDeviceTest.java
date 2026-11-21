@@ -242,6 +242,13 @@ public class GameDeviceTest {
     app.lastSaved=now;app.recordClock(now);assertTrue("Clock pushed forward 1 h within one boot is capped by real elapsed time",app.guardedAway(now+3600000)<5);});
   }
  }
+ @Test public void citiesAreChaptersWithOneTimeBonus()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.checkChapter();assertEquals("₹10 crore reaches the last city",4,app.simulation.city);app.showTab(0);assertNotNull(find(app.root,"Chapter 2: Pune"));double before=app.cash;click(app,"COLLECT CITY BONUS");assertEquals(1,app.simulation.chapterClaimed);assertTrue("Bonus paid",app.cash>=before+10000-1);assertNotNull("Next chapter follows",find(app.root,"Chapter 3: Bengaluru"));});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("chapter-card");
+   scenario.recreate();scenario.onActivity(app->assertEquals("Claim persists",1,app.simulation.chapterClaimed));
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
