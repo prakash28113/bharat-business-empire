@@ -1,0 +1,16 @@
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: FATAL EXCEPTION: main
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: Process: com.android.launcher3, PID: 2606
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: java.lang.RuntimeException: Position exceeds the bound of this CellLayout
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at com.android.launcher3.CellLayout.isOccupied(CellLayout.java:2567)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at com.android.launcher3.Launcher.bindItems(Launcher.java:2050)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at com.android.launcher3.model.BaseLoaderResults.lambda$bindWorkspaceItems$6(BaseLoaderResults.java:263)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at com.android.launcher3.model.-$$Lambda$BaseLoaderResults$k7Ikxsm2upd4TEbQqLlOrd7Q5Oc.execute(Unknown Source:6)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at com.android.launcher3.model.BaseLoaderResults.lambda$executeCallbacksTask$9$BaseLoaderResults(BaseLoaderResults.java:297)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at com.android.launcher3.model.-$$Lambda$BaseLoaderResults$2nIUDOkJsQI01fjwU7tbsouXsVI.run(Unknown Source:4)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at android.os.Handler.handleCallback(Handler.java:883)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+11-21 19:00:06.985  2606  2606 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
