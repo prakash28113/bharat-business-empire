@@ -27,6 +27,16 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## "10/10" pass — 21 Nov 2026 (commit 8a763f2, CI run 44883473707)
+Verified: build, lint, unit tests; 30 device tests + lifecycle seed/verify on API 29 and 35; host suites (economy 521, save 5118, simulation 2186, finance 53, Market24 2401, Luxury 51, Prestige 111, SaveStore 19).
+- Prestige → "List your company": Founder Shares (+2% income each, sqrt of run earnings / ₹1 crore); resets businesses, keeps properties, stocks, luxury. Old prestige levels migrate.
+- Home city skyline grows with owned businesses; tap a building to open it. Floating "+₹" feedback on taps, buys, claims.
+- Onboarding: name your company, guided goal chain, gifted 10 shares, tabs unlock progressively (Markets / Properties / Empire).
+- Offline clock guard: changing the device clock no longer grants offline earnings.
+- Cities as chapters: Pune ₹1 lakh, Bengaluru ₹10 lakh, Delhi ₹1 crore, Across Bharat ₹10 crore; one-time city bonus (10% of mark) + XP; save key chapterClaimed.
+- Taxes tile replaced by Statement.
+Open: monetization (rewarded ads, IAP, cloud save), targetSdk 36, release signing, Play closed test (12 testers × 14 days).
+
 ## Empire & Luxury milestone — 20 Nov 2026 (commit 2b2e046, CI run 44712282276)
 - New `Luxury` system: 12 fictional items (3 supercars, 3 mansions, 3 private jets, 3 yachts). Luxury Score → reputation +1% business and rent income per 400 score (max +25%); per-item upkeep (60% offline); 70% resale; items persist across prestige; counted in net worth at resale value. Unlocks: mansions ₹1 crore net worth, yachts ₹10 crore, jets Prestige 3, some items Prestige 2–5. Default balance values — tunable in `Luxury.java`.
 - Save: new keys lux0..lux11 (0/1, default 0). Older saves load with nothing owned. 51 host assertions; save round-trip suite extended (5,024).
