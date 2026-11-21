@@ -413,6 +413,13 @@ public class GameDeviceTest {
    scenario.onActivity(app->{CityView c=app.cityView;c.zoomBy(1/10f);assertEquals("Zoom out returns to the whole city",1f,c.zoom,1e-3);assertEquals(0,c.panX,1e-3);assertEquals(0,c.panY,1e-3);});
   }
  }
+ @Test public void musicAndAmbienceAreOptionalAndSeparate()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.playerPrefs().edit().remove("music").remove("ambience").commit();app.showTab(4);app.openEmpire(5);assertFalse("Music off by default",app.playerPrefs().getBoolean("music",false));
+    click(app,"Music");assertTrue(app.playerPrefs().getBoolean("music",false));assertTrue(Music.musicOn);assertFalse("Ambience stays separate",Music.ambienceOn);
+    click(app,"City ambience");assertTrue(Music.ambienceOn);click(app,"Music");assertFalse(Music.musicOn);assertTrue(Music.ambienceOn);click(app,"City ambience");assertFalse(Music.ambienceOn);});
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}

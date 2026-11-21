@@ -30,5 +30,6 @@ final class SfxData {
         return b;
     }
     private static void le(byte[] b, int at, int v, int n) { for (int i = 0; i < n; i++) b[at + i] = (byte) (v >> (8 * i)); }
+    static void writeWavAt(File f, short[] pcm, int rate) throws IOException { byte[] b = wav(pcm); le(b, 24, rate, 4); le(b, 28, rate * 2, 4); try (FileOutputStream o = new FileOutputStream(f)) { o.write(b); } }
     static void writeWav(File f, short[] pcm) throws IOException { try (FileOutputStream o = new FileOutputStream(f)) { o.write(wav(pcm)); } }
 }
