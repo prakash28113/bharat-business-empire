@@ -17,7 +17,9 @@ import static org.junit.Assert.*;
 public class GameDeviceTest {
  Context context;
  @Rule public org.junit.rules.TestWatcher failureEvidence=new org.junit.rules.TestWatcher(){@Override protected void failed(Throwable error,org.junit.runner.Description description){try{screenshot("failure-"+description.getMethodName());UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).dumpWindowHierarchy(new File(context.getExternalFilesDir(null),"qa-screenshots/failure-window.xml"));java.io.StringWriter stack=new java.io.StringWriter();error.printStackTrace(new PrintWriter(stack));for(String line:stack.toString().split("\n"))System.out.println("QA_FAILURE "+description.getMethodName()+" "+line);}catch(Exception capture){System.out.println("QA_FAILURE capture "+capture);}}};
- @Before public void isolatedFixture()throws Exception {context=InstrumentationRegistry.getInstrumentation().getTargetContext();assertTrue("Tests require disposable QA variant",context.getPackageName().endsWith(".qa"));
+ /** Emulator launchers (Quickstep) sometimes ANR under CI load; their system dialog steals window focus from the game. */
+ static void dismissSystemAnr(){UiDevice d=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());for(int k=0;k<3;k++){androidx.test.uiautomator.UiObject2 anr=d.findObject(androidx.test.uiautomator.By.textContains("isn't responding"));if(anr==null)return;androidx.test.uiautomator.UiObject2 wait=d.findObject(androidx.test.uiautomator.By.text("Wait"));if(wait!=null)wait.click();else d.pressBack();d.waitForIdle(1000);}}
+ @Before public void isolatedFixture()throws Exception {dismissSystemAnr();context=InstrumentationRegistry.getInstrumentation().getTargetContext();assertTrue("Tests require disposable QA variant",context.getPackageName().endsWith(".qa"));
   for(String name:new String[]{"empire_v2.save","empire_v2.previous"}){new android.util.AtomicFile(new File(context.getFilesDir(),name)).delete();}
   assertTrue(context.getSharedPreferences("empire_save_v1",0).edit().clear().commit());
  }
