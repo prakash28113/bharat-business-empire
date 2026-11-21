@@ -39,7 +39,7 @@ public class GameDeviceTest {
    throw error;
   }
  }
- void fixture(){InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().putBoolean("homeStats",true).commit();Map<String,Object> state=new HashMap<>();state.put("cash",Double.doubleToRawLongBits(100000000));state.put("xp",Double.doubleToRawLongBits(40000));state.put("saved",System.currentTimeMillis());assertTrue(new SaveStore(context).save(state,System.currentTimeMillis()));}
+ void fixture(){InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().putBoolean("homeStats",true).putInt("theme",1).commit();Map<String,Object> state=new HashMap<>();state.put("cash",Double.doubleToRawLongBits(100000000));state.put("xp",Double.doubleToRawLongBits(40000));state.put("saved",System.currentTimeMillis());assertTrue(new SaveStore(context).save(state,System.currentTimeMillis()));}
  void screenshot(String name)throws Exception {InstrumentationRegistry.getInstrumentation().waitForIdleSync();UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();File folder=new File(context.getExternalFilesDir(null),"qa-screenshots");assertTrue(folder.isDirectory()||folder.mkdirs());File target=new File(folder,name+".png");assertTrue(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(target));android.graphics.Bitmap original=android.graphics.BitmapFactory.decodeFile(target.getAbsolutePath());android.graphics.Bitmap preview=android.graphics.Bitmap.createScaledBitmap(original,270,Math.max(1,original.getHeight()*270/original.getWidth()),true);ByteArrayOutputStream image=new ByteArrayOutputStream();preview.compress(android.graphics.Bitmap.CompressFormat.JPEG,65,image);String encoded=android.util.Base64.encodeToString(image.toByteArray(),android.util.Base64.NO_WRAP);int parts=(encoded.length()+2999)/3000;for(int part=0;part<parts;part++)System.out.println("QA_IMAGE_"+name+"_"+part+"_"+parts+"="+encoded.substring(part*3000,Math.min(encoded.length(),(part+1)*3000)));preview.recycle();if(original!=preview)original.recycle();}
  @Test public void displayedRatesUseMinutesWithoutChangingIncome(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
   scenario.onActivity(app->{app.owned[0]=1;app.updateHeader();assertEquals(.44,app.income(),.0000001);assertEquals("Net ₹26.4/min",app.incomeView.getText().toString());app.showTab(1);assertNotNull("Owned card shows net per minute",find(app.root,"₹26.4/min"));app.openBusiness(0);assertNotNull("Detail revenue",find(app.root,"₹30/min"));assertNotNull("Detail upkeep",find(app.root,"₹3.6/min"));app.onBackPressed();assertEquals(-1,app.detailBusiness);assertEquals(1,app.selectedTab);app.showTab(3);assertNotNull("Property card shows net rent per unit (₹15 gross − 8%)",find(app.root,"₹13.8/min"));app.showTab(4);assertNotNull(find(app.root,"Passive income"));assertNotNull("Empire statement shows per-minute income",find(app.root,"₹26.4/min"));});
@@ -364,9 +364,10 @@ public class GameDeviceTest {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.staff[j]=0;}app.owned[0]=30;app.owned[1]=12;app.owned[2]=3;app.owned[3]=1;app.showTab(0);
     CityView c=app.cityView;assertEquals("4 walkers + one per business type",8,c.walkerCount());int before=c.customers(1);app.simulation.staff[1]=6;c.setStaff(app.simulation.staff);assertTrue("Hiring makes a shop busier",c.customers(1)>before);assertEquals(3,c.customers(1));
-    c.markClosed(1);assertEquals("Closed shop has no crowd",0,c.customers(1));android.graphics.Bitmap shot=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(shot));android.graphics.Bitmap after=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(after));assertEquals("Paint opacity does not leak between frames",shot.getPixel(c.getWidth()/2,(int)(c.getHeight()*.62f)),after.getPixel(c.getWidth()/2,(int)(c.getHeight()*.62f)));CityView.lowPower=true;try{assertTrue("Low power trims the crowd",c.walkerCount()<=6&&c.customers(0)<=1);}finally{CityView.lowPower=false;}
+    c.markClosed(1);assertEquals("Closed shop has no crowd",0,c.customers(1));CityView.lowPower=true;try{assertTrue("Low power trims the crowd",c.walkerCount()<=6&&c.customers(0)<=1);}finally{CityView.lowPower=false;}
     app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-people");
+   scenario.onActivity(app->{CityView c=app.cityView;assertTrue("City laid out",c.getWidth()>0&&c.getHeight()>0);android.graphics.Bitmap a=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(a));android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(b));int x=(int)(c.getWidth()*.5f),y=(int)(c.getHeight()*.5f);assertEquals("Paint opacity does not leak between frames",a.getPixel(x,y),b.getPixel(x,y));assertEquals("Buildings draw fully opaque",255,android.graphics.Color.alpha(b.getPixel(x,y)));});
   }
  }
  @Test public void rewardRevealCelebratesClaims()throws Exception {
@@ -386,6 +387,19 @@ public class GameDeviceTest {
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("markets-rally-crash");
    scenario.onActivity(app->{app.stockDetail=0;app.showTab(2);assertNotNull(find(app.root,"Your trades"));});
   }
+ }
+ @Test public void darkModeAppliesEverywhereAndPersists()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{assertFalse(FigmaDarkTheme.dark);app.owned[0]=12;app.owned[1]=4;app.owned[2]=2;app.save();app.playerPrefs().edit().putInt("theme",2).commit();});
+   scenario.recreate();
+   UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+   scenario.onActivity(app->{assertTrue("Dark theme applied",FigmaDarkTheme.dark);assertEquals(0xff12141f,app.BG);assertEquals(FigmaDarkTheme.TEXT,app.WHITE);assertEquals(12,app.owned[0]);app.showTab(0);});device.waitForIdle();screenshot("dark-home");
+   scenario.onActivity(app->app.showTab(1));device.waitForIdle();screenshot("dark-businesses");
+   scenario.onActivity(app->app.showTab(2));device.waitForIdle();screenshot("dark-markets");
+   scenario.onActivity(app->{app.showTab(4);app.openEmpire(5);assertNotNull(find(app.root,"APPEARANCE"));});device.waitForIdle();screenshot("dark-settings");
+   scenario.onActivity(app->app.playerPrefs().edit().putInt("theme",1).commit());scenario.recreate();
+   scenario.onActivity(app->{assertFalse("Back to light",FigmaDarkTheme.dark);assertEquals(0xfff4f1ea,app.BG);});
+  }finally{FigmaDarkTheme.apply(false);}
  }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 

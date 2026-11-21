@@ -16,9 +16,28 @@ final class FigmaUi {
     private FigmaUi() {}
 
     // Colour tokens (Figma variables) not already present in FigmaDarkTheme.
-    static final int SUNKEN=0xffefeadf, TERTIARY_TEXT=0xff63667d, ON_ACCENT=0xff1e2240;
-    static final int PRIMARY_SOFT=0xfffff0d4, SECONDARY=0xff2b3a8c, SECONDARY_TEXT=0xff2b3a8c, SECONDARY_SOFT=0xffe8ebf7;
-    static final int MARKET=0xff2b3a8c, MARKET_SOFT=0xffe8ebf7, LUXURY=0xff9a5b00, LUXURY_SOFT=0xfffff0d4, GAIN_SOFT=0xffe2f3ec;
+    static int SUNKEN, TERTIARY_TEXT, ON_ACCENT, LOSS_SOFT, TINT, CHIP_BG, SKY_SOFT, GRID, GRID_DASH, GRID_STRONG, TEXT_SHADOW;
+    static int PRIMARY_SOFT, SECONDARY, SECONDARY_TEXT, SECONDARY_SOFT;
+    static int MARKET, MARKET_SOFT, LUXURY, LUXURY_SOFT, GAIN_SOFT;
+
+    /** Theme tokens beyond FigmaDarkTheme; called from FigmaDarkTheme.apply. */
+    static void applyTheme(boolean dark) {
+        if (dark) {
+            SUNKEN = 0xff171a27; TERTIARY_TEXT = 0xff9296ab; ON_ACCENT = 0xff1a1406; LOSS_SOFT = 0xff3d1f1f; TINT = 0x14ffffff; CHIP_BG = 0xee1c1f2e; SKY_SOFT = 0xff1d2c3a;
+            GRID = 0x26ffffff; GRID_DASH = 0x80aeb2c6; GRID_STRONG = 0xccf2f0ea; TEXT_SHADOW = 0xcc12141f;
+            PRIMARY_SOFT = 0xff3a2c10; SECONDARY = 0xff8fa1ff; SECONDARY_TEXT = 0xffa9b6ff; SECONDARY_SOFT = 0xff22284a;
+            MARKET = 0xff8fa1ff; MARKET_SOFT = 0xff22284a; LUXURY = 0xfff5b947; LUXURY_SOFT = 0xff3a2c10; GAIN_SOFT = 0xff133526;
+            System.arraycopy(new int[]{0xfff5b947, 0xfff5b947, 0xfff5b947, 0xff3dd68c, 0xfff5b947, 0xff8fa1ff, 0xfff5b947, 0xff8fa1ff, 0xff3dd68c, 0xff3dd68c}, 0, INDUSTRY_TINT, 0, 10);
+            System.arraycopy(new int[]{0xff3a2c10, 0xff3a2c10, 0xff3a2c10, 0xff133526, 0xff3a2c10, 0xff22284a, 0xff3a2c10, 0xff22284a, 0xff133526, 0xff133526}, 0, INDUSTRY_SOFT, 0, 10);
+        } else {
+            SUNKEN = 0xffefeadf; TERTIARY_TEXT = 0xff63667d; ON_ACCENT = 0xff1e2240; LOSS_SOFT = 0xfffbe7e5; TINT = 0x0f1e2240; CHIP_BG = 0xf2ffffff; SKY_SOFT = 0xffe1eef7;
+            GRID = 0x1f1e2240; GRID_DASH = 0x8063667d; GRID_STRONG = 0xcc1e2240; TEXT_SHADOW = 0xccffffff;
+            PRIMARY_SOFT = 0xfffff0d4; SECONDARY = 0xff2b3a8c; SECONDARY_TEXT = 0xff2b3a8c; SECONDARY_SOFT = 0xffe8ebf7;
+            MARKET = 0xff2b3a8c; MARKET_SOFT = 0xffe8ebf7; LUXURY = 0xff9a5b00; LUXURY_SOFT = 0xfffff0d4; GAIN_SOFT = 0xffe2f3ec;
+            System.arraycopy(new int[]{0xff9a5b00, 0xff9a5b00, 0xff9a5b00, 0xff0b7a53, 0xff9a5b00, 0xff2b3a8c, 0xff9a5b00, 0xff2b3a8c, 0xff0b7a53, 0xff0b7a53}, 0, INDUSTRY_TINT, 0, 10);
+            System.arraycopy(new int[]{0xfffff0d4, 0xfffff0d4, 0xfffff0d4, 0xffe2f3ec, 0xfffff0d4, 0xffe8ebf7, 0xfffff0d4, 0xffe8ebf7, 0xffe2f3ec, 0xffe2f3ec}, 0, INDUSTRY_SOFT, 0, 10);
+        }
+    }
 
     private static Typeface medium, bold, extraBold, display, gameBold, gameHeavy;
 
@@ -196,17 +215,17 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
         @Override public boolean performClick() { super.performClick(); return true; }
         @Override protected void onDraw(Canvas c) {
             float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), top = 6 * d, bottom = h - 4 * d;
-            grid.setColor(0x1f1e2240); grid.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, grid);
+            grid.setColor(GRID); grid.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, grid);
             if (values.length < 2) return;
             double min = Double.MAX_VALUE, max = -Double.MAX_VALUE; for (double v : values) { min = Math.min(min, v); max = Math.max(max, v); }
             double span = Math.max(max - min, Math.abs(max) * 1e-6 + 1e-9);
             Path p = new Path(); float[] xs = new float[values.length], ys = new float[values.length];
             for (int k = 0; k < values.length; k++) { xs[k] = w * k / (values.length - 1f); ys[k] = (float) (bottom - (values[k] - min) / span * (bottom - top)); if (k == 0) p.moveTo(xs[k], ys[k]); else p.lineTo(xs[k], ys[k]); }
             if (fill) { Path a = new Path(p); a.lineTo(w, h); a.lineTo(0, h); a.close(); area.setShader(new android.graphics.LinearGradient(0, top, 0, h, (color & 0x00ffffff) | 0x55000000, color & 0x00ffffff, android.graphics.Shader.TileMode.CLAMP)); c.drawPath(a, area); }
-            grid.setColor(0x8063667d); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, ys[0], w, ys[0], grid); grid.setPathEffect(null);
+            grid.setColor(GRID_DASH); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, ys[0], w, ys[0], grid); grid.setPathEffect(null);
             line.setColor(color); line.setStrokeWidth(2.2f * d); c.drawPath(p, line);
             if (selected >= 0 && label != null) {
-                float x = xs[selected]; grid.setColor(0xcc1e2240); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
+                float x = xs[selected]; grid.setColor(GRID_STRONG); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
                 area.setShader(null); area.setColor(color); c.drawCircle(x, ys[selected], 4 * d, area);
                 String[] lines = label.of(values[selected], times[selected]).split("\n");
                 text.setTypeface(bold()); text.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity); float tw = 0; for (String l : lines) tw = Math.max(tw, text.measureText(l));
@@ -237,7 +256,7 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
         void set(double[][] value) { candles = value; invalidate(); }
         @Override protected void onDraw(Canvas c) {
             float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), top = 6 * d, bottom = h - 6 * d;
-            paint.setStyle(Paint.Style.STROKE); paint.setColor(0x1f1e2240); paint.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, paint);
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(GRID); paint.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, paint);
             if (candles.length == 0) return;
             double min = Double.MAX_VALUE, max = -Double.MAX_VALUE; for (double[] cd : candles) { min = Math.min(min, cd[2]); max = Math.max(max, cd[1]); } double span = Math.max(max - min, 1e-9);
             float slot = w / candles.length, body = Math.max(2 * d, slot * .55f);
@@ -377,8 +396,8 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
 
     /** Industry icon/tint/soft-tile mapping for GameContent.INDUSTRIES (Figma business cards 12:2). */
     static final String[] INDUSTRY_ICON = {"fork", "store", "fork", "truck", "factory", "chip", "sun", "building", "pill", "car"};
-    static final int[] INDUSTRY_TINT = {0xff9a5b00, 0xff9a5b00, 0xff9a5b00, 0xff0b7a53, 0xff9a5b00, 0xff2b3a8c, 0xff9a5b00, 0xff2b3a8c, 0xff0b7a53, 0xff0b7a53};
-    static final int[] INDUSTRY_SOFT = {0xfffff0d4, 0xfffff0d4, 0xfffff0d4, 0xffe2f3ec, 0xfffff0d4, 0xffe8ebf7, 0xfffff0d4, 0xffe8ebf7, 0xffe2f3ec, 0xffe2f3ec};
+    static final int[] INDUSTRY_TINT = new int[10];
+    static final int[] INDUSTRY_SOFT = new int[10];
 
     /** Level titles shown in the HUD and Empire level card (presentation only). */
     static final String[] LEVEL_TITLES = {"Hustler", "Trader", "Founder", "Tycoon", "Magnate", "Mogul", "Legend"};
