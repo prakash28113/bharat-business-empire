@@ -376,6 +376,17 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.rewardDialog.dismiss();assertFalse(app.rewardDialog.isShowing());double c=app.cash;app.dailyClaimDay=-1;app.claimDaily();assertEquals("Daily reward still pays when animations are off",c+1000,app.cash,1e-6);assertTrue(app.rewardDialog==null||!app.rewardDialog.isShowing());});
   }
  }
+ @Test public void stockHistoryAndRallyCrashBanners()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.playerPrefs().edit().remove("tradeLog").commit();app.owned[0]=5;app.owned[1]=5;double q=app.prices[0];assertTrue(app.executeTrade(0,true,10,q));assertTrue(app.executeTrade(0,false,4,q*1.1));
+    String log=app.playerPrefs().getString("tradeLog","");assertEquals("Two trades logged",2,log.split(";").length);assertTrue("Newest first: the sale",log.split(";")[0].split("\\|")[2].equals("S"));
+    app.marketFilter=5;app.showTab(2);assertNotNull(find(app.root,"Transaction history"));assertNotNull(find(app.root,"Realised from these sales"));});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("markets-history");
+   scenario.onActivity(app->{app.marketFilter=0;app.showTab(2);long now=System.currentTimeMillis();long step=now/Market24.STEP;app.marketEventBanner(new long[]{Market24.EVENT_RALLY,0,step},now);assertNotNull(find(app.root,"RALLY"));app.marketEventBanner(new long[]{Market24.EVENT_CRASH,-1,step},now);assertNotNull(find(app.root,"CRASH"));assertNotNull(find(app.root,"Live · ends in "));app.scroll.post(()->app.scroll.fullScroll(View.FOCUS_DOWN));});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("markets-rally-crash");
+   scenario.onActivity(app->{app.stockDetail=0;app.showTab(2);assertNotNull(find(app.root,"Your trades"));});
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
