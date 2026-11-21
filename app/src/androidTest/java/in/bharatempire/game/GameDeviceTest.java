@@ -299,10 +299,10 @@ public class GameDeviceTest {
  @Test public void taxBillsOverdueSuspensionAndRestoration()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{long now=System.currentTimeMillis();for(int j=0;j<app.owned.length;j++)app.owned[j]=0;app.owned[0]=10;app.owned[3]=5;Tax.Book t=app.simulation.tax;
-    t.next[0]=now-1;t.accrued[0]=100000;app.accrueTaxes(1,false,now);assertTrue("Bill generated at the 24 h boundary",t.bill[0]>=5000-1);assertEquals(Tax.DUE,t.status(0,now));
-    double bill=t.bill[0];t.issued[0]=now-(72+30)*Tax.HOUR;assertEquals(Tax.OVERDUE,t.status(0,now));assertEquals("2% late fee",bill*1.02,t.owed(0,now),bill*1e-6);
-    t.issued[0]=now-(72+50)*Tax.HOUR;assertEquals("0.5% interest after a completed extra day",bill*1.025,t.owed(0,now),bill*1e-6);
-    t.issued[0]=now-(72+73)*Tax.HOUR;assertTrue("Suspended after 72 h overdue",app.taxSuspended(0));
+    t.next[0]=now-1;t.accrued[0]=100000;app.accrueTaxes(1,false,now);assertEquals("Bill generated at the 24 h boundary",1,t.count(0));assertTrue(t.principal[0][0]>=5000-1);assertEquals(Tax.DUE,t.status(0,now));
+    double bill=t.principal[0][0];t.issuedAt[0][0]=now-(72+30)*Tax.HOUR;assertEquals(Tax.OVERDUE,t.status(0,now));assertEquals("2% late fee",bill*1.02,t.owed(0,now),bill*1e-6);
+    t.issuedAt[0][0]=now-(72+50)*Tax.HOUR;assertEquals("0.5% interest after a completed extra day",bill*1.025,t.owed(0,now),bill*1e-6);
+    t.issuedAt[0][0]=now-(72+73)*Tax.HOUR;assertTrue("Suspended after 72 h overdue",app.taxSuspended(0));
     double expected=0;for(int j=1;j<app.owned.length;j++)expected+=app.simulation.businessGross(j,app.RATE[j],app.owned[j]);for(int i=0;i<app.properties.length;i++)expected+=Simulation.Property.rent(app.PROPERTY_RENT[i],app.properties[i],app.simulation.propertyUpgrades[i]);assertEquals("Suspended business earns nothing",expected,app.grossRevenue(),Math.max(1e-6,expected*1e-9));
     int units=app.owned[0];app.buyUnits(0,1,0);assertEquals("Expansion blocked while closed",units,app.owned[0]);int up=app.simulation.upgrades[0];app.runBusinessAction(0,0);assertEquals("Upgrades blocked while closed",up,app.simulation.upgrades[0]);
     app.showTab(0);assertTrue("City shows the shutters",app.cityView.isClosed(0));assertTrue(app.munimLine.getText().toString().contains("closed"));
@@ -316,23 +316,23 @@ public class GameDeviceTest {
  }
  @Test public void payAllTaxesNeedsAdAndChargesOnce()throws Exception {
   fixture();Ads.available=true;try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{long now=System.currentTimeMillis();app.owned[0]=10;app.owned[3]=5;Tax.Book t=app.simulation.tax;t.bill[0]=4000;t.issued[0]=now-(72+80)*Tax.HOUR;t.bill[3]=9000;t.issued[3]=now-Tax.HOUR;app.cash=1e8;app.showTab(0);});
+   scenario.onActivity(app->{long now=System.currentTimeMillis();app.owned[0]=10;app.owned[3]=5;Tax.Book t=app.simulation.tax;t.addBill(0,4000,now-(72+80)*Tax.HOUR);t.addBill(0,2500,now-(48)*Tax.HOUR);t.addBill(3,9000,now-Tax.HOUR);app.cash=1e8;app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-closed");
    scenario.onActivity(app->{app.showTab(4);app.openEmpire(6);assertNotNull(find(app.root,"TOTAL TAX DUE"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("tax-center");
    scenario.onActivity(app->{long now=System.currentTimeMillis();Tax.Book t=app.simulation.tax;double total=t.totalOwed(now),c0=app.cash;
-    Ads.available=false;int shown=Ads.shown;app.payAllTaxes();assertEquals("No ad, no charge",c0,app.cash,1e-6);assertTrue(t.bill[0]>0&&t.bill[3]>0);
+    Ads.available=false;int shown=Ads.shown;app.payAllTaxes();assertEquals("No ad, no charge",c0,app.cash,1e-6);assertTrue(t.count(0)==2&&t.count(3)==1);
     Ads.available=true;double paid0=app.simulation.taxPaid;app.payAllTaxes();assertEquals("One ad",shown+1,Ads.shown);assertEquals("Full deduction",total,app.simulation.taxPaid-paid0,Math.max(1e-6,total*1e-6));assertEquals(0,t.totalOwed(System.currentTimeMillis()),1e-9);assertFalse(app.taxSuspended(0));
     double c1=app.cash;app.payAllTaxes();assertEquals("Nothing left to charge",c1,app.cash,1e-9);
-    t.bill[0]=500;t.issued[0]=now;app.cash=10;app.payAllTaxes();assertEquals("Insufficient cash: no ad, no charge",10,app.cash,1e-9);});
+    t.addBill(0,500,now);app.cash=10;app.payAllTaxes();assertEquals("Insufficient cash: no ad, no charge",10,app.cash,1e-9);});
   }finally{Ads.available=true;}
  }
  @Test public void offlineIncomeStopsAtSuspension()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++)app.owned[j]=0;for(int i=0;i<app.properties.length;i++)app.properties[i]=0;for(int i=0;i<app.shares.length;i++)app.shares[i]=0;app.owned[2]=20;app.simulation.staff[2]=0;long now=System.currentTimeMillis();Tax.Book t=app.simulation.tax;
-    t.bill[2]=0;t.issued[2]=0;app.advance(7200,true);double full=app.awayBusinesses;
-    t.bill[2]=1000;t.issued[2]=now-(144*Tax.HOUR)-3600_000L;app.advance(7200,true);double half=app.awayBusinesses;
-    t.issued[2]=now-(144*Tax.HOUR)-3*3600_000L;app.advance(7200,true);double none=app.awayBusinesses;
+    t.settle(2,now);app.advance(7200,true);double full=app.awayBusinesses;
+    t.addBill(2,1000,now-(144*Tax.HOUR)-3600_000L);app.advance(7200,true);double half=app.awayBusinesses;
+    t.issuedAt[2][0]=now-(144*Tax.HOUR)-3*3600_000L;app.advance(7200,true);double none=app.awayBusinesses;
     assertTrue("Income cut part-way",half<full&&half>none);assertTrue("Less again once closed for the whole window",none<half);});
   }
  }
@@ -343,6 +343,21 @@ public class GameDeviceTest {
     app.playerPrefs().edit().putString("cityStages","1,1,1,0,0,0,0,0,0,0,0,0").commit();app.owned[3]=1;app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
    scenario.onActivity(app->{assertTrue("New building rises with dust and confetti",app.cityView.particleCount()>0);assertTrue(app.playerPrefs().getString("cityStages","").startsWith("1,1,1,1"));app.playerPrefs().edit().putBoolean("homeStats",true).commit();});
+  }
+ }
+ @Test public void overlappingBillsPartialPaymentAndRestart()throws Exception {
+  fixture();long[] dates=new long[2];try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{long now=System.currentTimeMillis();for(int j=0;j<app.owned.length;j++)app.owned[j]=0;app.owned[0]=10;Tax.Book t=app.simulation.tax;t.settle(0,now);
+    dates[0]=now-(145*Tax.HOUR);dates[1]=now-(30*Tax.HOUR);t.addBill(0,2000,dates[0]);t.addBill(0,3000,dates[1]);t.next[0]=now+Tax.HOUR;
+    assertTrue("Oldest bill suspends",app.taxSuspended(0));assertEquals(Tax.DUE,t.billStatus(0,1,now));app.save();});
+   scenario.recreate();
+   scenario.onActivity(app->{Tax.Book t=app.simulation.tax;long now=System.currentTimeMillis();assertEquals("Both bills survive restart",2,t.count(0));assertEquals(dates[0],t.issuedAt[0][0]);assertEquals(dates[1],t.issuedAt[0][1]);assertEquals(2000,t.principal[0][0],1e-9);assertTrue(app.taxSuspended(0));
+    app.showTab(4);app.openEmpire(6);assertNotNull(find(app.root,"Pay all "));});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("tax-center-bills");
+   scenario.onActivity(app->{Tax.Book t=app.simulation.tax;long now=System.currentTimeMillis();double paid0=app.simulation.taxPaid,o1=t.billOwed(0,0,now);
+    assertTrue("Partial payment",app.payBill(0,0));assertEquals(o1,app.simulation.taxPaid-paid0,Math.max(1e-6,o1*1e-6));assertFalse("Reopened: remaining bill not 72 h overdue",app.taxSuspended(0));assertEquals(1,t.count(0));assertEquals("Remaining bill keeps its date",dates[1],t.issuedAt[0][0]);app.save();});
+   scenario.recreate();
+   scenario.onActivity(app->{Tax.Book t=app.simulation.tax;assertEquals(1,t.count(0));assertEquals(dates[1],t.issuedAt[0][0]);assertTrue(app.payBill(0,0));double p=app.simulation.taxPaid,c=app.cash;assertFalse("Idempotent",app.payBill(0,0));assertFalse(app.payTax(0));assertEquals(p,app.simulation.taxPaid,1e-9);assertEquals(c,app.cash,1e-9);});
   }
  }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
