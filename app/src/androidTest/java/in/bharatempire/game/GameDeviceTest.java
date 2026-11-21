@@ -208,6 +208,16 @@ public class GameDeviceTest {
    scenario.recreate();scenario.onActivity(app->{assertEquals("Luxury persists",1,app.simulation.luxury[0]);assertEquals(180,Luxury.score(app.simulation.luxury));});
   }
  }
+ @Test public void listingResetGrantsFounderSharesAndKeepsInvestments()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.cash=5000000;app.owned[0]=7;app.simulation.upgrades[0]=3;app.simulation.staff[0]=4;app.properties[0]=2;app.shares[0]=5;app.simulation.runEarned=4.5e7;app.save();app.showTab(4);
+    assertNotNull(find(app.root,"BHARAT EXCHANGE LISTING"));click(app,"LIST COMPANY");});
+   chooseDialogItem("Confirm listing","listing-sheet");
+   scenario.onActivity(app->{assertEquals("2 shares for ₹4.5 crore",2,app.simulation.founderShares);assertEquals(1,app.simulation.prestige);assertEquals("Businesses reset",0,app.owned[0]);assertEquals(0,app.simulation.upgrades[0]);assertEquals(0,app.simulation.staff[0]);assertEquals("Cash reset",1000,app.cash,1);assertEquals("Run earnings reset",0,app.simulation.runEarned,1e-9);
+    assertEquals("Properties kept",2,app.properties[0]);assertEquals("Stocks kept",5,app.shares[0]);assertEquals("Income multiplier",1.04*Luxury.multiplier(app.simulation.luxury),app.prestigeBonus(),1e-9);assertEquals(0,app.selectedTab);});
+   scenario.recreate();scenario.onActivity(app->{assertEquals(2,app.simulation.founderShares);assertEquals(1,app.simulation.prestige);});
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
