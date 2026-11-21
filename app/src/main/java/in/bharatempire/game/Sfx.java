@@ -1,56 +1,47 @@
 package in.bharatempire.game;
 
+import android.content.Context;
 import android.media.AudioAttributes;
-import android.media.AudioFormat;
-import android.media.AudioTrack;
+import android.media.SoundPool;
+import java.io.File;
+import java.io.IOException;
 
-/** Tiny synthesized sound effects (no audio assets): coin, buy and fanfare. */
+/** Tiny synthesized sound effects (no audio assets): coin, buy and fanfare. SoundPool playback never blocks the UI thread. */
 final class Sfx {
     static final int COIN = 0, BUY = 1, FANFARE = 2;
-    private static final int RATE = 22050;
-    private static AudioTrack[] tracks;
-    static boolean enabled = true;
+    private static SoundPool pool;
+    private static final int[] ids = {0, 0, 0};
+    private static final boolean[] loaded = new boolean[3];
+    static volatile boolean enabled = true;
     private Sfx() {}
 
-    static void init() {
-        if (tracks != null) return;
-        tracks = new AudioTrack[3];
+    static void init(Context context) {
+        if (pool != null) return;
         try {
-            tracks[COIN] = track(tones(new double[]{1318.5, 1760}, .055, .30));
-            tracks[BUY] = track(tones(new double[]{1046.5, 1318.5, 1568}, .05, .28));
-            tracks[FANFARE] = track(tones(new double[]{523.3, 659.3, 784, 1046.5}, .11, .30));
-        } catch (RuntimeException e) { tracks = null; }
+            pool = new SoundPool.Builder().setMaxStreams(3).setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
+        } catch (RuntimeException e) { pool = null; return; }
+        final SoundPool p = pool;
+        p.setOnLoadCompleteListener((sp, sampleId, status) -> { for (int i = 0; i < ids.length; i++) if (ids[i] == sampleId && status == 0) loaded[i] = true; });
+        final File dir = context.getApplicationContext().getCacheDir();
+        new Thread(() -> {
+            short[][] pcm = {SfxData.tones(new double[]{1318.5, 1760}, .055, .30), SfxData.tones(new double[]{1046.5, 1318.5, 1568}, .05, .28), SfxData.tones(new double[]{523.3, 659.3, 784, 1046.5}, .11, .30)};
+            for (int i = 0; i < pcm.length; i++) {
+                try { File f = new File(dir, "sfx" + i + ".wav"); SfxData.writeWav(f, pcm[i]); ids[i] = p.load(f.getAbsolutePath(), 1); } catch (IOException | RuntimeException ignored) {}
+            }
+        }, "sfx-init").start();
     }
 
     static void play(int id) {
-        if (!enabled || tracks == null || id < 0 || id >= tracks.length || tracks[id] == null) return;
-        try { AudioTrack t = tracks[id]; t.pause(); t.stop(); t.reloadStaticData(); t.play(); } catch (RuntimeException ignored) {}
+        SoundPool p = pool;
+        if (!enabled || p == null || id < 0 || id >= ids.length || !loaded[id]) return;
+        try { p.play(ids[id], 1f, 1f, 1, 0, 1f); } catch (RuntimeException ignored) {}
     }
 
     static void release() {
-        if (tracks == null) return;
-        for (AudioTrack t : tracks) if (t != null) try { t.release(); } catch (RuntimeException ignored) {}
-        tracks = null;
+        SoundPool p = pool; pool = null;
+        for (int i = 0; i < loaded.length; i++) loaded[i] = false;
+        if (p != null) try { p.release(); } catch (RuntimeException ignored) {}
     }
 
-    /** Notes played back to back with a fast attack and exponential decay, plus a soft octave harmonic. */
-    static short[] tones(double[] freqs, double noteSeconds, double volume) {
-        int per = (int) (RATE * noteSeconds), n = per * freqs.length;
-        short[] pcm = new short[n];
-        for (int k = 0; k < freqs.length; k++) for (int i = 0; i < per; i++) {
-            double t = i / (double) RATE, env = Math.min(1, i / (RATE * .004)) * Math.exp(-t * 5 / noteSeconds * (k == freqs.length - 1 ? .6 : 1));
-            double v = Math.sin(2 * Math.PI * freqs[k] * t) * .8 + Math.sin(4 * Math.PI * freqs[k] * t) * .2;
-            pcm[k * per + i] = (short) Math.round(Math.max(-1, Math.min(1, v * env * volume)) * 32767);
-        }
-        return pcm;
-    }
-
-    private static AudioTrack track(short[] pcm) {
-        AudioTrack t = new AudioTrack.Builder()
-                .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                .setBufferSizeInBytes(pcm.length * 2).setTransferMode(AudioTrack.MODE_STATIC).build();
-        t.write(pcm, 0, pcm.length);
-        return t;
-    }
 }

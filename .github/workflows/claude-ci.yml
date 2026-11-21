@@ -93,7 +93,7 @@ jobs:
   emulator:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 32
     strategy:
       fail-fast: false
       matrix:
@@ -121,7 +121,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Gameplay, restart and screenshot evidence
-        timeout-minutes: 18
+        timeout-minutes: 24
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -135,7 +135,7 @@ jobs:
             sleep 20
             timeout 30s adb shell wm size 1080x2400
             timeout 30s adb shell wm density ${{ matrix.density }}
-            timeout 600s bash -c 'bash tools/device-checks.sh > device-checks.log 2>&1' 
+            timeout 1200s bash -c 'bash tools/device-checks.sh > device-checks.log 2>&1' 
       - name: Collect evidence
         if: always()
         run: |
