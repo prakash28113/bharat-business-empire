@@ -154,7 +154,7 @@ final class CityView extends View {
         int w = getWidth(), h = getHeight();
         canvas.drawColor(night ? groundNight : groundDay);
         Bitmap sky = bitmap(night ? CityArt.SKY_NIGHT : CityArt.SKY_DAY);
-        if (sky != null) { rect.set(0, 0, w, skyH); paint.setColorFilter(null); canvas.drawBitmap(sky, null, rect, paint); }
+        if (sky != null) { rect.set(0, 0, w, skyH); paint.setColorFilter(null); paint.setAlpha(255); canvas.drawBitmap(sky, null, rect, paint); }
         drawRoads(canvas, w, h, now);
         // Depth-sorted scene: plots, side decor and vehicles.
         int count = 0;
@@ -238,7 +238,7 @@ final class CityView extends View {
             if (shut > 0) {
                 int layer = canvas.saveLayer(lotRect[j], null);
                 paint.setColorFilter(closed[j] ? greyFilter() : null);
-                canvas.drawBitmap(b, null, lotRect[j], paint);
+                paint.setAlpha(255); canvas.drawBitmap(b, null, lotRect[j], paint);
                 paint.setColorFilter(null);
                 paint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
                 float top = lotRect[j].bottom - lotRect[j].height() * .62f * shut;
@@ -250,7 +250,7 @@ final class CityView extends View {
                 canvas.restoreToCount(layer);
             } else {
                 paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
-                canvas.drawBitmap(b, null, lotRect[j], paint);
+                paint.setAlpha(255); canvas.drawBitmap(b, null, lotRect[j], paint);
             }
             canvas.restore();
             paint.setColorFilter(null);
@@ -362,7 +362,7 @@ final class CityView extends View {
         }
         rect.set(x - dw / 2, y - dh, x + dw / 2, y);
         paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
-        canvas.drawBitmap(b, null, rect, paint);
+        paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
     }
 
@@ -411,10 +411,10 @@ final class CityView extends View {
         if (mirror) canvas.scale(-1, 1, x, y);
         if (walking) canvas.rotate((float) Math.sin(phase) * 3f, x, y);
         paint.setStyle(Paint.Style.FILL); paint.setColor(0x33000000);
-        rect.set(x - dw * .32f, y - dh * .05f, x + dw * .32f, y + dh * .05f); canvas.drawOval(rect, paint);
+        rect.set(x - dw * .32f, y - dh * .05f, x + dw * .32f, y + dh * .05f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
         rect.set(x - dw / 2, y - dh + bob, x + dw / 2, y + bob);
         paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
-        canvas.drawBitmap(b, null, rect, paint);
+        paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
         canvas.restore();
     }
@@ -447,7 +447,7 @@ final class CityView extends View {
         if (k == 2) canvas.scale(-1, 1, x, y);
         rect.set(x - dw / 2, y - dh + bob, x + dw / 2, y + bob);
         paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
-        canvas.drawBitmap(b, null, rect, paint);
+        paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
         canvas.restore();
     }

@@ -364,7 +364,7 @@ public class GameDeviceTest {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.staff[j]=0;}app.owned[0]=30;app.owned[1]=12;app.owned[2]=3;app.owned[3]=1;app.showTab(0);
     CityView c=app.cityView;assertEquals("4 walkers + one per business type",8,c.walkerCount());int before=c.customers(1);app.simulation.staff[1]=6;c.setStaff(app.simulation.staff);assertTrue("Hiring makes a shop busier",c.customers(1)>before);assertEquals(3,c.customers(1));
-    c.markClosed(1);assertEquals("Closed shop has no crowd",0,c.customers(1));CityView.lowPower=true;try{assertTrue("Low power trims the crowd",c.walkerCount()<=6&&c.customers(0)<=1);}finally{CityView.lowPower=false;}
+    c.markClosed(1);assertEquals("Closed shop has no crowd",0,c.customers(1));android.graphics.Bitmap shot=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(shot));android.graphics.Bitmap after=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(after));assertEquals("Paint opacity does not leak between frames",shot.getPixel(c.getWidth()/2,(int)(c.getHeight()*.62f)),after.getPixel(c.getWidth()/2,(int)(c.getHeight()*.62f)));CityView.lowPower=true;try{assertTrue("Low power trims the crowd",c.walkerCount()<=6&&c.customers(0)<=1);}finally{CityView.lowPower=false;}
     app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-people");
   }
