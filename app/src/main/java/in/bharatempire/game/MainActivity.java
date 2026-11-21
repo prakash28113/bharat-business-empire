@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
         public void lotTapped(int j){if(j>=owned.length)return;buzz(root);if(owned[j]>0)openBusiness(j);else if(level()<LEVEL_REQ[j])toast(NAMES[j]+" unlocks at level "+LEVEL_REQ[j]);else buySheet(j);}
         public void bubbleCollected(int j){if(j>=owned.length||owned[j]<=0)return;double v=bubbleValue(j);cash=Simulation.safe(cash+v);simulation.runEarned=Simulation.safe(simulation.runEarned+v);floatText(moneyView,"+"+money(v),GREEN);buzz(root);updateHeader();save();}
         public double bubbleValue(int j){return j<owned.length?MainActivity.this.bubbleValue(j):0;}
-        public String lotLabel(int j){if(j>=owned.length||owned[j]>0)return null;return level()<LEVEL_REQ[j]?"Lv "+LEVEL_REQ[j]:"Build "+money(COST[j]);}
+        public String lotLabel(int j){if(j>=owned.length||owned[j]>0)return null;int ahead=0;for(int k=0;k<j&&k<owned.length;k++)if(owned[k]==0)ahead++;if(ahead>=2)return null;return level()<LEVEL_REQ[j]?"Lv "+LEVEL_REQ[j]:"Build "+money(COST[j]);}
         public String money(double v){return MainActivity.this.money(v);}};
     /** Munim-ji's line for Home and the action his bubble takes: {text, action}. */
     String[] munimTip(){if(totalOwned()==0)return new String[]{"Namaste, Seth! Every empire starts with one cup of chai. Tap the glowing plot to open your first "+CityArt.STAGE_NAMES[0][0]+".","build:0"};
