@@ -15,6 +15,7 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class GameDeviceTest {
+ static{CityView.animations=false;}
  Context context;
  @Rule public org.junit.rules.TestWatcher failureEvidence=new org.junit.rules.TestWatcher(){@Override protected void failed(Throwable error,org.junit.runner.Description description){try{screenshot("failure-"+description.getMethodName());UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).dumpWindowHierarchy(new File(context.getExternalFilesDir(null),"qa-screenshots/failure-window.xml"));java.io.StringWriter stack=new java.io.StringWriter();error.printStackTrace(new PrintWriter(stack));for(String line:stack.toString().split("\n"))System.out.println("QA_FAILURE "+description.getMethodName()+" "+line);}catch(Exception capture){System.out.println("QA_FAILURE capture "+capture);}}};
  /** Emulator launchers (Quickstep) sometimes ANR under CI load; their system dialog steals window focus from the game. */

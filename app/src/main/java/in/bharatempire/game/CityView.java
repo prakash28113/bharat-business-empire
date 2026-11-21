@@ -44,6 +44,8 @@ final class CityView extends View {
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
     private static final int INK = 0xff3b2414, CREAM = 0xfffff6e5, SAFFRON = 0xfff5a623, GOLD = 0xfff7c948;
 
+    /** Continuous street animation; device tests turn it off so the UI can go idle. */
+    static volatile boolean animations = true;
     Host host;
     final int[] owned = new int[LOTS];
     final boolean[] buildable = new boolean[LOTS];
@@ -160,7 +162,7 @@ final class CityView extends View {
         }
         drawBubbles(canvas, now);
         drawParticles(canvas, dt);
-        if (isShown()) postInvalidateDelayed(33);
+        if (animations && isShown() && hasWindowFocus()) postInvalidateDelayed(33);
     }
 
     private void drawRoads(Canvas canvas, int w, int h, long now) {
@@ -375,6 +377,8 @@ final class CityView extends View {
     }
 
     @Override public boolean performClick() { return super.performClick(); }
+
+    @Override public void onWindowFocusChanged(boolean focus) { super.onWindowFocusChanged(focus); if (focus) invalidate(); }
 
     /** Bounce the building, then let the host open it (or offer to build). */
     void tapLot(int j) {
