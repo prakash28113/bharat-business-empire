@@ -27,6 +27,9 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Flat UI system — 21 Nov 2026 (commit 78eef04)
+Prakash: the cartoon panel UI "looks too AI". Replaced with a flat, few-colour system: Khand (numbers, headings) + Mukta (text), eight colours (paper white, white cards, indigo ink, saffron actions, indigo accents, green/red), no outlines or fake 3D. Generated building art kept. 34 device tests + lifecycle pass on API 29/35/36.
+
 ## Living City + game theme — 21 Nov 2026 (commit cefdf72)
 Verified: build, lint, R8 release; 34 device tests + lifecycle seed/verify on API 29, 35 and 36.
 - Home hero is the Living City (CityView): generated isometric art, 12 plots with 4 growth looks each (1/10/25/50 units), coin bubbles (15 s of income), vehicles, day/night, stage-up confetti, Munim-ji tips, Boost/Gift buttons.
