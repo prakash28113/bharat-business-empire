@@ -316,14 +316,15 @@ final class CityView extends View {
     }
 
     /** Shutters roll down on a business that has just been suspended. */
-    void markClosed(int j) { if (j >= 0 && j < LOTS) { closed[j] = owned[j] > 0; closedAt[j] = SystemClock.uptimeMillis(); bubble[j] = false; invalidate(); } }
+    void markClosed(int j) { if (j >= 0 && j < LOTS) { closed[j] = owned[j] > 0; closedAt[j] = animations ? SystemClock.uptimeMillis() : 0; bubble[j] = false; invalidate(); } }
 
     /** Shutters roll up and confetti flies when a business reopens. */
-    void markReopened(int j) { if (j >= 0 && j < LOTS) { closed[j] = false; openedAt[j] = SystemClock.uptimeMillis(); nextBubble[j] = SystemClock.uptimeMillis() + 4_000; celebrate(j); } }
+    void markReopened(int j) { if (j >= 0 && j < LOTS) { closed[j] = false; openedAt[j] = animations ? SystemClock.uptimeMillis() : 0; nextBubble[j] = SystemClock.uptimeMillis() + 4_000; celebrate(j); } }
 
     /** A newly bought business rises out of a dust cloud. */
     void markBuilt(int j) {
         if (j < 0 || j >= LOTS) return;
+        if (!animations) { celebrate(j); return; }
         builtAt[j] = SystemClock.uptimeMillis();
         float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S, x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f) + th * .2f;
         for (int i = 0; i < 10; i++) { double a = Math.PI * 2 * i / 10; float sp = (40 + random.nextFloat() * 40) * density / 3; particles.add(new float[]{x + (float) Math.cos(a) * tw * .2f, y + (float) Math.sin(a) * th * .2f, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp * .5f, 0, .7f + random.nextFloat() * .3f, 0, 2, 0}); }
@@ -550,8 +551,12 @@ final class CityView extends View {
     }
 
     /** Confetti over a building that just reached a new look. */
+    int celebrations;
+
     void celebrate(int j) {
         if (j < 0 || j >= LOTS) return;
+        celebrations++;
+        if (!animations) { invalidate(); return; }
         RectF r = lotRect[j];
         float x = r.width() > 0 ? r.centerX() : cx, y = r.height() > 0 ? r.top + r.height() * .3f : getHeight() / 3f;
         int[] colors = {0xfff5a623, 0xffe8457c, 0xff2fb86a, 0xff4aa3df, 0xffffd66b};

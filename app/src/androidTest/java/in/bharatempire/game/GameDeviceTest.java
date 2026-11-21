@@ -229,7 +229,7 @@ public class GameDeviceTest {
     app.cityHost.lotTapped(1);assertEquals("Tapping a building opens it",1,app.detailBusiness);assertEquals(1,app.selectedTab);
     app.owned[0]=10;app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
-   scenario.onActivity(app->{assertEquals("Chai Cart grew into a Chai Stall",2,CityArt.stage(app.owned[0]));assertTrue("Confetti on a new look",app.cityView.particleCount()>0);assertTrue(app.playerPrefs().getString("cityStages","").startsWith("2,"));});
+   scenario.onActivity(app->{assertEquals("Chai Cart grew into a Chai Stall",2,CityArt.stage(app.owned[0]));assertTrue("Celebration on a new look",app.cityView.celebrations>0);assertTrue(app.playerPrefs().getString("cityStages","").startsWith("2,"));});
    screenshot("home-city");
    scenario.onActivity(app->{for(int j=0;j<12;j++)app.owned[j]=new int[]{60,30,12,1,0,0,0,0,0,0,0,0}[j];app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-grown");
@@ -342,7 +342,7 @@ public class GameDeviceTest {
     click(app,"Show empire stats");assertNotNull(find(app.root,"Top earners"));assertTrue(app.playerPrefs().getBoolean("homeStats",false));click(app,"Hide empire stats");assertNull(find(app.root,"Top earners"));
     app.playerPrefs().edit().putString("cityStages","1,1,1,0,0,0,0,0,0,0,0,0").commit();app.owned[3]=1;app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
-   scenario.onActivity(app->{assertTrue("New building rises with dust and confetti",app.cityView.particleCount()>0);assertTrue(app.playerPrefs().getString("cityStages","").startsWith("1,1,1,1"));app.playerPrefs().edit().putBoolean("homeStats",true).commit();});
+   scenario.onActivity(app->{assertTrue("New building is celebrated",app.cityView.celebrations>0);assertTrue(app.playerPrefs().getString("cityStages","").startsWith("1,1,1,1"));app.playerPrefs().edit().putBoolean("homeStats",true).commit();});
   }
  }
  @Test public void overlappingBillsPartialPaymentAndRestart()throws Exception {
@@ -367,6 +367,13 @@ public class GameDeviceTest {
     c.markClosed(1);assertEquals("Closed shop has no crowd",0,c.customers(1));CityView.lowPower=true;try{assertTrue("Low power trims the crowd",c.walkerCount()<=6&&c.customers(0)<=1);}finally{CityView.lowPower=false;}
     app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-people");
+  }
+ }
+ @Test public void rewardRevealCelebratesClaims()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{CityView.animations=true;try{app.rewardReveal("MILESTONE UNLOCKED","Crorepati",100000,"+75 XP",CityArt.MUNIM);assertNotNull(app.rewardDialog);assertTrue("Reveal is showing",app.rewardDialog.isShowing());}finally{CityView.animations=false;}});
+   Thread.sleep(1800);UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle(2000);screenshot("reward-reveal");
+   scenario.onActivity(app->{app.rewardDialog.dismiss();assertFalse(app.rewardDialog.isShowing());double c=app.cash;app.dailyClaimDay=-1;app.claimDaily();assertEquals("Daily reward still pays when animations are off",c+1000,app.cash,1e-6);assertTrue(app.rewardDialog==null||!app.rewardDialog.isShowing());});
   }
  }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
