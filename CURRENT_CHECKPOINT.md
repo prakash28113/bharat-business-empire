@@ -27,6 +27,13 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Living City + game theme — 21 Nov 2026 (commit cefdf72)
+Verified: build, lint, R8 release; 34 device tests + lifecycle seed/verify on API 29, 35 and 36.
+- Home hero is the Living City (CityView): generated isometric art, 12 plots with 4 growth looks each (1/10/25/50 units), coin bubbles (15 s of income), vehicles, day/night, stage-up confetti, Munim-ji tips, Boost/Gift buttons.
+- Game theme on every screen: sand background, cream outlined panels, ink text, chunky saffron buttons, Baloo 2 font; business tiles and detail hero show building art.
+- Fixes: animation loop pauses without focus (Espresso idle); light system-bar setup no longer crashes on API 30+.
+Open: property and luxury art still code-drawn; events; Munim-ji tutorial; monetization accounts.
+
 ## Monetization + Android 16 milestone — 21 Nov 2026 (commit 147c7de, CI run 44894531959)
 Verified: build, lint, unit tests, R8 release APK + AAB; 34 device tests + lifecycle seed/verify on API 29, 35 and 36; host suites incl. BoostChecks and SfxChecks.
 - Rewarded boosts: 2× online income for 30 min per ad (max 4 h, 6/day) on Home and Empire; double offline earnings once per return. Production: AdMob with Google's public test IDs unless BBE_ADMOB_APP_ID / BBE_ADMOB_REWARDED_ID secrets exist. QA: deterministic fake.
