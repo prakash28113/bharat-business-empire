@@ -23,10 +23,10 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
       - name: Host regression checks
         run: |
           set -o pipefail
@@ -44,12 +44,41 @@ jobs:
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk" | tee -a results/build/apksigner.log
             "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | head -5 >> results/build/badging.log || true
             cp "$apk" results/apk/
-          done < <(find app/build/outputs/apk -name '*.apk' -print0)
+          done < <(find app/build/outputs/apk -path '*debug*' -name '*.apk' -print0)
           (cd results/apk && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: apks
           path: app/build/outputs/apk/
+      - name: Release build (R8 shrink; signed only when keystore secrets exist)
+        env:
+          BBE_KEYSTORE_BASE64: ${{ secrets.BBE_KEYSTORE_BASE64 }}
+          BBE_KEYSTORE_PASSWORD: ${{ secrets.BBE_KEYSTORE_PASSWORD }}
+          BBE_KEY_ALIAS: ${{ secrets.BBE_KEY_ALIAS }}
+          BBE_KEY_PASSWORD: ${{ secrets.BBE_KEY_PASSWORD }}
+          BBE_ADMOB_APP_ID: ${{ secrets.BBE_ADMOB_APP_ID }}
+          BBE_ADMOB_REWARDED_ID: ${{ secrets.BBE_ADMOB_REWARDED_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BBE_KEYSTORE_BASE64:-}" ]; then
+            echo "$BBE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export BBE_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          fi
+          gradle --no-daemon :app:assembleProductionRelease :app:bundleProductionRelease 2>&1 | tee results/build/release.log
+          {
+            echo "signed=$([ -n "${BBE_KEYSTORE_FILE:-}" ] && echo yes || echo no)"
+            echo "real_ad_ids=$([ -n "${BBE_ADMOB_REWARDED_ID:-}" ] && echo yes || echo no)"
+            find app/build/outputs/apk/production/release app/build/outputs/bundle/productionRelease -type f \( -name '*.apk' -o -name '*.aab' \) -exec ls -l {} \;
+          } > results/build/release.txt
+          rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          retention-days: 7
+          path: |
+            app/build/outputs/apk/production/release/
+            app/build/outputs/bundle/productionRelease/
+            app/build/outputs/mapping/productionRelease/
       - name: Collect reports
         if: always()
         run: |
@@ -73,6 +102,9 @@ jobs:
             density: 480
           - api: 35
             density: 420
+          - api: 36
+            density: 420
+            target: google_apis
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -94,7 +126,7 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
-          target: default
+          target: ${{ matrix.target || 'default' }}
           profile: pixel_2
           disable-animations: false
           script: |

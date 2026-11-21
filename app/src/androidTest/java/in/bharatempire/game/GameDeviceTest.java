@@ -249,6 +249,43 @@ public class GameDeviceTest {
    scenario.recreate();scenario.onActivity(app->assertEquals("Claim persists",1,app.simulation.chapterClaimed));
   }
  }
+ @Test public void rewardedBoostDoublesIncomeWithDailyLimit()throws Exception {
+  fixture();Ads.available=true;try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.owned[0]=5;app.simulation.boostSeconds=0;app.simulation.boostCount=0;app.simulation.boostDay=-1;app.showTab(0);double base=app.income();assertTrue(base>0);
+    click(app,"▶ 2× 30 MIN");assertEquals(1800,app.simulation.boostSeconds,1);assertEquals("2× income",base*2,app.income(),Math.abs(base)*1e-9);assertNotNull(find(app.root,"BOOST ACTIVE"));
+    app.showTab(4);click(app,"Boost");assertEquals(3600,app.simulation.boostSeconds,1);assertEquals(2,app.simulation.boostCount);
+    app.simulation.boostCount=Boost.PER_DAY;app.watchBoost();assertEquals("Daily limit",3600,app.simulation.boostSeconds,1);
+    app.simulation.boostCount=0;Ads.available=false;app.watchBoost();assertEquals("No ad, no boost",3600,app.simulation.boostSeconds,1);Ads.available=true;
+    app.advance(600,false);assertEquals("Boost drains",3000,app.simulation.boostSeconds,1);app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("boost-active");
+   scenario.recreate();scenario.onActivity(app->assertTrue("Boost persists",app.simulation.boostSeconds>2900));
+  }finally{Ads.available=true;}
+ }
+ @Test public void watchAdDoublesOfflineEarningsOnce()throws Exception {
+  fixture();Ads.available=true;try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.awayEarned=5000;app.awaySeconds=3600;app.awayDoubled=false;app.awayDismissed=false;app.showTab(0);double before=app.cash;click(app,"▶ WATCH AD · DOUBLE IT");assertTrue("Paid again",app.cash>=before+5000-1);assertTrue(app.awayDoubled);assertNull("Only once",find(app.root,"▶ WATCH AD · DOUBLE IT"));double after=app.cash;app.doubleAway();assertEquals(after,app.cash,1);});
+  }
+ }
+ @Test public void settingsToggleSoundHapticsAndRename()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.playerPrefs().edit().putBoolean("sound",true).putBoolean("haptics",true).commit();app.showTab(4);click(app,"Settings");assertEquals(5,app.empireView);
+    click(app,"Sound effects");assertFalse(app.playerPrefs().getBoolean("sound",true));assertFalse(Sfx.enabled);click(app,"Haptics");assertFalse(app.playerPrefs().getBoolean("haptics",true));
+    android.widget.EditText field=findEdit(app.root);assertNotNull(field);field.setText("Verma Industries");click(app,"SAVE NAME");assertEquals("Verma Industries",app.companyName());});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   scenario.onActivity(app->{app.openEmpire(5);});screenshot("settings");
+   scenario.onActivity(app->{click(app,"Sound effects");click(app,"Haptics");assertTrue(Sfx.enabled);assertTrue(app.playerPrefs().getBoolean("haptics",false));app.playerPrefs().edit().remove("company").commit();});
+  }
+ }
+ @Test public void systemBackClosesScreensBeforeLeaving()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+   scenario.onActivity(app->{app.owned[0]=1;app.showTab(1);app.openBusiness(0);assertEquals(0,app.detailBusiness);});
+   device.pressBack();device.waitForIdle();scenario.onActivity(app->{assertEquals("Back closes detail",-1,app.detailBusiness);assertEquals(1,app.selectedTab);});
+   device.pressBack();device.waitForIdle();scenario.onActivity(app->assertEquals("Back returns Home",0,app.selectedTab));
+   scenario.onActivity(app->app.openEmpire(5));device.pressBack();device.waitForIdle();scenario.onActivity(app->{assertEquals(4,app.selectedTab);assertEquals("Back leaves Settings",0,app.empireView);});
+  }
+ }
+ static android.widget.EditText findEdit(View v){if(v instanceof android.widget.EditText)return (android.widget.EditText)v;if(v instanceof android.view.ViewGroup){android.view.ViewGroup g=(android.view.ViewGroup)v;for(int i=0;i<g.getChildCount();i++){android.widget.EditText e=findEdit(g.getChildAt(i));if(e!=null)return e;}}return null;}
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}

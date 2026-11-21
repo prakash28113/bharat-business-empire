@@ -1,6 +1,21 @@
 plugins { id 'com.android.application' }
-android { namespace 'in.bharatempire.game'; compileSdk 35
-    defaultConfig { applicationId 'in.bharatempire.game'; minSdk 23; targetSdk 35; versionCode 9; versionName '0.8-dev1'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+android { namespace 'in.bharatempire.game'; compileSdk 36
+    defaultConfig { applicationId 'in.bharatempire.game'; minSdk 23; targetSdk 36; versionCode 10; versionName '0.9-dev1'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            def ks = System.getenv('BBE_KEYSTORE_FILE')
+            if (ks && file(ks).exists()) { storeFile file(ks); storePassword System.getenv('BBE_KEYSTORE_PASSWORD'); keyAlias System.getenv('BBE_KEY_ALIAS'); keyPassword System.getenv('BBE_KEY_PASSWORD') }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true; shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            def ks = System.getenv('BBE_KEYSTORE_FILE')
+            if (ks && file(ks).exists()) signingConfig signingConfigs.release
+        }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
@@ -9,11 +24,20 @@ dependencies { testImplementation 'junit:junit:4.13.2' }
 android {
     flavorDimensions 'environment'
     productFlavors {
-        production { dimension 'environment' }
+        production {
+            dimension 'environment'
+            // Google's public AdMob test IDs unless real ones are provided as CI secrets.
+            def appId = System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713'
+            def unit = System.getenv('BBE_ADMOB_REWARDED_ID') ?: 'ca-app-pub-3940256099942544/5224354917'
+            manifestPlaceholders = [admobAppId: appId]
+            buildConfigField 'String', 'ADMOB_REWARDED', '"' + unit + '"'
+            buildConfigField 'boolean', 'ADMOB_TEST', (System.getenv('BBE_ADMOB_REWARDED_ID') ? 'false' : 'true')
+        }
         qa { dimension 'environment'; applicationIdSuffix '.qa'; versionNameSuffix '-qa' }
     }
 }
 dependencies {
+    productionImplementation 'com.google.android.gms:play-services-ads:24.4.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test:rules:1.6.1'
