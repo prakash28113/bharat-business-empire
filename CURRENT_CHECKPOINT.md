@@ -27,6 +27,14 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Monetization + Android 16 milestone — 21 Nov 2026 (commit 147c7de, CI run 44894531959)
+Verified: build, lint, unit tests, R8 release APK + AAB; 34 device tests + lifecycle seed/verify on API 29, 35 and 36; host suites incl. BoostChecks and SfxChecks.
+- Rewarded boosts: 2× online income for 30 min per ad (max 4 h, 6/day) on Home and Empire; double offline earnings once per return. Production: AdMob with Google's public test IDs unless BBE_ADMOB_APP_ID / BBE_ADMOB_REWARDED_ID secrets exist. QA: deterministic fake.
+- Sound effects synthesized at runtime (SoundPool, non-blocking); Settings screen (sound, haptics, rename, about).
+- targetSdk/compileSdk 36, AGP 8.10.1, Gradle 8.11.1; predictive back via OnBackInvokedCallback.
+- Release: R8 shrink; signed only when BBE_KEYSTORE_BASE64 / BBE_KEYSTORE_PASSWORD / BBE_KEY_ALIAS / BBE_KEY_PASSWORD secrets exist (Actions artifact only). Version 0.9-dev1 (code 10).
+Open: Play Billing IAP (Ad-free / packs), Play Games cloud save, UMP consent form, privacy policy URL, Play closed test.
+
 ## "10/10" pass — 21 Nov 2026 (commit 8a763f2, CI run 44883473707)
 Verified: build, lint, unit tests; 30 device tests + lifecycle seed/verify on API 29 and 35; host suites (economy 521, save 5118, simulation 2186, finance 53, Market24 2401, Luxury 51, Prestige 111, SaveStore 19).
 - Prestige → "List your company": Founder Shares (+2% income each, sqrt of run earnings / ₹1 crore); resets businesses, keeps properties, stocks, luxury. Old prestige levels migrate.
