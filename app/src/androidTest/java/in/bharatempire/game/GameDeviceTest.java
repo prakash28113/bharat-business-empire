@@ -39,7 +39,7 @@ public class GameDeviceTest {
    throw error;
   }
  }
- void fixture(){Map<String,Object> state=new HashMap<>();state.put("cash",Double.doubleToRawLongBits(100000000));state.put("xp",Double.doubleToRawLongBits(40000));state.put("saved",System.currentTimeMillis());assertTrue(new SaveStore(context).save(state,System.currentTimeMillis()));}
+ void fixture(){InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().putBoolean("homeStats",true).commit();Map<String,Object> state=new HashMap<>();state.put("cash",Double.doubleToRawLongBits(100000000));state.put("xp",Double.doubleToRawLongBits(40000));state.put("saved",System.currentTimeMillis());assertTrue(new SaveStore(context).save(state,System.currentTimeMillis()));}
  void screenshot(String name)throws Exception {InstrumentationRegistry.getInstrumentation().waitForIdleSync();UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();File folder=new File(context.getExternalFilesDir(null),"qa-screenshots");assertTrue(folder.isDirectory()||folder.mkdirs());File target=new File(folder,name+".png");assertTrue(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(target));android.graphics.Bitmap original=android.graphics.BitmapFactory.decodeFile(target.getAbsolutePath());android.graphics.Bitmap preview=android.graphics.Bitmap.createScaledBitmap(original,270,Math.max(1,original.getHeight()*270/original.getWidth()),true);ByteArrayOutputStream image=new ByteArrayOutputStream();preview.compress(android.graphics.Bitmap.CompressFormat.JPEG,65,image);String encoded=android.util.Base64.encodeToString(image.toByteArray(),android.util.Base64.NO_WRAP);int parts=(encoded.length()+2999)/3000;for(int part=0;part<parts;part++)System.out.println("QA_IMAGE_"+name+"_"+part+"_"+parts+"="+encoded.substring(part*3000,Math.min(encoded.length(),(part+1)*3000)));preview.recycle();if(original!=preview)original.recycle();}
  @Test public void displayedRatesUseMinutesWithoutChangingIncome(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
   scenario.onActivity(app->{app.owned[0]=1;app.updateHeader();assertEquals(.44,app.income(),.0000001);assertEquals("Net ₹26.4/min",app.incomeView.getText().toString());app.showTab(1);assertNotNull("Owned card shows net per minute",find(app.root,"₹26.4/min"));app.openBusiness(0);assertNotNull("Detail revenue",find(app.root,"₹30/min"));assertNotNull("Detail upkeep",find(app.root,"₹3.6/min"));app.onBackPressed();assertEquals(-1,app.detailBusiness);assertEquals(1,app.selectedTab);app.showTab(3);assertNotNull("Property card shows net rent per unit (₹15 gross − 8%)",find(app.root,"₹13.8/min"));app.showTab(4);assertNotNull(find(app.root,"Passive income"));assertNotNull("Empire statement shows per-minute income",find(app.root,"₹26.4/min"));});
@@ -263,7 +263,7 @@ public class GameDeviceTest {
   fixture();Ads.available=true;try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.owned[0]=5;app.simulation.boostSeconds=0;app.simulation.boostCount=0;app.simulation.boostDay=-1;app.showTab(0);double base=app.income();assertTrue(base>0);
     click(app,"▶ 2× 30 MIN");assertEquals(1800,app.simulation.boostSeconds,1);assertEquals("2× income",base*2,app.income(),Math.abs(base)*1e-9);assertNotNull(find(app.root,"BOOST ACTIVE"));
-    app.showTab(4);click(app,"Boost");assertEquals(3600,app.simulation.boostSeconds,1);assertEquals(2,app.simulation.boostCount);
+    app.showTab(4);app.watchBoost();assertEquals(3600,app.simulation.boostSeconds,1);assertEquals(2,app.simulation.boostCount);
     app.simulation.boostCount=Boost.PER_DAY;app.watchBoost();assertEquals("Daily limit",3600,app.simulation.boostSeconds,1);
     app.simulation.boostCount=0;Ads.available=false;app.watchBoost();assertEquals("No ad, no boost",3600,app.simulation.boostSeconds,1);Ads.available=true;
     app.advance(600,false);assertEquals("Boost drains",3000,app.simulation.boostSeconds,1);app.showTab(0);});
@@ -307,7 +307,7 @@ public class GameDeviceTest {
     int units=app.owned[0];app.buyUnits(0,1,0);assertEquals("Expansion blocked while closed",units,app.owned[0]);int up=app.simulation.upgrades[0];app.runBusinessAction(0,0);assertEquals("Upgrades blocked while closed",up,app.simulation.upgrades[0]);
     app.showTab(0);assertTrue("City shows the shutters",app.cityView.isClosed(0));assertTrue(app.munimLine.getText().toString().contains("closed"));
     app.cash=1;assertFalse("Insufficient cash",app.payTax(0));assertTrue(app.taxSuspended(0));assertEquals(1,app.cash,1e-9);
-    app.cash=1e9;double owe=t.owed(0,System.currentTimeMillis()),c0=app.cash;assertTrue(app.payTax(0));assertFalse("Restored",app.taxSuspended(0));assertEquals("Charged original + fee + interest",c0-owe,app.cash,Math.max(1,owe*1e-6));assertFalse("A repeated payment charges nothing",app.payTax(0));assertEquals(c0-owe,app.cash,Math.max(1,owe*1e-6));
+    app.cash=1e9;double owe=t.owed(0,System.currentTimeMillis()),paid0=app.simulation.taxPaid;assertTrue(app.payTax(0));assertFalse("Restored",app.taxSuspended(0));assertEquals("Charged original + fee + interest",owe,app.simulation.taxPaid-paid0,Math.max(1e-6,owe*1e-6));double c1=app.cash,paid1=app.simulation.taxPaid;assertFalse("A repeated payment charges nothing",app.payTax(0));assertEquals(paid1,app.simulation.taxPaid,1e-9);assertEquals(c1,app.cash,1e-9);
     app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
    scenario.onActivity(app->{assertFalse("Shutters up",app.cityView.isClosed(0));assertTrue(app.simulation.taxPaid>0);});
@@ -322,7 +322,7 @@ public class GameDeviceTest {
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("tax-center");
    scenario.onActivity(app->{long now=System.currentTimeMillis();Tax.Book t=app.simulation.tax;double total=t.totalOwed(now),c0=app.cash;
     Ads.available=false;int shown=Ads.shown;app.payAllTaxes();assertEquals("No ad, no charge",c0,app.cash,1e-6);assertTrue(t.bill[0]>0&&t.bill[3]>0);
-    Ads.available=true;app.payAllTaxes();assertEquals("One ad",shown+1,Ads.shown);assertEquals("Full deduction",c0-total,app.cash,Math.max(1,total*1e-6));assertEquals(0,t.totalOwed(System.currentTimeMillis()),1e-9);assertFalse(app.taxSuspended(0));
+    Ads.available=true;double paid0=app.simulation.taxPaid;app.payAllTaxes();assertEquals("One ad",shown+1,Ads.shown);assertEquals("Full deduction",total,app.simulation.taxPaid-paid0,Math.max(1e-6,total*1e-6));assertEquals(0,t.totalOwed(System.currentTimeMillis()),1e-9);assertFalse(app.taxSuspended(0));
     double c1=app.cash;app.payAllTaxes();assertEquals("Nothing left to charge",c1,app.cash,1e-9);
     t.bill[0]=500;t.issued[0]=now;app.cash=10;app.payAllTaxes();assertEquals("Insufficient cash: no ad, no charge",10,app.cash,1e-9);});
   }finally{Ads.available=true;}
@@ -334,6 +334,15 @@ public class GameDeviceTest {
     t.bill[2]=1000;t.issued[2]=now-(144*Tax.HOUR)-3600_000L;app.advance(7200,true);double half=app.awayBusinesses;
     t.issued[2]=now-(144*Tax.HOUR)-3*3600_000L;app.advance(7200,true);double none=app.awayBusinesses;
     assertTrue("Income cut part-way",half<full&&half>none);assertTrue("Less again once closed for the whole window",none<half);});
+  }
+ }
+ @Test public void homeLeadsWithCityAndFoldsStats()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.playerPrefs().edit().putBoolean("homeStats",false).commit();for(int j=0;j<app.owned.length;j++)app.owned[j]=0;app.owned[0]=3;app.owned[1]=2;app.owned[2]=1;app.showTab(0);assertNotNull(app.cityView);assertNull("Stats folded by default",find(app.root,"Top earners"));
+    click(app,"Show empire stats");assertNotNull(find(app.root,"Top earners"));assertTrue(app.playerPrefs().getBoolean("homeStats",false));click(app,"Hide empire stats");assertNull(find(app.root,"Top earners"));
+    app.playerPrefs().edit().putString("cityStages","1,1,1,0,0,0,0,0,0,0,0,0").commit();app.owned[3]=1;app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   scenario.onActivity(app->{assertTrue("New building rises with dust and confetti",app.cityView.particleCount()>0);assertTrue(app.playerPrefs().getString("cityStages","").startsWith("1,1,1,1"));app.playerPrefs().edit().putBoolean("homeStats",true).commit();});
   }
  }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}

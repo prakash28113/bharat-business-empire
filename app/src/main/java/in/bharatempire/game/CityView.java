@@ -49,7 +49,8 @@ final class CityView extends View {
     Host host;
     final int[] owned = new int[LOTS];
     final boolean[] buildable = new boolean[LOTS], closed = new boolean[LOTS];
-    private final long[] closedAt = new long[LOTS], openedAt = new long[LOTS];
+    private final long[] closedAt = new long[LOTS], openedAt = new long[LOTS], builtAt = new long[LOTS];
+    private static final long BUILD_MS = 750;
     private static final long SHUTTER_MS = 700;
     private android.graphics.ColorMatrixColorFilter grey;
     boolean night;
@@ -218,6 +219,8 @@ final class CityView extends View {
             }
             float age = now - bounceAt[j];
             float s = age >= 0 && age < BOUNCE_MS ? 1 + .12f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
+            long ba = now - builtAt[j];
+            if (builtAt[j] > 0 && ba < BUILD_MS) { float t = ba / (float) BUILD_MS, c = 1.7f; float back = 1 + (c + 1) * (float) Math.pow(t - 1, 3) + c * (float) Math.pow(t - 1, 2); s *= .15f + .85f * back; }
             canvas.save();
             canvas.scale(s, s, mx, bottom);
             float shut = shutter(j, now);
@@ -306,6 +309,16 @@ final class CityView extends View {
 
     /** Shutters roll up and confetti flies when a business reopens. */
     void markReopened(int j) { if (j >= 0 && j < LOTS) { closed[j] = false; openedAt[j] = SystemClock.uptimeMillis(); nextBubble[j] = SystemClock.uptimeMillis() + 4_000; celebrate(j); } }
+
+    /** A newly bought business rises out of a dust cloud. */
+    void markBuilt(int j) {
+        if (j < 0 || j >= LOTS) return;
+        builtAt[j] = SystemClock.uptimeMillis();
+        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S, x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f) + th * .2f;
+        for (int i = 0; i < 10; i++) { double a = Math.PI * 2 * i / 10; float sp = (40 + random.nextFloat() * 40) * density / 3; particles.add(new float[]{x + (float) Math.cos(a) * tw * .2f, y + (float) Math.sin(a) * th * .2f, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp * .5f, 0, .7f + random.nextFloat() * .3f, 0, 2, 0}); }
+        celebrate(j);
+        builtAt[j] = SystemClock.uptimeMillis();
+    }
 
     boolean isClosed(int j) { return j >= 0 && j < LOTS && closed[j]; }
 
@@ -407,11 +420,14 @@ final class CityView extends View {
             p[4] += dt;
             if (p[4] >= p[5]) { particles.remove(i); continue; }
             p[0] += p[2] * dt; p[1] += p[3] * dt;
-            p[3] += (p[7] == 0 ? -900 : 700) * density / 3 * dt;
+            p[3] += (p[7] == 0 ? -900 : p[7] == 2 ? 0 : 700) * density / 3 * dt;
             p[8] += dt * 360;
             float a = 1 - p[4] / p[5];
             if (p[7] == 0) {
                 paint.setAlpha((int) (255 * a)); drawCoin(canvas, p[0], p[1], 8 * density); paint.setAlpha(255);
+            } else if (p[7] == 2) {
+                paint.setStyle(Paint.Style.FILL); paint.setColor(0xffe9dfcf); paint.setAlpha((int) (200 * a));
+                canvas.drawCircle(p[0], p[1], (6 + 22 * (p[4] / p[5])) * density, paint); paint.setAlpha(255);
             } else {
                 canvas.save(); canvas.rotate(p[8], p[0], p[1]);
                 paint.setStyle(Paint.Style.FILL); paint.setColor((int) p[6]); paint.setAlpha((int) (255 * a));
