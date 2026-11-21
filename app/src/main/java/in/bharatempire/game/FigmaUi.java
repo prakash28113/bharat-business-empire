@@ -319,6 +319,47 @@ final class FigmaUi {
         }
     }
 
+    /** Home "your city" skyline: one building per business; owned ones grow with units and upgrades, locked ones are outlines. */
+    static final class EmpireSkyline extends View {
+        int[] owned = new int[0], upgrades = new int[0], staff = new int[0], industry = new int[0]; int city; float grow = 1f;
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Listener listener;
+        interface Listener { void tapped(int business); }
+        EmpireSkyline(Context context) { super(context); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        void set(int[] owned, int[] upgrades, int[] staff, int[] industry, int city) {
+            this.owned = owned.clone(); this.upgrades = upgrades.clone(); this.staff = staff.clone(); this.industry = industry; this.city = city;
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(.85f, 1f); a.setDuration(450); a.addUpdateListener(v -> { grow = (float) v.getAnimatedValue(); invalidate(); }); a.start();
+        }
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP && owned.length > 0 && listener != null) { int slot = (int) (e.getX() / (getWidth() / (float) owned.length)); if (slot >= 0 && slot < owned.length) listener.tapped(slot); performClick(); }
+            return true;
+        }
+        @Override public boolean performClick() { super.performClick(); return true; }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density, ground = h - 14 * d;
+            int[] skyTop = {0xff1e3a4a, 0xff2a2f6e, 0xff3a1d2e, 0xff1e6b5f, 0xff3a2a10}, skyBottom = {0xff111d20, 0xff151a3a, 0xff1a1015, 0xff0f2e2b, 0xff1a1408};
+            int ci = Math.max(0, Math.min(skyTop.length - 1, city));
+            p.setShader(new android.graphics.LinearGradient(0, 0, 0, h, skyTop[ci], skyBottom[ci], android.graphics.Shader.TileMode.CLAMP)); c.drawRect(0, 0, w, h, p); p.setShader(null);
+            p.setColor(0x33f3e2b8); c.drawCircle(w * .86f, h * .22f, 12 * d, p);
+            int n = owned.length; if (n == 0) return; float slot = w / n, bw = slot * .78f;
+            for (int i = 0; i < n; i++) {
+                float x = i * slot + (slot - bw) / 2;
+                if (owned[i] <= 0) {
+                    p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f * d); p.setColor(0x44a9a091); p.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0));
+                    c.drawRect(x, ground - 28 * d, x + bw, ground, p); p.setPathEffect(null); p.setStyle(Paint.Style.FILL); continue;
+                }
+                float level = (float) (Math.log10(owned[i] + 1) * 22 + upgrades[i] * 2.4 + 26) * d * grow, top = Math.max(8 * d, ground - level);
+                int tint = INDUSTRY_TINT[Math.max(0, Math.min(INDUSTRY_TINT.length - 1, industry[i]))];
+                p.setColor(0xff0b1416); c.drawRect(x, top, x + bw, ground, p);
+                p.setColor((tint & 0x00ffffff) | 0x55000000); c.drawRect(x, top, x + bw, top + 3 * d, p);
+                int lit = Math.min(60, 2 + staff[i] * 2 + owned[i]); int k = 0; p.setColor(tint);
+                for (float wy = top + 8 * d; wy < ground - 6 * d && k < lit; wy += 7 * d)
+                    for (float wx = x + 3 * d; wx < x + bw - 4 * d && k < lit; wx += 6 * d) { c.drawRect(wx, wy, wx + 3 * d, wy + 3 * d, p); k++; }
+            }
+            p.setColor(0xff0b1416); c.drawRect(0, ground, w, h, p); p.setColor(0x55f0a23b); c.drawRect(0, ground, w, ground + 1.5f * d, p);
+        }
+    }
+
     /** Integer percentages that always total 100 (largest remainder method). */
     static int[] percentages(double[] values) {
         int[] out = new int[values.length]; double total = 0; for (double v : values) total += Math.max(0, v);

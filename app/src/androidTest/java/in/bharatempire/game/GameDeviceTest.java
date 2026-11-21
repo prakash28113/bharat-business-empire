@@ -213,9 +213,16 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.cash=5000000;app.owned[0]=7;app.simulation.upgrades[0]=3;app.simulation.staff[0]=4;app.properties[0]=2;app.shares[0]=5;app.simulation.runEarned=4.5e7;app.save();app.showTab(4);
     assertNotNull(find(app.root,"BHARAT EXCHANGE LISTING"));click(app,"LIST COMPANY");});
    chooseDialogItem("Confirm listing","listing-sheet");
-   scenario.onActivity(app->{assertEquals("2 shares for ₹4.5 crore",2,app.simulation.founderShares);assertEquals(1,app.simulation.prestige);assertEquals("Businesses reset",0,app.owned[0]);assertEquals(0,app.simulation.upgrades[0]);assertEquals(0,app.simulation.staff[0]);assertEquals("Cash reset",1000,app.cash,1);assertEquals("Run earnings reset",0,app.simulation.runEarned,1e-9);
+   scenario.onActivity(app->{assertEquals("2 shares for ₹4.5 crore",2,app.simulation.founderShares);assertEquals(1,app.simulation.prestige);assertEquals("Businesses reset",0,app.owned[0]);assertEquals(0,app.simulation.upgrades[0]);assertEquals(0,app.simulation.staff[0]);assertEquals("Cash reset (plus instant rent)",1000,app.cash,100);assertTrue("Run earnings restart (kept property rent may add paise)",app.simulation.runEarned<100);
     assertEquals("Properties kept",2,app.properties[0]);assertEquals("Stocks kept",5,app.shares[0]);assertEquals("Income multiplier",1.04*Luxury.multiplier(app.simulation.luxury),app.prestigeBonus(),1e-9);assertEquals(0,app.selectedTab);});
    scenario.recreate();scenario.onActivity(app->{assertEquals(2,app.simulation.founderShares);assertEquals(1,app.simulation.prestige);});
+  }
+ }
+ @Test public void homeSkylineGrowsAndOpensBusinesses()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.owned[0]=12;app.owned[1]=3;app.owned[5]=1;app.simulation.staff[0]=6;app.simulation.upgrades[0]=8;app.save();app.showTab(0);assertNotNull(app.empireSkyline);assertNotNull(find(app.root,"3 / 12 built"));assertNotNull("Hustle stays lower once 3+ businesses",find(app.root,"Top earners"));
+    app.empireSkyline.listener.tapped(1);assertEquals("Tapping a building opens it",1,app.detailBusiness);assertEquals(1,app.selectedTab);app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-skyline");
   }
  }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
