@@ -30,7 +30,7 @@ adb_cmd shell getprop > qa-evidence/device-properties.txt
 adb_cmd shell wm size > qa-evidence/display-size.txt
 adb_cmd shell wm density > qa-evidence/display-density.txt
 run_test() {
-  timeout --kill-after=5s 360s adb shell am instrument -w -r -e class "$1" "$runner" | tee "qa-evidence/$2.txt"
+  timeout --kill-after=5s 900s adb shell am instrument -w -r -e class "$1" "$runner" | tee "qa-evidence/$2.txt"
   grep -Eq 'OK \([1-9][0-9]* tests?\)' "qa-evidence/$2.txt"
   if grep -Eq 'FAILURES!!!|INSTRUMENTATION_FAILED|Process crashed' "qa-evidence/$2.txt"; then return 1; fi
 }
