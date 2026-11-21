@@ -42,7 +42,7 @@ final class CityView extends View {
     static final int[][] CELLS = {{0, 0}, {1, 0}, {0, 1}, {2, 0}, {1, 1}, {0, 2}, {2, 1}, {1, 2}, {3, 1}, {2, 2}, {1, 3}, {3, 2}};
     static final float S = 1.25f, ROAD = 0.25f, ASPECT = 1.24f;
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
-    private static final int INK = 0xff3b2414, CREAM = 0xfffff6e5, SAFFRON = 0xfff5a623, GOLD = 0xfff7c948;
+    private static final int INK = 0xff1e2240, CREAM = 0xffffffff, SAFFRON = 0xfff29f05, GOLD = 0xfff7c948, ART_INK = 0xff3b2414;
 
     /** Continuous street animation; device tests turn it off so the UI can go idle. */
     static volatile boolean animations = true;
@@ -223,7 +223,7 @@ final class CityView extends View {
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(night ? 0xff4f6c55 : 0xff8fcb6e);
             canvas.drawPath(path, paint);
-            stroke.setColor(INK); stroke.setAlpha(150); stroke.setStrokeWidth(2f * density);
+            stroke.setColor(0xffffffff); stroke.setAlpha(150); stroke.setStrokeWidth(1.5f * density);
             canvas.drawPath(path, stroke);
             stroke.setAlpha(255);
             float in = .14f;
@@ -233,7 +233,7 @@ final class CityView extends View {
             dash.setPathEffect(new DashPathEffect(new float[]{7 * density, 6 * density}, (now / 40f) % (13 * density)));
             canvas.drawPath(path, dash);
             // Flag on the plot.
-            stroke.setColor(INK); stroke.setStrokeWidth(2.2f * density);
+            stroke.setColor(ART_INK); stroke.setStrokeWidth(2.2f * density);
             float fx = mx + tw * .06f, fy = my + th * .05f, pole = th * .9f;
             canvas.drawLine(fx, fy, fx, fy - pole, stroke);
             path.reset(); path.moveTo(fx, fy - pole); path.lineTo(fx + tw * .14f, fy - pole + th * .14f); path.lineTo(fx, fy - pole + th * .28f); path.close();
@@ -259,9 +259,7 @@ final class CityView extends View {
         float w = label.measureText(shown) + 16 * density, h = 22 * density;
         rect.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(INK); rect.offset(0, 2.5f * density); canvas.drawRoundRect(rect, h / 2, h / 2, paint); rect.offset(0, -2.5f * density);
         paint.setColor(fill); canvas.drawRoundRect(rect, h / 2, h / 2, paint);
-        stroke.setColor(INK); stroke.setStrokeWidth(2f * density); canvas.drawRoundRect(rect, h / 2, h / 2, stroke);
         label.setColor(INK);
         canvas.drawText(shown, x, y + 4f * density, label);
     }
@@ -330,15 +328,13 @@ final class CityView extends View {
             bubbleRect[j].set(x - w / 2, y - h, x + w / 2, y);
             RectF r = bubbleRect[j];
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(INK); r.offset(0, 3 * density); canvas.drawRoundRect(r, h / 2, h / 2, paint); r.offset(0, -3 * density);
             paint.setColor(CREAM); canvas.drawRoundRect(r, h / 2, h / 2, paint);
-            stroke.setColor(INK); stroke.setStrokeWidth(2.2f * density); canvas.drawRoundRect(r, h / 2, h / 2, stroke);
             drawCoin(canvas, r.left + 4 * density + coin / 2, r.centerY(), coin / 2);
             label.setColor(INK); label.setTextAlign(Paint.Align.LEFT);
             canvas.drawText(text, r.left + coin + 9 * density, r.centerY() + 4.8f * density, label);
             label.setTextAlign(Paint.Align.CENTER);
-            path.reset(); path.moveTo(x - 6 * density, y - 1); path.lineTo(x + 6 * density, y - 1); path.lineTo(x, y + 7 * density); path.close();
-            paint.setColor(INK); canvas.drawPath(path, paint);
+            path.reset(); path.moveTo(x - 6 * density, y - 1); path.lineTo(x + 6 * density, y - 1); path.lineTo(x, y + 6 * density); path.close();
+            paint.setColor(CREAM); canvas.drawPath(path, paint);
         }
     }
 

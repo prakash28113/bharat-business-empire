@@ -10,26 +10,26 @@ import android.view.View;
 import android.widget.TextView;
 
 /** Native building blocks for the approved Figma design system (file da5BPKFd27WVb8e8tg05Hp,
- * tokens read from Home frame 6:2 on 19 November 2026). Fonts: Baloo 2 (was Manrope and Bricolage)
+ * tokens read from Home frame 6:2 on 19 November 2026). Fonts: Khand (numbers, headings) and Mukta (text), both Indian-designed, OFL
  * Grotesque, SIL OFL 1.1, bundled in assets/fonts with their licences. */
 final class FigmaUi {
     private FigmaUi() {}
 
     // Colour tokens (Figma variables) not already present in FigmaDarkTheme.
-    static final int SUNKEN=0xffead7b4, TERTIARY_TEXT=0xff7a5c43, ON_ACCENT=0xff3b2414;
-    static final int PRIMARY_SOFT=0xffffe3b0, SECONDARY=0xff0e7c70, SECONDARY_TEXT=0xff0b6157, SECONDARY_SOFT=0xffd6efea;
-    static final int MARKET=0xff4255c9, MARKET_SOFT=0xffe1e5fb, LUXURY=0xffb8185a, LUXURY_SOFT=0xfffbe0ea, GAIN_SOFT=0xffdcf1e2;
+    static final int SUNKEN=0xffefeadf, TERTIARY_TEXT=0xff63667d, ON_ACCENT=0xff1e2240;
+    static final int PRIMARY_SOFT=0xfffff0d4, SECONDARY=0xff2b3a8c, SECONDARY_TEXT=0xff2b3a8c, SECONDARY_SOFT=0xffe8ebf7;
+    static final int MARKET=0xff2b3a8c, MARKET_SOFT=0xffe8ebf7, LUXURY=0xff9a5b00, LUXURY_SOFT=0xfffff0d4, GAIN_SOFT=0xffe2f3ec;
 
     private static Typeface medium, bold, extraBold, display, gameBold, gameHeavy;
 
     static void init(Context context) {
         if (bold != null) return;
-        medium = load(context, "fonts/Baloo2_600SemiBold.ttf", Typeface.NORMAL);
-        bold = load(context, "fonts/Baloo2_700Bold.ttf", Typeface.BOLD);
-        extraBold = load(context, "fonts/Baloo2_800ExtraBold.ttf", Typeface.BOLD);
-        display = load(context, "fonts/Baloo2_800ExtraBold.ttf", Typeface.BOLD);
-        gameBold = load(context, "fonts/Baloo2_700Bold.ttf", Typeface.BOLD);
-        gameHeavy = load(context, "fonts/Baloo2_800ExtraBold.ttf", Typeface.BOLD);
+        medium = load(context, "fonts/Mukta_500Medium.ttf", Typeface.NORMAL);
+        bold = load(context, "fonts/Mukta_700Bold.ttf", Typeface.BOLD);
+        extraBold = load(context, "fonts/Khand_600SemiBold.ttf", Typeface.BOLD);
+        display = load(context, "fonts/Khand_700Bold.ttf", Typeface.BOLD);
+        gameBold = load(context, "fonts/Mukta_700Bold.ttf", Typeface.BOLD);
+        gameHeavy = load(context, "fonts/Khand_700Bold.ttf", Typeface.BOLD);
     }
 
     private static Typeface load(Context context, String path, int fallbackStyle) {
@@ -51,12 +51,12 @@ final class FigmaUi {
         switch (style) {
             case LABEL_S: apply(view, 11, bold(), .6f); break;
             case LABEL_M: apply(view, 13, bold(), .2f); break;
-            case BODY_S: apply(view, 13, medium(), 0); view.setLineSpacing(0, .9f); break;
+            case BODY_S: apply(view, 13, medium(), 0); break;
             case TITLE_S: apply(view, 15, bold(), 0); break;
             case TITLE_M: apply(view, 17, bold(), 0); break;
-            case NUMBER_S: apply(view, 13, bold(), 0); break;
-            case NUMBER_M: apply(view, 16, extraBold(), 0); break;
-            case NUMBER_XL: apply(view, 36, display(), 0); break;
+            case NUMBER_S: apply(view, 14, bold(), 0); break;
+            case NUMBER_M: apply(view, 19, extraBold(), .2f); break;
+            case NUMBER_XL: apply(view, 42, display(), .4f); break;
         }
         return view;
     }
@@ -138,7 +138,7 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
     /** Decorative jaali lattice (eight-point stars), as in the Wealth hero "Jaali motif" 6:95. */
     static final class Jaali extends View {
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Jaali(Context context) { super(context); paint.setStyle(Paint.Style.STROKE); paint.setColor(0x1ab36f00); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        Jaali(Context context) { super(context); paint.setStyle(Paint.Style.STROKE); paint.setColor(0x14f29f05); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
         @Override protected void onDraw(Canvas canvas) {
             float d = getResources().getDisplayMetrics().density, cell = 44 * d, r = 15 * d;
             paint.setStrokeWidth(1.2f * d);
@@ -181,7 +181,7 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
 
     /** Area line chart with dashed baseline and drag tooltip (Figma 9:2 index chart). */
     static final class LineChart extends View {
-        double[] values = new double[0], times = new double[0]; int color = 0xff1e7a45; boolean fill = true, touch = true; int selected = -1;
+        double[] values = new double[0], times = new double[0]; int color = 0xff0b7a53; boolean fill = true, touch = true; int selected = -1;
         Label label;
         final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), area = new Paint(Paint.ANTI_ALIAS_FLAG), grid = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
         LineChart(Context context) { super(context); line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND); grid.setStyle(Paint.Style.STROKE); setFocusable(true); }
@@ -196,17 +196,17 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
         @Override public boolean performClick() { super.performClick(); return true; }
         @Override protected void onDraw(Canvas c) {
             float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), top = 6 * d, bottom = h - 4 * d;
-            grid.setColor(0x2e3b2414); grid.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, grid);
+            grid.setColor(0x1f1e2240); grid.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, grid);
             if (values.length < 2) return;
             double min = Double.MAX_VALUE, max = -Double.MAX_VALUE; for (double v : values) { min = Math.min(min, v); max = Math.max(max, v); }
             double span = Math.max(max - min, Math.abs(max) * 1e-6 + 1e-9);
             Path p = new Path(); float[] xs = new float[values.length], ys = new float[values.length];
             for (int k = 0; k < values.length; k++) { xs[k] = w * k / (values.length - 1f); ys[k] = (float) (bottom - (values[k] - min) / span * (bottom - top)); if (k == 0) p.moveTo(xs[k], ys[k]); else p.lineTo(xs[k], ys[k]); }
             if (fill) { Path a = new Path(p); a.lineTo(w, h); a.lineTo(0, h); a.close(); area.setShader(new android.graphics.LinearGradient(0, top, 0, h, (color & 0x00ffffff) | 0x55000000, color & 0x00ffffff, android.graphics.Shader.TileMode.CLAMP)); c.drawPath(a, area); }
-            grid.setColor(0x807a5c43); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, ys[0], w, ys[0], grid); grid.setPathEffect(null);
+            grid.setColor(0x8063667d); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, ys[0], w, ys[0], grid); grid.setPathEffect(null);
             line.setColor(color); line.setStrokeWidth(2.2f * d); c.drawPath(p, line);
             if (selected >= 0 && label != null) {
-                float x = xs[selected]; grid.setColor(0xcc3b2414); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
+                float x = xs[selected]; grid.setColor(0xcc1e2240); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
                 area.setShader(null); area.setColor(color); c.drawCircle(x, ys[selected], 4 * d, area);
                 String[] lines = label.of(values[selected], times[selected]).split("\n");
                 text.setTypeface(bold()); text.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity); float tw = 0; for (String l : lines) tw = Math.max(tw, text.measureText(l));
@@ -232,12 +232,12 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
 
     /** Candlestick chart (Figma 19:143) with a dashed last-price line. */
     static final class CandleChart extends View {
-        double[][] candles = new double[0][]; final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); int up = 0xff2e9e5b, down = 0xffd2463a;
+        double[][] candles = new double[0][]; final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); int up = 0xff0b9a65, down = 0xffd2463a;
         CandleChart(Context context) { super(context); }
         void set(double[][] value) { candles = value; invalidate(); }
         @Override protected void onDraw(Canvas c) {
             float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), top = 6 * d, bottom = h - 6 * d;
-            paint.setStyle(Paint.Style.STROKE); paint.setColor(0x2e3b2414); paint.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, paint);
+            paint.setStyle(Paint.Style.STROKE); paint.setColor(0x1f1e2240); paint.setStrokeWidth(d); for (int k = 1; k <= 3; k++) c.drawLine(0, top + (bottom - top) * k / 4, w, top + (bottom - top) * k / 4, paint);
             if (candles.length == 0) return;
             double min = Double.MAX_VALUE, max = -Double.MAX_VALUE; for (double[] cd : candles) { min = Math.min(min, cd[2]); max = Math.max(max, cd[1]); } double span = Math.max(max - min, 1e-9);
             float slot = w / candles.length, body = Math.max(2 * d, slot * .55f);
@@ -377,8 +377,8 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
 
     /** Industry icon/tint/soft-tile mapping for GameContent.INDUSTRIES (Figma business cards 12:2). */
     static final String[] INDUSTRY_ICON = {"fork", "store", "fork", "truck", "factory", "chip", "sun", "building", "pill", "car"};
-    static final int[] INDUSTRY_TINT = {0xffc77a0a, 0xffb8185a, 0xff9a5b00, 0xff0e7c70, 0xffc77a0a, 0xff4255c9, 0xff9a5b00, 0xff4255c9, 0xff1e7a45, 0xff0e7c70};
-    static final int[] INDUSTRY_SOFT = {0xffffe3b0, 0xfffbe0ea, 0xffffe3b0, 0xffd6efea, 0xffffe3b0, 0xffe1e5fb, 0xffffe3b0, 0xffe1e5fb, 0xffdcf1e2, 0xffd6efea};
+    static final int[] INDUSTRY_TINT = {0xff9a5b00, 0xff9a5b00, 0xff9a5b00, 0xff0b7a53, 0xff9a5b00, 0xff2b3a8c, 0xff9a5b00, 0xff2b3a8c, 0xff0b7a53, 0xff0b7a53};
+    static final int[] INDUSTRY_SOFT = {0xfffff0d4, 0xfffff0d4, 0xfffff0d4, 0xffe2f3ec, 0xfffff0d4, 0xffe8ebf7, 0xfffff0d4, 0xffe8ebf7, 0xffe2f3ec, 0xffe2f3ec};
 
     /** Level titles shown in the HUD and Empire level card (presentation only). */
     static final String[] LEVEL_TITLES = {"Hustler", "Trader", "Founder", "Tycoon", "Magnate", "Mogul", "Legend"};
