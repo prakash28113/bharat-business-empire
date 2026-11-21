@@ -38,9 +38,9 @@ final class CityView extends View {
     }
 
     static final int LOTS = 12;
-    /** Plot cells on the iso grid, top to bottom: a three-lane band that zig-zags down the screen. */
-    static final int[][] CELLS = {{0, 0}, {1, 0}, {0, 1}, {1, 1}, {2, 1}, {1, 2}, {2, 2}, {3, 2}, {2, 3}, {3, 3}, {4, 3}, {3, 4}};
-    static final float S = 1.25f, ROAD = 0.25f, ASPECT = 1.84f;
+    /** Plot cells on the iso grid, top to bottom: a five-lane band so the whole city fits on about one screen. */
+    static final int[][] CELLS = {{0, 0}, {1, 0}, {0, 1}, {2, 0}, {1, 1}, {0, 2}, {2, 1}, {1, 2}, {3, 1}, {2, 2}, {1, 3}, {3, 2}};
+    static final float S = 1.25f, ROAD = 0.25f, ASPECT = 1.24f;
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
     private static final int INK = 0xff3b2414, CREAM = 0xfffff6e5, SAFFRON = 0xfff5a623, GOLD = 0xfff7c948;
 
@@ -102,11 +102,11 @@ final class CityView extends View {
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        tw = w / (1f + S);
+        tw = w / (1f + 2 * S);
         th = tw / 2f;
         cx = w / 2f;
         skyH = w * 960f / 1440f;
-        y0 = skyH * 0.78f;
+        y0 = skyH * 0.74f;
         groundDay = sampleBottom(CityArt.SKY_DAY, groundDay);
         groundNight = sampleBottom(CityArt.SKY_NIGHT, groundNight);
     }
@@ -145,7 +145,7 @@ final class CityView extends View {
         // Depth-sorted scene: plots, side decor and vehicles.
         int count = 0;
         for (int i = 0; i < LOTS; i++) { order[count] = i; depth[count++] = CELLS[i][0] * S + CELLS[i][1] * S + 1.6f; }
-        for (int d = 0; d < 4; d++) { order[count] = 100 + d * 2; depth[count++] = (2 * d * S + 1) + .4f; order[count] = 101 + d * 2; depth[count++] = (2 * d * S + 1) + .4f; }
+        for (int d = 0; d < 3; d++) { float dep = (2 * d + 1) * S + 1 + .4f; order[count] = 100 + d * 2; depth[count++] = dep; order[count] = 101 + d * 2; depth[count++] = dep; }
         float t = now / 1000f;
         float[] vehicleDepth = vehicles(t);
         for (int k = 0; k < 3; k++) { order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
@@ -160,6 +160,7 @@ final class CityView extends View {
             else if (item < 200) drawDecor(canvas, item - 100);
             else drawVehicle(canvas, item - 200, t);
         }
+        drawChips(canvas);
         drawBubbles(canvas, now);
         drawParticles(canvas, dt);
         if (animations && isShown() && hasWindowFocus()) postInvalidateDelayed(33);
@@ -238,28 +239,37 @@ final class CityView extends View {
             path.reset(); path.moveTo(fx, fy - pole); path.lineTo(fx + tw * .14f, fy - pole + th * .14f); path.lineTo(fx, fy - pole + th * .28f); path.close();
             paint.setColor(buildable[j] ? SAFFRON : 0xffe8457c); canvas.drawPath(path, paint);
             stroke.setStrokeWidth(1.6f * density); canvas.drawPath(path, stroke);
-            String chip = host == null ? null : host.lotLabel(j);
-            if (chip != null) chip(canvas, chip, mx, my + th * .3f, buildable[j] ? SAFFRON : CREAM, buildable[j]);
+        }
+    }
+
+    private void drawChips(Canvas canvas) {
+        if (host == null) return;
+        for (int j = 0; j < LOTS; j++) {
+            if (owned[j] > 0) continue;
+            String text = host.lotLabel(j);
+            if (text == null) continue;
+            float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
+            chip(canvas, text, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f) + th * .28f, buildable[j] ? SAFFRON : CREAM, buildable[j]);
         }
     }
 
     private void chip(Canvas canvas, String text, float x, float y, int fill, boolean plus) {
-        label.setTextSize(12.5f * density);
+        label.setTextSize(11.5f * density);
         String shown = plus ? "+ " + text : text;
-        float w = label.measureText(shown) + 18 * density, h = 24 * density;
+        float w = label.measureText(shown) + 16 * density, h = 22 * density;
         rect.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(INK); rect.offset(0, 2.5f * density); canvas.drawRoundRect(rect, h / 2, h / 2, paint); rect.offset(0, -2.5f * density);
         paint.setColor(fill); canvas.drawRoundRect(rect, h / 2, h / 2, paint);
         stroke.setColor(INK); stroke.setStrokeWidth(2f * density); canvas.drawRoundRect(rect, h / 2, h / 2, stroke);
         label.setColor(INK);
-        canvas.drawText(shown, x, y + 4.4f * density, label);
+        canvas.drawText(shown, x, y + 4f * density, label);
     }
 
     /** Side decor at the even rows (where only the centre plot sits): trees, a lamp, a bench, flowers. */
     private void drawDecor(Canvas canvas, int k) {
         int row = k / 2; boolean left = k % 2 == 0;
-        float y = y0 + (2 * row * S + 1) * th / 2f + th * .55f, x = cx + (left ? -1 : 1) * tw * .98f;
+        float y = y0 + ((2 * row + 1) * S + 1) * th / 2f + th * .5f, x = cx + (left ? -1 : 1) * 2 * S * tw / 2f;
         int[] leftArt = {CityArt.TREE_NEEM, CityArt.LAMP, CityArt.TREE_PINK, CityArt.MARIGOLD};
         int[] rightArt = {CityArt.TREE_PINK, CityArt.BENCH, CityArt.TREE_NEEM, CityArt.PLANTS};
         int res = left ? leftArt[row % 4] : rightArt[row % 4];
