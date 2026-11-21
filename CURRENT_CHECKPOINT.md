@@ -27,6 +27,18 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Milestones 1–8 — 22 Nov 2026 (commits 114afa8 → 0e34f3b)
+- **Tax edge cases first:** per-bill Tax.Book (up to 16 bills/business, own issue date, deadline, principal, 2% fee, 0.5%/completed extra day). Oldest bill decides closure at >72 h overdue; offline income stops at that moment; settle is idempotent. 47 host checks (tools/TaxChecks.java) + 4 device tests. CI 114afa8: 39/39 on API 29/35/36.
+- **M1 Living city:** pedestrians scale with businesses, customers queue at staffed shops, construction reveal. CI 84ff765: 41/41 (opacity bug found and fixed afterwards).
+- **M2 Reward reveals:** rewardReveal() dialog with RewardBurst sunburst + coin/confetti and fanfare for missions, achievements, daily reward, city bonus.
+- **M3 Markets:** trade log (pref tradeLog), History filter, per-stock "Your trades" with realised P/L, marquee ticker, big RALLY/CRASH banner.
+- **M4 Dark mode:** Settings › Appearance (System / Light / Dark, pref theme). CI b5677f7: API 29 + 35 pass; API 36 failed, logs unavailable.
+- **M5 Zoom:** pinch 1–2.4×, pan when zoomed, + / − buttons, taps mapped through the camera.
+- **M6 Audio:** synthesized music loop + city ambience, separate toggles, off by default, audio focus, paused in background/silent.
+- **M7 Performance:** "Battery saver graphics" (fewer people, 20 fps) — also automatic in phone power saver; full mode vsync. cityPerformanceBudget test logs QA_PERF fps/jank/heap/PSS. Not yet run on CI.
+- **M8 Figma:** page "14. Implemented build v0.8 (as shipped)" — Color variables synced to FigmaDarkTheme light/dark tokens; components (Pill button, Card, Toggle row, Tax bill row, Tab bar); Home, Taxes, Reward reveal, Markets, Settings in Light and Dark; city art library (23 shipped sprites); behaviour spec panel.
+- **Blocker:** GitHub Actions refuses jobs ("recent account payments have failed or your spending limit needs to be increased"). Commits 6d6e848 and 0e34f3b are untested on devices. CI now runs Android 15 only unless the commit message has [full-qa], and keeps only the production APK in evidence.
+
 ## Taxes + city-first Home — 22 Nov 2026 (commit dfe4a4c)
 Master prompt (Part 9) tax rules implemented: 5/8/10/12% on positive net profit by size; bills every 24 h real time per business, due 72 h; 2% late fee; 0.5%/completed extra overdue day simple interest; >72 h overdue suspends (no revenue/upgrades/expansion, interest continues); pay individually (no ad) or Pay All (one rewarded ad, re-checked after reward, in-flight guard); offline catch-up accrues tax and cuts revenue at suspension; city shutters + CLOSED tag; restoration animation; Taxes screen; tax strip on business detail; Munim-ji warnings; tax/close/restore sounds; silent mode respected.
 Home: city first, stats behind "Show empire stats"; rolling cash counter; buildings rise from dust when bought.
