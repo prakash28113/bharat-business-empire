@@ -27,6 +27,9 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Property + luxury art — 21 Nov 2026 (commit ac0bf03)
+5 property and 12 luxury illustrations in the city style replace the code-drawn night scenes (listings, detail headers, luxury hub/category/featured, rental hero). Sprite clean-up removes stray fragments. 34 device tests + lifecycle pass on API 29/35/36.
+
 ## Flat UI system — 21 Nov 2026 (commit 78eef04)
 Prakash: the cartoon panel UI "looks too AI". Replaced with a flat, few-colour system: Khand (numbers, headings) + Mukta (text), eight colours (paper white, white cards, indigo ink, saffron actions, indigo accents, green/red), no outlines or fake 3D. Generated building art kept. 34 device tests + lifecycle pass on API 29/35/36.
 
