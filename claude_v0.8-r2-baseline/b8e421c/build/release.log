@@ -1,0 +1,71 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preProductionReleaseBuild UP-TO-DATE
+> Task :app:mergeProductionReleaseJniLibFolders
+> Task :app:mergeProductionReleaseNativeLibs NO-SOURCE
+> Task :app:stripProductionReleaseDebugSymbols NO-SOURCE
+> Task :app:extractProductionReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeProductionReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:generateProductionReleaseBuildConfig
+> Task :app:checkProductionReleaseDuplicateClasses
+> Task :app:javaPreCompileProductionRelease
+> Task :app:generateProductionReleaseResValues
+> Task :app:checkProductionReleaseAarMetadata
+> Task :app:mapProductionReleaseSourceSetPaths
+> Task :app:generateProductionReleaseResources
+> Task :app:createProductionReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksProductionRelease
+> Task :app:mergeProductionReleaseResources
+> Task :app:processProductionReleaseMainManifest
+> Task :app:packageProductionReleaseResources
+> Task :app:parseProductionReleaseLocalResources
+> Task :app:processProductionReleaseManifest
+> Task :app:mergeProductionReleaseArtProfile
+> Task :app:processProductionReleaseManifestForPackage
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:processProductionReleaseJavaRes NO-SOURCE
+> Task :app:processProductionReleaseResources
+> Task :app:mergeProductionReleaseJavaResource
+
+> Task :app:compileProductionReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:expandProductionReleaseArtProfileWildcards
+> Task :app:mergeProductionReleaseGeneratedProguardFiles
+> Task :app:mergeProductionReleaseStartupProfile
+> Task :app:mergeProductionReleaseShaders
+> Task :app:compileProductionReleaseShaders NO-SOURCE
+> Task :app:generateProductionReleaseAssets UP-TO-DATE
+> Task :app:mergeProductionReleaseAssets
+> Task :app:compressProductionReleaseAssets
+> Task :app:extractProductionReleaseVersionControlInfo
+> Task :app:generateProductionReleaseLintVitalReportModel
+> Task :app:lintVitalAnalyzeProductionRelease
+> Task :app:lintVitalReportProductionRelease
+> Task :app:lintVitalProductionRelease
+> Task :app:collectProductionReleaseDependencies
+> Task :app:sdkProductionReleaseDependencyData
+> Task :app:writeProductionReleaseAppMetadata
+> Task :app:writeProductionReleaseSigningConfigVersions
+> Task :app:configureProductionReleaseDependencies
+> Task :app:parseProductionReleaseIntegrityConfig
+> Task :app:minifyProductionReleaseWithR8
+> Task :app:compileProductionReleaseArtProfile
+> Task :app:buildProductionReleasePreBundle
+> Task :app:convertShrunkResourcesToBinaryProductionRelease
+> Task :app:optimizeProductionReleaseResources
+> Task :app:packageProductionRelease
+> Task :app:packageProductionReleaseBundle
+> Task :app:createProductionReleaseApkListingFileRedirect
+> Task :app:assembleProductionRelease
+> Task :app:signProductionReleaseBundle
+> Task :app:produceProductionReleaseBundleIdeListingFile
+> Task :app:createProductionReleaseBundleListingFileRedirect
+> Task :app:bundleProductionRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1795265719229.json
+[Incubating] Problems report is available at: file:///home/runner/work/bharat-business-empire/bharat-business-empire/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 5s
+49 actionable tasks: 48 executed, 1 up-to-date
