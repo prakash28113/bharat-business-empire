@@ -1,12 +1,12 @@
 package in.bharatempire.game;
 
-/** Semantic dark colours read from approved Home frame 6:2, 17 November 2026.
- * Native layout/type/assets still require separate screen acceptance. */
+/** Game theme (Living City, 21 Nov 2026): sand background, cream panels, ink text and outlines.
+ * Kept under its original name so every screen picks it up. Text colours meet 4.5:1 on cream. */
 final class FigmaDarkTheme {
     private FigmaDarkTheme() {}
-    static final int BASE=0xff0b1416, SURFACE=0xff111d20, RAISED=0xff1a2b30;
-    static final int BORDER=0xff24393f;
-    static final int PRIMARY=0xfff0a23b, PRIMARY_TEXT=0xfff5b65a;
-    static final int TEXT=0xfff6f0e4, SECONDARY_TEXT=0xffdcd3c2;
-    static final int GAIN=0xff5bd39a, LOSS=0xfff27a66;
+    static final int BASE=0xfff3e2c0, SURFACE=0xfffff6e5, RAISED=0xfff3e4c8;
+    static final int BORDER=0xff3b2414;
+    static final int PRIMARY=0xfff5a623, PRIMARY_TEXT=0xff9a5b00;
+    static final int TEXT=0xff3b2414, SECONDARY_TEXT=0xff6b4c33;
+    static final int GAIN=0xff1e7a45, LOSS=0xffc0392b;
 }
