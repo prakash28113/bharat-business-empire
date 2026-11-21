@@ -1,0 +1,30 @@
+PASS: 9 crash classification regression cases
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+onError: commandError=false message=INSTRUMENTATION_ABORTED: System has crashed.
+INSTRUMENTATION_ABORTED: System has crashed.
+Can't find service: gfxinfo
+Can't find service: meminfo
+Can't find service: batterystats
+adb: error: failed to stat remote object '/sdcard/Android/data/in.bharatempire.game.qa/files/qa-screenshots': Input/output error
+QA_EXIT_STATUS=1
+--------- beginning of crash
+11-21 18:41:16.009   682   705 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: android.fg
+11-21 18:41:16.009   682   705 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+11-21 18:41:18.132  2311  2311 E AndroidRuntime: FATAL EXCEPTION: main
+11-21 18:41:18.132  2311  2311 E AndroidRuntime: Process: com.google.android.gms, PID: 2311
+11-21 18:41:18.132  2311  2311 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+11-21 18:41:18.199  1317  1340 E AndroidRuntime: FATAL EXCEPTION: launcher-loader
+11-21 18:41:18.199  1317  1340 E AndroidRuntime: Process: com.google.android.apps.nexuslauncher, PID: 1317
+11-21 18:41:18.199  1317  1340 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+11-21 18:41:18.209  2295  2295 E AndroidRuntime: FATAL EXCEPTION: main
+11-21 18:41:18.209  2295  2295 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 2295
+11-21 18:41:18.209  2295  2295 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+11-21 18:41:18.238  2242  2242 E AndroidRuntime: FATAL EXCEPTION: main
+11-21 18:41:18.238  2242  2242 E AndroidRuntime: Process: com.google.android.bluetooth, PID: 2242
+11-21 18:41:18.238  2242  2242 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+11-21 18:41:18.255  1067  1067 E AndroidRuntime: FATAL EXCEPTION: main
+11-21 18:41:18.255  1067  1067 E AndroidRuntime: Process: com.android.systemui, PID: 1067
+11-21 18:41:18.255  1067  1067 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause

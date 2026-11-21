@@ -1,0 +1,5 @@
+branch=claude/v0.8-r2-baseline
+sha=f7f1c2429e19605d9e1b68dcad5118ae4721860c
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/44935951379
+build=success
+emulator=failure
