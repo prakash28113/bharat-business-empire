@@ -225,6 +225,23 @@ public class GameDeviceTest {
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-skyline");
   }
  }
+ @Test public void onboardingGoalsUnlockTabsAndGiftShares()throws Exception {
+  fixture();InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().clear().commit();
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{assertFalse("Markets locked for a new player",app.tabUnlocked(2));assertFalse(app.tabUnlocked(3));assertFalse(app.tabUnlocked(4));assertNotNull(find(app.root,"Name your company"));});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("onboarding-name");
+   scenario.onActivity(app->{click(app,"START MY EMPIRE");assertEquals("Sharma Traders",app.companyName());assertNotNull(find(app.root,"NEXT GOAL"));click(app,"BUY ");assertEquals("Goal buys the first business",1,app.owned[0]);
+    app.owned[1]=1;app.showTab(0);assertTrue("Markets unlock at 2 business types",app.tabUnlocked(2));click(app,"CLAIM 10 SHARES");assertEquals(10,app.shares[0]);assertEquals(2,app.selectedTab);assertEquals(0,app.stockDetail);
+    app.showTab(0);assertNull("Gift only once",find(app.root,"CLAIM 10 SHARES"));});
+   scenario.recreate();scenario.onActivity(app->{assertEquals(10,app.shares[0]);assertEquals("Sharma Traders",app.companyName());});
+  }
+ }
+ @Test public void offlineTimeIgnoresClockChanges()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{long now=System.currentTimeMillis();app.lastSaved=now+3600000;assertEquals("Clock moved back: no offline time",0,app.guardedAway(now),0);
+    app.lastSaved=now;app.recordClock(now);assertTrue("Clock pushed forward 1 h within one boot is capped by real elapsed time",app.guardedAway(now+3600000)<5);});
+  }
+ }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
  @Test public void marketTickPreservesChartAndScroll(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(2);FigmaUi.LineChart chart=app.indexChart;assertNotNull(chart);app.marketMove();assertSame("Live tick keeps chart instance",chart,app.indexChart);assertEquals(app.prices[0],app.history[app.history.length-1],0);});}}
