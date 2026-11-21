@@ -1,0 +1,4 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 1021685 Realtime: 1021685
+
+** MEMINFO in pid 2552 [in.bharatempire.game.qa] **

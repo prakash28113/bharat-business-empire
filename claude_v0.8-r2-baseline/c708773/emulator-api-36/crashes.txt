@@ -1,0 +1,15 @@
+--------- beginning of crash
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: FATAL EXCEPTION: Instr: androidx.test.runner.AndroidJUnitRunner
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: Process: in.bharatempire.game.qa, PID: 2552
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: java.lang.RuntimeException: Error while disconnecting UiAutomation@229c15f[id=-1, displayId=0, flags=0]
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at android.app.UiAutomation.disconnect(UiAutomation.java:456)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at android.app.Instrumentation.finish(Instrumentation.java:296)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.finish(MonitoringInstrumentation.java:409)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:474)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2597)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: Caused by: android.os.DeadObjectException
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at android.os.BinderProxy.transactNative(Native Method)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at android.os.BinderProxy.transact(BinderProxy.java:592)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at android.app.IUiAutomationConnection$Stub$Proxy.disconnect(IUiAutomationConnection.java:568)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	at android.app.UiAutomation.disconnect(UiAutomation.java:454)
+11-21 20:26:15.048  2552  2794 E AndroidRuntime: 	... 4 more
