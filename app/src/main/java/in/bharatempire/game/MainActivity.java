@@ -902,8 +902,8 @@ public class MainActivity extends Activity {
     /** Debit card tier follows net worth, in step with the chapter milestones. */
     static final String[] CARD_NAME={"Classic","Silver","Gold","Platinum","Black","Diamond"};
     static final double[] CARD_AT={0,1e6,1e8,1e10,1e12,1e14};
-    static final int[] CARD_TOP={0xff137a7f,0xff9aa5b4,0xffd6a23e,0xff7a849b,0xff2b2b2b,0xff5b3cc4};
-    static final int[] CARD_BOTTOM={0xff07393d,0xff4a5462,0xff7a5212,0xff2a2f40,0xff050505,0xff120f3a};
+    static final int[] CARD_TOP={0xff137a7f,0xff7d8796,0xffb8862b,0xff7a849b,0xff2b2b2b,0xff5b3cc4};
+    static final int[] CARD_BOTTOM={0xff07393d,0xff3b4350,0xff6b450c,0xff2a2f40,0xff050505,0xff120f3a};
     static final int[] CARD_ACCENT={0xff8ff0e4,0xffffffff,0xfffff1c4,0xffe6ebf5,0xffd4af37,0xffb9f2ff};
     static final int[] CARD_GLOW={0x3329d3c2,0x33ffffff,0x40fff1c4,0x33c9d3ea,0x33d4af37,0x40b9f2ff};
     static final int[] CARD_SOFT={0xffc6ece8,0xfff2f4f7,0xfffff6dc,0xffd9dfeb,0xffbfb8a0,0xffd7d0ff};
