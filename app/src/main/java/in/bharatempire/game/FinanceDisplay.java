@@ -24,6 +24,8 @@ final class FinanceDisplay {
 
     private static String format(BigDecimal value) {
         BigDecimal amount=value.abs().setScale(2,RoundingMode.HALF_UP);
+        // Simple display: whole rupees from ₹1,000 up (no "₹4,000.01").
+        if(amount.compareTo(THOUSAND)>=0&&amount.compareTo(LAKH)<0)amount=amount.setScale(0,RoundingMode.HALF_UP).setScale(2);
         String sign=value.signum()<0&&amount.signum()!=0?"−":"";
         // Compare rounded magnitudes so 99.999999 lakh promotes to 1 crore.
         String result;

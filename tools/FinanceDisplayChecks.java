@@ -7,9 +7,9 @@ public class FinanceDisplayChecks {
  public static void main(String[] args){
   eq("₹0",FinanceDisplay.money(0));eq("₹0",FinanceDisplay.money(-0.0));
   eq("₹0",FinanceDisplay.money(-.001));eq("−₹0.01",FinanceDisplay.money(-.005));
-  eq("₹12.35",FinanceDisplay.money(12.345));eq("₹1,234.5",FinanceDisplay.money(1234.5));
-  eq("₹12,345.67",FinanceDisplay.money(12345.67));eq("₹99,000",FinanceDisplay.money(99000));
-  eq("₹99,999.99",FinanceDisplay.money(99999.99));eq("₹1 lakh",FinanceDisplay.money(100000));eq("₹1.23 lakh",FinanceDisplay.money(123456));
+  eq("₹12.35",FinanceDisplay.money(12.345));eq("₹1,235",FinanceDisplay.money(1234.5));
+  eq("₹12,346",FinanceDisplay.money(12345.67));eq("₹4,000",FinanceDisplay.money(4000.01));eq("₹999.99",FinanceDisplay.money(999.99));eq("₹99,000",FinanceDisplay.money(99000));
+  eq("₹1 lakh",FinanceDisplay.money(99999.99));eq("₹1 lakh",FinanceDisplay.money(100000));eq("₹1.23 lakh",FinanceDisplay.money(123456));
   eq("₹1 crore",FinanceDisplay.money(10000000));eq("₹3.82 crore",FinanceDisplay.money(38200000));
   eq("₹1 crore",FinanceDisplay.money(9999999.99));
   eq("₹1,000 cr",FinanceDisplay.money(9999999999.99));
