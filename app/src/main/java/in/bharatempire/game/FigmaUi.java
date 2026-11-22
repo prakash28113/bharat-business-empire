@@ -213,13 +213,22 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
         final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), area = new Paint(Paint.ANTI_ALIAS_FLAG), grid = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
         LineChart(Context context) { super(context); line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND); grid.setStyle(Paint.Style.STROKE); setFocusable(true); }
         void set(double[][] series, int color) { values = series[0]; times = series[1]; this.color = color; selected = -1; invalidate(); }
+        float downX, downY; boolean scrubbing;
         float reveal = 1f;
         /** Draws the line in from left to right (v0.9 market polish). */
         void animateIn(boolean on) { if (!on) { reveal = 1f; return; } reveal = 0f; android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f); va.setDuration(750); va.setInterpolator(new android.view.animation.DecelerateInterpolator()); va.addUpdateListener(x -> { reveal = (float) x.getAnimatedValue(); invalidate(); }); va.start(); }
         @Override public boolean onTouchEvent(android.view.MotionEvent e) {
             if (!touch || values.length < 2) return super.onTouchEvent(e);
             int a = e.getActionMasked();
-            if (a == android.view.MotionEvent.ACTION_DOWN || a == android.view.MotionEvent.ACTION_MOVE) { selected = Math.max(0, Math.min(values.length - 1, Math.round(e.getX() / Math.max(1, getWidth()) * (values.length - 1)))); getParent().requestDisallowInterceptTouchEvent(true); invalidate(); return true; }
+            float slop = 8 * getResources().getDisplayMetrics().density;
+            if (a == android.view.MotionEvent.ACTION_DOWN) { downX = e.getX(); downY = e.getY(); scrubbing = false; return true; }
+            if (a == android.view.MotionEvent.ACTION_MOVE && !scrubbing) {
+                float dx = Math.abs(e.getX() - downX), dy = Math.abs(e.getY() - downY);
+                if (dy > slop && dy > dx) { getParent().requestDisallowInterceptTouchEvent(false); return false; }   // vertical drag scrolls the page
+                if (dx > slop) { scrubbing = true; getParent().requestDisallowInterceptTouchEvent(true); }
+            }
+            if (a == android.view.MotionEvent.ACTION_MOVE && scrubbing) { selected = Math.max(0, Math.min(values.length - 1, Math.round(e.getX() / Math.max(1, getWidth()) * (values.length - 1)))); invalidate(); return true; }
+            if (a == android.view.MotionEvent.ACTION_UP && !scrubbing) { selected = Math.max(0, Math.min(values.length - 1, Math.round(e.getX() / Math.max(1, getWidth()) * (values.length - 1)))); invalidate(); }
             if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) { performClick(); return true; }
             return true;
         }
