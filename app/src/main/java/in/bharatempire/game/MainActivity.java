@@ -144,10 +144,10 @@ public class MainActivity extends Activity {
     void hero(){LinearLayout c=vertical();c.setPadding(dp(18),dp(16),dp(18),dp(16));c.setBackground(shape(PANEL,20));add(c,text("YOUR BUSINESS PORTFOLIO",12,SAFFRON,true),8);
         View skyline=new SkylineView();skyline.setContentDescription("Original Mumbai skyline illustration");c.addView(skyline,new LinearLayout.LayoutParams(-1,dp(88)));add(c,text("Mumbai • Growing across Bharat",14,MUTED,false),12);LinearLayout stats=new LinearLayout(this);c.addView(stats);stat(stats,"NET WORTH",money(cash+assets()));stat(stats,"BUSINESSES",""+totalOwned());add(content,c,16);}
     void stat(LinearLayout row,String name,String value){LinearLayout l=vertical();l.setPadding(dp(10),dp(12),dp(8),dp(10));l.setBackground(shape(Color.rgb(17,33,58),12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),0,dp(3),0);row.addView(l,p);add(l,text(name,10,MUTED,true),7);add(l,text(value,17,WHITE,true),0);}
-    void home(){if(!named()){goalCard();cityCard();}else{cityCard();chapterCard();goalCard();}boolean early=totalOwned()<3;if(early)hustle();awayCard();boostCard();if(dailyClaimDay<utcDay())dailyReward();
+    void home(){if(!named()){goalCard();cityCard();}else{cityCard();chapterCard();goalCard();}boolean early=totalOwned()<3;videoCard();awayCard();boostCard();if(dailyClaimDay<utcDay())dailyReward();
         // Progressive disclosure: the city leads; detailed stats fold away until asked for.
         boolean stats=playerPrefs().getBoolean("homeStats",false);TextView toggle=pillButton(stats?"Hide empire stats":"Show empire stats",PANEL,WHITE,()->{playerPrefs().edit().putBoolean("homeStats",!stats).apply();showTab(0);});toggle.setContentDescription(stats?"Hide empire stats":"Show empire stats: net worth, level, top earners");add(content,toggle,12);
-        if(stats){wealthHero();quickActions();levelCard();topEarners();if(!early)hustle();}}
+        if(stats){wealthHero();quickActions();levelCard();topEarners();}}
     // ---- Onboarding, goals and progressive unlocks (plan v3 phase 1) ----
     android.content.SharedPreferences playerPrefs(){return getSharedPreferences("bbe_profile",MODE_PRIVATE);}
     String companyName(){String n=playerPrefs().getString("company","");return n.isEmpty()?"Bharat Holdings":n;}
@@ -407,6 +407,24 @@ public class MainActivity extends Activity {
         if(shown==0){LinearLayout c=card();add(c,FigmaUi.style(text("No businesses yet",15,WHITE,true),FigmaUi.Style.TITLE_S),4);add(c,FigmaUi.style(text("Open a chai stall or startup to start earning passive income.",12,MUTED,false),FigmaUi.Style.BODY_S),12);button(c,"BROWSE BUSINESSES",()->showTab(1));add(content,c,10);}
         spacer(content,8);}
     void hustle(){LinearLayout c=card();add(c,FigmaUi.style(text("THE HUSTLE",11,GOLD,true),FigmaUi.Style.LABEL_S),6);add(c,FigmaUi.style(text("Every empire starts with one move.",17,WHITE,true),FigmaUi.Style.TITLE_M),8);line(c,"Earn "+money(tapValue)+" per tap and unlock bigger opportunities.",MUTED);button(c,"✦  TAP TO EARN  "+money(tapValue),()->{cash+=tapValue;simulation.runEarned=Simulation.safe(simulation.runEarned+tapValue);floatText(hustleButton,"+"+money(tapValue),GREEN);moneyView.animate().cancel();moneyView.setScaleX(1.04f);moneyView.setScaleY(1.04f);moneyView.animate().scaleX(1).scaleY(1).setDuration(180).start();earnXp(2);updateHeader();save();});hustleButton=c.getChildAt(c.getChildCount()-1);add(content,c,13);LinearLayout up=card();add(up,text("🚀  Upgrade your hustle",18,WHITE,true),8);double cost=Economy.price(250,1.8,tapLevel);line(up,"Tap income  "+money(tapValue)+"  →  "+money(tapValue+10),MUTED);buttonColor(up,"UPGRADE  •  "+money(cost),PANEL2,GOLD,()->{if(tapLevel>=200){toast("Hustle fully upgraded");return;}if(!spend(cost))return;tapLevel++;tapValue+=10;earnXp(30);save();showTab(0);});add(content,up,18);}
+    // ---- Watch a video for cash (replaces tap-to-earn, which paid far faster than shops) ----
+    static final int VIDEO_PER_DAY=5;static final long VIDEO_COOLDOWN_MS=180_000L;static final double VIDEO_MIN=300,VIDEO_MINUTES=10;
+    /** About ten minutes of current income, at least ₹300. */
+    double videoReward(){return Math.max(VIDEO_MIN,Math.floor(Math.max(0,income())*60*VIDEO_MINUTES));}
+    int videosUsedToday(){android.content.SharedPreferences p=playerPrefs();return p.getInt("videoDay",-1)==utcDay()?p.getInt("videoCount",0):0;}
+    long videoWaitMs(){return Math.max(0,playerPrefs().getLong("videoNextAt",0)-System.currentTimeMillis());}
+    void videoCard(){int used=videosUsedToday();boolean done=used>=VIDEO_PER_DAY;long wait=videoWaitMs();double reward=videoReward();
+        LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(14),dp(13),dp(13),dp(13));GradientDrawable bg=shape(PANEL,16);bg.setStroke(dp(1),done?FigmaDarkTheme.BORDER:SAFFRON);c.setBackground(bg);
+        LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(40),dp(40));il.rightMargin=dp(12);c.addView(iconTile("coin",SAFFRON,FigmaUi.PRIMARY_SOFT,40,22,12),il);LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));
+        add(col,FigmaUi.style(text("WATCH & EARN",10,GOLD,true),FigmaUi.Style.LABEL_S),2);add(col,FigmaUi.style(text(done?"All videos watched today":"Watch a short video for "+money(reward),14,WHITE,true),FigmaUi.Style.TITLE_S),1);
+        add(col,FigmaUi.style(text(done?"Back tomorrow for "+VIDEO_PER_DAY+" more":wait>0?"Next video in "+FigmaUi.duration(wait/1000+1):(VIDEO_PER_DAY-used)+" of "+VIDEO_PER_DAY+" left today",11,MUTED,false),FigmaUi.Style.BODY_S),0);
+        boolean can=!done&&wait==0;TextView go=pillButton(can?"▶ +"+money(reward):done?"Done":"Wait",can?SAFFRON:PANEL2,can?FigmaUi.ON_ACCENT:MUTED,()->watchVideo());go.setContentDescription("Watch a video to earn "+money(reward));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-2,dp(44));gl.leftMargin=dp(8);c.addView(go,gl);add(content,c,12);
+        if(!done&&wait>0)handler.postDelayed(()->{if(selectedTab==0)showTab(0);},wait+200);}
+    void watchVideo(){if(videosUsedToday()>=VIDEO_PER_DAY){toast("All "+VIDEO_PER_DAY+" videos watched today. Back tomorrow!");return;}long wait=videoWaitMs();if(wait>0){toast("Next video in "+FigmaUi.duration(wait/1000+1));return;}
+        if(!Ads.ready()){toast("No video available right now. Try again in a minute.");return;}
+        Ads.show(this,new Ads.Reward(){public void granted(){settle();if(videosUsedToday()>=VIDEO_PER_DAY||videoWaitMs()>0)return;double reward=videoReward();int day=utcDay();playerPrefs().edit().putInt("videoDay",day).putInt("videoCount",videosUsedToday()+1).putLong("videoNextAt",System.currentTimeMillis()+VIDEO_COOLDOWN_MS).apply();
+            cash=Simulation.safe(cash+reward);simulation.runEarned=Simulation.safe(simulation.runEarned+reward);earnXp(10);save();Sfx.play(Sfx.COIN);showTab(selectedTab);floatText(moneyView,"+"+money(reward),GREEN);toast("+"+money(reward)+" for watching");}
+            public void unavailable(){toast("No video available right now. Try again in a minute.");}});}
     void wealthJourney(){
         double worth=cash+assets();double[] goals={10000,100000,1000000,10000000,100000000};
         String[] ranks={"Street Hustler","Local Entrepreneur","City Tycoon","Crorepati","Empire Legend"};
