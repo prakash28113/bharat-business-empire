@@ -1,0 +1,57 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 524256 Realtime: 524256
+
+** MEMINFO in pid 7485 [in.bharatempire.game.qa] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    33892    33872        8       41    34848    46344    39834     1934
+  Dalvik Heap     5103     5024       44      132     6152     6416     3272     3144
+ Dalvik Other     7768     3228        0        3    12700                           
+        Stack      728      728        0        0      732                           
+       Ashmem      101       80        0        0      800                           
+    Other dev       26        8       16        0      348                           
+     .so mmap    10334      312     6924       14    38840                           
+    .jar mmap     5195        0     3056        0    43908                           
+    .apk mmap      107        0       60        0     1020                           
+    .ttf mmap      640        0      480        0      800                           
+    .dex mmap        9        0        0        0      928                           
+    .oat mmap       23        0        0        0     1816                           
+    .art mmap    10369     8636     1432       80    25664                           
+   Other mmap     3482        4     1044        0     7028                           
+      Unknown     1089     1072       12        0     1568                           
+        TOTAL    79136    52964    13076      270   177152    52760    43106     5078
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    15092                          31816
+         Native Heap:    33872                          34848
+                Code:    11340                          96900
+               Stack:      728                            732
+            Graphics:        0                              0
+       Private Other:     5008
+              System:    13096
+             Unknown:                                   12856
+ 
+           TOTAL PSS:    79136            TOTAL RSS:   177152       TOTAL SWAP PSS:      270
+ 
+ Objects
+               Views:      219         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:       21        AssetManagers:        0
+       Local Binders:       15        Proxy Binders:       57
+       Parcel memory:        6         Parcel count:       24
+    Death Recipients:        0             WebViews:        0
+ 
+ Native Allocations
+                         Count                       Total(kB)
+                        ------                         ------
+    Other (malloced):     1160                            109
+ Other (nonmalloced):       75                             56
+   Bitmap (malloced):       21                          17026
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
