@@ -2,6 +2,8 @@
 
 # Bharat Business Empire — v0.8 development candidate
 
+**© 2026 Prakash. All rights reserved.** Source, art and design are proprietary and are public only for development. No reuse, redistribution or derivative apps/games without written permission. See [LICENSE](LICENSE).
+
 A native Android, offline Indian business tycoon game. All companies, banking, prices and financial news are fictional gameplay. No real money, securities or financial services.
 
 ## Playable systems
