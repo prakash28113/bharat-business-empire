@@ -25,6 +25,7 @@ public class GameDeviceTest {
   assertTrue(context.getSharedPreferences("empire_save_v1",0).edit().clear().commit());
  }
  static View find(View view,String prefix){if(view instanceof TextView&&((TextView)view).getText().toString().startsWith(prefix))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=find(group.getChildAt(i),prefix);if(found!=null)return found;}}return null;}
+ static View findDescStarts(View view,String p){CharSequence d=view.getContentDescription();if(d!=null&&d.toString().startsWith(p))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDescStarts(g.getChildAt(i),p);if(f!=null)return f;}}return null;}
  static View findDesc(View view,String desc){if(desc.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDesc(g.getChildAt(i),desc);if(f!=null)return f;}}return null;}
  static void click(MainActivity app,String prefix){View target=find(app.root,prefix);assertNotNull("Missing control "+prefix,target);assertTrue(target.performClick());}
  void chooseDialogItem(String prefix,String label)throws Exception{
@@ -493,6 +494,25 @@ public class GameDeviceTest {
    scenario.onActivity(app->{assertNotNull("Hero shows today's progress",find(app.root,"0 of 3 missions done"));assertNotNull("Milestones header",find(app.root,"Milestones"));assertNotNull("Crorepati goal tile",find(app.root,"Crorepati"));
     double before=app.cash,mr=app.missionReward();click(app,"CLAIM ₹");assertEquals(1,app.simulation.missionMask&1);assertEquals(before+mr,app.cash,1);assertTrue(mr>=200);});
    scenario.onActivity(app->{app.openEmpire(3);assertNull("Claimed mission cannot repeat",find(app.root,"CLAIM ₹"));assertNotNull(find(app.root,"1 of 3 missions done"));click(app,"CLAIM REWARD");assertTrue((app.rewardMask&1)!=0);});
+  }
+ }
+
+ @Test public void hustlesStartCollectAndBuildReputation()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.owned[0]=10;app.cash=1e6;app.showTab(0);assertNotNull("Hustles card on Home",find(app.root,"HUSTLES"));Hustle h=app.simulation.hustle;int offers=0;for(int k=0;k<Hustle.SLOTS;k++)if(h.hasOffer(k))offers++;assertEquals("Three orders offered",Hustle.SLOTS,offers);
+    double before=app.cash,cost=h.cost[0];click(app,"Start ₹");assertTrue("First slot started",h.active(0));assertEquals("Start-up cost charged",before-cost,app.cash,1);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("hustles-working");
+   scenario.onActivity(app->{Hustle h=app.simulation.hustle;h.startedAt[0]-=h.minutes[0]*60_000L+1000;app.save();app.showTab(0);double before=app.cash;click(app,"Collect ₹");assertTrue("Paid",app.cash>before);assertEquals(1,h.done);assertFalse(h.active(0));});
+   screenshot("hustles-collected");
+   scenario.recreate();scenario.onActivity(app->assertEquals("Hustle progress persists",1,app.simulation.hustle.done));
+  }
+ }
+ @Test public void overdueLoanCostsFeeScoreAndHalfOfIncome()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.owned[0]=20;app.simulation.creditScore=650;assertTrue(app.simulation.borrow(1000,1e6,1));app.simulation.loanSeconds=1;double cash0=app.cash;app.advance(5,false);
+    assertEquals("Late flag",1,app.simulation.loanLate);assertEquals("Score −60",590,app.simulation.creditScore);assertTrue("Late fee",app.simulation.debt>1040);
+    double debt=app.simulation.debt;app.advance(60,false);assertTrue("Bank takes income toward the loan",app.simulation.debt<debt+debt*.06*60/86400);app.showTab(0);assertNotNull("Overdue loan button on the city",findDescStarts(app.root,"Loan overdue: "));app.banking();assertNotNull(find(app.root,"CREDIT SCORE"));assertNotNull(find(app.root,"OVERDUE"));});
+   screenshot("bank-overdue-loan");
   }
  }
 }

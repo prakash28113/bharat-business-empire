@@ -14,7 +14,7 @@ final class Simulation {
     final int[] upgrades=new int[BUSINESSES], staff=new int[BUSINESSES], training=new int[BUSINESSES], managers=new int[BUSINESSES], automation=new int[BUSINESSES], propertyUpgrades=new int[PROPERTIES], watch=new int[STOCKS],luxury=new int[Luxury.COUNT];
     final double[] basis=new double[STOCKS];
     double savings,debt,loanSeconds,dividends,realized,interestPaid,revenueEarned,expensesPaid;
-    int missionDay=-1,missionMask,city,prestige,founderShares,chapterClaimed,boostDay=-1,boostCount;double runEarned,boostSeconds,taxPaid;final Tax.Book tax=new Tax.Book(BUSINESSES);
+    int missionDay=-1,missionMask,city,prestige,founderShares,chapterClaimed,boostDay=-1,boostCount;double runEarned,boostSeconds,taxPaid;final Tax.Book tax=new Tax.Book(BUSINESSES);final Hustle hustle=new Hustle();
     static double safe(double value){return Economy.balance(value,0);}
     static double clamp(double value,double min,double max){return Math.max(min,Math.min(max,Economy.finite(value)?value:min));}
 
@@ -52,8 +52,16 @@ final class Simulation {
         /** Loan limit: half of what you own (businesses, properties, stocks, savings), up to ₹100 crore. */
         static final double CREDIT_SHARE=.5,CREDIT_CAP=1e9;
         static double credit(double assets,int level){return Math.min(CREDIT_CAP,Math.max(0,assets*CREDIT_SHARE));}
+        /** Bharat Bank credit score 300–900 (starts at 650). It sets the share of assets you may borrow: 30% at 300, 70% at 900. */
+        static final int SCORE_MIN=300,SCORE_MAX=900,SCORE_START=650,SCORE_ON_TIME=30,SCORE_LATE=60;
+        static double creditShare(int score){return .3+.4*Math.max(0,Math.min(1,(score-SCORE_MIN)/(double)(SCORE_MAX-SCORE_MIN)));}
+        static double credit(double assets,int level,int score){return Math.min(CREDIT_CAP,Math.max(0,assets*creditShare(score)));}
+        static String scoreLabel(int score){return score>=800?"Excellent":score>=700?"Good":score>=600?"Fair":score>=450?"Poor":"Very poor";}
+        /** Overdue loans: one-time 5% late fee, interest doubles, and the bank takes half of your income until it is paid. */
+        static final double LOAN_LATE_DAILY=.06,LATE_FEE=.05,GARNISH=.5;
         static double savingsInterest(double principal,double seconds){return safe(principal*SAVINGS_DAILY*Math.max(0,Math.min(seconds,28800))/86400);}
         static double loanInterest(double principal,double seconds){return safe(principal*LOAN_DAILY*Math.max(0,Math.min(seconds,28800))/86400);}
+        static double lateInterest(double principal,double seconds){return safe(principal*LOAN_LATE_DAILY*Math.max(0,Math.min(seconds,28800))/86400);}
     }
     static final class Property {
         /** Three upgrade tiers (was ten); each tier adds two thirds of the base rent. */
@@ -78,9 +86,14 @@ final class Simulation {
     double propertyNet(int i,double base,int count){double gross=Property.rent(base,count,propertyUpgrades[i]);return gross-Property.maintenance(gross);}
     boolean deposit(double amount,double cash){if(!Economy.canSpend(cash,amount)||savings>Economy.LIMIT-amount)return false;savings+=amount;return true;}
     boolean withdraw(double amount){if(!Economy.canSpend(savings,amount))return false;savings-=amount;return true;}
-    boolean borrow(double amount,double assets,int level){if(debt>0||!Economy.canSpend(Bank.credit(assets,level),amount))return false;debt=amount;loanSeconds=Bank.TERM_SECONDS;return true;}
-    double repay(double amount,double cash){double paid=Math.min(debt,Math.min(safe(cash),safe(amount)));debt=Math.max(0,debt-paid);if(debt==0)loanSeconds=0;return paid;}
-    void accrue(double seconds){seconds=clamp(seconds,0,28800);savings=safe(savings+Bank.savingsInterest(savings,seconds));if(debt>0){double interest=Bank.loanInterest(debt,seconds);debt=safe(debt+interest);interestPaid=safe(interestPaid+interest);loanSeconds=Math.max(0,loanSeconds-seconds);}}
+    int creditScore=Bank.SCORE_START,loanLate;
+    double creditLimit(double assets,int level){return Bank.credit(assets,level,creditScore);}
+    boolean borrow(double amount,double assets,int level){if(debt>0||!Economy.canSpend(creditLimit(assets,level),amount))return false;debt=amount;loanSeconds=Bank.TERM_SECONDS;loanLate=0;return true;}
+    double repay(double amount,double cash){double paid=Math.min(debt,Math.min(safe(cash),safe(amount)));debt=Math.max(0,debt-paid);if(debt==0&&paid>0)loanCleared();return paid;}
+    private void loanCleared(){if(loanLate==0)creditScore=Math.min(Bank.SCORE_MAX,creditScore+Bank.SCORE_ON_TIME);loanLate=0;loanSeconds=0;}
+    /** Bank collection on an overdue loan: takes half of the given earnings toward the debt. Returns the amount taken. */
+    double garnish(double earned){if(debt<=0||loanLate==0||!(earned>0))return 0;double take=Math.min(debt,safe(earned)*Bank.GARNISH);debt=Math.max(0,debt-take);if(debt==0)loanCleared();return take;}
+    void accrue(double seconds){seconds=clamp(seconds,0,28800);savings=safe(savings+Bank.savingsInterest(savings,seconds));if(debt>0){double onTime=Math.min(seconds,Math.max(0,loanSeconds)),late=seconds-onTime;double interest=Bank.loanInterest(debt,onTime);loanSeconds=Math.max(0,loanSeconds-seconds);if(loanSeconds<=0&&loanLate==0){loanLate=1;interest+=debt*Bank.LATE_FEE;creditScore=Math.max(Bank.SCORE_MIN,creditScore-Bank.SCORE_LATE);}if(loanLate==1)interest+=Bank.lateInterest(debt,late);debt=safe(debt+interest);interestPaid=safe(interestPaid+interest);}}
     void load(Map<String,String> map){
         for(int i=0;i<BUSINESSES;i++){upgrades[i]=integer(map,"bu"+i);staff[i]=integer(map,"w"+i);training[i]=integer(map,"t"+i);managers[i]=integer(map,"m"+i);automation[i]=integer(map,"a"+i);}
         for(int i=0;i<PROPERTIES;i++)propertyUpgrades[i]=integer(map,"pu"+i);
@@ -92,7 +105,7 @@ final class Simulation {
         for(int i=0;i<BUSINESSES;i++){upgrades[i]=Math.max(0,Math.min(Business.MAX_LEVEL,upgrades[i]));managers[i]=Math.max(0,Math.min(1,managers[i]));}
         for(int i=0;i<PROPERTIES;i++)propertyUpgrades[i]=Math.max(0,Math.min(Property.MAX_LEVEL,propertyUpgrades[i]));
         for(int i=0;i<STOCKS;i++){basis[i]=bits(map,"basis"+i);watch[i]=integer(map,"watch"+i);}for(int i=0;i<Luxury.COUNT;i++)luxury[i]=integer(map,"lux"+i);runEarned=Math.max(0,bits(map,"runEarned"));
-        savings=bits(map,"savings");debt=bits(map,"debt");loanSeconds=bits(map,"loanSeconds");dividends=bits(map,"dividends");realized=bits(map,"realized");interestPaid=bits(map,"interestPaid");revenueEarned=bits(map,"revenueEarned");expensesPaid=bits(map,"expensesPaid");missionDay=map.containsKey("missionDay")?Integer.parseInt(map.get("missionDay")):-1;missionMask=integer(map,"missionMask");city=integer(map,"city");prestige=integer(map,"prestige");founderShares=integer(map,"founderShares");if(founderShares<0)founderShares=Prestige.migrateShares(prestige);chapterClaimed=integer(map,"chapterClaimed");if(chapterClaimed<0)chapterClaimed=city;boostSeconds=Boost.clean(bits(map,"boostSeconds"));boostDay=map.containsKey("boostDay")?Integer.parseInt(map.get("boostDay")):-1;taxPaid=bits(map,"taxPaid");tax.read(map);boostCount=integer(map,"boostCount");
+        savings=bits(map,"savings");debt=bits(map,"debt");loanSeconds=bits(map,"loanSeconds");dividends=bits(map,"dividends");realized=bits(map,"realized");interestPaid=bits(map,"interestPaid");revenueEarned=bits(map,"revenueEarned");expensesPaid=bits(map,"expensesPaid");missionDay=map.containsKey("missionDay")?Integer.parseInt(map.get("missionDay")):-1;missionMask=integer(map,"missionMask");city=integer(map,"city");prestige=integer(map,"prestige");founderShares=integer(map,"founderShares");if(founderShares<0)founderShares=Prestige.migrateShares(prestige);chapterClaimed=integer(map,"chapterClaimed");if(chapterClaimed<0)chapterClaimed=city;boostSeconds=Boost.clean(bits(map,"boostSeconds"));boostDay=map.containsKey("boostDay")?Integer.parseInt(map.get("boostDay")):-1;taxPaid=bits(map,"taxPaid");tax.read(map);hustle.read(map);creditScore=map.containsKey("creditScore")?Math.max(Bank.SCORE_MIN,Math.min(Bank.SCORE_MAX,integer(map,"creditScore"))):Bank.SCORE_START;loanLate=Math.max(0,Math.min(1,integer(map,"loanLate")));boostCount=integer(map,"boostCount");
     }
     void save(Map<String,Object> map){
         for(int i=0;i<BUSINESSES;i++){map.put("bu"+i,upgrades[i]);map.put("w"+i,staff[i]);map.put("t"+i,training[i]);map.put("m"+i,managers[i]);map.put("a"+i,automation[i]);}
@@ -100,7 +113,7 @@ final class Simulation {
         map.put("simpleModel",1);
         for(int i=0;i<STOCKS;i++){map.put("basis"+i,Double.doubleToRawLongBits(basis[i]));map.put("watch"+i,watch[i]);}for(int i=0;i<Luxury.COUNT;i++)map.put("lux"+i,luxury[i]);
         String[] keys={"savings","debt","loanSeconds","dividends","realized","interestPaid","revenueEarned","expensesPaid"};double[] values={savings,debt,loanSeconds,dividends,realized,interestPaid,revenueEarned,expensesPaid};for(int i=0;i<keys.length;i++)map.put(keys[i],Double.doubleToRawLongBits(safe(values[i])));
-        map.put("missionDay",missionDay);map.put("missionMask",missionMask);map.put("city",city);map.put("prestige",prestige);map.put("founderShares",founderShares);map.put("chapterClaimed",chapterClaimed);map.put("runEarned",Double.doubleToRawLongBits(runEarned));map.put("boostSeconds",Double.doubleToRawLongBits(Boost.clean(boostSeconds)));map.put("boostDay",boostDay);map.put("boostCount",boostCount);map.put("taxPaid",Double.doubleToRawLongBits(taxPaid));tax.write(map);
+        map.put("missionDay",missionDay);map.put("missionMask",missionMask);map.put("city",city);map.put("prestige",prestige);map.put("founderShares",founderShares);map.put("chapterClaimed",chapterClaimed);map.put("runEarned",Double.doubleToRawLongBits(runEarned));map.put("boostSeconds",Double.doubleToRawLongBits(Boost.clean(boostSeconds)));map.put("boostDay",boostDay);map.put("boostCount",boostCount);map.put("taxPaid",Double.doubleToRawLongBits(taxPaid));tax.write(map);hustle.write(map);map.put("creditScore",creditScore);map.put("loanLate",loanLate);
     }
     static int integer(Map<String,String> map,String key){try{return Integer.parseInt(map.get(key));}catch(RuntimeException e){return 0;}}
     static long longOf(Map<String,String> map,String key){try{return Math.max(0,Long.parseLong(map.get(key)));}catch(RuntimeException e){return 0;}}
