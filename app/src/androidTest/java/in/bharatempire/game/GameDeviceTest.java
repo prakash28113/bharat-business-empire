@@ -632,4 +632,8 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.showTab(4);app.hqSheet(2,3,5e8);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("hq-sheet");
   }
  }
+ @Test public void loginStreakHelpAndAvatar(){fixture();InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().remove("streak").remove("streakDay").remove("avatar").remove("reminders").commit();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{assertNull("Intro is skipped when animations are off",app.introView);app.showTab(0);assertNotNull(findContains(app.root,"Day 1 of 7"));double base=app.dailyRewardAmount();
+   app.playerPrefs().edit().putInt("streak",3).putLong("streakDay",app.utcDay()-1).commit();assertEquals("Day 4 pays 1.8x",base*1.8,app.dailyRewardAmount(),1e-6);double c=app.cash;app.dailyClaimDay=-1;app.claimDaily();assertEquals(c+base*1.8,app.cash,1e-6);assertEquals(4,app.playerPrefs().getInt("streak",0));
+   app.playerPrefs().edit().putInt("streak",5).putLong("streakDay",app.utcDay()-3).commit();assertEquals("Missed days restart the streak",1,app.streakDay());
+   app.openEmpire(5);for(String h:MainActivity.INFO_TITLES)assertNotNull(h,findContains(app.root,h));View av=findDescStarts(app.root,"Avatar 3");assertNotNull(av);av.performClick();assertEquals(2,app.avatarId());app.buildShell();app.showTab(0);});}}
 }
