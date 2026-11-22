@@ -26,7 +26,9 @@ final class Luxury {
             "Fictional 60 ft cruiser", "Fictional 120 ft motor yacht", "Fictional 280 ft superyacht"};
     static final String[] STAT_LABEL = {"TOP SPEED", "TOP SPEED", "TOP SPEED", "ROOMS", "ROOMS", "ROOMS", "RANGE", "RANGE", "RANGE", "LENGTH", "LENGTH", "LENGTH"};
     static final String[] STAT = {"260 km/h", "340 km/h", "180 km/h", "8", "14", "22", "4,000 km", "11,000 km", "16,000 km", "60 ft", "120 ft", "280 ft"};
-    static final double[] PRICE = {85e5, 4.5e7, 1.2e8, 2.5e8, 9e8, 3e9, 6e8, 2.5e9, 1e10, 1e8, 1.5e9, 8e9};
+    /** v0.9 long-game prices: 100× v0.8. Resale uses the v0.8 price ({@link #RESALE}). */
+    static final double[] RESALE = {85e5, 4.5e7, 1.2e8, 2.5e8, 9e8, 3e9, 6e8, 2.5e9, 1e10, 1e8, 1.5e9, 8e9};
+    static final double[] PRICE = {85e7, 4.5e9, 1.2e10, 2.5e10, 9e10, 3e11, 6e10, 2.5e11, 1e12, 1e10, 1.5e11, 8e11};
     static final int[] SCORE = {180, 350, 420, 600, 1100, 2400, 900, 2000, 5000, 500, 1500, 4500};
     /** Upkeep in rupees per minute (displayed); stored per second below. */
     static final double[] UPKEEP_PER_MIN = {900, 4200, 2600, 6000, 15000, 40000, 12000, 35000, 120000, 5000, 25000, 90000};
@@ -40,7 +42,7 @@ final class Luxury {
     static double multiplier(int[] owned) { return 1 + reputationPct(score(owned)) / 100; }
     /** Simple model: luxury has no upkeep; it only adds reputation (a permanent income boost). */
     static double upkeepPerSecond(int[] owned) { return 0; }
-    static double saleValue(int item) { return PRICE[item] * .7; }
+    static double saleValue(int item) { return RESALE[item] * .7; }
     static int ownedIn(int[] owned, int kind) { int n = 0; for (int i = 0; i < COUNT; i++) if (KIND[i] == kind && owned[i] > 0) n++; return n; }
 
     static boolean categoryUnlocked(int kind, int prestige, double netWorth) { return prestige >= CATEGORY_PRESTIGE[kind] && netWorth >= CATEGORY_NET_WORTH[kind]; }

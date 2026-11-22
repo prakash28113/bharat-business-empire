@@ -4,7 +4,10 @@ package in.bharatempire.game;
 final class GameContent {
  static final String[] BUSINESS_NAMES={"Chai Stall","Kirana Shop","Food Truck","Restaurant","Delivery Fleet","Textile Factory","IT Startup","Shopping Mall","Solar Farm","Business Conglomerate","Pharma Lab","EV Manufacturing"};
  static final String[] BUSINESS_ICONS={"☕","🛒","🚚","🍛","📦","🧵","💻","🏬","☀️","🏙️","⚕","⚡"};
- static final double[] BUSINESS_COST={500,3500,15000,75000,400000,2200000,12000000,70000000,400000000,2500000000.0,9000000000.0,25000000000.0};
+ /** v0.9 long-game prices (2–3 month first run): each business costs 1.85× more per tier than v0.8. Income rates are unchanged so saves never earn less. */
+ static final double[] BUSINESS_COST={500,6500,51000,475000,4700000,47500000,480000000,5200000000.0,55000000000.0,630000000000.0,4200000000000.0,22000000000000.0};
+ /** v0.8 prices: resale value is based on these so old units can't be sold for more than they cost. */
+ static final double[] BUSINESS_RESALE={500,3500,15000,75000,400000,2200000,12000000,70000000,400000000,2500000000.0,9000000000.0,25000000000.0};
  static final double[] BUSINESS_RATE={.5,3,12,55,250,1400,8500,48000,270000,1700000,6000000,16000000};
  static final int[] BUSINESS_LEVEL={1,1,2,3,4,5,7,9,12,15,20,25};
  static final String[] INDUSTRIES={"Food","Retail","Hospitality","Logistics","Manufacturing","Technology","Energy","Diversified","Pharma","Mobility"};

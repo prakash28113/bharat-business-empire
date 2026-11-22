@@ -90,6 +90,8 @@ final class Tax {
         double billOwed(int j, int k, long now) { return k >= 0 && k < count[j] ? Tax.owed(principal[j][k], issuedAt[j][k], now) : 0; }
         double billFee(int j, int k, long now) { return k >= 0 && k < count[j] ? lateFee(principal[j][k], issuedAt[j][k], now) : 0; }
         double billInterest(int j, int k, long now) { return k >= 0 && k < count[j] ? interest(principal[j][k], issuedAt[j][k], now) : 0; }
+        /** Open bills of business j that are not yet past their due date (paying them counts as on time). */
+        int onTimeBills(int j, long now) { int n = 0; for (int k = 0; k < count[j]; k++) if (billStatus(j, k, now) == DUE) n++; return n; }
         int billStatus(int j, int k, long now) { return k >= 0 && k < count[j] ? Tax.status(principal[j][k], issuedAt[j][k], now) : NONE; }
         /** Worst status across this business's bills. */
         int status(int j, long now) { int w = NONE; for (int k = 0; k < count[j]; k++) w = Math.max(w, billStatus(j, k, now)); return w; }

@@ -11,7 +11,8 @@ import java.util.Random;
  * Android-independent so it can be checked on the host.
  */
 final class Hustle {
-    static final int SLOTS = 3;
+    /** Three order slots; the Starter Pack and the Seth Pass each add one (up to four). */
+    static final int SLOTS = 3, MAX_SLOTS = 4;
     static final int[] MINUTES = {2, 5, 15, 30, 60};
     static final long OFFER_LIFE_MS = 30 * 60_000L;
     /** Share of the shop's income over the job's duration that the job pays (before reputation). */
@@ -34,9 +35,11 @@ final class Hustle {
             {"Fleet of e-rickshaws", "Electric bus order", "Delivery scooters for a startup"},
     };
 
-    final int[] biz = new int[SLOTS], job = new int[SLOTS], minutes = new int[SLOTS];
-    final long[] startedAt = new long[SLOTS], offeredAt = new long[SLOTS];
-    final double[] payout = new double[SLOTS], cost = new double[SLOTS];
+    final int[] biz = new int[MAX_SLOTS], job = new int[MAX_SLOTS], minutes = new int[MAX_SLOTS];
+    final long[] startedAt = new long[MAX_SLOTS], offeredAt = new long[MAX_SLOTS];
+    final double[] payout = new double[MAX_SLOTS], cost = new double[MAX_SLOTS];
+    /** Slots that receive new offers (3 or 4); jobs already running in a higher slot still finish. */
+    int slots = SLOTS;
     int reputation, done;
     long seed = 1;
 
@@ -63,8 +66,9 @@ final class Hustle {
     void refill(int[] owned, double[] netPerSecond, long now) {
         int count = 0;
         for (int i = 0; i < owned.length; i++) if (owned[i] > 0 && netPerSecond[i] > 0) count++;
-        for (int k = 0; k < SLOTS; k++) {
+        for (int k = 0; k < MAX_SLOTS; k++) {
             if (active(k)) continue;
+            if (k >= Math.max(1, Math.min(MAX_SLOTS, slots))) { clear(k); continue; }
             boolean expired = hasOffer(k) && (now - offeredAt[k] > OFFER_LIFE_MS || owned[biz[k]] <= 0);
             if (hasOffer(k) && !expired) continue;
             clear(k);
@@ -109,7 +113,7 @@ final class Hustle {
     void skip(int k) { if (hasOffer(k)) clear(k); }
 
     void write(Map<String, Object> map) {
-        for (int k = 0; k < SLOTS; k++) {
+        for (int k = 0; k < MAX_SLOTS; k++) {
             map.put("hub" + k, biz[k]); map.put("huj" + k, job[k]); map.put("hum" + k, minutes[k]);
             map.put("hus" + k, Long.toString(startedAt[k])); map.put("huo" + k, Long.toString(offeredAt[k]));
             map.put("hup" + k, Double.doubleToRawLongBits(payout[k])); map.put("huc" + k, Double.doubleToRawLongBits(cost[k]));
@@ -118,7 +122,7 @@ final class Hustle {
     }
 
     void read(Map<String, String> map) {
-        for (int k = 0; k < SLOTS; k++) {
+        for (int k = 0; k < MAX_SLOTS; k++) {
             clear(k);
             int b = Simulation.integer(map, "hub" + k), j = Simulation.integer(map, "huj" + k), m = Simulation.integer(map, "hum" + k);
             double p = Simulation.bits(map, "hup" + k), c = Simulation.bits(map, "huc" + k);

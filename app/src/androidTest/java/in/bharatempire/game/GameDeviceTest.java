@@ -23,8 +23,11 @@ public class GameDeviceTest {
  @Before public void isolatedFixture()throws Exception {dismissSystemAnr();context=InstrumentationRegistry.getInstrumentation().getTargetContext();assertTrue("Tests require disposable QA variant",context.getPackageName().endsWith(".qa"));
   for(String name:new String[]{"empire_v2.save","empire_v2.previous"}){new android.util.AtomicFile(new File(context.getFilesDir(),name)).delete();}
   assertTrue(context.getSharedPreferences("empire_save_v1",0).edit().clear().commit());
+  android.content.SharedPreferences.Editor pe=context.getSharedPreferences("bbe_profile",0).edit();for(String id:Shop.IDS)pe.remove("ent_"+id);pe.remove("premium").remove("packTokens").remove("ent_festive_frame").putLong("firstSeen",1);assertTrue(pe.commit());
+  Construction.timeScale=0;Construction.licencesOn=false;Store.available=true;Store.ownedNow.clear();Ads.available=true;
  }
  static View find(View view,String prefix){if(view instanceof TextView&&((TextView)view).getText().toString().startsWith(prefix))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=find(group.getChildAt(i),prefix);if(found!=null)return found;}}return null;}
+ static View findContains(View view,String part){if(view instanceof TextView&&((TextView)view).getText().toString().contains(part))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findContains(g.getChildAt(i),part);if(f!=null)return f;}}return null;}
  static View findDescStarts(View view,String p){CharSequence d=view.getContentDescription();if(d!=null&&d.toString().startsWith(p))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDescStarts(g.getChildAt(i),p);if(f!=null)return f;}}return null;}
  static View findDesc(View view,String desc){if(desc.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDesc(g.getChildAt(i),desc);if(f!=null)return f;}}return null;}
  static void click(MainActivity app,String prefix){View target=find(app.root,prefix);assertNotNull("Missing control "+prefix,target);assertTrue(target.performClick());}
@@ -203,13 +206,13 @@ public class GameDeviceTest {
  }
  @Test public void figmaEmpireHubAndLuxuryPurchase()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.cash=100000000;app.save();app.showTab(4);assertNotNull("Simple hub: Missions/Taxes/Bank/Luxury",find(app.root,"Bank"));assertNull("Restart card hidden below ₹1 crore… shown here at ₹10 crore",null);assertNotNull(find(app.root,"Bharat Holdings"));});
+   scenario.onActivity(app->{app.cash=2e10;app.save();app.showTab(4);assertNotNull("Simple hub: Missions/Taxes/Bank/Luxury",find(app.root,"Bank"));assertNull("Restart card hidden below ₹1 crore… shown here at ₹10 crore",null);assertNotNull(find(app.root,"Bharat Holdings"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-empire-11-2");
    scenario.onActivity(app->{click(app,"Luxury");assertEquals(1,app.empireView);assertNotNull(find(app.root,"LUXURY SCORE"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-luxury-34-183");
    scenario.onActivity(app->{app.luxuryCategory=Luxury.CARS;app.openEmpire(2);assertNotNull(find(app.root,"Bijli E-Volt GT"));click(app,"Buy · ");});
    chooseDialogItem("Confirm purchase","luxury-buy");
-   scenario.onActivity(app->{assertEquals("Car bought",1,app.simulation.luxury[0]);assertTrue("Price charged",app.cash<100000000-8400000);assertEquals("Luxury has no upkeep",0,app.income(),1e-9);assertEquals("Stays in category",2,app.empireView);assertNotNull(find(app.root,"✓ Owned"));});
+   scenario.onActivity(app->{assertEquals("Car bought",1,app.simulation.luxury[0]);assertTrue("Price charged (v0.9: ₹85 crore)",app.cash<2e10-8.4e8);assertEquals("Luxury has no upkeep",0,app.income(),1e-9);assertEquals("Stays in category",2,app.empireView);assertNotNull(find(app.root,"✓ Owned"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-supercars-34-319");
    scenario.onActivity(app->{app.onBackPressed();assertEquals(1,app.empireView);app.onBackPressed();assertEquals(0,app.empireView);});
    scenario.recreate();scenario.onActivity(app->{assertEquals("Luxury persists",1,app.simulation.luxury[0]);assertEquals(180,Luxury.score(app.simulation.luxury));});
@@ -258,7 +261,7 @@ public class GameDeviceTest {
  }
  @Test public void citiesAreChaptersWithOneTimeBonus()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.checkChapter();assertEquals("₹10 crore reaches the last city",4,app.simulation.city);app.showTab(0);assertNotNull(find(app.root,"Chapter 2: Pune"));double before=app.cash;click(app,"COLLECT CITY BONUS");assertEquals(1,app.simulation.chapterClaimed);assertTrue("Bonus paid (5% of the chapter threshold)",app.cash>=before+5000-1);assertNotNull("Next chapter follows",find(app.root,"Chapter 3: Bengaluru"));});
+   scenario.onActivity(app->{app.cash=1e12;app.checkChapter();assertEquals("₹1 lakh crore reaches the last city",4,app.simulation.city);app.showTab(0);assertNotNull(find(app.root,"Chapter 2: Pune"));double before=app.cash;click(app,"COLLECT CITY BONUS");assertEquals(1,app.simulation.chapterClaimed);assertTrue("Bonus paid (5% of the chapter threshold)",app.cash>=before+50000-1);assertNotNull("Next chapter follows",find(app.root,"Chapter 3: Bengaluru"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("chapter-card");
    scenario.recreate();scenario.onActivity(app->assertEquals("Claim persists",1,app.simulation.chapterClaimed));
   }
@@ -513,6 +516,48 @@ public class GameDeviceTest {
     assertEquals("Late flag",1,app.simulation.loanLate);assertEquals("Score −60",590,app.simulation.creditScore);assertTrue("Late fee charged (5% of ₹1,000)",app.simulation.interestPaid>=50);
     double debt=app.simulation.debt;app.advance(60,false);assertTrue("Bank takes income toward the loan",app.simulation.debt<debt+debt*.06*60/86400);app.showTab(0);assertNotNull("Overdue loan button on the city",findDescStarts(app.root,"Loan overdue: "));app.banking();assertNotNull(find(app.root,"CREDIT SCORE"));assertNotNull(find(app.root,"OVERDUE"));});
    screenshot("bank-overdue-loan");
+  }
+ }
+
+ @Test public void constructionTimerVideoAndSkip()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{Construction.timeScale=1;app.owned[0]=5;app.cash=1e9;app.buyUnits(1,1,6500);
+    assertEquals("Not open yet",0,app.owned[1]);assertEquals("Building",1,app.simulation.building[1]);long left=app.simulation.buildUntil[1]-System.currentTimeMillis();assertTrue("Kirana takes ~5 min",left>290_000&&left<=300_000);
+    app.showTab(0);app.showTab(1);assertNotNull(findContains(app.root,"Under construction"));
+    long before=app.simulation.buildUntil[1];app.speedUpBuild(1,false);assertEquals("Video takes a quarter off",before-Construction.speedUpMs(1),app.simulation.buildUntil[1],50);
+    app.constructionSheet(1);});
+   screenshot("construction-sheet");
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack();
+   scenario.onActivity(app->{app.simulation.skips=1;app.speedUpBuild(1,true);assertEquals("Skip finishes it",1,app.owned[1]);assertEquals(0,app.simulation.building[1]);assertEquals(0,app.simulation.skips);
+    app.buyUnits(2,1,51000);assertEquals(1,app.simulation.building[2]);app.simulation.buildUntil[2]=System.currentTimeMillis()-1;app.finishBuilds(System.currentTimeMillis());assertEquals("Finishes on time",1,app.owned[2]);
+    app.buyUnits(3,1,475000);app.save();});
+   scenario.recreate();scenario.onActivity(app->{assertEquals("Construction survives restart",1,app.simulation.building[3]);assertEquals(0,app.owned[3]);app.showTab(1);});
+   screenshot("business-under-construction");
+  }
+ }
+ @Test public void licenceNeedsReputation()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{Construction.licencesOn=true;app.owned[0]=5;app.cash=1e9;assertFalse(app.licensed(3));app.buyUnits(3,1,475000);assertEquals("Blocked without licence",0,app.owned[3]);assertEquals(1e9,app.cash,1);
+    app.simulation.hustle.done=1;app.simulation.taxOnTime=1;assertEquals(3,app.licenceRep());assertTrue(app.licensed(3));app.buyUnits(3,1,475000);assertEquals("Bought with licence",1,app.owned[3]);
+    assertFalse(app.licensed(4));app.showTab(1);assertNotNull(findContains(app.root,"Licence: 3 of 8"));app.openEmpire(9);assertNotNull(find(app.root,"YOUR REPUTATION"));});
+   screenshot("licences");
+   scenario.onActivity(app->app.licenceSheet(4));screenshot("licence-sheet");
+  }
+ }
+ @Test public void shopPacksGrantOnceAndPersist()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).commit();app.owned[0]=10;app.openEmpire(8);assertNotNull(find(app.root,"Starter Pack"));assertNotNull(find(app.root,"Seth Pass"));assertNotNull(find(app.root,"Restore purchases"));});
+   screenshot("shop");
+   scenario.onActivity(app->{double inc=app.income();double c0=app.cash;app.buyPack(Shop.TIJORI_M);assertEquals("Big Tijori = 1 day of income",c0+Shop.cash(24,30000,inc),app.cash,inc*60+1);
+    app.storeListener.granted(Shop.TIJORI_M,"same-token");double c1=app.cash;app.storeListener.granted(Shop.TIJORI_M,"same-token");assertEquals("A purchase token pays once",c1,app.cash,1);
+    double base=app.income();app.buyPack(Shop.INCOME_X2);assertEquals("2x income forever",base*2,app.income(),base*.01);
+    app.buyPack(Shop.STARTER);assertTrue(app.ent(Shop.STARTER));assertEquals("Starter 2x on top",base*4,app.income(),base*.02);assertEquals(4,app.hustleSlots());
+    app.buyPack(Shop.SKIPS);assertEquals(5,app.simulation.skips);
+    assertFalse(app.isPremium());app.buyPack(Shop.PASS);assertTrue(app.isPremium());assertEquals(12*3600,app.offlineCap());assertTrue(app.adFree());
+    int shown=Ads.shown;app.watchVideo();assertEquals("Seth Pass: video reward without watching",shown,Ads.shown);
+    app.buyPack(Shop.REMOVE_ADS);app.save();});
+   scenario.recreate();scenario.onActivity(app->{assertTrue(app.ent(Shop.INCOME_X2));assertTrue(app.isPremium());assertEquals(5,app.simulation.skips);assertTrue(app.simulation.shopBoostUntil>System.currentTimeMillis());app.openEmpire(8);assertNotNull(find(app.root,"Active"));});
+   screenshot("shop-owned");
   }
  }
 }

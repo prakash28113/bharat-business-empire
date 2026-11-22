@@ -147,6 +147,12 @@ final class FigmaUi {
 case "arrowdown": p.moveTo(12, 4); p.lineTo(12, 18.5f); p.moveTo(6, 12.5f); p.lineTo(12, 18.5f); p.lineTo(18, 12.5f); break;
                 case "arrowup": p.moveTo(12, 20); p.lineTo(12, 5.5f); p.moveTo(6, 11.5f); p.lineTo(12, 5.5f); p.lineTo(18, 11.5f); break;
 case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break;
+                case "play": p.addCircle(12, 12, 9, Path.Direction.CW); p.moveTo(10, 8.5f); p.lineTo(15.5f, 12); p.lineTo(10, 15.5f); p.close(); break;
+                case "clock": p.addCircle(12, 12, 9, Path.Direction.CW); p.moveTo(12, 7); p.lineTo(12, 12); p.lineTo(15.5f, 14); break;
+                case "star": p.moveTo(12, 3); p.lineTo(14.6f, 9); p.lineTo(21, 9.5f); p.lineTo(16, 13.7f); p.lineTo(17.6f, 20); p.lineTo(12, 16.6f); p.lineTo(6.4f, 20); p.lineTo(8, 13.7f); p.lineTo(3, 9.5f); p.lineTo(9.4f, 9); p.close(); break;
+                case "cart": p.moveTo(2.5f, 4); p.lineTo(5.5f, 4); p.lineTo(8, 15.5f); p.lineTo(18.5f, 15.5f); p.lineTo(20.5f, 7.5f); p.lineTo(6.3f, 7.5f); p.addCircle(9.5f, 19.5f, 1.5f, Path.Direction.CW); p.addCircle(17, 19.5f, 1.5f, Path.Direction.CW); break;
+                case "crane": p.moveTo(6, 21); p.lineTo(6, 4); p.lineTo(20, 4); p.moveTo(3, 7); p.lineTo(20, 7); p.moveTo(6, 4); p.lineTo(9, 7); p.moveTo(17, 7); p.lineTo(17, 12); p.addRect(new RectF(15, 12, 19, 15), Path.Direction.CW); p.moveTo(3, 21); p.lineTo(10, 21); break;
+                case "doc": p.moveTo(6, 3); p.lineTo(14, 3); p.lineTo(19, 8); p.lineTo(19, 21); p.lineTo(6, 21); p.close(); p.moveTo(14, 3); p.lineTo(14, 8); p.lineTo(19, 8); p.moveTo(9, 12.5f); p.lineTo(16, 12.5f); p.moveTo(9, 16.5f); p.lineTo(14, 16.5f); break;
                 case "lock": p.addRoundRect(new RectF(5, 10.5f, 19, 20.5f), 2, 2, Path.Direction.CW); p.moveTo(8, 10.5f); p.lineTo(8, 7.5f); p.cubicTo(8, 2.5f, 16, 2.5f, 16, 7.5f); p.lineTo(16, 10.5f); break;
                 default: p.addCircle(12, 12, 8, Path.Direction.CW);
             }
