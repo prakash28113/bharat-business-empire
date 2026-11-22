@@ -1,9 +1,9 @@
 PASS: 521 economy regression assertions
-PASS: 11172 save migration, truncation, corruption and round-trip assertions
+PASS: 11174 save migration, truncation, corruption and round-trip assertions
 PASS: 2203 business, payroll, bank, loan, property and v0.8 migration assertions
 PASS: 55 finance display and rate-unit assertions
-Market24 warm start ms: 7.068456
-Market24Checks PASS: 19047 (history 299 ms)
+Market24 warm start ms: 7.223603
+Market24Checks PASS: 19047 (history 296 ms)
 LuxuryChecks PASS: 51
 PrestigeChecks PASS: 111
 BoostChecks PASS: 7
