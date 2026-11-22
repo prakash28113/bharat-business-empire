@@ -990,7 +990,9 @@ public class MainActivity extends Activity {
         String title=kind==BANK_DEPOSIT?"Add to savings":kind==BANK_WITHDRAW?"Take out savings":kind==BANK_BORROW?"Take a loan":"Pay back loan";
         String sub=kind==BANK_DEPOSIT?"Wallet "+money(cash)+" · savings earn 1% a day":kind==BANK_WITHDRAW?"Savings "+money(simulation.savings):kind==BANK_BORROW?"Pre-approved up to "+money(credit)+" · 3% a day · 24 h":"Outstanding "+money(simulation.debt)+" · wallet "+money(cash);
         double[] presets=kind==BANK_BORROW?new double[]{5000,25000,100000}:new double[]{1000,10000,100000};
-        final double[] amount={presets[0]};
+        // Open on an amount the player can actually use: the first preset within the limit, else the limit itself.
+        double start=Math.floor(Math.max(0,max)*100)/100;for(double pv:presets)if(pv<=max+1e-6){start=pv;break;}
+        final double[] amount={start>0?start:presets[0]};
         android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         LinearLayout s=vertical();s.setGravity(Gravity.CENTER_HORIZONTAL);s.setPadding(dp(20),dp(10),dp(20),dp(22));GradientDrawable bg=new GradientDrawable();bg.setColor(PANEL);float r=dp(28);bg.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});s.setBackground(bg);
         View handle=new View(this);handle.setBackground(shape(FigmaDarkTheme.BORDER,3));LinearLayout.LayoutParams hl=new LinearLayout.LayoutParams(dp(36),dp(4));hl.bottomMargin=dp(16);s.addView(handle,hl);
@@ -1005,7 +1007,7 @@ public class MainActivity extends Activity {
             String preview=kind==BANK_DEPOSIT?"Savings after: "+money(simulation.savings+a)+" · ~"+money((simulation.savings+a)*Simulation.Bank.SAVINGS_DAILY)+"/day":kind==BANK_WITHDRAW?"Savings after: "+money(Math.max(0,simulation.savings-a)):kind==BANK_BORROW?"Repay ~"+money(a*(1+Simulation.Bank.LOAN_DAILY))+" within 24 h":"Loan after: "+money(Math.max(0,simulation.debt-a));
             after.setText(ok?preview:(max<=0?(kind==BANK_DEPOSIT?"No cash in wallet":kind==BANK_WITHDRAW?"No savings yet":kind==BANK_BORROW?"No credit yet — grow your assets":"No cash to repay with"):"More than available ("+money(max)+")"));after.setTextColor(ok?MUTED:RED);
             confirm.setText(verb+" "+money(a));confirm.setEnabled(ok);confirm.setAlpha(ok?1f:.45f);
-            for(TextView cv:chipViews){boolean sel=cv.getTag()!=null&&Math.abs((Double)cv.getTag()-a)<0.005;cv.setBackground(shape(sel?SAFFRON:PANEL2,12));cv.setTextColor(sel?FigmaUi.ON_ACCENT:WHITE);}};
+            for(TextView cv:chipViews){boolean sel=cv.getTag()!=null&&Math.abs((Double)cv.getTag()-a)<0.005;cv.setBackground(shape(sel?SAFFRON:PANEL2,12));cv.setTextColor(sel?FigmaUi.ON_ACCENT:WHITE);cv.setAlpha(cv.getTag()!=null&&(Double)cv.getTag()>max+1e-6?.4f:1f);}};
         java.util.List<Double> values=new java.util.ArrayList<>();java.util.List<String> labels=new java.util.ArrayList<>();
         for(double p:presets){values.add(p);labels.add(money(p));}
         values.add(Math.floor(Math.max(0,max)*100)/100);labels.add((kind==BANK_REPAY&&max>=simulation.debt-1e-6?"Full ":kind==BANK_BORROW?"Max ":"All ")+money(Math.max(0,max)));
