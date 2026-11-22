@@ -215,7 +215,7 @@ final class CityView extends View {
         // Depth-sorted scene: plots, side decor and vehicles.
         int count = 0;
         for (int i = 0; i < LOTS; i++) { order[count] = i; depth[count++] = CELLS[i][0] * S + CELLS[i][1] * S + 1f; }
-        for (int d = 0; d < PROPS.length; d++) { order[count] = 100 + d; depth[count++] = propU(d) + propV(d); }
+        for (int d = 0; d < Math.min(PROPS.length, 1 + neighbourhood * 2); d++) { order[count] = 100 + d; depth[count++] = propU(d) + propV(d); }
         float t = now / 1000f;
         float[] vehicleDepth = vehicles(t, dt);
         for (int k = 0; k < VEHICLES; k++) { if (vehicleAlpha(k) <= 0) continue; order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
@@ -238,6 +238,7 @@ final class CityView extends View {
         drawFestivalFront(canvas, w, t);
         drawConstruction(canvas, t, now);
         chatter(t, now);
+        drawHighlight(canvas, t);
         drawChips(canvas);
         drawBubbles(canvas, now);
         drawChat(canvas, now);
@@ -732,6 +733,10 @@ final class CityView extends View {
 
     // ===== v0.9 living city: construction sites, chatter, tappable people, grand openings, festivals =====
     final boolean[] constructing = new boolean[LOTS];
+    /** Neighbourhood level 0..5 (MainActivity, from real progress): how many park props are shown. */
+    int neighbourhood = 5;
+    /** Tutorial target plot (pulsing ring and arrow), or -1. */
+    int highlightLot = -1;
     /** CPU time spent in onDraw (performance tests). */
     volatile long drawNs;
     /** Festival index from Shop.FESTIVALS, or -1. Diwali (4) adds fireworks at night. */
@@ -871,5 +876,17 @@ final class CityView extends View {
         Bitmap lantern = bitmap(CityArt.FEST_LANTERN);
         if (lantern != null) for (int k = 0; k < 2; k++) { float lw = w * .11f, lh = lw * lantern.getHeight() / lantern.getWidth(), x = k == 0 ? w * .06f : w * .83f, y = skyH * .03f; canvas.save(); canvas.rotate((float) Math.sin(t * 1.3 + k * 2) * 6, x + lw / 2, y); rect.set(x, y, x + lw, y + lh); canvas.drawBitmap(lantern, null, rect, paint); canvas.restore(); }
         if (night) { Bitmap diyas = bitmap(CityArt.FEST_DIYAS); if (diyas != null) for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || lotRect[j].width() <= 0) continue; float dw = lotRect[j].width() * .6f, dh = dw * diyas.getHeight() / diyas.getWidth(); float x = lotRect[j].centerX() - dw / 2, y = lotRect[j].bottom - lotRect[j].height() * .22f; rect.set(x, y, x + dw, y + dh); canvas.drawBitmap(diyas, null, rect, paint); } }
+    }
+
+    private void drawHighlight(Canvas canvas, float t) {
+        int j = highlightLot; if (j < 0 || j >= LOTS) return;
+        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S, x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f);
+        float k = 1 + .08f * (float) Math.sin(t * 5);
+        paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(4 * density); paint.setColor(SAFFRON);
+        rect.set(x - tw * .55f * k, y - th * .55f * k, x + tw * .55f * k, y + th * .55f * k); canvas.drawOval(rect, paint);
+        paint.setStyle(Paint.Style.FILL);
+        float ay = (owned[j] > 0 && lotRect[j].height() > 0 ? lotRect[j].top : y - th * 1.4f) - 10 * density + (float) Math.sin(t * 6) * 6 * density;
+        Path arrow = new Path(); arrow.moveTo(x - 12 * density, ay - 14 * density); arrow.lineTo(x + 12 * density, ay - 14 * density); arrow.lineTo(x, ay); arrow.close();
+        paint.setColor(0xffe8407a); canvas.drawPath(arrow, paint);
     }
 }

@@ -50,7 +50,7 @@ public class GameDeviceTest {
   scenario.onActivity(app->{app.owned[0]=1;app.updateHeader();assertEquals(.44,app.income(),.0000001);assertEquals("Net ₹26.4/min",app.incomeView.getText().toString());app.showTab(1);assertNotNull("Owned card shows net per minute",find(app.root,"₹26.4/min"));app.openBusiness(0);assertNotNull("Detail shows net income",find(app.root,"₹26.4/min"));app.onBackPressed();assertEquals(-1,app.detailBusiness);assertEquals(1,app.selectedTab);app.showTab(3);assertNotNull("Property card shows net rent per unit (₹15 gross − 8%)",find(app.root,"₹13.8/min"));app.showTab(4);assertNotNull("Empire hub tiles",find(app.root,"Missions"));assertNotNull(find(app.root,"Taxes"));});
  }}
  @Test public void dashboardNavigationAndScreenshots()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->{app.showTab(selected);assertEquals(selected,app.selectedTab);assertTrue(app.moneyView.isShown());assertTrue(app.nav.getHeight()>0);});screenshot("tab-"+tab);}scenario.onActivity(app->{app.showTab(3);app.onBackPressed();assertEquals(0,app.selectedTab);});}}
- @Test public void businessPurchaseAndHustleUpgradePersist()throws Exception{fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(1);click(app,"Buy ₹");});chooseDialogItem("Confirm purchase","buy-sheet-15-349");scenario.onActivity(app->{assertEquals(1,app.owned[0]);assertEquals(.44,app.income(),.001);app.playerPrefs().edit().remove("videoDay").remove("videoCount").remove("videoNextAt").commit();Ads.available=true;app.homePanel=1;app.showTab(0);
+ @Test public void businessPurchaseAndHustleUpgradePersist()throws Exception{fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(1);click(app,"Buy first");});chooseDialogItem("Confirm purchase","buy-sheet-15-349");scenario.onActivity(app->{assertEquals(1,app.owned[0]);assertEquals(.44,app.income(),.001);app.playerPrefs().edit().remove("videoDay").remove("videoCount").remove("videoNextAt").commit();Ads.available=true;app.homePanel=1;app.showTab(0);
     assertNull("No tap-to-earn any more",find(app.root,"✦  TAP TO EARN"));double before=app.cash,reward=app.videoReward();assertTrue("At least ₹200",reward>=200);click(app,"▶ +");assertEquals("Video pays once",before+reward,app.cash,1);assertEquals(1,app.videosUsedToday());
     assertTrue("Cooldown before the next video",app.videoWaitMs()>0);double after=app.cash;app.watchVideo();assertEquals("No second reward during cooldown",after,app.cash,1);
     app.playerPrefs().edit().putInt("videoCount",MainActivity.VIDEO_PER_DAY).putLong("videoNextAt",0).commit();app.watchVideo();assertEquals("Daily limit",after,app.cash,1);app.save();});
@@ -111,9 +111,9 @@ public class GameDeviceTest {
   fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
   int density=context.getResources().getDisplayMetrics().densityDpi;
   try{
-   int[][] modes={{960,1600,480},{1080,2400,420},{1920,1080,480}};
+   int[][] modes={{960,1600,480},{1080,2340,480},{1080,2400,440},{1080,2400,420},{1920,1080,480}};
    for(int mode=0;mode<modes.length;mode++){
-    int[] size=modes[mode];device.executeShellCommand("wm size "+size[0]+"x"+size[1]);device.executeShellCommand("wm density "+size[2]);device.executeShellCommand("settings put system font_scale "+(mode==2?"1.3":"1.5"));
+    int[] size=modes[mode];device.executeShellCommand("wm size "+size[0]+"x"+size[1]);device.executeShellCommand("wm density "+size[2]);device.executeShellCommand("settings put system font_scale "+(mode==4?"1.3":mode==1?"1.0":mode==2?"1.15":"1.5"));
     try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
      device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(app.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE?180:48));assertEquals("Four tabs",4,app.nav.getChildCount());for(int i=0;i<app.nav.getChildCount();i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped: "+label.getText()+" width="+label.getWidth()+" line="+label.getLayout().getLineWidth(line)+" font="+app.getResources().getConfiguration().fontScale,label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
     }
@@ -163,7 +163,7 @@ public class GameDeviceTest {
     assertNotNull(find(app.root,"Your businesses"));assertNotNull(find(app.root,"Available to buy"));
     click(app,"×10");assertEquals(10,app.buyMode);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-businesses-12-2");
-   scenario.onActivity(app->{double cost=0;for(int k=0;k<10;k++)cost+=Economy.price(app.COST[0],1.16,1+k);double before=app.cash;click(app,"×10 ₹");assertEquals("Bulk ×10 buy",11,app.owned[0]);assertEquals(before-cost,app.cash,Math.max(1,cost*1e-9));
+   scenario.onActivity(app->{double cost=0;for(int k=0;k<10;k++)cost+=Economy.price(app.COST[0],1.16,1+k);double before=app.cash;click(app,"×10 units · ₹");assertEquals("Bulk ×10 buy",11,app.owned[0]);assertEquals(before-cost,app.cash,Math.max(1,cost*1e-9));
     app.businessFilter=6;app.showTab(1);assertNull("Industry chip filters list",find(app.root,"Chai Stall"));app.businessFilter=-1;app.openBusiness(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-business-detail-15-224");
    scenario.onActivity(app->{assertEquals(View.VISIBLE,app.actionBar.getVisibility());click(app,"Upgrade · ");assertEquals(1,app.simulation.upgrades[0]);assertEquals("Detail stays open after action",0,app.detailBusiness);
@@ -247,7 +247,7 @@ public class GameDeviceTest {
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{assertFalse("Markets locked for a new player",app.tabUnlocked(2));assertFalse(app.tabUnlocked(3));assertTrue("Empire (taxes, bank, missions) is always open",app.tabUnlocked(4));assertNotNull(find(app.root,"Name your company"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("onboarding-name");
-   scenario.onActivity(app->{click(app,"START MY EMPIRE");assertEquals("Sharma Traders",app.companyName());assertNotNull(find(app.root,"NEXT GOAL"));click(app,"BUY ");assertEquals("Goal buys the first business",1,app.owned[0]);
+   scenario.onActivity(app->{click(app,"START MY EMPIRE");assertEquals("Sharma Traders",app.companyName());assertNotNull("One tutorial step at a time",find(app.root,"STEP 1 OF 6"));assertNull("No second goal card during the tutorial",find(app.root,"NEXT GOAL"));click(app,"BUY ");assertEquals("Goal buys the first business",1,app.owned[0]);
     app.owned[1]=1;app.showTab(0);assertTrue("Markets unlock at 2 business types",app.tabUnlocked(2));click(app,"CLAIM 10 SHARES");assertEquals(10,app.shares[0]);assertEquals(2,app.selectedTab);assertEquals(0,app.stockDetail);
     app.showTab(0);assertNull("Gift only once",find(app.root,"CLAIM 10 SHARES"));});
    scenario.recreate();scenario.onActivity(app->{assertEquals(10,app.shares[0]);assertEquals("Sharma Traders",app.companyName());});
@@ -571,7 +571,7 @@ public class GameDeviceTest {
     assertNotNull("Dock",findDescStarts(app.root,"Hustles"));assertNotNull(findDescStarts(app.root,"Earn"));assertNotNull(find(app.root,"HUSTLES"));assertNotNull(findContains(app.root,"Next city: "));});
    screenshot("redesign-home");
    scenario.onActivity(app->{app.homePanel=1;app.showTab(0);app.scroll.scrollTo(0,app.cityView.getHeight()-app.dp(40));assertNotNull(find(app.root,"WATCH & EARN"));});device.waitForIdle();screenshot("redesign-home-earn");
-   scenario.onActivity(app->{app.showTab(1);assertNotNull(find(app.root,"×30 OWNED"));assertNotNull(find(app.root,"BUILDING"));assertNotNull(find(app.root,"LICENCE"));assertNotNull(find(app.root,"+1 · ₹"));app.scroll.scrollTo(0,app.dp(170));});device.waitForIdle();screenshot("redesign-businesses");
+   scenario.onActivity(app->{app.showTab(1);assertNotNull(find(app.root,"×30 OWNED"));assertNotNull(find(app.root,"BUILDING"));assertNotNull(find(app.root,"LICENCE"));assertNotNull(find(app.root,"+1 unit · ₹"));app.scroll.scrollTo(0,app.dp(170));});device.waitForIdle();screenshot("redesign-businesses");
    scenario.onActivity(app->app.scroll.scrollTo(0,app.dp(900)));device.waitForIdle();screenshot("redesign-businesses-more");
    scenario.onActivity(app->{app.showTab(4);assertNotNull(find(app.root,"YOUR CITIES"));assertNotNull(find(app.root,"Next HQ: "));assertNotNull(find(app.root,"Missions"));});device.waitForIdle();screenshot("redesign-empire");
    scenario.onActivity(app->app.scroll.scrollTo(0,app.dp(560)));device.waitForIdle();screenshot("redesign-empire-more");
@@ -610,6 +610,25 @@ public class GameDeviceTest {
    device.waitForIdle();screenshot("fresh-15-min-businesses");
    scenario.onActivity(app->app.showTab(4));device.waitForIdle();screenshot("fresh-15-min-empire");
    scenario.recreate();scenario.onActivity(app->assertTrue("Progress saved",app.owned[0]>=1));
+  }
+ }
+
+ @Test public void tutorialOneStepAtATimeSavesAndSkips()throws Exception{
+  context.getSharedPreferences("bbe_profile",0).edit().clear().putLong("firstSeen",1).commit();
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
+   scenario.onActivity(app->{click(app,"START MY EMPIRE");assertNotNull(find(app.root,"STEP 1 OF 6"));assertEquals("Target plot highlighted",0,app.cityView.highlightLot);assertNull("No festival during the tutorial",findContains(app.root,"hustles pay +"));click(app,"BUY CHAI STALL");assertEquals(1,app.owned[0]);app.showTab(0);assertNotNull("Next step only",find(app.root,"STEP 3 OF 6"));assertNull(find(app.root,"STEP 1 OF 6"));});
+   device.waitForIdle();screenshot("tutorial-step-coin");
+   scenario.recreate();scenario.onActivity(app->{assertNotNull("Progress saved across restart",find(app.root,"STEP 3 OF 6"));click(app,"Skip");assertNull("Skipped tutorial is gone",findContains(app.root,"OF 6"));assertEquals(-1,app.cityView.highlightLot);});
+   scenario.recreate();scenario.onActivity(app->assertNull("Never comes back",findContains(app.root,"OF 6")));
+   device.waitForIdle();screenshot("tutorial-skipped-home");
+  }
+ }
+ @Test public void businessDetailShowsMoneyPictureAndLooks()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.owned[1]=12;app.simulation.upgrades[1]=3;app.openBusiness(1);assertNotNull(find(app.root,"UPGRADE LOOKS"));assertNotNull(find(app.root,"MONEY PICTURE"));assertNotNull(find(app.root,"Net profit"));assertNotNull(find(app.root,"Business value"));int before=app.owned[1];click(app,"+1 unit · ₹");assertEquals("Buy another unit from detail",before+1,app.owned[1]);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("business-detail-v09");
+   scenario.onActivity(app->{app.showTab(4);app.hqSheet(2,3,5e8);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("hq-sheet");
   }
  }
 }
