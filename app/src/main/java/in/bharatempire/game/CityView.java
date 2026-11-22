@@ -858,7 +858,7 @@ final class CityView extends View {
                 float fx = w * (.15f + random.nextFloat() * .7f), fy = skyH * (.12f + random.nextFloat() * .3f);
                 int[] cols = {0xffffd66b, 0xffe8407a, 0xff6ee7ff, 0xffb2ff59, 0xffff9f43};
                 int col = cols[random.nextInt(cols.length)];
-                for (int i = 0; i < 26; i++) { double a = Math.PI * 2 * i / 26; float sp = (70 + random.nextFloat() * 30) * density; sparks.add(new float[]{fx, fy, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp, 0, 1.3f, col}); }
+                for (int i = 0; i < 18; i++) { double a = Math.PI * 2 * i / 18; float sp = (70 + random.nextFloat() * 30) * density; sparks.add(new float[]{fx, fy, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp, 0, 1.3f, col}); }
             }
             paint.setStyle(Paint.Style.FILL);
             for (int i = sparks.size() - 1; i >= 0; i--) { float[] s = sparks.get(i); s[4] += dt; if (s[4] > s[5]) { sparks.remove(i); continue; } s[0] += s[2] * dt; s[1] += s[3] * dt; s[3] += 40 * density * dt; s[2] *= .985f; s[3] *= .985f; paint.setColor((int) s[6]); paint.setAlpha((int) (255 * (1 - s[4] / s[5]))); canvas.drawCircle(s[0], s[1], 2.2f * density, paint); }

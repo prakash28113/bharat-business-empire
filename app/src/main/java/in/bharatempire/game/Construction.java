@@ -7,7 +7,7 @@ package in.bharatempire.game;
  * hustle and two per tax bill paid before its due date.
  */
 final class Construction {
-    static final long[] SECONDS = {10, 300, 900, 1800, 3600, 7200, 14400, 21600, 28800, 43200, 64800, 86400};
+    static final long[] SECONDS = {10, 120, 900, 1800, 3600, 7200, 14400, 21600, 28800, 43200, 64800, 86400};
     static final int[] LICENCE_REP = {0, 0, 0, 3, 8, 15, 25, 40, 60, 85, 115, 150};
     /** Device tests set these so older tests keep their instant purchases; the game never changes them. */
     static volatile double timeScale = 1;
