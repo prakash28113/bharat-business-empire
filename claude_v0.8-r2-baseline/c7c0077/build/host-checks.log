@@ -1,0 +1,15 @@
+PASS: 521 economy regression assertions
+PASS: 11574 save migration, truncation, corruption and round-trip assertions
+PASS: 2203 business, payroll, bank, loan, property and v0.8 migration assertions
+PASS: 55 finance display and rate-unit assertions
+Market24 warm start ms: 7.106702
+Market24Checks PASS: 19047 (history 310 ms)
+LuxuryChecks PASS: 51
+PrestigeChecks PASS: 111
+BoostChecks PASS: 7
+SfxChecks PASS: 5
+TaxChecks PASS: 47
+MusicChecks PASS: 9
+HustleChecks PASS: 41
+PASS: 19 SaveStore host recovery contract assertions (Android shims; no durability claim)
+PASS: 9 crash classification regression cases
