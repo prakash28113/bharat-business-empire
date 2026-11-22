@@ -40,7 +40,10 @@ final class CityView extends View {
     static final int LOTS = 12;
     /** Plot cells on the iso grid, top to bottom: a five-lane band so the whole city fits on about one screen. */
     static final int[][] CELLS = {{0, 0}, {1, 0}, {0, 1}, {2, 0}, {1, 1}, {0, 2}, {2, 1}, {1, 2}, {3, 1}, {2, 2}, {1, 3}, {3, 2}};
-    static final float S = 1.25f, ROAD = 0.25f, ASPECT = 1.24f;
+    /** Plot pitch S (plot 1 + road), road width with a sidewalk SW on each side, view aspect. Roads fit vehicles and people. */
+    static final float S = 1.45f, ROAD = 0.45f, SW = 0.09f, ASPECT = 1.24f;
+    /** Free grid cells (no business) become small parks. */
+    static final int[][] PARKS = {{3, 0}, {0, 3}, {2, 3}, {3, 3}};
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
     private static final int INK = 0xff1e2240, CREAM = 0xffffffff, SAFFRON = 0xfff29f05, GOLD = 0xfff7c948, ART_INK = 0xff3b2414;
 
@@ -71,8 +74,8 @@ final class CityView extends View {
     private float tw, th, cx, y0, skyH;
     private int groundDay = 0xffe6cfa6, groundNight = 0xff5d5168;
     private long lastFrame;
-    private final Integer[] order = new Integer[LOTS + 12 + 16 + 40];
-    private final float[] depth = new float[LOTS + 12 + 16 + 40];
+    private final Integer[] order = new Integer[120];
+    private final float[] depth = new float[120];
     /** Walkers: {axis (0 = along v, 1 = along u), fixed coordinate, start, speed, sprite, phase}. */
     private final List<float[]> walkers = new ArrayList<>();
     final int[] staff = new int[LOTS];
@@ -166,7 +169,7 @@ final class CityView extends View {
         th = tw / 2f;
         cx = w / 2f;
         skyH = w * 960f / 1440f;
-        y0 = skyH * 0.74f;
+        y0 = skyH * 0.82f;   // ring road starts on the sand, below the promenade railing
         groundDay = sampleBottom(CityArt.SKY_DAY, groundDay);
         groundNight = sampleBottom(CityArt.SKY_NIGHT, groundNight);
     }
@@ -207,14 +210,14 @@ final class CityView extends View {
         drawRoads(canvas, w, h, now);
         // Depth-sorted scene: plots, side decor and vehicles.
         int count = 0;
-        for (int i = 0; i < LOTS; i++) { order[count] = i; depth[count++] = CELLS[i][0] * S + CELLS[i][1] * S + 1.6f; }
-        for (int d = 0; d < 3; d++) { float dep = (2 * d + 1) * S + 2f; order[count] = 100 + d * 2; depth[count++] = dep; order[count] = 101 + d * 2; depth[count++] = dep; }
+        for (int i = 0; i < LOTS; i++) { order[count] = i; depth[count++] = CELLS[i][0] * S + CELLS[i][1] * S + 1f; }
+        for (int d = 0; d < PROPS.length; d++) { order[count] = 100 + d; depth[count++] = propU(d) + propV(d); }
         float t = now / 1000f;
-        float[] vehicleDepth = vehicles(t);
-        for (int k = 0; k < 3; k++) { order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
+        float[] vehicleDepth = vehicles(t, dt);
+        for (int k = 0; k < VEHICLES; k++) { if (vehicleAlpha(k) <= 0) continue; order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
         ensureWalkers();
-        for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); order[count] = 300 + k; depth[count++] = p[0] + p[1] + .1f; }
-        for (int j = 0; j < LOTS && count < order.length - 3; j++) { int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], CELLS[j][0] * S + CELLS[j][1] * S + 1.6f) + .02f + c * .001f; } }
+        for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); order[count] = 300 + k; depth[count++] = p[0] + p[1]; }
+        for (int j = 0; j < LOTS && count < order.length - 3; j++) { int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], CELLS[j][0] * S + CELLS[j][1] * S + 1f) + .02f + c * .001f; } }
         Integer[] items = Arrays.copyOf(order, count);
         final float[] dd = Arrays.copyOf(depth, count);
         Integer[] idx = new Integer[count];
@@ -223,9 +226,9 @@ final class CityView extends View {
         for (Integer k : idx) {
             int item = items[k];
             if (item < LOTS) drawLot(canvas, item, now);
-            else if (item < 200) drawDecor(canvas, item - 100);
+            else if (item < 200) drawProp(canvas, item - 100);
             else if (item < 300) drawVehicle(canvas, item - 200, t);
-            else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], walkers.get(item - 300)[0] == 1, t * 9 + walkers.get(item - 300)[5], true); }
+            else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], p[2] == 1, t * 9 + walkers.get(item - 300)[5], true); }
             else { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerState(j, c, t); drawPerson(canvas, (j * 3 + c + 2) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + c : t * 2 + j + c, p[3] == 1); if (p[3] == 0 && j == 0) drawChai(canvas, p[0], p[1], p[2] == 1, t + c * 1.7f); }
         }
         drawChips(canvas);
@@ -248,26 +251,64 @@ final class CityView extends View {
     @Override protected void onDetachedFromWindow() { removeCallbacks(tick); tickQueued = false; super.onDetachedFromWindow(); }
 
     private void drawRoads(Canvas canvas, int w, int h, long now) {
-        canvas.save();
-        canvas.clipRect(0, skyH * 0.84f, w, h);
+        float lo = -ROAD, hi = 3 * S + 1 + ROAD;
         paint.setColorFilter(null);
         paint.setStyle(Paint.Style.FILL);
-        int road = night ? 0xff4a4552 : 0xff8f8a86, edge = night ? 0xff6d6472 : 0xffcfc3b2;
-        dash.setColor(night ? 0xccffd66b : 0xeefff6e5);
-        dash.setStrokeWidth(2.2f * density);
-        dash.setPathEffect(new DashPathEffect(new float[]{9 * density, 9 * density}, 0));
-        stroke.setColor(edge);
-        stroke.setStrokeWidth(2f * density);
-        for (int i = -4; i <= 9; i++) {
-            float a = i * S - ROAD, b = i * S;
-            quad(a, -8, b, -8, b, 14, a, 14);
-            paint.setColor(road); canvas.drawPath(path, paint); canvas.drawPath(path, stroke);
-            float m = (a + b) / 2f; canvas.drawLine(sx(m, -8), sy(m, -8), sx(m, 14), sy(m, 14), dash);
-            quad(-8, a, 14, a, 14, b, -8, b);
-            paint.setColor(road); canvas.drawPath(path, paint); canvas.drawPath(path, stroke);
-            canvas.drawLine(sx(-8, m), sy(-8, m), sx(14, m), sy(14, m), dash);
+        // Block base = sidewalk colour, with a darker curb outline.
+        quad(lo, lo, hi, lo, hi, hi, lo, hi);
+        paint.setColor(night ? 0xff6f6774 : 0xffded2bd); canvas.drawPath(path, paint);
+        stroke.setColor(night ? 0xff4d4654 : 0xffb9a98f); stroke.setStrokeWidth(2f * density); canvas.drawPath(path, stroke);
+        int road = night ? 0xff4a4552 : 0xff8f8a86;
+        paint.setColor(road);
+        for (int i = 0; i <= 4; i++) {
+            float a = i * S - ROAD + SW, b = i * S - SW;
+            quad(a, lo + SW, b, lo + SW, b, hi - SW, a, hi - SW); canvas.drawPath(path, paint);
+            quad(lo + SW, a, hi - SW, a, hi - SW, b, lo + SW, b); canvas.drawPath(path, paint);
         }
-        canvas.restore();
+        // Dashed centre lines only along plot sides (none inside crossings).
+        dash.setColor(night ? 0xccffd66b : 0xeefff6e5);
+        dash.setStrokeWidth(2f * density);
+        dash.setPathEffect(new DashPathEffect(new float[]{7 * density, 7 * density}, 0));
+        for (int i = 0; i <= 4; i++) {
+            float m = i * S - ROAD / 2f;
+            for (int j = 0; j < 4; j++) {
+                float s0 = j * S, s1 = j * S + 1;
+                canvas.drawLine(sx(m, s0), sy(m, s0), sx(m, s1), sy(m, s1), dash);
+                canvas.drawLine(sx(s0, m), sy(s0, m), sx(s1, m), sy(s1, m), dash);
+            }
+        }
+        // Parks on the free cells.
+        for (int[] pk : PARKS) {
+            float u0 = pk[0] * S, v0 = pk[1] * S;
+            quad(u0, v0, u0 + 1, v0, u0 + 1, v0 + 1, u0, v0 + 1);
+            paint.setColor(night ? 0xff3f5a46 : 0xff7dbb5c); canvas.drawPath(path, paint);
+            quad(u0 + .38f, v0 + .02f, u0 + .5f, v0 + .02f, u0 + .5f, v0 + .98f, u0 + .38f, v0 + .98f);
+            paint.setColor(night ? 0xff7b6f66 : 0xffe9d9b8); canvas.drawPath(path, paint);
+        }
+    }
+
+    /** Park props: {cell index in PARKS, u, v (0..1 inside the cell), art}. */
+    // The two side parks sit mostly off-screen, so they get one tree each at their inner corner.
+    private static final int[][] PROP_CELL = {{0}, {1}, {2}, {2}, {2}, {2}, {3}, {3}, {3}, {3}, {3}};
+    private static final float[][] PROP_AT = {{.14f, .86f}, {.86f, .14f}, {.22f, .24f}, {.78f, .2f}, {.7f, .62f}, {.26f, .78f}, {.24f, .24f}, {.16f, .62f}, {.74f, .3f}, {.66f, .72f}, {.3f, .86f}};
+    private static final int[] PROPS = {CityArt.TREE_NEEM, CityArt.TREE_PINK, CityArt.TREE_PINK, CityArt.LAMP, CityArt.BENCH, CityArt.PLANTS, CityArt.TREE_NEEM, CityArt.LAMP, CityArt.MARIGOLD, CityArt.BENCH, CityArt.TREE_PINK};
+    private float propU(int d) { return PARKS[PROP_CELL[d][0]][0] * S + PROP_AT[d][0]; }
+    private float propV(int d) { return PARKS[PROP_CELL[d][0]][1] * S + PROP_AT[d][1]; }
+    private void drawProp(Canvas canvas, int d) {
+        int res = PROPS[d];
+        Bitmap b = bitmap(res);
+        if (b == null) return;
+        float x = sx(propU(d), propV(d)), y = sy(propU(d), propV(d));
+        float dw = tw * (res == CityArt.LAMP ? .22f : res == CityArt.BENCH || res == CityArt.MARIGOLD || res == CityArt.PLANTS ? .34f : .5f), dh = dw * b.getHeight() / b.getWidth();
+        if (night && res == CityArt.LAMP) {
+            paint.setShader(new RadialGradient(x, y - dh * .75f, tw * .4f, 0x88ffd66b, 0x00ffd66b, Shader.TileMode.CLAMP));
+            canvas.drawCircle(x, y - dh * .75f, tw * .4f, paint);
+            paint.setShader(null);
+        }
+        rect.set(x - dw / 2, y - dh * .92f, x + dw / 2, y + dh * .08f);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
+        paint.setColorFilter(null);
     }
 
     private void quad(float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4) {
@@ -408,27 +449,6 @@ final class CityView extends View {
         canvas.drawText(shown, x, y + 4f * density, label);
     }
 
-    /** Side decor at the even rows (where only the centre plot sits): trees, a lamp, a bench, flowers. */
-    private void drawDecor(Canvas canvas, int k) {
-        int row = k / 2; boolean left = k % 2 == 0;
-        float y = y0 + ((2 * row + 1) * S + 1) * th / 2f + th * .5f, x = cx + (left ? -1 : 1) * 2 * S * tw / 2f;
-        int[] leftArt = {CityArt.TREE_NEEM, CityArt.LAMP, CityArt.TREE_PINK, CityArt.MARIGOLD};
-        int[] rightArt = {CityArt.TREE_PINK, CityArt.BENCH, CityArt.TREE_NEEM, CityArt.PLANTS};
-        int res = left ? leftArt[row % 4] : rightArt[row % 4];
-        Bitmap b = bitmap(res);
-        if (b == null) return;
-        float dw = tw * (res == CityArt.LAMP ? .3f : res == CityArt.BENCH || res == CityArt.MARIGOLD || res == CityArt.PLANTS ? .36f : .5f), dh = dw * b.getHeight() / b.getWidth();
-        if (night && res == CityArt.LAMP) {
-            paint.setShader(new RadialGradient(x, y - dh * .75f, tw * .45f, 0x88ffd66b, 0x00ffd66b, Shader.TileMode.CLAMP));
-            canvas.drawCircle(x, y - dh * .75f, tw * .45f, paint);
-            paint.setShader(null);
-        }
-        rect.set(x - dw / 2, y - dh, x + dw / 2, y);
-        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
-        paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
-        paint.setColorFilter(null);
-    }
-
     /** Pedestrian count grows with the empire: 4 + one per business type (max 14; 6 in low power). */
     private void ensureWalkers() {
         int types = 0; for (int n : owned) if (n > 0) types++;
@@ -436,21 +456,24 @@ final class CityView extends View {
         if (want == walkerSeed) return;
         walkerSeed = want; walkers.clear();
         Random r = new Random(42);
-        // Pavement slots {axis, lane, side}: lanes carrying vehicles are left to the traffic.
-        int[][] slots = {{0, 2, 0}, {1, 1, 1}, {0, 4, 1}, {1, 3, 0}, {0, 2, 1}, {1, 4, 1}, {0, 4, 0}, {1, 1, 0}, {0, 0, 1}, {1, 3, 1}, {0, 5, 0}, {1, 4, 0}, {0, 0, 0}, {1, 5, 1}};
+        // Sidewalk slots {axis, road, side}; each walker owns one stretch so nobody overlaps.
+        int[][] slots = {{0, 2, 0}, {1, 1, 1}, {0, 4, 1}, {1, 3, 0}, {0, 0, 1}, {1, 4, 0}, {0, 2, 1}, {1, 0, 1}, {0, 1, 0}, {1, 2, 1}, {0, 3, 1}, {1, 3, 1}, {0, 4, 0}, {1, 1, 0}};
         for (int k = 0; k < want; k++) {
-            int[] sl = slots[k % slots.length]; int axis = sl[0], lane = sl[1];
-            float fixed = sl[2] == 1 ? lane * S + .07f : lane * S - ROAD - .07f;
-            float start = -6 + (k * 22f / want + (k / slots.length) * 5.5f) % 22f;
-            walkers.add(new float[]{axis, fixed, start, .17f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6});
+            int[] sl = slots[k % slots.length];
+            float a = sl[1] * S - ROAD, b = sl[1] * S;
+            float fixed = sl[2] == 1 ? b - SW / 2 : a + SW / 2;
+            walkers.add(new float[]{sl[0], fixed, k * 2.3f, .16f + (k % 3) * .02f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6});
         }
     }
 
-    /** Iso position {u, v} of walker k at time t, looping along its pavement. */
+    /** Iso position {u, v, mirror} of walker k: walks to the end of its sidewalk and turns back (no popping). */
     private float[] walkerPos(int k, float t) {
         float[] w = walkers.get(k);
-        float pos = -6 + ((w[2] + 6 + t * w[3]) % 22f);
-        return w[0] == 0 ? new float[]{w[1], pos} : new float[]{pos, w[1]};
+        float lo = -ROAD + SW, len = 3 * S + 1 + ROAD - SW - lo, cyc = 2 * len;
+        float d = (w[2] + t * w[3]) % cyc; boolean back = d > len; float pos = lo + (back ? cyc - d : d);
+        // Facing: sprites face left by default; moving +u goes right on screen, moving +v goes left.
+        boolean right = w[0] == 1 ? !back : back;
+        return w[0] == 0 ? new float[]{w[1], pos, right ? 1 : 0} : new float[]{pos, w[1], right ? 1 : 0};
     }
 
     /** Customers outside an open business: one per growth look plus one per two staff (max 3). */
@@ -494,7 +517,7 @@ final class CityView extends View {
         Bitmap b = bitmap(CityArt.PEOPLE[Math.max(0, sprite) % CityArt.PEOPLE.length]);
         if (b == null) return;
         float x = sx(u, v), y = sy(u, v);
-        if (y < skyH * .86f || y > getHeight() + th) return;
+        if (y < skyH * .6f || y > getHeight() + th) return;
         float dh = tw * .23f, dw = dh * b.getWidth() / b.getHeight();
         float bob = walking ? (float) Math.abs(Math.sin(phase)) * -1.6f * density : (float) Math.sin(phase) * .8f * density;
         canvas.save();
@@ -513,34 +536,59 @@ final class CityView extends View {
     void setStaff(int[] counts) { for (int i = 0; i < LOTS; i++) staff[i] = counts != null && i < counts.length ? Math.max(0, counts[i]) : 0; invalidate(); }
     int walkerCount() { ensureWalkers(); return walkers.size(); }
 
-    private final float[] vu = new float[3], vv = new float[3];
+    /** Vehicles: {axis (0 = drives along v, 1 = along u), road index, length (iso units), speed, art (0 auto, 1 bus)}. */
+    static final int VEHICLES = 3;
+    private static final float[][] VEH = {{0, 1, .32f, .55f, 0}, {1, 2, .5f, .38f, 1}, {0, 3, .32f, .47f, 0}};
+    private final float[] vpos = {-1.2f, 1.4f, 3.6f}, vu = new float[VEHICLES], vv = new float[VEHICLES];
+    private float laneOf(int k) { return VEH[k][1] * S - ROAD / 2f + .05f; }
+    private static float roadStart(int i) { return i * S - ROAD; }
+    float vehicleAlpha(int k) { float lo = -ROAD - .6f, hi = 3 * S + 1 + ROAD + .6f; return Math.max(0, Math.min(1, Math.min((vpos[k] - lo) / .6f, (hi - vpos[k]) / .6f))); }
 
-    /** Vehicle positions: two autos heading down-left, one bus heading down-right. Returns their depths. */
-    private float[] vehicles(float t) {
-        float[] d = new float[3];
-        float loop = 22f;
-        vu[0] = S - ROAD / 2; vv[0] = -6 + ((t * .55f) % loop);
-        vu[1] = 3 * S - ROAD / 2; vv[1] = -6 + ((t * .42f + 9) % loop);
-        vv[2] = 2 * S - ROAD / 2; vu[2] = -6 + ((t * .35f + 4) % loop);
-        for (int k = 0; k < 3; k++) d[k] = vu[k] + vv[k] + .2f;
+    /** Advances traffic: a vehicle waits before a crossing while another is inside it (or about to enter with priority). */
+    private float[] vehicles(float t, float dt) {
+        float lo = -ROAD - .6f, hi = 3 * S + 1 + ROAD + .6f;
+        if (animations) for (int k = 0; k < VEHICLES; k++) {
+            float half = VEH[k][2] / 2, next = vpos[k] + VEH[k][3] * dt;
+            boolean wait = false;
+            for (int o = 0; o < VEHICLES && !wait; o++) {
+                if (o == k || VEH[o][0] == VEH[k][0]) continue;
+                // Crossing = the other vehicle's road band on my path.
+                float c0 = roadStart((int) VEH[o][1]) - .04f, c1 = c0 + ROAD + .08f;
+                boolean approaching = vpos[k] + half <= c0 && next + half > c0 - .25f;
+                if (!approaching) continue;
+                // Is the other vehicle inside my road band (or entering it first)?
+                float m0 = roadStart((int) VEH[k][1]) - .04f, m1 = m0 + ROAD + .08f, oh = VEH[o][2] / 2;
+                boolean inside = vpos[o] + oh > m0 && vpos[o] - oh < m1;
+                boolean entering = vpos[o] + oh <= m0 && vpos[o] + oh > m0 - .25f && o < k;
+                wait = inside || entering;
+            }
+            if (!wait) vpos[k] = next;
+            if (vpos[k] > hi) vpos[k] = lo;
+        }
+        float[] d = new float[VEHICLES];
+        for (int k = 0; k < VEHICLES; k++) {
+            if (VEH[k][0] == 0) { vu[k] = laneOf(k); vv[k] = vpos[k]; } else { vv[k] = laneOf(k); vu[k] = vpos[k]; }
+            d[k] = vu[k] + vv[k];
+        }
         return d;
     }
 
     private void drawVehicle(Canvas canvas, int k, float t) {
-        Bitmap b = bitmap(k == 2 ? CityArt.BUS : CityArt.AUTO);
+        boolean bus = VEH[k][4] == 1;
+        Bitmap b = bitmap(bus ? CityArt.BUS : CityArt.AUTO);
         if (b == null) return;
-        float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]) + th * .08f;
-        if (y < skyH * .86f || y > getHeight() + th) return;
-        float dw = tw * (k == 2 ? .36f : .28f), dh = dw * b.getHeight() / b.getWidth();
-        float bob = (float) Math.sin(t * 9 + k) * density * .4f;
-        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null); paint.setColor(0x40000000);
-        rect.set(x - dw * .44f, y - dh * .1f, x + dw * .44f, y + dh * .05f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
+        float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]);
+        float dw = tw * (bus ? .36f : .27f), dh = dw * b.getHeight() / b.getWidth();
+        float bob = animations ? (float) Math.sin(t * 9 + k) * density * .4f : 0;
+        int alpha = Math.round(255 * vehicleAlpha(k));
+        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null); paint.setColor(0x40000000); paint.setAlpha(alpha * 0x40 / 255);
+        rect.set(x - dw * .42f, y - dh * .08f, x + dw * .42f, y + dh * .06f); canvas.drawOval(rect, paint);
         canvas.save();
-        if (k == 2) canvas.scale(-1, 1, x, y);
-        rect.set(x - dw / 2, y - dh + bob, x + dw / 2, y + bob);
+        if (VEH[k][0] == 1) canvas.scale(-1, 1, x, y);   // driving along +u heads right on screen
+        rect.set(x - dw / 2, y - dh * .94f + bob, x + dw / 2, y + dh * .06f + bob);
         paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
-        paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
-        paint.setColorFilter(null);
+        paint.setAlpha(alpha); canvas.drawBitmap(b, null, rect, paint);
+        paint.setColorFilter(null); paint.setAlpha(255);
         canvas.restore();
     }
 
