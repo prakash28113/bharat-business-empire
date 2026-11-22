@@ -568,7 +568,7 @@ public class GameDeviceTest {
    scenario.onActivity(app->{Construction.licencesOn=true;app.owned[0]=30;app.owned[1]=12;app.owned[2]=6;app.owned[3]=2;app.simulation.upgrades[0]=9;app.simulation.upgrades[1]=4;app.simulation.upgrades[2]=2;app.simulation.building[4]=1;app.simulation.buildUntil[4]=System.currentTimeMillis()+3_000_000L;app.simulation.hustle.done=4;app.cash=5e8;app.save();app.showTab(0);});
    device.waitForIdle();
    scenario.onActivity(app->{View city=app.cityView;assertNotNull(city);android.graphics.Rect r=new android.graphics.Rect();assertTrue(city.getGlobalVisibleRect(r));assertTrue("City fills most of the screen: "+r.height()+" of "+app.scroll.getHeight(),r.height()>=app.scroll.getHeight()*.55);
-    assertNotNull("Dock",findDescStarts(app.root,"Hustles"));assertNotNull(findDescStarts(app.root,"Earn"));assertNotNull(find(app.root,"HUSTLES"));assertNotNull(findContains(app.root,"Next city: "));});
+    assertNotNull("Dock",findDescStarts(app.root,"Hustles"));assertNotNull(findDescStarts(app.root,"Earn"));assertNotNull(find(app.root,"HUSTLES"));assertNull("City progress no longer covers plots",findContains(app.root,"Next city: "));});
    screenshot("redesign-home");
    scenario.onActivity(app->{app.homePanel=1;app.showTab(0);app.scroll.scrollTo(0,app.cityView.getHeight()-app.dp(40));assertNotNull(find(app.root,"WATCH & EARN"));});device.waitForIdle();screenshot("redesign-home-earn");
    scenario.onActivity(app->{app.showTab(1);assertNotNull(find(app.root,"×30 OWNED"));assertNotNull(find(app.root,"BUILDING"));assertNotNull(find(app.root,"LICENCE"));assertNotNull(find(app.root,"+1 unit · ₹"));app.scroll.scrollTo(0,app.dp(170));});device.waitForIdle();screenshot("redesign-businesses");
