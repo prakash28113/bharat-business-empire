@@ -906,6 +906,7 @@ public class MainActivity extends Activity {
     static final int[] CARD_BOTTOM={0xff07393d,0xff4a5462,0xff7a5212,0xff2a2f40,0xff050505,0xff120f3a};
     static final int[] CARD_ACCENT={0xff8ff0e4,0xffffffff,0xfffff1c4,0xffe6ebf5,0xffd4af37,0xffb9f2ff};
     static final int[] CARD_GLOW={0x3329d3c2,0x33ffffff,0x40fff1c4,0x33c9d3ea,0x33d4af37,0x40b9f2ff};
+    static final int[] CARD_SOFT={0xffc6ece8,0xfff2f4f7,0xfffff6dc,0xffd9dfeb,0xffbfb8a0,0xffd7d0ff};
     static int cardTier(double worth){int t=0;for(int i=0;i<CARD_AT.length;i++)if(worth>=CARD_AT[i])t=i;return t;}
     void bankScreen(){
         settle();double credit=simulation.creditLimit(Math.max(0,assets()),level());
@@ -923,14 +924,14 @@ public class MainActivity extends Activity {
         TextView brand=FigmaUi.style(text("BHARAT BANK",13,CARD_ACCENT[tier],true),FigmaUi.Style.LABEL_M);top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView tierTag=FigmaUi.style(text(CARD_NAME[tier].toUpperCase(Locale.US),11,CARD_ACCENT[tier],true),FigmaUi.Style.LABEL_S);tierTag.setLetterSpacing(.18f);LinearLayout.LayoutParams ttl=new LinearLayout.LayoutParams(-2,-2);ttl.rightMargin=dp(10);top.addView(tierTag,ttl);
         View chip=new View(this);GradientDrawable chipBg=shape(tier>=4?0xffd4af37:tier==1||tier==3?0xffd7dbe2:0xffd9a441,6);chip.setBackground(chipBg);top.addView(chip,new LinearLayout.LayoutParams(dp(34),dp(26)));
         add(c,top,18);
-        add(c,FigmaUi.style(text("Savings balance",13,0xffc9cbe0,false),FigmaUi.Style.BODY_S),2);
+        add(c,FigmaUi.style(text("Savings balance",13,CARD_SOFT[tier],false),FigmaUi.Style.BODY_S),2);
         TextView bal=FigmaUi.style(text(money(simulation.savings),34,Color.WHITE,true),FigmaUi.Style.NUMBER_XL);bal.setTextSize(34);FigmaUi.fitWidth(bal,18);add(c,bal,8);
-        TextView earn=FigmaUi.style(text("▲ 1% a day · earns ~"+money(simulation.savings*Simulation.Bank.SAVINGS_DAILY)+" daily",12,0xff3dd68c,true),FigmaUi.Style.LABEL_M);earn.setLetterSpacing(0);add(c,earn,18);
+        TextView earn=FigmaUi.style(text("▲ 1% a day · earns ~"+money(simulation.savings*Simulation.Bank.SAVINGS_DAILY)+" daily",12,tier==1||tier==2?0xffffffff:0xff3dd68c,true),FigmaUi.Style.LABEL_M);earn.setLetterSpacing(0);add(c,earn,18);
         LinearLayout foot=new LinearLayout(this);foot.setGravity(Gravity.BOTTOM);
         LinearLayout holder=vertical();foot.addView(holder,new LinearLayout.LayoutParams(0,-2,1));
-        add(holder,FigmaUi.style(text("ACCOUNT HOLDER",10,0xff9fa3c0,true),FigmaUi.Style.LABEL_S),2);
+        add(holder,FigmaUi.style(text("ACCOUNT HOLDER",10,CARD_SOFT[tier],true),FigmaUi.Style.LABEL_S),2);
         add(holder,FigmaUi.style(text(companyName().toUpperCase(Locale.US),14,Color.WHITE,true),FigmaUi.Style.TITLE_S),0);
-        TextView num=FigmaUi.style(text("•••• 2026",14,0xffc9cbe0,true),FigmaUi.Style.NUMBER_S);foot.addView(num);
+        TextView num=FigmaUi.style(text("•••• 2026",14,CARD_SOFT[tier],true),FigmaUi.Style.NUMBER_S);foot.addView(num);
         c.addView(foot);
         add(content,cardFrame,6);
         if(tier<CARD_AT.length-1)add(content,FigmaUi.style(text("Your card upgrades with your net worth · "+CARD_NAME[tier+1]+" card at "+money(CARD_AT[tier+1]),12,MUTED,false),FigmaUi.Style.BODY_S),14);else add(content,FigmaUi.style(text("Top card unlocked: the bank rolls out the red carpet",12,MUTED,false),FigmaUi.Style.BODY_S),14);
