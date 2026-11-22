@@ -27,6 +27,16 @@ Baseline r2 (commit a1c632e) built first time; 2 device tests failed (huge-curre
 - Home 6:2 implemented with live data — see `docs/figma/screen-acceptance.csv` row 06 for deviations (wealth tier instead of leaderboard rank; offline card reports already-credited 50%/8h earnings; gems/notifications omitted until those systems exist). Daily reward and hustle restyled; button labels kept.
 - Economy unchanged: 50% offline / 8 h cap, per-second storage, per-minute display. No save keys added.
 
+## Simple game + city rebuild + 64 stocks — 22 Nov 2026 (commits d2080a7 → 584d7e3)
+Decisions from Prakash: keep the bank (loans from asset value), invented stock names only (no near-spellings), Taxes highlighted, auto-pay for Premium.
+- **Economy (save-compatible):** one Upgrade level (0–120, +25% each) + one Manager (+15%, 80% offline) per business. Staff/training/automation and payroll removed; old saves fold them into the level so income never drops (`Simulation.Business.migrateLevel`, `simpleModel` flag). Luxury has no upkeep. Properties 3 tiers (+⅔ base rent each), ten-tier saves migrate up. Loan limit = 50% of assets (cap ₹100 crore).
+- **Screens:** 4 tabs (Home · Business · Market · Empire); Buildings is a Shops | Buildings switch inside Business. Business detail = hero + Manager + optional Details + Sell/Upgrade. Money-only unlocks. Header: initials, cash, income. Empire: Missions / Taxes / Bank / Luxury + ⚙; always open; restart card from ₹1 crore or a qualifying run.
+- **Taxes:** red Tax button on the Home city whenever a bill is due (pulses when overdue); Premium auto-pay card (flag `premium`, Play Billing still to connect).
+- **City:** wider roads with sidewalks, block edge, parks on the 4 free cells (all decor there), walkers own sidewalk stretches and turn back, lane-sized traffic that yields at crossings and fades at the block edge, depth by ground point, slab-free auto/bus/Munim art, smaller zoom buttons, name card first for new players, chapter card below the city.
+- **Market:** 64 fictional companies in 17 sectors (original 8 unchanged), 1D/1W line chart, All / Gainers / Losers / My stocks / History, 1 / 10 / Max. Random-series ids pinned so old prices are unchanged; 8-day start-up cache (warm start ~10 ms vs ~460 ms host). Fixed a latent crash in rally news for stocks 8+.
+- **UI:** in-game message strip (no system toasts), game-styled confirm/property sheets, whole rupees from ₹1,000, consistent names, scroll fades, single-line stat labels.
+- **Repo is public** (Prakash, for free Actions); LICENSE all rights reserved. Make private again before launch.
+
 ## Milestones 1–8 — 22 Nov 2026 (commits 114afa8 → 0e34f3b)
 - **Tax edge cases first:** per-bill Tax.Book (up to 16 bills/business, own issue date, deadline, principal, 2% fee, 0.5%/completed extra day). Oldest bill decides closure at >72 h overdue; offline income stops at that moment; settle is idempotent. 47 host checks (tools/TaxChecks.java) + 4 device tests. CI 114afa8: 39/39 on API 29/35/36.
 - **M1 Living city:** pedestrians scale with businesses, customers queue at staffed shops, construction reveal. CI 84ff765: 41/41 (opacity bug found and fixed afterwards).
