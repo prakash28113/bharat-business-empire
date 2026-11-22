@@ -11,5 +11,7 @@ final class Ads {
     private Ads() {}
     static void init(Activity activity) {}
     static boolean ready() { return available; }
+    static boolean privacyOptionsRequired() { return false; }
+    static void showPrivacyOptions(Activity activity) {}
     static void show(Activity activity, Reward reward) { shown++; if (available) reward.granted(); else reward.unavailable(); }
 }

@@ -16,6 +16,8 @@ final class SaveStore {
     }
     SaveStore(Context context){current=new AtomicFile(new File(context.getFilesDir(),"empire_v2.save"));previous=new AtomicFile(new File(context.getFilesDir(),"empire_v2.previous"));}
     private byte[] read(AtomicFile file) throws IOException {try(InputStream in=file.openRead();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buffer=new byte[2048];int n;while((n=in.read(buffer))!=-1){out.write(buffer,0,n);if(out.size()>65536)throw new IOException("Save too large");}return out.toByteArray();}}
+    /** New game: deletes both save generations and their backups, then refuses further writes from this instance. */
+    synchronized void wipe(){recoveryBlocked=true;for(AtomicFile f:new AtomicFile[]{current,previous}){f.delete();new File(f.getBaseFile().getPath()+".bak").delete();}}
     synchronized Map<String,String> load(Map<String,?> legacy,long now){
         boolean existing=current.getBaseFile().exists()||previous.getBaseFile().exists()
             ||new File(current.getBaseFile().getPath()+".bak").exists()

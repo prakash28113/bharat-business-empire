@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 android { namespace 'in.bharatempire.game'; compileSdk 36
-    defaultConfig { applicationId 'in.bharatempire.game'; minSdk 23; targetSdk 36; versionCode 10; versionName '0.9-dev1'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
+    defaultConfig { applicationId 'in.bharatempire.game'; minSdk 23; targetSdk 36; versionCode 11; versionName '1.0'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
     buildFeatures { buildConfig true }
     signingConfigs {
         release {
@@ -38,6 +38,7 @@ android {
 }
 dependencies {
     productionImplementation 'com.google.android.gms:play-services-ads:24.4.0'
+    productionImplementation 'com.google.android.ump:user-messaging-platform:3.1.0'
     productionImplementation 'com.android.billingclient:billing:7.1.1'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'

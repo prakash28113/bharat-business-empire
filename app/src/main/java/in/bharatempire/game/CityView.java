@@ -908,9 +908,22 @@ final class CityView extends View {
         }
     }
 
+    private final Path leafPath = new Path();
     private void drawFestivalFront(Canvas canvas, int w, float t) {
         if (festival < 0) return;
-        // Festival decor lives on the shops: diya strings at night only.
+        // Festival decor lives on the shops: marigold torans with mango leaves on every shop front, plus diya strings at night.
+        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null);
+        for (int j = 0; j < LOTS; j++) {
+            if (owned[j] <= 0 || lotRect[j].width() <= 0) continue;
+            RectF r = lotRect[j]; float x0 = r.left + r.width() * .2f, x1 = r.right - r.width() * .2f, y0 = r.top + r.height() * .44f, sag = r.height() * .05f, rad = Math.max(1.6f * density, r.width() * .016f);
+            int beads = 14;
+            for (int sw = 0; sw < 2; sw++) {
+                float a0 = x0 + (x1 - x0) * sw / 2f, a1 = x0 + (x1 - x0) * (sw + 1) / 2f;
+                for (int k = 0; k <= beads / 2; k++) { float f = k / (beads / 2f), x = a0 + (a1 - a0) * f, y = y0 + sag * 4 * f * (1 - f); paint.setColor(k % 2 == 0 ? 0xfff28c18 : 0xfffbc531); canvas.drawCircle(x, y, rad, paint); }
+            }
+            paint.setColor(0xff3f9b3a);
+            for (int k = 1; k < 6; k++) { float x = x0 + (x1 - x0) * k / 6f, y = y0 + sag * .6f + rad; Path leaf = leafPath; leaf.reset(); leaf.moveTo(x - rad * .9f, y); leaf.lineTo(x + rad * .9f, y); leaf.lineTo(x, y + rad * 3.2f); leaf.close(); canvas.drawPath(leaf, paint); }
+        }
         if (night) { Bitmap diyas = bitmap(CityArt.FEST_DIYAS); if (diyas != null) for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || lotRect[j].width() <= 0) continue; float dw = lotRect[j].width() * .6f, dh = dw * diyas.getHeight() / diyas.getWidth(); float x = lotRect[j].centerX() - dw / 2, y = lotRect[j].bottom - lotRect[j].height() * .22f; rect.set(x, y, x + dw, y + dh); canvas.drawBitmap(diyas, null, rect, paint); } }
     }
 
