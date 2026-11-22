@@ -899,21 +899,29 @@ public class MainActivity extends Activity {
     static final int BANK_DEPOSIT=0,BANK_WITHDRAW=1,BANK_BORROW=2,BANK_REPAY=3;
     static final int BANK_INK=0xff1e2240;
 
+    /** Debit card tier follows net worth, in step with the chapter milestones. */
+    static final String[] CARD_NAME={"Classic","Silver","Gold","Platinum","Black","Diamond"};
+    static final double[] CARD_AT={0,1e6,1e8,1e10,1e12,1e14};
+    static final int[] CARD_TOP={0xff137a7f,0xff9aa5b4,0xffd6a23e,0xff7a849b,0xff2b2b2b,0xff5b3cc4};
+    static final int[] CARD_BOTTOM={0xff07393d,0xff4a5462,0xff7a5212,0xff2a2f40,0xff050505,0xff120f3a};
+    static final int[] CARD_ACCENT={0xff8ff0e4,0xffffffff,0xfffff1c4,0xffe6ebf5,0xffd4af37,0xffb9f2ff};
+    static final int[] CARD_GLOW={0x3329d3c2,0x33ffffff,0x40fff1c4,0x33c9d3ea,0x33d4af37,0x40b9f2ff};
+    static int cardTier(double worth){int t=0;for(int i=0;i<CARD_AT.length;i++)if(worth>=CARD_AT[i])t=i;return t;}
     void bankScreen(){
         settle();double credit=simulation.creditLimit(Math.max(0,assets()),level());
         add(content,backTitle("Bharat Bank","Back to empire"),12);
 
         // Debit-card style balance card
         android.widget.FrameLayout cardFrame=new android.widget.FrameLayout(this);
-        GradientDrawable cb=shape(BANK_INK,24);cardFrame.setBackground(cb);cardFrame.setClipToOutline(true);
-        View glow=new View(this);GradientDrawable g=new GradientDrawable();g.setShape(GradientDrawable.OVAL);g.setColor(0x33f29f05);glow.setBackground(g);
+        int tier=cardTier(cash+assets());cardFrame.setBackground(gradient(CARD_TOP[tier],CARD_BOTTOM[tier],dp(24)));cardFrame.setContentDescription(CARD_NAME[tier]+" card");cardFrame.setClipToOutline(true);
+        View glow=new View(this);GradientDrawable g=new GradientDrawable();g.setShape(GradientDrawable.OVAL);g.setColor(CARD_GLOW[tier]);glow.setBackground(g);
         android.widget.FrameLayout.LayoutParams gl=new android.widget.FrameLayout.LayoutParams(dp(220),dp(220),Gravity.TOP|Gravity.END);gl.topMargin=-dp(90);gl.rightMargin=-dp(70);cardFrame.addView(glow,gl);
         View glow2=new View(this);GradientDrawable g2=new GradientDrawable();g2.setShape(GradientDrawable.OVAL);g2.setColor(0x1affffff);glow2.setBackground(g2);
         android.widget.FrameLayout.LayoutParams gl2=new android.widget.FrameLayout.LayoutParams(dp(160),dp(160),Gravity.BOTTOM|Gravity.START);gl2.bottomMargin=-dp(80);gl2.leftMargin=-dp(40);cardFrame.addView(glow2,gl2);
         LinearLayout c=vertical();c.setPadding(dp(20),dp(18),dp(20),dp(18));cardFrame.addView(c,new android.widget.FrameLayout.LayoutParams(-1,-2));
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand=FigmaUi.style(text("BHARAT BANK",13,0xfff5b947,true),FigmaUi.Style.LABEL_M);top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
-        View chip=new View(this);GradientDrawable chipBg=shape(0xffd9a441,6);chip.setBackground(chipBg);top.addView(chip,new LinearLayout.LayoutParams(dp(34),dp(26)));
+        TextView brand=FigmaUi.style(text("BHARAT BANK",13,CARD_ACCENT[tier],true),FigmaUi.Style.LABEL_M);top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView tierTag=FigmaUi.style(text(CARD_NAME[tier].toUpperCase(Locale.US),11,CARD_ACCENT[tier],true),FigmaUi.Style.LABEL_S);tierTag.setLetterSpacing(.18f);LinearLayout.LayoutParams ttl=new LinearLayout.LayoutParams(-2,-2);ttl.rightMargin=dp(10);top.addView(tierTag,ttl);
+        View chip=new View(this);GradientDrawable chipBg=shape(tier>=4?0xffd4af37:tier==1||tier==3?0xffd7dbe2:0xffd9a441,6);chip.setBackground(chipBg);top.addView(chip,new LinearLayout.LayoutParams(dp(34),dp(26)));
         add(c,top,18);
         add(c,FigmaUi.style(text("Savings balance",13,0xffc9cbe0,false),FigmaUi.Style.BODY_S),2);
         TextView bal=FigmaUi.style(text(money(simulation.savings),34,Color.WHITE,true),FigmaUi.Style.NUMBER_XL);bal.setTextSize(34);FigmaUi.fitWidth(bal,18);add(c,bal,8);
@@ -924,7 +932,8 @@ public class MainActivity extends Activity {
         add(holder,FigmaUi.style(text(companyName().toUpperCase(Locale.US),14,Color.WHITE,true),FigmaUi.Style.TITLE_S),0);
         TextView num=FigmaUi.style(text("•••• 2026",14,0xffc9cbe0,true),FigmaUi.Style.NUMBER_S);foot.addView(num);
         c.addView(foot);
-        add(content,cardFrame,14);
+        add(content,cardFrame,6);
+        if(tier<CARD_AT.length-1)add(content,FigmaUi.style(text("Your card upgrades with your net worth · "+CARD_NAME[tier+1]+" card at "+money(CARD_AT[tier+1]),12,MUTED,false),FigmaUi.Style.BODY_S),14);else add(content,FigmaUi.style(text("Top card unlocked: the bank rolls out the red carpet",12,MUTED,false),FigmaUi.Style.BODY_S),14);
 
         // Credit score
         {int sc=simulation.creditScore;LinearLayout cs=vertical();cs.setPadding(dp(16),dp(14),dp(16),dp(14));GradientDrawable csb=shape(PANEL,18);csb.setStroke(dp(1),FigmaDarkTheme.BORDER);cs.setBackground(csb);
@@ -1332,9 +1341,11 @@ public class MainActivity extends Activity {
     android.widget.FrameLayout companyArt(int i,int size){int sec=sectorOf(i);int col=CityArt.SECTOR_COLOR[sec];android.widget.FrameLayout f=new android.widget.FrameLayout(this);GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{tint(col,.7f),tint(col,.35f)});g.setCornerRadius(dp(size/4f));f.setBackground(g);f.setClipToOutline(true);
         android.widget.ImageView iv=new android.widget.ImageView(this);iv.setImageResource(CityArt.SECTOR_ART[sec]);iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);android.widget.FrameLayout.LayoutParams il=new android.widget.FrameLayout.LayoutParams(-1,-1);int m=dp(Math.max(2,size/12));il.setMargins(m,m,m,m);f.addView(iv,il);
         TextView sym=gameText(SYMBOLS[i],size>=80?11:9,Color.WHITE,true);sym.setPadding(dp(5),dp(1),dp(5),dp(2));sym.setBackground(shape(shade(col,.7f),6));android.widget.FrameLayout.LayoutParams sl=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);sl.bottomMargin=dp(3);f.addView(sym,sl);return f;}
-    void marketBanner(){android.widget.FrameLayout f=new android.widget.FrameLayout(this);f.setBackground(gradient(0xff4c2a9a,0xff1f1650,dp(20)));f.setClipToOutline(true);
-        android.widget.ImageView ex=new android.widget.ImageView(this);ex.setImageResource(CityArt.EXCHANGE);ex.setScaleType(android.widget.ImageView.ScaleType.FIT_END);ex.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);android.widget.FrameLayout.LayoutParams el=new android.widget.FrameLayout.LayoutParams(dp(150),dp(130),Gravity.END|Gravity.BOTTOM);el.setMargins(0,0,-dp(8),-dp(6));f.addView(ex,el);
-        LinearLayout col=vertical();col.setPadding(dp(16),dp(14),dp(150),dp(14));TextView t=gameText("Bharat Stock Exchange",20,Color.WHITE,true);col.addView(t);TextView s2=FigmaUi.style(text(STOCKS.length+" fictional companies · open 24/7",12,Color.WHITE,false),FigmaUi.Style.BODY_S);s2.setTextColor(0xccffffff);LinearLayout.LayoutParams s2l=new LinearLayout.LayoutParams(-2,-2);s2l.topMargin=dp(3);col.addView(s2,s2l);
+    void marketBanner(){android.widget.FrameLayout f=new android.widget.FrameLayout(this);f.setBackground(shape(0xff0e1a33,dp(20)));f.setClipToOutline(true);
+        // Illustrated trading hall (bull, ticker boards, marigolds) with a scrim on the left so the text stays readable.
+        android.widget.ImageView ex=new android.widget.ImageView(this){@Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),MeasureSpec.getMode(h)==MeasureSpec.EXACTLY?MeasureSpec.getSize(h):0);}};ex.setImageResource(R.drawable.market_banner);ex.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);ex.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);f.addView(ex,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        View scrim=new View(this);GradientDrawable sg=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xf00b1530,0xb30b1530,0x000b1530});scrim.setBackground(sg);f.addView(scrim,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        LinearLayout col=vertical();col.setPadding(dp(16),dp(16),dp(110),dp(16));TextView live=FigmaUi.style(text("● LIVE · BHARAT 50",10,0xff7dffb0,true),FigmaUi.Style.LABEL_S);live.setLetterSpacing(.12f);LinearLayout.LayoutParams lvl=new LinearLayout.LayoutParams(-2,-2);lvl.bottomMargin=dp(4);col.addView(live,lvl);TextView t=gameText("Bharat Stock Exchange",20,Color.WHITE,true);col.addView(t);TextView s2=FigmaUi.style(text(STOCKS.length+" fictional companies · open 24/7",12,Color.WHITE,false),FigmaUi.Style.BODY_S);s2.setTextColor(0xccffffff);LinearLayout.LayoutParams s2l=new LinearLayout.LayoutParams(-2,-2);s2l.topMargin=dp(3);col.addView(s2,s2l);
         int held=0;double basis=0;double[] parts=new double[6];int[] cols=new int[6];java.util.List<Integer> hold=new java.util.ArrayList<>();for(int i=0;i<STOCKS.length;i++)if(shares[i]>0){held++;basis+=simulation.basis[i];hold.add(i);}
         java.util.Collections.sort(hold,(a,b)->Double.compare(shares[b]*prices[b],shares[a]*prices[a]));double value=stockValue();
         LinearLayout pr=new LinearLayout(this);pr.setGravity(Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams prl=new LinearLayout.LayoutParams(-2,-2);prl.topMargin=dp(12);

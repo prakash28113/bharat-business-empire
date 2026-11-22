@@ -24,7 +24,7 @@ final class Music {
         final File dir = context.getApplicationContext().getCacheDir();
         new Thread(() -> {
             try {
-                File m = new File(dir, "music_v1.wav"), a = new File(dir, "ambience_v1.wav");
+                File m = new File(dir, "music_v1.wav"), a = new File(dir, "ambience_v2.wav");
                 if (!m.exists()) SfxData.writeWavAt(m, MusicData.music(), MusicData.RATE);
                 if (!a.exists()) SfxData.writeWavAt(a, MusicData.ambience(), MusicData.RATE);
                 MediaPlayer mp = player(m, .32f), ap = player(a, .45f);

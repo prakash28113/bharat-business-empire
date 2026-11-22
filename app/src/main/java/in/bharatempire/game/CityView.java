@@ -233,7 +233,7 @@ final class CityView extends View {
             else if (item < 200) drawProp(canvas, item - 100);
             else if (item < 300) drawVehicle(canvas, item - 200, t);
             else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], p[2] == 1, t * 9 + walkers.get(item - 300)[5], true); }
-            else { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerState(j, c, t); drawPerson(canvas, (j * 3 + c + 2) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + c : t * 2 + j + c, p[3] == 1); if (p[3] == 0 && j == 0) drawChai(canvas, p[0], p[1], p[2] == 1, t + c * 1.7f); }
+            else { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerState(j, c, t); drawPerson(canvas, (j * 3 + c + 2) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + c : t * 2 + j + c, p[3] == 1); if (p[3] == 0 && j == 0) drawChai(canvas, p[0], p[1], p[2] == 1, t + c * 1.7f); else if (j > 0 && (p[3] == 0 || (t + j * 3.7f + c * 8.3f) % CUSTOMER_CYCLE > WALK_IN + STAY)) drawProp(canvas, j, p[0], p[1], p[2] == 1); }
         }
         drawFestivalFront(canvas, w, t);
         drawConstruction(canvas, t, now);
@@ -486,13 +486,13 @@ final class CityView extends View {
         return lowPower ? Math.min(1, n) : n;
     }
 
-    static final float CUSTOMER_CYCLE = 26f, WALK_IN = 3.5f, STAY = 14f;
+    static final float CUSTOMER_CYCLE = 26f, WALK_IN = 5f, STAY = 11f;
 
     /** Customer c of business j: walks in along the shop's front paving, waits (sips chai at the stall), walks out, gone.
      *  Returns {u, v, mirror, walking, visible}. Spots sit on the lot's own paving, never in a vehicle lane. */
     float[] customerState(int j, int c, float t) {
         float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
-        float[][] from = {{u0 - .12f, v0 + .97f}, {u0 + 1.12f, v0 + .98f}, {u0 + .99f, v0 - .12f}};
+        float[][] from = {{u0 - .4f, v0 + 1.05f}, {u0 + 1.4f, v0 + 1.05f}, {u0 + 1.05f, v0 - .4f}};
         float[][] to = {{u0 + .22f, v0 + .95f}, {u0 + .54f, v0 + .96f}, {u0 + .97f, v0 + .7f}};
         float ph = (t + j * 3.7f + c * 8.3f) % CUSTOMER_CYCLE;
         float[] a = from[c], b = to[c];
@@ -514,6 +514,19 @@ final class CityView extends View {
         paint.setColor(0xffb5651d); rect.set(cx2 - r * .8f, cy2 - r * 1.1f, cx2 + r * .8f, cy2 - r * .5f); canvas.drawRect(rect, paint);
         stroke.setColor(0x99ffffff); stroke.setStrokeWidth(1.2f * density);
         for (int k = 0; k < 2; k++) { float sx0 = cx2 - r * .4f + k * r * .8f, w = (float) Math.sin(t * 3 + k) * r * .5f; canvas.drawLine(sx0, cy2 - r * 1.5f, sx0 + w, cy2 - r * 3.2f, stroke); }
+    }
+
+    /** What a customer carries away: a bag from shops, a parcel from food and delivery, a briefcase from offices, a medicine bag from the clinic. */
+    private void drawProp(Canvas canvas, int j, float u, float v, boolean mirror) {
+        float x = sx(u, v), y = sy(u, v), dh = tw * .23f, r = dh * .09f;
+        float cx2 = x + (mirror ? 1 : -1) * dh * .17f, cy2 = y - dh * .32f;
+        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null);
+        int kind = (j == 2 || j == 3 || j == 4) ? 1 : (j == 6 || j == 8 || j == 9 || j == 11) ? 2 : j == 10 ? 3 : 0;
+        int[] bag = {0xffe8407a, 0xff2bb3a3, 0xfff2a516, 0xff6c5ce7};
+        if (kind == 0) { paint.setColor(bag[j % 4]); rect.set(cx2 - r, cy2 - r, cx2 + r, cy2 + r * 1.4f); canvas.drawRoundRect(rect, r * .3f, r * .3f, paint); stroke.setColor(0xff5a3a1a); stroke.setStrokeWidth(1.1f * density); rect.set(cx2 - r * .5f, cy2 - r * 1.7f, cx2 + r * .5f, cy2 - r * .3f); canvas.drawArc(rect, 180, 180, false, stroke); }
+        else if (kind == 1) { paint.setColor(0xffc8925a); rect.set(cx2 - r * 1.2f, cy2 - r * .5f, cx2 + r * 1.2f, cy2 + r); canvas.drawRect(rect, paint); paint.setColor(0xffe0b27a); rect.set(cx2 - r * 1.2f, cy2 - r * .5f, cx2 + r * 1.2f, cy2 - r * .1f); canvas.drawRect(rect, paint); }
+        else if (kind == 2) { paint.setColor(0xff3b2a20); rect.set(cx2 - r * 1.2f, cy2 - r * .4f, cx2 + r * 1.2f, cy2 + r); canvas.drawRoundRect(rect, r * .25f, r * .25f, paint); paint.setColor(0xfff2a516); rect.set(cx2 - r * .2f, cy2 - r * .2f, cx2 + r * .2f, cy2 + r * .2f); canvas.drawRect(rect, paint); }
+        else { paint.setColor(0xffffffff); rect.set(cx2 - r, cy2 - r, cx2 + r, cy2 + r * 1.3f); canvas.drawRoundRect(rect, r * .3f, r * .3f, paint); paint.setColor(0xff2e9e5b); rect.set(cx2 - r * .15f, cy2 - r * .55f, cx2 + r * .15f, cy2 + r * .85f); canvas.drawRect(rect, paint); rect.set(cx2 - r * .55f, cy2 - r * .15f, cx2 + r * .55f, cy2 + r * .45f); canvas.drawRect(rect, paint); }
     }
 
     private void drawPerson(Canvas canvas, int sprite, float u, float v, boolean mirror, float phase, boolean walking) {
@@ -741,7 +754,7 @@ final class CityView extends View {
     volatile long drawNs;
     /** Festival index from Shop.FESTIVALS, or -1. Diwali (4) adds fireworks at night. */
     int festival = -1;
-    private String chatText; private float chatU, chatV; private long chatUntil, nextChat;
+    static final int BUBBLES = 3; private final String[] chatText = new String[BUBBLES]; private final float[] chatU = new float[BUBBLES], chatV = new float[BUBBLES]; private final long[] chatUntil = new long[BUBBLES]; private long nextChat; private int chatSlot; private final long[] lastTalk = new long[LOTS];
     private final long[] openedAt2 = new long[LOTS];
     private long nextDust, nextFirework;
     private final List<float[]> sparks = new ArrayList<>();
@@ -758,6 +771,20 @@ final class CityView extends View {
             {"Board meeting at 3", "Deal pakki!", "Shares up!"},
             {"Dawai ready", "Lab report aayi", "Get well soon"},
             {"EV charged!", "Silent ride!", "Zoom zoom!"}};
+    /** Shopkeepers call out from their own counters, like the chai wala. */
+    static final String[][] VENDOR = {
+            {"Garma garam chai!", "Chai lo, chai!"},
+            {"Taaza sabzi, taaza doodh!", "Sab kuch milega!"},
+            {"Garam samosa!", "Pav bhaji ready!"},
+            {"Aaiye, baithiye!", "Aaj ka special: biryani"},
+            {"Parcel ready!", "Next pickup, chalo!"},
+            {"Naya stock aaya!", "Silk, cotton, sab!"},
+            {"We're hiring!", "Launch day!"},
+            {"Flat 50% off!", "New collection!"},
+            {"Solar lagao, bill bachao!", "Green energy!"},
+            {"Welcome to HQ", "Investors waiting"},
+            {"Next patient, please", "Dawai yahan milegi"},
+            {"Test ride free!", "Charge up!"}};
     static final String[] GENERIC = {"Kitna hua?", "Badhiya!", "Paisa vasool!", "Ek aur!", "Mast hai!", "Seth ji, namaste!"};
     void setConstruction(boolean[] c) { for (int i = 0; i < LOTS; i++) constructing[i] = c != null && i < c.length && c[i]; invalidate(); }
 
@@ -772,16 +799,24 @@ final class CityView extends View {
         a.addUpdateListener(v -> zoomAround(1 + .28f * (float) v.getAnimatedValue(), c[0], c[1])); a.start();
     }
 
-    private void say(String text, float u, float v, long now) { chatText = text; chatU = u; chatV = v; chatUntil = now + 2600; invalidate(); }
+    private void say(String text, float u, float v, long now) { int k = chatSlot++ % BUBBLES; chatText[k] = text; chatU[k] = u; chatV[k] = v; chatUntil[k] = now + 2800; invalidate(); }
 
     private void chatter(float t, long now) {
         if (lowPower || now < nextChat) return;
-        nextChat = now + 5500 + random.nextInt(4000);
-        List<int[]> who = new ArrayList<>();
-        for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || closed[j]) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] != 0) who.add(new int[]{j, c}); } }
-        if (who.isEmpty()) return;
-        int[] pick = who.get(random.nextInt(who.size())); float[] p = customerState(pick[0], pick[1], t);
-        String[] lines = random.nextInt(4) == 0 ? GENERIC : CHATTER[pick[0] % CHATTER.length];
+        nextChat = now + 2400 + random.nextInt(1800);
+        // The shop that has been quiet longest gets to talk next, so every business is heard, not just the chai stall.
+        int shop = -1;
+        for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || closed[j]) continue; if (shop < 0 || lastTalk[j] < lastTalk[shop]) shop = j; }
+        if (shop < 0) return;
+        lastTalk[shop] = now;
+        List<float[]> who = new ArrayList<>();
+        int n = customers(shop); for (int c = 0; c < n; c++) { float[] p = customerState(shop, c, t); if (p[4] != 0) who.add(p); }
+        if (who.isEmpty() || random.nextInt(3) == 0) {
+            float u0 = CELLS[shop][0] * S, v0 = CELLS[shop][1] * S; String[] calls = VENDOR[shop % VENDOR.length];
+            say(calls[random.nextInt(calls.length)], u0 + .5f, v0 + .55f, now); return;
+        }
+        float[] p = who.get(random.nextInt(who.size()));
+        String[] lines = random.nextInt(5) == 0 ? GENERIC : CHATTER[shop % CHATTER.length];
         say(lines[random.nextInt(lines.length)], p[0], p[1], now);
     }
 
@@ -800,9 +835,14 @@ final class CityView extends View {
     }
 
     private void drawChat(Canvas canvas, long now) {
+        for (int k = 0; k < BUBBLES; k++) drawBubble(canvas, k, now);
+    }
+
+    private void drawBubble(Canvas canvas, int k, long now) {
+        String chatText = this.chatText[k]; long chatUntil = this.chatUntil[k];
         if (chatText == null || now > chatUntil) return;
         float a = Math.min(1, (chatUntil - now) / 300f);
-        float x = sx(chatU, chatV), y = sy(chatU, chatV) - 40 * density;
+        float x = sx(chatU[k], chatV[k]), y = sy(chatU[k], chatV[k]) - 40 * density;
         label.setTextSize(12 * density);
         float w = label.measureText(chatText) + 18 * density, h = 24 * density;
         rect.set(x - w / 2, y - h, x + w / 2, y);
