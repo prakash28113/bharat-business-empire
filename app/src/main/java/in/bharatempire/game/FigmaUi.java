@@ -213,6 +213,9 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
         final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), area = new Paint(Paint.ANTI_ALIAS_FLAG), grid = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
         LineChart(Context context) { super(context); line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND); grid.setStyle(Paint.Style.STROKE); setFocusable(true); }
         void set(double[][] series, int color) { values = series[0]; times = series[1]; this.color = color; selected = -1; invalidate(); }
+        float reveal = 1f;
+        /** Draws the line in from left to right (v0.9 market polish). */
+        void animateIn(boolean on) { if (!on) { reveal = 1f; return; } reveal = 0f; android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f); va.setDuration(750); va.setInterpolator(new android.view.animation.DecelerateInterpolator()); va.addUpdateListener(x -> { reveal = (float) x.getAnimatedValue(); invalidate(); }); va.start(); }
         @Override public boolean onTouchEvent(android.view.MotionEvent e) {
             if (!touch || values.length < 2) return super.onTouchEvent(e);
             int a = e.getActionMasked();
@@ -229,9 +232,11 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
             double span = Math.max(max - min, Math.abs(max) * 1e-6 + 1e-9);
             Path p = new Path(); float[] xs = new float[values.length], ys = new float[values.length];
             for (int k = 0; k < values.length; k++) { xs[k] = w * k / (values.length - 1f); ys[k] = (float) (bottom - (values[k] - min) / span * (bottom - top)); if (k == 0) p.moveTo(xs[k], ys[k]); else p.lineTo(xs[k], ys[k]); }
+            c.save(); c.clipRect(0, 0, w * reveal, h);
             if (fill) { Path a = new Path(p); a.lineTo(w, h); a.lineTo(0, h); a.close(); area.setShader(new android.graphics.LinearGradient(0, top, 0, h, (color & 0x00ffffff) | 0x55000000, color & 0x00ffffff, android.graphics.Shader.TileMode.CLAMP)); c.drawPath(a, area); }
             grid.setColor(GRID_DASH); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{4 * d, 4 * d}, 0)); c.drawLine(0, ys[0], w, ys[0], grid); grid.setPathEffect(null);
             line.setColor(color); line.setStrokeWidth(2.2f * d); c.drawPath(p, line);
+            c.restore();
             if (selected >= 0 && label != null) {
                 float x = xs[selected]; grid.setColor(GRID_STRONG); grid.setPathEffect(new android.graphics.DashPathEffect(new float[]{3 * d, 3 * d}, 0)); c.drawLine(x, top, x, h, grid); grid.setPathEffect(null);
                 area.setShader(null); area.setColor(color); c.drawCircle(x, ys[selected], 4 * d, area);
@@ -245,15 +250,27 @@ case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break
         }
     }
 
+    /** Ring chart for the portfolio (v0.9). */
+    static final class Donut extends View {
+        final double[] parts; final int[] colors; final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG); float sweep = 1f;
+        Donut(Context context, double[] parts, int[] colors) { super(context); this.parts = parts; this.colors = colors; paint.setStyle(Paint.Style.STROKE); paint.setStrokeCap(Paint.Cap.BUTT);
+            android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f); va.setDuration(700); va.addUpdateListener(x -> { sweep = (float) x.getAnimatedValue(); invalidate(); }); if (CityView.animations) va.start(); }
+        @Override protected void onDraw(Canvas c) { float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), sw = 9 * d; RectF r = new RectF(sw / 2, sw / 2, w - sw / 2, h - sw / 2); paint.setStrokeWidth(sw);
+            double total = 0; for (double p : parts) total += Math.max(0, p); if (total <= 0) return; float a = -90;
+            for (int i = 0; i < parts.length; i++) { float s = (float) (Math.max(0, parts[i]) / total * 360 * sweep); if (s <= 0) continue; paint.setColor(colors[i]); c.drawArc(r, a, Math.max(0, s - 1.5f), false, paint); a += s; } }
+    }
+
     /** Compact trend line for list rows. */
     static final class Sparkline extends View {
         final double[] values; final int color; final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float reveal = 1f;
+        void animateIn(boolean on) { if (!on) return; reveal = 0f; android.animation.ValueAnimator va = android.animation.ValueAnimator.ofFloat(0f, 1f); va.setDuration(600); va.setStartDelay(120); va.addUpdateListener(x -> { reveal = (float) x.getAnimatedValue(); invalidate(); }); va.start(); }
         Sparkline(Context context, double[] values, int color) { super(context); this.values = values; this.color = color; paint.setStyle(Paint.Style.STROKE); paint.setStrokeCap(Paint.Cap.ROUND); paint.setStrokeJoin(Paint.Join.ROUND); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
         @Override protected void onDraw(Canvas c) {
             if (values.length < 2) return; float d = getResources().getDisplayMetrics().density, w = getWidth(), h = getHeight(), pad = 2 * d;
             double min = Double.MAX_VALUE, max = -Double.MAX_VALUE; for (double v : values) { min = Math.min(min, v); max = Math.max(max, v); } double span = Math.max(max - min, 1e-9);
             Path p = new Path(); for (int k = 0; k < values.length; k++) { float x = w * k / (values.length - 1f), y = (float) (h - pad - (values[k] - min) / span * (h - 2 * pad)); if (k == 0) p.moveTo(x, y); else p.lineTo(x, y); }
-            paint.setColor(color); paint.setStrokeWidth(1.8f * d); c.drawPath(p, paint);
+            c.save(); c.clipRect(0, 0, w * reveal, h); paint.setColor(color); paint.setStrokeWidth(1.8f * d); c.drawPath(p, paint); c.restore();
         }
     }
 

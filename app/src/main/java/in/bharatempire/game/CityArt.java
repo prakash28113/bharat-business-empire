@@ -43,6 +43,13 @@ final class CityArt {
     static final int[] LUXURY = {R.drawable.city_lux00, R.drawable.city_lux01, R.drawable.city_lux02, R.drawable.city_lux03, R.drawable.city_lux04, R.drawable.city_lux05,
             R.drawable.city_lux06, R.drawable.city_lux07, R.drawable.city_lux08, R.drawable.city_lux09, R.drawable.city_lux10, R.drawable.city_lux11};
     /** Pedestrians walking toward the viewer's bottom-left (mirrored for the other street direction). */
+    /** v0.9 original art: headquarters evolution (5 stages), sector company art, festival decorations. */
+    static final int[] HQ = {R.drawable.city_hq1, R.drawable.city_hq2, R.drawable.city_hq3, R.drawable.city_hq4, R.drawable.city_hq5};
+    static final int FEST_TORAN = R.drawable.fest_toran, FEST_DIYAS = R.drawable.fest_diyas, FEST_LANTERN = R.drawable.fest_lantern, FEST_RANGOLI = R.drawable.fest_rangoli, FEST_STALL = R.drawable.fest_stall, EXCHANGE = R.drawable.sec_exchange;
+    static final String[] SECTORS = {"Technology", "Automotive", "Energy", "Retail", "Banking", "Pharma", "Logistics", "Food & FMCG", "Telecom & Media", "Infrastructure", "Real estate", "Metals", "Travel", "Chemicals", "Textiles", "Agriculture", "Education"};
+    static final int[] SECTOR_ART = {R.drawable.sec_technology, R.drawable.sec_automotive, R.drawable.sec_energy, R.drawable.sec_retail, R.drawable.sec_banking, R.drawable.sec_pharma, R.drawable.sec_logistics, R.drawable.sec_food, R.drawable.sec_telecom, R.drawable.sec_infrastructure, R.drawable.sec_realestate, R.drawable.sec_metals, R.drawable.sec_travel, R.drawable.sec_chemicals, R.drawable.sec_textiles, R.drawable.sec_agriculture, R.drawable.sec_education};
+    static final int[] SECTOR_COLOR = {0xff4f46e5, 0xffe2475a, 0xff22a35a, 0xffff8a3d, 0xff3d7bff, 0xff10b981, 0xff0ea5e9, 0xfff59e0b, 0xff8a5cf6, 0xff78716c, 0xffd97706, 0xff64748b, 0xff06b6d4, 0xffa855f7, 0xffec4899, 0xff65a30d, 0xffef4444};
+    static int sectorIndex(String sector) { for (int i = 0; i < SECTORS.length; i++) if (SECTORS[i].equals(sector)) return i; return 0; }
     static final int[] PEOPLE = {R.drawable.city_person0, R.drawable.city_person1, R.drawable.city_person2, R.drawable.city_person3, R.drawable.city_person4, R.drawable.city_person5, R.drawable.city_person6};
     /** 0 = not built, else 1..4. */
     static int stage(int owned) {

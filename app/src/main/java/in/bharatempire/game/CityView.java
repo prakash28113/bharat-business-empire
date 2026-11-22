@@ -35,6 +35,8 @@ final class CityView extends View {
         /** Chip under an empty plot ("Build ₹5,000", "Lv 12"), or null for none. */
         String lotLabel(int business);
         String money(double value);
+        /** A pedestrian was tapped: return a tip label (already credited) or null. */
+        default String personTapped() { return null; }
     }
 
     static final int LOTS = 12;
@@ -197,6 +199,7 @@ final class CityView extends View {
     }
 
     @Override protected void onDraw(Canvas canvas) {
+        long drawStart = System.nanoTime();
         long now = SystemClock.uptimeMillis();
         float dt = lastFrame == 0 ? 0 : Math.min(.05f, (now - lastFrame) / 1000f);
         lastFrame = now;
@@ -208,6 +211,7 @@ final class CityView extends View {
         Bitmap sky = bitmap(night ? CityArt.SKY_NIGHT : CityArt.SKY_DAY);
         if (sky != null) { rect.set(0, 0, w, skyH); paint.setColorFilter(null); paint.setAlpha(255); canvas.drawBitmap(sky, null, rect, paint); }
         drawRoads(canvas, w, h, now);
+        float tFest = now / 1000f; drawFestivalBack(canvas, w, tFest, dt, now);
         // Depth-sorted scene: plots, side decor and vehicles.
         int count = 0;
         for (int i = 0; i < LOTS; i++) { order[count] = i; depth[count++] = CELLS[i][0] * S + CELLS[i][1] * S + 1f; }
@@ -231,11 +235,16 @@ final class CityView extends View {
             else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], p[2] == 1, t * 9 + walkers.get(item - 300)[5], true); }
             else { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerState(j, c, t); drawPerson(canvas, (j * 3 + c + 2) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + c : t * 2 + j + c, p[3] == 1); if (p[3] == 0 && j == 0) drawChai(canvas, p[0], p[1], p[2] == 1, t + c * 1.7f); }
         }
+        drawFestivalFront(canvas, w, t);
+        drawConstruction(canvas, t, now);
+        chatter(t, now);
         drawChips(canvas);
         drawBubbles(canvas, now);
+        drawChat(canvas, now);
         drawParticles(canvas, dt);
         canvas.restore();
         frames++;
+        drawNs += System.nanoTime() - drawStart;
         scheduleTick();
     }
 
@@ -660,6 +669,7 @@ final class CityView extends View {
                 float x = (e.getX() - panX) / zoom, y = (e.getY() - panY) / zoom;
                 for (int k = 0; k < LOTS; k++) if (bubble[k] && bubbleRect[k].contains(x, y)) { collect(k); performClick(); return true; }
                 int hit = lotAt(e.getX(), e.getY());
+                if (hit < 0 && tapPerson(x, y, SystemClock.uptimeMillis() / 1000f)) { performClick(); return true; }
                 if (hit >= 0) tapLot(hit);
                 performClick();
                 return true;
@@ -719,4 +729,147 @@ final class CityView extends View {
     }
 
     int particleCount() { return particles.size(); }
+
+    // ===== v0.9 living city: construction sites, chatter, tappable people, grand openings, festivals =====
+    final boolean[] constructing = new boolean[LOTS];
+    /** CPU time spent in onDraw (performance tests). */
+    volatile long drawNs;
+    /** Festival index from Shop.FESTIVALS, or -1. Diwali (4) adds fireworks at night. */
+    int festival = -1;
+    private String chatText; private float chatU, chatV; private long chatUntil, nextChat;
+    private final long[] openedAt2 = new long[LOTS];
+    private long nextDust, nextFirework;
+    private final List<float[]> sparks = new ArrayList<>();
+    static final String[][] CHATTER = {
+            {"Ek cutting chai!", "Adrak wali please", "Chai garam hai!"},
+            {"Bhaiya, 1 kilo atta", "Udhaar chalega?", "Doodh hai?"},
+            {"Extra spicy!", "Ek pav bhaji", "Wah, mast!"},
+            {"Table for four?", "Biryani lajawab!", "Bill please"},
+            {"Parcel on the way!", "Same-day delivery", "Rasta saaf hai"},
+            {"Naya design!", "Silk ka order", "Kapda first class"},
+            {"Deploy ho gaya!", "Bug fix done", "Chai break?"},
+            {"Sale lagi hai!", "Trial room kidhar?", "Shopping time!"},
+            {"Suraj zindabad!", "Green power!", "Bijli bachao"},
+            {"Board meeting at 3", "Deal pakki!", "Shares up!"},
+            {"Dawai ready", "Lab report aayi", "Get well soon"},
+            {"EV charged!", "Silent ride!", "Zoom zoom!"}};
+    static final String[] GENERIC = {"Kitna hua?", "Badhiya!", "Paisa vasool!", "Ek aur!", "Mast hai!", "Seth ji, namaste!"};
+    void setConstruction(boolean[] c) { for (int i = 0; i < LOTS; i++) constructing[i] = c != null && i < c.length && c[i]; invalidate(); }
+
+    /** Grand opening: dust, confetti (via markBuilt) plus a ribbon and a gentle camera nudge toward the new shop. */
+    void grandOpening(int j) {
+        if (j < 0 || j >= LOTS) return;
+        markBuilt(j);
+        openedAt2[j] = SystemClock.uptimeMillis();
+        if (!animations || zoom > 1.01f || getWidth() == 0) return;
+        final float[] c = lotScreenCenter(j);
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1, 1, 0); a.setDuration(2200);
+        a.addUpdateListener(v -> zoomAround(1 + .28f * (float) v.getAnimatedValue(), c[0], c[1])); a.start();
+    }
+
+    private void say(String text, float u, float v, long now) { chatText = text; chatU = u; chatV = v; chatUntil = now + 2600; invalidate(); }
+
+    private void chatter(float t, long now) {
+        if (lowPower || now < nextChat) return;
+        nextChat = now + 5500 + random.nextInt(4000);
+        List<int[]> who = new ArrayList<>();
+        for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || closed[j]) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] != 0) who.add(new int[]{j, c}); } }
+        if (who.isEmpty()) return;
+        int[] pick = who.get(random.nextInt(who.size())); float[] p = customerState(pick[0], pick[1], t);
+        String[] lines = random.nextInt(4) == 0 ? GENERIC : CHATTER[pick[0] % CHATTER.length];
+        say(lines[random.nextInt(lines.length)], p[0], p[1], now);
+    }
+
+    /** A tapped pedestrian or customer says something; the host may add a small tip (rate-limited there). */
+    boolean tapPerson(float x, float y, float t) {
+        float best = 22 * density, bu = 0, bv = 0; boolean hit = false;
+        for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
+        for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } } }
+        if (!hit) return false;
+        long now = SystemClock.uptimeMillis();
+        String tip = host != null ? host.personTapped() : null;
+        say(tip != null ? "Tip for you, Seth! " + tip : GENERIC[random.nextInt(GENERIC.length)], bu, bv, now);
+        if (tip != null) { float px = sx(bu, bv), py = sy(bu, bv) - 30 * density; for (int i = 0; i < 6; i++) particles.add(new float[]{px, py, (random.nextFloat() - .5f) * 200 * density / 3, (-240 - random.nextFloat() * 160) * density / 3, 0, .7f, 0, 0, 0}); }
+        nextChat = now + 6000;
+        return true;
+    }
+
+    private void drawChat(Canvas canvas, long now) {
+        if (chatText == null || now > chatUntil) return;
+        float a = Math.min(1, (chatUntil - now) / 300f);
+        float x = sx(chatU, chatV), y = sy(chatU, chatV) - 40 * density;
+        label.setTextSize(12 * density);
+        float w = label.measureText(chatText) + 18 * density, h = 24 * density;
+        rect.set(x - w / 2, y - h, x + w / 2, y);
+        paint.setStyle(Paint.Style.FILL); paint.setColor(0xffffffff); paint.setAlpha((int) (240 * a));
+        canvas.drawRoundRect(rect, h / 2, h / 2, paint);
+        Path tail = new Path(); tail.moveTo(x - 5 * density, y - 1); tail.lineTo(x + 5 * density, y - 1); tail.lineTo(x, y + 6 * density); tail.close(); canvas.drawPath(tail, paint);
+        label.setColor(INK); label.setAlpha((int) (255 * a)); canvas.drawText(chatText, x, y - h / 2 + 4.3f * density, label); label.setAlpha(255);
+        paint.setAlpha(255);
+    }
+
+    /** Scaffolding, a little crane and rising dust on plots that are being built. */
+    private void drawConstruction(Canvas canvas, float t, long now) {
+        boolean dust = now >= nextDust;
+        for (int j = 0; j < LOTS; j++) {
+            if (!constructing[j] || owned[j] > 0) continue;
+            float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S, in = .2f;
+            float[][] c = {{sx(u0 + in, v0 + in), sy(u0 + in, v0 + in)}, {sx(u0 + 1 - in, v0 + in), sy(u0 + 1 - in, v0 + in)}, {sx(u0 + 1 - in, v0 + 1 - in), sy(u0 + 1 - in, v0 + 1 - in)}, {sx(u0 + in, v0 + 1 - in), sy(u0 + in, v0 + 1 - in)}};
+            float hgt = th * 1.5f;
+            paint.setStyle(Paint.Style.FILL); paint.setColor(0x55a0784a);
+            Path base = new Path(); base.moveTo(c[0][0], c[0][1]); for (int k = 1; k < 4; k++) base.lineTo(c[k][0], c[k][1]); base.close(); canvas.drawPath(base, paint);
+            paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(2.4f * density); paint.setColor(0xff8b5a2b); paint.setStrokeCap(Paint.Cap.ROUND);
+            float grow = .55f + .45f * (float) ((Math.sin(t * .6 + j) + 1) / 2) * 0 + .45f;
+            for (int k = 0; k < 4; k++) canvas.drawLine(c[k][0], c[k][1], c[k][0], c[k][1] - hgt * grow, paint);
+            for (float f : new float[]{.5f, 1f}) for (int k = 0; k < 4; k++) { int m = (k + 1) % 4; canvas.drawLine(c[k][0], c[k][1] - hgt * grow * f, c[m][0], c[m][1] - hgt * grow * f, paint); }
+            paint.setColor(0xfff2a516); paint.setStrokeWidth(3 * density);
+            float mx = c[0][0], my = c[0][1] - hgt * 2.1f; canvas.drawLine(c[0][0], c[0][1], mx, my, paint);
+            float ex = c[2][0] + tw * .1f; canvas.drawLine(mx - tw * .08f, my, ex, my, paint);
+            float hook = (float) (Math.sin(t * 1.4 + j) * .5 + .5);
+            paint.setStrokeWidth(1.2f * density); paint.setColor(0xff3b2414); float hx = mx + (ex - mx) * (.35f + .45f * hook); canvas.drawLine(hx, my, hx, my + hgt * .9f, paint);
+            paint.setStyle(Paint.Style.FILL); paint.setColor(0xffd9822b); canvas.drawRect(hx - 6 * density, my + hgt * .9f, hx + 6 * density, my + hgt * .9f + 8 * density, paint);
+            if ((int) (t * 3 + j) % 2 == 0) { paint.setColor(0xffffe27a); canvas.drawCircle(c[1][0] - tw * .05f, c[1][1] - hgt * .5f, 3.2f * density, paint); }
+            if (dust) { float bx = (c[0][0] + c[2][0]) / 2 + (random.nextFloat() - .5f) * tw * .4f, by = (c[0][1] + c[2][1]) / 2; particles.add(new float[]{bx, by, (random.nextFloat() - .5f) * 30 * density / 3, -40 * density / 3, 0, 1.1f, 0, 2, 0}); }
+        }
+        if (dust) nextDust = now + (lowPower ? 900 : 380);
+        paint.setStrokeCap(Paint.Cap.BUTT);
+        for (int j = 0; j < LOTS; j++) {
+            long age = now - openedAt2[j];
+            if (openedAt2[j] == 0 || age > 2600 || owned[j] <= 0) continue;
+            float pop = Math.min(1, age / 250f), fade = Math.min(1, (2600 - age) / 400f);
+            String text = "GRAND OPENING!";
+            label.setTextSize(13 * density * (.6f + .4f * pop));
+            float w = label.measureText(text) + 24 * density, h = 28 * density, x = lotRect[j].centerX(), y = lotRect[j].top - 6 * density;
+            rect.set(x - w / 2, y - h, x + w / 2, y);
+            paint.setStyle(Paint.Style.FILL); paint.setColor(0xffe8407a); paint.setAlpha((int) (255 * fade)); canvas.drawRoundRect(rect, 8 * density, 8 * density, paint);
+            label.setColor(0xffffffff); label.setAlpha((int) (255 * fade)); canvas.drawText(text, x, y - h / 2 + 4.6f * density, label); label.setAlpha(255); paint.setAlpha(255);
+        }
+    }
+
+    private void drawFestivalBack(Canvas canvas, int w, float t, float dt, long now) {
+        if (festival < 0) return;
+        Bitmap toran = bitmap(CityArt.FEST_TORAN);
+        if (toran != null) { float tw0 = w / 3f, th0 = tw0 * toran.getHeight() / toran.getWidth(); for (int k = 0; k < 3; k++) { rect.set(k * tw0, skyH * .58f, (k + 1) * tw0, skyH * .58f + th0); canvas.drawBitmap(toran, null, rect, paint); } }
+        Bitmap rangoli = bitmap(CityArt.FEST_RANGOLI);
+        if (rangoli != null) for (int[] pk : PARKS) { float u = pk[0] * S + .5f, v = pk[1] * S + .5f, x = sx(u, v), y = sy(u, v); float rw = tw * .55f, rh = rw * .5f; rect.set(x - rw / 2, y - rh / 2, x + rw / 2, y + rh / 2); canvas.drawBitmap(rangoli, null, rect, paint); }
+        if (night && festival == 4 && !lowPower) {
+            if (now >= nextFirework) {
+                nextFirework = now + 900 + random.nextInt(900);
+                float fx = w * (.15f + random.nextFloat() * .7f), fy = skyH * (.12f + random.nextFloat() * .3f);
+                int[] cols = {0xffffd66b, 0xffe8407a, 0xff6ee7ff, 0xffb2ff59, 0xffff9f43};
+                int col = cols[random.nextInt(cols.length)];
+                for (int i = 0; i < 26; i++) { double a = Math.PI * 2 * i / 26; float sp = (70 + random.nextFloat() * 30) * density; sparks.add(new float[]{fx, fy, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp, 0, 1.3f, col}); }
+            }
+            paint.setStyle(Paint.Style.FILL);
+            for (int i = sparks.size() - 1; i >= 0; i--) { float[] s = sparks.get(i); s[4] += dt; if (s[4] > s[5]) { sparks.remove(i); continue; } s[0] += s[2] * dt; s[1] += s[3] * dt; s[3] += 40 * density * dt; s[2] *= .985f; s[3] *= .985f; paint.setColor((int) s[6]); paint.setAlpha((int) (255 * (1 - s[4] / s[5]))); canvas.drawCircle(s[0], s[1], 2.2f * density, paint); }
+            paint.setAlpha(255);
+        }
+    }
+
+    private void drawFestivalFront(Canvas canvas, int w, float t) {
+        if (festival < 0) return;
+        Bitmap lantern = bitmap(CityArt.FEST_LANTERN);
+        if (lantern != null) for (int k = 0; k < 2; k++) { float lw = w * .11f, lh = lw * lantern.getHeight() / lantern.getWidth(), x = k == 0 ? w * .06f : w * .83f, y = skyH * .03f; canvas.save(); canvas.rotate((float) Math.sin(t * 1.3 + k * 2) * 6, x + lw / 2, y); rect.set(x, y, x + lw, y + lh); canvas.drawBitmap(lantern, null, rect, paint); canvas.restore(); }
+        if (night) { Bitmap diyas = bitmap(CityArt.FEST_DIYAS); if (diyas != null) for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || lotRect[j].width() <= 0) continue; float dw = lotRect[j].width() * .6f, dh = dw * diyas.getHeight() / diyas.getWidth(); float x = lotRect[j].centerX() - dw / 2, y = lotRect[j].bottom - lotRect[j].height() * .22f; rect.set(x, y, x + dw, y + dh); canvas.drawBitmap(diyas, null, rect, paint); } }
+    }
 }

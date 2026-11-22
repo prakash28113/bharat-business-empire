@@ -434,13 +434,13 @@ public class GameDeviceTest {
    UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
    // A running animation keeps the main thread busy, so scenario.onActivity (which waits for idle) can block forever. Use runOnMainSync.
    final MainActivity[] ref=new MainActivity[1];scenario.onActivity(app->ref[0]=app);final MainActivity app0=ref[0];android.app.Instrumentation ins=InstrumentationRegistry.getInstrumentation();
-   for(int mode=0;mode<2;mode++){final boolean saver=mode==1;final java.util.List<Long> stamps=java.util.Collections.synchronizedList(new java.util.ArrayList<>());final long[] f0=new long[1];
-    ins.runOnMainSync(()->{MainActivity app=app0;CityView.lowPower=saver;CityView.animations=true;f0[0]=app.cityView.frames;app.cityView.invalidate();for(int k=0;k<5;k++)app.cityView.invalidate();android.view.Choreographer.getInstance().postFrameCallback(new android.view.Choreographer.FrameCallback(){public void doFrame(long t){stamps.add(t);if(stamps.size()<600&&CityView.animations)android.view.Choreographer.getInstance().postFrameCallback(this);}});});
+   for(int mode=0;mode<3;mode++){final boolean saver=mode==1,fest=mode==2;final java.util.List<Long> stamps=java.util.Collections.synchronizedList(new java.util.ArrayList<>());final long[] f0=new long[1];
+    final long[] n0=new long[1];ins.runOnMainSync(()->{MainActivity app=app0;CityView.lowPower=saver;app.cityView.festival=fest?4:-1;app.cityView.night=fest;boolean[] cons=new boolean[CityView.LOTS];cons[11]=fest;app.cityView.setConstruction(cons);CityView.animations=true;f0[0]=app.cityView.frames;n0[0]=app.cityView.drawNs;app.cityView.invalidate();for(int k=0;k<5;k++)app.cityView.invalidate();android.view.Choreographer.getInstance().postFrameCallback(new android.view.Choreographer.FrameCallback(){public void doFrame(long t){stamps.add(t);if(stamps.size()<600&&CityView.animations)android.view.Choreographer.getInstance().postFrameCallback(this);}});});
     Thread.sleep(5000);
-    final long[] drawn=new long[1];ins.runOnMainSync(()->{CityView.animations=false;drawn[0]=app0.cityView.frames-f0[0];});Thread.sleep(300);
+    final long[] drawn=new long[1];final long[] ns=new long[1];ins.runOnMainSync(()->{CityView.animations=false;drawn[0]=app0.cityView.frames-f0[0];ns[0]=app0.cityView.drawNs-n0[0];});Thread.sleep(300);
     double cityFps=drawn[0]/5.0;java.util.List<Long> st=new java.util.ArrayList<>(stamps);java.util.List<Double> gaps=new java.util.ArrayList<>();for(int i=1;i<st.size();i++)gaps.add((st.get(i)-st.get(i-1))/1e6);java.util.Collections.sort(gaps);double p90=gaps.isEmpty()?0:gaps.get((int)(gaps.size()*.9)),p99=gaps.isEmpty()?0:gaps.get(Math.min(gaps.size()-1,(int)(gaps.size()*.99)));int jank=0;for(double g:gaps)if(g>33.4)jank++;
     android.os.Debug.MemoryInfo mi=new android.os.Debug.MemoryInfo();android.os.Debug.getMemoryInfo(mi);Runtime rt=Runtime.getRuntime();double heap=(rt.totalMemory()-rt.freeMemory())/1048576.0,pss=mi.getTotalPss()/1024.0;
-    System.out.println(String.format(java.util.Locale.US,"QA_PERF city mode=%s cityFps=%.1f vsyncFrames=%d p90=%.1fms p99=%.1fms jank>33ms=%d heap=%.1fMB pss=%.1fMB",saver?"battery":"full",cityFps,gaps.size(),p90,p99,jank,heap,pss));
+    System.out.println(String.format(java.util.Locale.US,"QA_PERF city mode=%s cityFps=%.1f drawCpu=%.2fms vsyncFrames=%d p90=%.1fms p99=%.1fms jank>33ms=%d heap=%.1fMB pss=%.1fMB",saver?"battery":fest?"festival-night":"full",cityFps,drawn[0]>0?ns[0]/1e6/drawn[0]:0,gaps.size(),p90,p99,jank,heap,pss));
     // CI emulators render without a GPU (6-13 vsyncs/s), so absolute fps is logged, not asserted; real smoothness is checked on a phone.
     assertTrue("City animates ("+cityFps+" fps)",cityFps>=3);if(!saver&&gaps.size()<590)assertTrue("City never draws faster than the screen ("+drawn[0]+" draws, "+gaps.size()+" vsyncs)",drawn[0]<=gaps.size()*1.3+15);if(saver)assertTrue("Battery saver caps the city near 20 fps ("+cityFps+")",cityFps<=24);assertTrue("Memory budget (PSS "+pss+" MB)",pss<400);}
   }finally{CityView.animations=false;CityView.lowPower=false;}
@@ -577,6 +577,39 @@ public class GameDeviceTest {
    scenario.onActivity(app->app.scroll.scrollTo(0,app.dp(560)));device.waitForIdle();screenshot("redesign-empire-more");
    scenario.onActivity(app->{click(app,"Licences");assertEquals(9,app.empireView);app.onBackPressed();click(app,"Bank");});
    scenario.recreate();scenario.onActivity(app->{assertEquals(30,app.owned[0]);assertEquals(1,app.simulation.building[4]);});
+  }
+ }
+
+ /** Simulated play time for the fresh-save run: income via advance(), and every real-time timer moved back by the same amount. */
+ static void skipTime(MainActivity app,int sec){long ms=sec*1000L;app.advance(sec,false);for(int j=0;j<app.owned.length;j++)if(app.simulation.building[j]>0)app.simulation.buildUntil[j]-=ms;Hustle h=app.simulation.hustle;for(int k=0;k<Hustle.MAX_SLOTS;k++){if(h.startedAt[k]>0)h.startedAt[k]-=ms;if(h.offeredAt[k]>0)h.offeredAt[k]-=ms;}long vn=app.playerPrefs().getLong("videoNextAt",0);if(vn>0)app.playerPrefs().edit().putLong("videoNextAt",vn-ms).commit();app.finishBuilds(System.currentTimeMillis());}
+ /** What a sensible beginner does each minute: collect and start hustles, claim the daily gift, watch a video, then spend on the best value. */
+ static void beginnerTurn(MainActivity app,int[] counts){long now=System.currentTimeMillis();Hustle h=app.simulation.hustle;app.showTab(0);
+  for(int k=0;k<Hustle.MAX_SLOTS;k++){if(h.ready(k,now)){app.collectHustle(k);counts[0]++;}}for(int k=0;k<Hustle.MAX_SLOTS;k++)if(h.hasOffer(k)&&app.cash>=h.cost[k]*3){app.startHustle(k);counts[1]++;}
+  if(app.dailyClaimDay<app.utcDay()){app.claimDaily();counts[2]++;}
+  if(app.videosUsedToday()<MainActivity.VIDEO_PER_DAY&&app.videoWaitMs()==0){app.watchVideo();counts[3]++;}
+  for(int guard=0;guard<40;guard++){boolean acted=false;
+   for(int j=0;j<app.owned.length;j++){if(app.owned[j]>0||app.building(j))continue;if(!app.licensed(j))break;double p=Economy.price(app.COST[j],1.16,0);if(app.cash>=p){app.buyUnits(j,1,p);counts[4]++;acted=true;}break;}
+   if(acted)continue;double best=Double.MAX_VALUE;int bj=-1;boolean up=false;double bc=0;
+   for(int j=0;j<app.owned.length;j++){if(app.owned[j]<=0)continue;double uc=Economy.price(app.COST[j],1.16,app.owned[j]),ug=Math.max(1e-9,app.unitNet(j));if(uc/ug<best){best=uc/ug;bj=j;up=false;bc=uc;}double lc=Simulation.Business.upgradeCost(app.COST[j],app.simulation.upgrades[j],app.owned[j]),lg=Math.max(1e-9,app.businessNet(j)*.25/(1+.25*app.simulation.upgrades[j]));if(lc/lg<best){best=lc/lg;bj=j;up=true;bc=lc;}}
+   if(bj<0||app.cash<bc)break;if(up)app.runBusinessAction(bj,0);else app.buyUnits(bj,1,bc);counts[5]++;}
+ }
+ @Test public void firstFifteenMinutesFreshSave()throws Exception{
+  context.getSharedPreferences("bbe_profile",0).edit().clear().putLong("firstSeen",System.currentTimeMillis()).putBoolean("homeStats",false).commit();Construction.timeScale=1;Construction.licencesOn=true;
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
+   scenario.onActivity(app->{assertNotNull("New player is asked for a company name",find(app.root,"Name your company"));assertEquals(0,app.totalOwned());});screenshot("fresh-00-start");
+   scenario.onActivity(app->{click(app,"START MY EMPIRE");click(app,"BUY ");assertEquals("Chai stall is being built",1,app.simulation.building[0]);assertEquals(0,app.owned[0]);});device.waitForIdle();screenshot("fresh-01-chai-building");
+   scenario.onActivity(app->{skipTime(app,11);assertEquals("Chai stall opens after 10 s",1,app.owned[0]);app.showTab(0);});device.waitForIdle();screenshot("fresh-02-chai-open");
+   final int[] counts=new int[6];final double[] start=new double[1];
+   for(int m=1;m<=15;m++){final int min=m;scenario.onActivity(app->{if(min==1)start[0]=Math.max(.01,app.income());skipTime(app,60);beginnerTurn(app,counts);
+     StringBuilder o=new StringBuilder();for(int j=0;j<app.owned.length;j++)if(app.owned[j]>0||app.building(j))o.append(app.NAMES[j].split(" ")[0]).append(app.building(j)?"(b)":"").append('×').append(app.owned[j]).append(" ");
+     System.out.println(String.format(java.util.Locale.US,"QA_PACE minute=%d cash=%.0f income/min=%.1f owned=[%s] hustlesDone=%d rep=%d videos=%d",min,app.cash,app.income()*60,o.toString().trim(),app.simulation.hustle.done,app.licenceRep(),app.videosUsedToday()));app.showTab(0);});
+    if(m==3||m==5||m==10||m==15){device.waitForIdle();screenshot("fresh-"+(m<10?"0":"")+m+"-min-home");}}
+   scenario.onActivity(app->{System.out.println("QA_PACE actions hustlesCollected="+counts[0]+" hustlesStarted="+counts[1]+" daily="+counts[2]+" videos="+counts[3]+" newBusinesses="+counts[4]+" unitOrUpgrade="+counts[5]);
+    assertTrue("Played hustles",app.simulation.hustle.done>=2);assertTrue("Income grew at least 3x in 15 minutes: "+start[0]+" -> "+app.income(),app.income()>=start[0]*3);assertTrue("Spent on growth",counts[4]+counts[5]>=5);app.showTab(1);});
+   device.waitForIdle();screenshot("fresh-15-min-businesses");
+   scenario.onActivity(app->app.showTab(4));device.waitForIdle();screenshot("fresh-15-min-empire");
+   scenario.recreate();scenario.onActivity(app->assertTrue("Progress saved",app.owned[0]>=1));
   }
  }
 }
