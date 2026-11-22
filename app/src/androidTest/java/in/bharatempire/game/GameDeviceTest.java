@@ -510,7 +510,7 @@ public class GameDeviceTest {
  @Test public void overdueLoanCostsFeeScoreAndHalfOfIncome()throws Exception{
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.owned[0]=20;app.simulation.creditScore=650;assertTrue(app.simulation.borrow(1000,1e6,1));app.simulation.loanSeconds=1;double cash0=app.cash;app.advance(5,false);
-    assertEquals("Late flag",1,app.simulation.loanLate);assertEquals("Score −60",590,app.simulation.creditScore);assertTrue("Late fee",app.simulation.debt>1040);
+    assertEquals("Late flag",1,app.simulation.loanLate);assertEquals("Score −60",590,app.simulation.creditScore);assertTrue("Late fee charged (5% of ₹1,000)",app.simulation.interestPaid>=50);
     double debt=app.simulation.debt;app.advance(60,false);assertTrue("Bank takes income toward the loan",app.simulation.debt<debt+debt*.06*60/86400);app.showTab(0);assertNotNull("Overdue loan button on the city",findDescStarts(app.root,"Loan overdue: "));app.banking();assertNotNull(find(app.root,"CREDIT SCORE"));assertNotNull(find(app.root,"OVERDUE"));});
    screenshot("bank-overdue-loan");
   }
