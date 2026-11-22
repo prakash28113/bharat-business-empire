@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="in.bharatempire.game.SaveCodecTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-22T19:32:45" hostname="ip-10-0-134-79" time="0.038">
+  <properties/>
+  <testcase name="legacyMigrationPreservesHoldings" classname="in.bharatempire.game.SaveCodecTest" time="0.016"/>
+  <testcase name="wrongPreferenceTypesAreRepaired" classname="in.bharatempire.game.SaveCodecTest" time="0.001"/>
+  <testcase name="interruptedOrCorruptedSnapshotIsRejected" classname="in.bharatempire.game.SaveCodecTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
