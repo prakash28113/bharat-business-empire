@@ -37,6 +37,8 @@ final class Simulation {
         }
         static double expense(double revenue){return revenue*.12;}
         static double upgradeCost(double base,int level){return Economy.price(base*.6,1.8,level);}
+        /** Each upgrade lifts every unit, so its price grows with the square root of units owned. */
+        static double upgradeCost(double base,int level,int owned){return Economy.price(base*.6*Math.sqrt(Math.max(1,owned)),1.8,level);}
         static double saleValue(double base,int owned,int upgrade){return safe(base*Economy.count(owned,1000000)*(.7+.016*Economy.count(upgrade,MAX_LEVEL)));}
     }
     static final class Workforce {

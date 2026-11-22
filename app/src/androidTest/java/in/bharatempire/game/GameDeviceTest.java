@@ -57,7 +57,7 @@ public class GameDeviceTest {
   scenario.onActivity(app->{assertEquals(0,app.shares[0]);app.showTab(3);click(app,"Buy ₹");});chooseDialogItem("Confirm purchase","property purchase");
   scenario.onActivity(app->{assertEquals(1,app.properties[0]);app.save();});scenario.recreate();scenario.onActivity(app->assertEquals(1,app.properties[0]));
  }}
- @Test public void dailyRewardAndAchievementCannotRepeat(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(0);click(app,"CLAIM ₹1,000");assertEquals(app.utcDay(),app.dailyClaimDay);assertNull(find(app.root,"CLAIM ₹1,000"));app.owned[0]=1;app.openEmpire(3);click(app,"CLAIM REWARD");assertEquals(1,app.rewardMask&1);app.save();});scenario.recreate();scenario.onActivity(app->assertEquals(1,app.rewardMask&1));}}
+ @Test public void dailyRewardAndAchievementCannotRepeat(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(0);click(app,"CLAIM ₹");assertEquals(app.utcDay(),app.dailyClaimDay);assertNull(find(app.root,"CLAIM ₹"));app.owned[0]=1;app.openEmpire(3);click(app,"CLAIM REWARD");assertEquals(1,app.rewardMask&1);app.save();});scenario.recreate();scenario.onActivity(app->assertEquals(1,app.rewardMask&1));}}
  @Test public void futureSaveIsNotReplacedByOlderBackup()throws Exception {
   fixture();byte[] prior;
   File primary=new File(context.getFilesDir(),"empire_v2.save"),previous=new File(context.getFilesDir(),"empire_v2.previous");
@@ -257,7 +257,7 @@ public class GameDeviceTest {
  }
  @Test public void citiesAreChaptersWithOneTimeBonus()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.checkChapter();assertEquals("₹10 crore reaches the last city",4,app.simulation.city);app.showTab(0);assertNotNull(find(app.root,"Chapter 2: Pune"));double before=app.cash;click(app,"COLLECT CITY BONUS");assertEquals(1,app.simulation.chapterClaimed);assertTrue("Bonus paid",app.cash>=before+10000-1);assertNotNull("Next chapter follows",find(app.root,"Chapter 3: Bengaluru"));});
+   scenario.onActivity(app->{app.checkChapter();assertEquals("₹10 crore reaches the last city",4,app.simulation.city);app.showTab(0);assertNotNull(find(app.root,"Chapter 2: Pune"));double before=app.cash;click(app,"COLLECT CITY BONUS");assertEquals(1,app.simulation.chapterClaimed);assertTrue("Bonus paid (5% of the chapter threshold)",app.cash>=before+5000-1);assertNotNull("Next chapter follows",find(app.root,"Chapter 3: Bengaluru"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("chapter-card");
    scenario.recreate();scenario.onActivity(app->assertEquals("Claim persists",1,app.simulation.chapterClaimed));
   }
@@ -377,7 +377,7 @@ public class GameDeviceTest {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{CityView.animations=true;try{app.rewardReveal("MILESTONE UNLOCKED","Crorepati",100000,"+75 XP",CityArt.MUNIM);assertNotNull(app.rewardDialog);assertTrue("Reveal is showing",app.rewardDialog.isShowing());}finally{CityView.animations=false;}});
    Thread.sleep(1800);UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle(2000);screenshot("reward-reveal");
-   scenario.onActivity(app->{app.rewardDialog.dismiss();assertFalse(app.rewardDialog.isShowing());double c=app.cash;app.dailyClaimDay=-1;app.claimDaily();assertEquals("Daily reward still pays when animations are off",c+1000,app.cash,1e-6);assertTrue(app.rewardDialog==null||!app.rewardDialog.isShowing());});
+   scenario.onActivity(app->{app.rewardDialog.dismiss();assertFalse(app.rewardDialog.isShowing());double c=app.cash,amt=app.dailyRewardAmount();app.dailyClaimDay=-1;app.claimDaily();assertEquals("Daily reward still pays when animations are off",c+amt,app.cash,1e-6);assertTrue("Daily reward scales with income, at least ₹300",amt>=300);assertTrue(app.rewardDialog==null||!app.rewardDialog.isShowing());});
   }
  }
  @Test public void stockHistoryAndRallyCrashBanners()throws Exception {
@@ -491,8 +491,8 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.owned[0]=5;app.simulation.missionMask=0;app.simulation.missionDay=app.utcDay();app.openEmpire(3);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("missions-bento");
    scenario.onActivity(app->{assertNotNull("Hero shows today's progress",find(app.root,"0 of 3 missions done"));assertNotNull("Milestones header",find(app.root,"Milestones"));assertNotNull("Crorepati goal tile",find(app.root,"Crorepati"));
-    double before=app.cash;click(app,"CLAIM ₹500");assertEquals(1,app.simulation.missionMask&1);assertEquals(before+500,app.cash,1);});
-   scenario.onActivity(app->{app.openEmpire(3);assertNull("Claimed mission cannot repeat",find(app.root,"CLAIM ₹500"));assertNotNull(find(app.root,"1 of 3 missions done"));click(app,"CLAIM REWARD");assertTrue((app.rewardMask&1)!=0);});
+    double before=app.cash,mr=app.missionReward();click(app,"CLAIM ₹");assertEquals(1,app.simulation.missionMask&1);assertEquals(before+mr,app.cash,1);assertTrue(mr>=200);});
+   scenario.onActivity(app->{app.openEmpire(3);assertNull("Claimed mission cannot repeat",find(app.root,"CLAIM ₹"));assertNotNull(find(app.root,"1 of 3 missions done"));click(app,"CLAIM REWARD");assertTrue((app.rewardMask&1)!=0);});
   }
  }
 }
