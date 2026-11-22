@@ -459,7 +459,7 @@ public class GameDeviceTest {
    int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_NAMES[11],"Simulated market. No real money or securities involved.",GameContent.PROPERTY_NAMES[4]};
    for(int i=0;i<tabs.length;i++){
     final int tab=tabs[i];final String title=last[i];scenario.onActivity(app->app.showTab(tab));device.waitForIdle();
-    new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(150,5);
+    {int cx=device.getDisplayWidth()/2,hh=device.getDisplayHeight();for(int sw=0;sw<160;sw++){final boolean[] more={false};scenario.onActivity(app->more[0]=app.scroll.canScrollVertically(1));if(!more[0])break;device.swipe(cx,(int)(hh*.68),cx,(int)(hh*.32),12);}}
     device.waitForIdle();scenario.onActivity(app->{assertFalse("List did not reach bottom",app.scroll.canScrollVertically(1));View end=find(app.root,title);assertNotNull("Missing final list entry",end);android.graphics.Rect rect=new android.graphics.Rect();assertTrue("Final entry not visible",end.getGlobalVisibleRect(rect));});
     screenshot("list-end-tab-"+tab);
    }
