@@ -233,8 +233,19 @@ final class CityView extends View {
         drawParticles(canvas, dt);
         canvas.restore();
         frames++;
-        if (animations && isShown() && hasWindowFocus()) { if (lowPower) postInvalidateDelayed(50); else postInvalidateOnAnimation(); }
+        scheduleTick();
     }
+
+    /** One paced redraw loop. Extra invalidate() calls (taps, income ticks) must not start extra loops,
+     *  or redraw chains pile up and the city draws far faster than the screen refreshes. */
+    private boolean tickQueued;
+    private final Runnable tick = () -> { tickQueued = false; invalidate(); };
+    private void scheduleTick() {
+        if (tickQueued || !animations || !isShown() || !hasWindowFocus()) return;
+        tickQueued = true;
+        if (lowPower) postDelayed(tick, 50); else postOnAnimation(tick);
+    }
+    @Override protected void onDetachedFromWindow() { removeCallbacks(tick); tickQueued = false; super.onDetachedFromWindow(); }
 
     private void drawRoads(Canvas canvas, int w, int h, long now) {
         canvas.save();
