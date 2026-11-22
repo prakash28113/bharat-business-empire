@@ -38,7 +38,8 @@ final class Luxury {
     /** Reputation bonus in percent: +1% per 400 score, capped at +25%. */
     static double reputationPct(int score) { return Math.min(25, score / 400.0); }
     static double multiplier(int[] owned) { return 1 + reputationPct(score(owned)) / 100; }
-    static double upkeepPerSecond(int[] owned) { double u = 0; for (int i = 0; i < COUNT; i++) if (owned[i] > 0) u += UPKEEP_PER_MIN[i] / 60; return u; }
+    /** Simple model: luxury has no upkeep; it only adds reputation (a permanent income boost). */
+    static double upkeepPerSecond(int[] owned) { return 0; }
     static double saleValue(int item) { return PRICE[item] * .7; }
     static int ownedIn(int[] owned, int kind) { int n = 0; for (int i = 0; i < COUNT; i++) if (KIND[i] == kind && owned[i] > 0) n++; return n; }
 

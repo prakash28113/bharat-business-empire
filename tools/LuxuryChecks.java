@@ -17,7 +17,7 @@ public class LuxuryChecks {
         int[] car = new int[n]; car[0] = 1;
         ok(Luxury.score(car) == 180, "Score adds");
         ok(Math.abs(Luxury.reputationPct(1250) - 3.125) < 1e-9, "1,250 score gives ~3% reputation (Figma example)");
-        ok(Math.abs(Luxury.upkeepPerSecond(car) - 15) < 1e-9, "₹900/min upkeep is ₹15/s");
+        ok(Luxury.upkeepPerSecond(car) == 0, "Simple model: luxury has no upkeep");
         int[] all = new int[n]; for (int i = 0; i < n; i++) all[i] = 1;
         ok(Luxury.reputationPct(Luxury.score(all)) == 25, "Reputation capped at 25%");
         ok(Luxury.ownedIn(all, Luxury.JETS) == 3 && Luxury.ownedIn(car, Luxury.CARS) == 1, "Owned per category");

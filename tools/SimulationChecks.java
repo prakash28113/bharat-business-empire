@@ -25,8 +25,12 @@ public class SimulationChecks {
   check(Simulation.Business.upgradeCost(500,2)>Simulation.Business.upgradeCost(500,1));
   check(Simulation.Business.saleValue(500,1,0)<500);
   check(Simulation.Business.revenue(.5,10,1,2,1,1,1)>5);
-  check(Simulation.Workforce.payroll(.5,2,1,1)>0);
-  near(Simulation.Property.rent(10,2,3),32);
+  check(Simulation.Workforce.payroll(.5,2,1,1)==0);
+  for(int[] c:new int[][]{{4,3,2,1,2},{0,20,0,0,0},{20,20,10,1,5},{7,0,0,0,0},{0,1,0,1,0}}){int lv=Simulation.Business.migrateLevel(c[0],c[1],c[2],c[3],c[4]);check(lv>=c[0]&&lv<=Simulation.Business.MAX_LEVEL);check(Simulation.Business.revenue(1,1,lv,0,0,c[3],0)+1e-9>=Math.min(Simulation.Business.legacyMultiplier(c[0],c[1],c[2],c[3],c[4]),(1+.25*Simulation.Business.MAX_LEVEL)*(1+.15*c[3])));}
+  check(Simulation.Business.migrateLevel(4,3,2,1,2)==9);check(Simulation.Business.revenue(1,1,Simulation.Business.migrateLevel(20,20,10,1,5),0,0,1,0)>=Simulation.Business.legacyMultiplier(20,20,10,1,5));
+  check(Simulation.Property.migrateLevel(10)==3&&Simulation.Property.migrateLevel(1)==1&&Simulation.Property.migrateLevel(0)==0&&Simulation.Property.migrateLevel(4)==2);
+  near(Simulation.Bank.credit(20000,1),10000);near(Simulation.Bank.credit(20000,99),10000);check(Simulation.Bank.credit(1e12,1)==Simulation.Bank.CREDIT_CAP);
+  near(Simulation.Property.rent(10,2,3),60);near(Simulation.Property.rent(10,2,9),60);
   near(Simulation.Property.maintenance(100),8);
   near(Simulation.Bank.savingsInterest(10000,86400),10000*.01/3);
   near(Simulation.Bank.loanInterest(10000,86400),10000*.03/3);
@@ -44,9 +48,9 @@ public class SimulationChecks {
   bank.savings=10000;bank.staff[0]=3;bank.training[0]=2;bank.upgrades[0]=4;bank.managers[0]=1;bank.automation[0]=2;bank.propertyUpgrades[0]=3;bank.watch[7]=1;bank.basis[7]=1500;bank.city=2;bank.prestige=1;
   Map<String,Object> state=new HashMap<>();bank.save(state);state.put("cash",Double.doubleToRawLongBits(cash));state.put("b0",2);state.put("s7",4);
   Map<String,String> restored=SaveCodec.decode(SaveCodec.encode(state,1000),1000);Simulation next=new Simulation();next.load(restored);
-  near(next.savings,10000);check(next.staff[0]==3&&next.training[0]==2&&next.upgrades[0]==4&&next.managers[0]==1&&next.automation[0]==2);check(next.watch[7]==1);near(next.basis[7],1500);check(next.city==2&&next.prestige==1);check(restored.get("s7").equals("4"));
+  near(next.savings,10000);check(next.staff[0]==0&&next.training[0]==0&&next.upgrades[0]==4&&next.managers[0]==1&&next.automation[0]==0&&next.propertyUpgrades[0]==3);check(next.watch[7]==1);near(next.basis[7],1500);check(next.city==2&&next.prestige==1);check(restored.get("s7").equals("4"));
   Map<String,Object> legacy=new HashMap<>();legacy.put("b0",7);legacy.put("s0",2);legacy.put("p0",Double.doubleToRawLongBits(130));Simulation old=new Simulation();Map<String,String> migrated=SaveCodec.decode(legacyEnvelope(legacy,2),1000);old.load(migrated);check(migrated.get("b0").equals("7"));near(old.savings,0);near(old.debt,0);near(old.basis[0],260);
-  for(String key:new String[]{"savings","debt","basis0"})legacy.put(key,Double.doubleToRawLongBits(Double.NaN));legacy.put("w0",Integer.MAX_VALUE);legacy.put("bu0",-100);Map<String,String> repaired=SaveCodec.normalize(legacy,1000);Simulation safe=new Simulation();safe.load(repaired);near(safe.savings,0);near(safe.debt,0);check(safe.staff[0]==20&&safe.upgrades[0]==0);
+  for(String key:new String[]{"savings","debt","basis0"})legacy.put(key,Double.doubleToRawLongBits(Double.NaN));legacy.put("w0",Integer.MAX_VALUE);legacy.put("bu0",-100);Map<String,String> repaired=SaveCodec.normalize(legacy,1000);Simulation safe=new Simulation();safe.load(repaired);near(safe.savings,0);near(safe.debt,0);check(safe.staff[0]==0&&safe.upgrades[0]==7);
   check(Simulation.Progression.cityFor(100000000)==4);check(Simulation.Market.nextPrice(100,100,0,0)>=25);
   try{SaveCodec.decode(legacyEnvelope(legacy,99),1000);throw new AssertionError("Future save version accepted");}catch(java.io.IOException expected){check(expected instanceof SaveCodec.UnsupportedVersionException);}
   byte[] fixtureV071=java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("app/src/androidTest/assets/v071-migration.save"));int fixtureHeader=0;while(fixtureV071[fixtureHeader]!='\n')fixtureHeader++;Properties fixtureProperties=new Properties();fixtureProperties.load(new java.io.ByteArrayInputStream(fixtureV071,fixtureHeader+1,fixtureV071.length-fixtureHeader-1));check("2".equals(fixtureProperties.getProperty("version")));

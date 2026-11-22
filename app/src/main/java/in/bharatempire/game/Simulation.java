@@ -19,29 +19,48 @@ final class Simulation {
     static double clamp(double value,double min,double max){return Math.max(min,Math.min(max,Economy.finite(value)?value:min));}
 
     static final class Business {
+        /** Simple model (22 Nov 2026): one Upgrade level (0..MAX_LEVEL) and one Manager per business.
+         *  Staff, training and automation were folded into the upgrade level by {@link #migrateLevel}. */
+        static final int MAX_LEVEL=120;
         static double revenue(double base,int owned,int upgrade,int employees,int training,int manager,int automation){
-            return safe(base*Economy.count(owned,1000000)*(1+.25*Economy.count(upgrade,20))*(1+.08*Economy.count(employees,20)*(1+.1*Economy.count(training,10))+.15*Economy.count(manager,1)+.15*Economy.count(automation,5)));
+            return safe(base*Economy.count(owned,1000000)*(1+.25*Economy.count(upgrade,MAX_LEVEL))*(1+.15*Economy.count(manager,1)));
+        }
+        /** Pre-simplification multiplier (owned and base excluded). */
+        static double legacyMultiplier(int upgrade,int employees,int training,int manager,int automation){
+            return (1+.25*Economy.count(upgrade,20))*(1+.08*Economy.count(employees,20)*(1+.1*Economy.count(training,10))+.15*Economy.count(manager,1)+.15*Economy.count(automation,5));
+        }
+        /** Upgrade level that earns at least as much as the old staff/training/automation setup. */
+        static int migrateLevel(int upgrade,int employees,int training,int manager,int automation){
+            double target=legacyMultiplier(upgrade,employees,training,manager,automation)/(1+.15*Economy.count(manager,1));
+            int level=(int)Math.ceil((target-1)/.25-1e-9);
+            return Math.max(Math.max(0,upgrade),Math.min(MAX_LEVEL,level));
         }
         static double expense(double revenue){return revenue*.12;}
         static double upgradeCost(double base,int level){return Economy.price(base*.6,1.8,level);}
-        static double saleValue(double base,int owned,int upgrade){return safe(base*Economy.count(owned,1000000)*(.7+.1*Economy.count(upgrade,20)));}
+        static double saleValue(double base,int owned,int upgrade){return safe(base*Economy.count(owned,1000000)*(.7+.016*Economy.count(upgrade,MAX_LEVEL)));}
     }
     static final class Workforce {
-        static double payroll(double base,int staff,int training,int manager){return base*(.025*staff*(1+.08*training)+.06*manager);}
+        /** No payroll in the simple model. */
+        static double payroll(double base,int staff,int training,int manager){return 0;}
         static double recruitCost(double base,int staff){return Economy.price(Math.max(100,base*.2),1.2,staff);}
         static double trainingCost(double base,int level){return Economy.price(Math.max(200,base*.3),1.6,level);}
     }
     static final class Bank {
         static final double SAVINGS_DAILY=.01,LOAN_DAILY=.03,TERM_SECONDS=86400;
-        static double credit(double assets,int level){return Math.min(10000000,Math.max(0,assets*.4+Math.max(0,level-1)*1000));}
+        /** Loan limit: half of what you own (businesses, properties, stocks, savings), up to ₹100 crore. */
+        static final double CREDIT_SHARE=.5,CREDIT_CAP=1e9;
+        static double credit(double assets,int level){return Math.min(CREDIT_CAP,Math.max(0,assets*CREDIT_SHARE));}
         static double savingsInterest(double principal,double seconds){return safe(principal*SAVINGS_DAILY*Math.max(0,Math.min(seconds,28800))/86400);}
         static double loanInterest(double principal,double seconds){return safe(principal*LOAN_DAILY*Math.max(0,Math.min(seconds,28800))/86400);}
     }
     static final class Property {
-        static double rent(double base,int count,int level){return safe(base*count*(1+.2*level));}
+        /** Three upgrade tiers (was ten); each tier adds two thirds of the base rent. */
+        static final int MAX_LEVEL=3;
+        static double rent(double base,int count,int level){return safe(base*count*(1+(2.0/3)*Math.max(0,Math.min(MAX_LEVEL,level))));}
+        static int migrateLevel(int legacy){return Math.max(0,Math.min(MAX_LEVEL,(int)Math.ceil(legacy*3/10.0)));}
         static double maintenance(double gross){return gross*.08;}
-        static double sale(double base,int level){return safe(base*(.8+.1*level));}
-        static double upgradeCost(double base,int level){return Economy.price(base*.25,1.7,level);}
+        static double sale(double base,int level){return safe(base*(.8+.3*Math.max(0,Math.min(MAX_LEVEL,level))));}
+        static double upgradeCost(double base,int level){return Economy.price(base*.5,3,level);}
     }
     static final class Market {
         static final String[] SECTORS={"Technology","Automotive","Renewables","Retail","Banking","Pharma","Logistics","Consumer goods"};
@@ -63,12 +82,20 @@ final class Simulation {
     void load(Map<String,String> map){
         for(int i=0;i<BUSINESSES;i++){upgrades[i]=integer(map,"bu"+i);staff[i]=integer(map,"w"+i);training[i]=integer(map,"t"+i);managers[i]=integer(map,"m"+i);automation[i]=integer(map,"a"+i);}
         for(int i=0;i<PROPERTIES;i++)propertyUpgrades[i]=integer(map,"pu"+i);
+        // Simple-model migration: fold staff/training/automation into the upgrade level; ten property tiers become three.
+        boolean simple=integer(map,"simpleModel")>=1;
+        for(int i=0;i<BUSINESSES;i++){if(!simple&&(staff[i]>0||training[i]>0||automation[i]>0))upgrades[i]=Business.migrateLevel(upgrades[i],staff[i],training[i],managers[i],automation[i]);staff[i]=0;training[i]=0;automation[i]=0;}
+        if(!simple){
+            for(int i=0;i<PROPERTIES;i++)propertyUpgrades[i]=Property.migrateLevel(propertyUpgrades[i]);}
+        for(int i=0;i<BUSINESSES;i++){upgrades[i]=Math.max(0,Math.min(Business.MAX_LEVEL,upgrades[i]));managers[i]=Math.max(0,Math.min(1,managers[i]));}
+        for(int i=0;i<PROPERTIES;i++)propertyUpgrades[i]=Math.max(0,Math.min(Property.MAX_LEVEL,propertyUpgrades[i]));
         for(int i=0;i<STOCKS;i++){basis[i]=bits(map,"basis"+i);watch[i]=integer(map,"watch"+i);}for(int i=0;i<Luxury.COUNT;i++)luxury[i]=integer(map,"lux"+i);runEarned=Math.max(0,bits(map,"runEarned"));
         savings=bits(map,"savings");debt=bits(map,"debt");loanSeconds=bits(map,"loanSeconds");dividends=bits(map,"dividends");realized=bits(map,"realized");interestPaid=bits(map,"interestPaid");revenueEarned=bits(map,"revenueEarned");expensesPaid=bits(map,"expensesPaid");missionDay=map.containsKey("missionDay")?Integer.parseInt(map.get("missionDay")):-1;missionMask=integer(map,"missionMask");city=integer(map,"city");prestige=integer(map,"prestige");founderShares=integer(map,"founderShares");if(founderShares<0)founderShares=Prestige.migrateShares(prestige);chapterClaimed=integer(map,"chapterClaimed");if(chapterClaimed<0)chapterClaimed=city;boostSeconds=Boost.clean(bits(map,"boostSeconds"));boostDay=map.containsKey("boostDay")?Integer.parseInt(map.get("boostDay")):-1;taxPaid=bits(map,"taxPaid");tax.read(map);boostCount=integer(map,"boostCount");
     }
     void save(Map<String,Object> map){
         for(int i=0;i<BUSINESSES;i++){map.put("bu"+i,upgrades[i]);map.put("w"+i,staff[i]);map.put("t"+i,training[i]);map.put("m"+i,managers[i]);map.put("a"+i,automation[i]);}
         for(int i=0;i<PROPERTIES;i++)map.put("pu"+i,propertyUpgrades[i]);
+        map.put("simpleModel",1);
         for(int i=0;i<STOCKS;i++){map.put("basis"+i,Double.doubleToRawLongBits(basis[i]));map.put("watch"+i,watch[i]);}for(int i=0;i<Luxury.COUNT;i++)map.put("lux"+i,luxury[i]);
         String[] keys={"savings","debt","loanSeconds","dividends","realized","interestPaid","revenueEarned","expensesPaid"};double[] values={savings,debt,loanSeconds,dividends,realized,interestPaid,revenueEarned,expensesPaid};for(int i=0;i<keys.length;i++)map.put(keys[i],Double.doubleToRawLongBits(safe(values[i])));
         map.put("missionDay",missionDay);map.put("missionMask",missionMask);map.put("city",city);map.put("prestige",prestige);map.put("founderShares",founderShares);map.put("chapterClaimed",chapterClaimed);map.put("runEarned",Double.doubleToRawLongBits(runEarned));map.put("boostSeconds",Double.doubleToRawLongBits(Boost.clean(boostSeconds)));map.put("boostDay",boostDay);map.put("boostCount",boostCount);map.put("taxPaid",Double.doubleToRawLongBits(taxPaid));tax.write(map);
