@@ -459,7 +459,7 @@ public class GameDeviceTest {
    int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_NAMES[11],"Simulated market. No real money or securities involved.",GameContent.PROPERTY_NAMES[4]};
    for(int i=0;i<tabs.length;i++){
     final int tab=tabs[i];final String title=last[i];scenario.onActivity(app->app.showTab(tab));device.waitForIdle();
-    new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(60);
+    new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(150);
     device.waitForIdle();scenario.onActivity(app->{assertFalse("List did not reach bottom",app.scroll.canScrollVertically(1));View end=find(app.root,title);assertNotNull("Missing final list entry",end);android.graphics.Rect rect=new android.graphics.Rect();assertTrue("Final entry not visible",end.getGlobalVisibleRect(rect));});
     screenshot("list-end-tab-"+tab);
    }
@@ -588,8 +588,8 @@ public class GameDeviceTest {
   if(app.dailyClaimDay<app.utcDay()){app.claimDaily();counts[2]++;}
   if(app.videosUsedToday()<MainActivity.VIDEO_PER_DAY&&app.videoWaitMs()==0){app.watchVideo();counts[3]++;}
   for(int guard=0;guard<40;guard++){boolean acted=false;
-   for(int j=0;j<app.owned.length;j++){if(app.owned[j]>0||app.building(j))continue;if(!app.licensed(j))break;double p=Economy.price(app.COST[j],1.16,0);if(app.cash>=p){app.buyUnits(j,1,p);counts[4]++;acted=true;}break;}
-   if(acted)continue;double best=Double.MAX_VALUE;int bj=-1;boolean up=false;double bc=0;
+   boolean saving=false;for(int j=0;j<app.owned.length;j++){if(app.owned[j]>0||app.building(j))continue;if(!app.licensed(j))break;double p=Economy.price(app.COST[j],1.16,0);if(app.cash>=p){app.buyUnits(j,1,p);counts[4]++;acted=true;}else if(p<=app.income()*60*15)saving=true;break;}
+   if(acted)continue;if(saving)break;double best=Double.MAX_VALUE;int bj=-1;boolean up=false;double bc=0;
    for(int j=0;j<app.owned.length;j++){if(app.owned[j]<=0)continue;double uc=Economy.price(app.COST[j],1.16,app.owned[j]),ug=Math.max(1e-9,app.unitNet(j));if(uc/ug<best){best=uc/ug;bj=j;up=false;bc=uc;}double lc=Simulation.Business.upgradeCost(app.COST[j],app.simulation.upgrades[j],app.owned[j]),lg=Math.max(1e-9,app.businessNet(j)*.25/(1+.25*app.simulation.upgrades[j]));if(lc/lg<best){best=lc/lg;bj=j;up=true;bc=lc;}}
    if(bj<0||app.cash<bc)break;if(up)app.runBusinessAction(bj,0);else app.buyUnits(bj,1,bc);counts[5]++;}
  }

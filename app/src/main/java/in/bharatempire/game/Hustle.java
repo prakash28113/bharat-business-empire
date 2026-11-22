@@ -40,6 +40,8 @@ final class Hustle {
     final double[] payout = new double[MAX_SLOTS], cost = new double[MAX_SLOTS];
     /** Slots that receive new offers (3 or 4); jobs already running in a higher slot still finish. */
     int slots = SLOTS;
+    /** New player before the first job: the first offer is a quick 2-minute job so the tutorial flows. */
+    boolean beginner;
     int reputation, done;
     long seed = 1;
 
@@ -78,7 +80,7 @@ final class Hustle {
             int pick = r.nextInt(count), b = -1;
             for (int i = 0; i < owned.length; i++) if (owned[i] > 0 && netPerSecond[i] > 0 && pick-- == 0) { b = i; break; }
             if (b < 0) continue;
-            int m = MINUTES[r.nextInt(MINUTES.length)];
+            int m = beginner && done == 0 && k == 0 ? MINUTES[0] : MINUTES[r.nextInt(MINUTES.length)];
             double pay = Math.max(50, netPerSecond[b] * m * 60 * (PAY_MIN + PAY_SPREAD * r.nextDouble()));
             pay = Math.round(pay / 10) * 10.0;
             biz[k] = b; job[k] = r.nextInt(JOBS[b % JOBS.length].length); minutes[k] = m;
