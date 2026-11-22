@@ -626,20 +626,9 @@ INSTRUMENTATION_STATUS: class=in.bharatempire.game.GameDeviceTest
 INSTRUMENTATION_STATUS: current=45
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
 INSTRUMENTATION_STATUS: numtests=57
-INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: City animates (2.0 fps)
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at in.bharatempire.game.GameDeviceTest.cityPerformanceBudget(GameDeviceTest.java:446)
-
-INSTRUMENTATION_STATUS: stream=
-Error in cityPerformanceBudget(in.bharatempire.game.GameDeviceTest):
-java.lang.AssertionError: City animates (2.0 fps)
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at in.bharatempire.game.GameDeviceTest.cityPerformanceBudget(GameDeviceTest.java:446)
-
+INSTRUMENTATION_STATUS: stream=.
 INSTRUMENTATION_STATUS: test=cityPerformanceBudget
-INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_STATUS: class=in.bharatempire.game.GameDeviceTest
 INSTRUMENTATION_STATUS: current=46
 INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
@@ -810,16 +799,9 @@ INSTRUMENTATION_STATUS: test=unrecoverableSnapshotsRemainProtected
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 441.566
-There was 1 failure:
-1) cityPerformanceBudget(in.bharatempire.game.GameDeviceTest)
-java.lang.AssertionError: City animates (2.0 fps)
-	at org.junit.Assert.fail(Assert.java:89)
-	at org.junit.Assert.assertTrue(Assert.java:42)
-	at in.bharatempire.game.GameDeviceTest.cityPerformanceBudget(GameDeviceTest.java:446)
+Time: 418.204
 
-FAILURES!!!
-Tests run: 57,  Failures: 1
+OK (57 tests)
 
 
 INSTRUMENTATION_CODE: -1
