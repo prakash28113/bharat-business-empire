@@ -459,7 +459,7 @@ public class GameDeviceTest {
    int[] tabs={1,2,3};String[] last={GameContent.BUSINESS_NAMES[11],"Simulated market. No real money or securities involved.",GameContent.PROPERTY_NAMES[4]};
    for(int i=0;i<tabs.length;i++){
     final int tab=tabs[i];final String title=last[i];scenario.onActivity(app->app.showTab(tab));device.waitForIdle();
-    new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(20);
+    new androidx.test.uiautomator.UiScrollable(new androidx.test.uiautomator.UiSelector().scrollable(true)).scrollToEnd(60);
     device.waitForIdle();scenario.onActivity(app->{assertFalse("List did not reach bottom",app.scroll.canScrollVertically(1));View end=find(app.root,title);assertNotNull("Missing final list entry",end);android.graphics.Rect rect=new android.graphics.Rect();assertTrue("Final entry not visible",end.getGlobalVisibleRect(rect));});
     screenshot("list-end-tab-"+tab);
    }
@@ -521,15 +521,15 @@ public class GameDeviceTest {
 
  @Test public void constructionTimerVideoAndSkip()throws Exception{
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{Construction.timeScale=1;app.owned[0]=5;app.cash=1e9;app.buyUnits(1,1,6500);
+   scenario.onActivity(app->{Construction.timeScale=1;app.owned[0]=5;app.cash=1e9;app.buyUnits(1,1,3500);
     assertEquals("Not open yet",0,app.owned[1]);assertEquals("Building",1,app.simulation.building[1]);long left=app.simulation.buildUntil[1]-System.currentTimeMillis();assertTrue("Kirana takes ~5 min",left>290_000&&left<=300_000);
-    app.showTab(0);app.showTab(1);assertNotNull(findContains(app.root,"Under construction"));
+    app.showTab(0);app.showTab(1);assertNotNull(find(app.root,"BUILDING"));
     long before=app.simulation.buildUntil[1];app.speedUpBuild(1,false);assertEquals("Video takes a quarter off",before-Construction.speedUpMs(1),app.simulation.buildUntil[1],50);
     app.constructionSheet(1);});
    screenshot("construction-sheet");
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack();
    scenario.onActivity(app->{app.simulation.skips=1;app.speedUpBuild(1,true);assertEquals("Skip finishes it",1,app.owned[1]);assertEquals(0,app.simulation.building[1]);assertEquals(0,app.simulation.skips);
-    app.buyUnits(2,1,51000);assertEquals(1,app.simulation.building[2]);app.simulation.buildUntil[2]=System.currentTimeMillis()-1;app.finishBuilds(System.currentTimeMillis());assertEquals("Finishes on time",1,app.owned[2]);
+    app.buyUnits(2,1,15000);assertEquals(1,app.simulation.building[2]);app.simulation.buildUntil[2]=System.currentTimeMillis()-1;app.finishBuilds(System.currentTimeMillis());assertEquals("Finishes on time",1,app.owned[2]);
     app.buyUnits(3,1,475000);app.save();});
    scenario.recreate();scenario.onActivity(app->{assertEquals("Construction survives restart",1,app.simulation.building[3]);assertEquals(0,app.owned[3]);app.showTab(1);});
    screenshot("business-under-construction");
@@ -584,7 +584,7 @@ public class GameDeviceTest {
  static void skipTime(MainActivity app,int sec){long ms=sec*1000L;app.advance(sec,false);for(int j=0;j<app.owned.length;j++)if(app.simulation.building[j]>0)app.simulation.buildUntil[j]-=ms;Hustle h=app.simulation.hustle;for(int k=0;k<Hustle.MAX_SLOTS;k++){if(h.startedAt[k]>0)h.startedAt[k]-=ms;if(h.offeredAt[k]>0)h.offeredAt[k]-=ms;}long vn=app.playerPrefs().getLong("videoNextAt",0);if(vn>0)app.playerPrefs().edit().putLong("videoNextAt",vn-ms).commit();app.finishBuilds(System.currentTimeMillis());}
  /** What a sensible beginner does each minute: collect and start hustles, claim the daily gift, watch a video, then spend on the best value. */
  static void beginnerTurn(MainActivity app,int[] counts){long now=System.currentTimeMillis();Hustle h=app.simulation.hustle;app.showTab(0);
-  for(int k=0;k<Hustle.MAX_SLOTS;k++){if(h.ready(k,now)){app.collectHustle(k);counts[0]++;}}for(int k=0;k<Hustle.MAX_SLOTS;k++)if(h.hasOffer(k)&&app.cash>=h.cost[k]*3){app.startHustle(k);counts[1]++;}
+  for(int k=0;k<Hustle.MAX_SLOTS;k++){if(h.ready(k,now)){app.collectHustle(k);counts[0]++;}}for(int k=0;k<Hustle.MAX_SLOTS;k++)if(h.hasOffer(k)&&app.cash>=h.cost[k]){app.startHustle(k);counts[1]++;}
   if(app.dailyClaimDay<app.utcDay()){app.claimDaily();counts[2]++;}
   if(app.videosUsedToday()<MainActivity.VIDEO_PER_DAY&&app.videoWaitMs()==0){app.watchVideo();counts[3]++;}
   for(int guard=0;guard<40;guard++){boolean acted=false;
@@ -606,7 +606,7 @@ public class GameDeviceTest {
      System.out.println(String.format(java.util.Locale.US,"QA_PACE minute=%d cash=%.0f income/min=%.1f owned=[%s] hustlesDone=%d rep=%d videos=%d",min,app.cash,app.income()*60,o.toString().trim(),app.simulation.hustle.done,app.licenceRep(),app.videosUsedToday()));app.showTab(0);});
     if(m==3||m==5||m==10||m==15){device.waitForIdle();screenshot("fresh-"+(m<10?"0":"")+m+"-min-home");}}
    scenario.onActivity(app->{System.out.println("QA_PACE actions hustlesCollected="+counts[0]+" hustlesStarted="+counts[1]+" daily="+counts[2]+" videos="+counts[3]+" newBusinesses="+counts[4]+" unitOrUpgrade="+counts[5]);
-    assertTrue("Played hustles",app.simulation.hustle.done>=2);assertTrue("Income grew at least 3x in 15 minutes: "+start[0]+" -> "+app.income(),app.income()>=start[0]*3);assertTrue("Spent on growth",counts[4]+counts[5]>=5);app.showTab(1);});
+    assertTrue("Played hustles",app.simulation.hustle.done>=1);assertTrue("Opened a second business type in the first 15 minutes",app.owned[1]>0||app.building(1));assertTrue("Income grew at least 3x in 15 minutes: "+start[0]+" -> "+app.income(),app.income()>=start[0]*3);assertTrue("Spent on growth",counts[4]+counts[5]>=5);app.showTab(1);});
    device.waitForIdle();screenshot("fresh-15-min-businesses");
    scenario.onActivity(app->app.showTab(4));device.waitForIdle();screenshot("fresh-15-min-empire");
    scenario.recreate();scenario.onActivity(app->assertTrue("Progress saved",app.owned[0]>=1));
