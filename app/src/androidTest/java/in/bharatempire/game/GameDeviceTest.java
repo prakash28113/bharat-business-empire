@@ -539,7 +539,7 @@ public class GameDeviceTest {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{Construction.licencesOn=true;app.owned[0]=5;app.cash=1e9;assertFalse(app.licensed(3));app.buyUnits(3,1,475000);assertEquals("Blocked without licence",0,app.owned[3]);assertEquals(1e9,app.cash,1);
     app.simulation.hustle.done=1;app.simulation.taxOnTime=1;assertEquals(3,app.licenceRep());assertTrue(app.licensed(3));app.buyUnits(3,1,475000);assertEquals("Bought with licence",1,app.owned[3]);
-    assertFalse(app.licensed(4));app.showTab(1);assertNotNull(findContains(app.root,"Licence: 3 of 8"));app.openEmpire(9);assertNotNull(find(app.root,"YOUR REPUTATION"));});
+    assertFalse(app.licensed(4));app.showTab(1);assertNotNull(findContains(app.root,"Licence 3/8"));app.openEmpire(9);assertNotNull(find(app.root,"YOUR REPUTATION"));});
    screenshot("licences");
    scenario.onActivity(app->app.licenceSheet(4));screenshot("licence-sheet");
   }
