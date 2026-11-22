@@ -208,13 +208,13 @@ final class CityView extends View {
         // Depth-sorted scene: plots, side decor and vehicles.
         int count = 0;
         for (int i = 0; i < LOTS; i++) { order[count] = i; depth[count++] = CELLS[i][0] * S + CELLS[i][1] * S + 1.6f; }
-        for (int d = 0; d < 3; d++) { float dep = (2 * d + 1) * S + 1 + .4f; order[count] = 100 + d * 2; depth[count++] = dep; order[count] = 101 + d * 2; depth[count++] = dep; }
+        for (int d = 0; d < 3; d++) { float dep = (2 * d + 1) * S + 2f; order[count] = 100 + d * 2; depth[count++] = dep; order[count] = 101 + d * 2; depth[count++] = dep; }
         float t = now / 1000f;
         float[] vehicleDepth = vehicles(t);
         for (int k = 0; k < 3; k++) { order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
         ensureWalkers();
         for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); order[count] = 300 + k; depth[count++] = p[0] + p[1] + .1f; }
-        for (int j = 0; j < LOTS && count < order.length - 3; j++) { int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerPos(j, c); order[count] = 400 + j * 3 + c; depth[count++] = p[0] + p[1] + .05f; } }
+        for (int j = 0; j < LOTS && count < order.length - 3; j++) { int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], CELLS[j][0] * S + CELLS[j][1] * S + 1.6f) + .02f + c * .001f; } }
         Integer[] items = Arrays.copyOf(order, count);
         final float[] dd = Arrays.copyOf(depth, count);
         Integer[] idx = new Integer[count];
@@ -226,7 +226,7 @@ final class CityView extends View {
             else if (item < 200) drawDecor(canvas, item - 100);
             else if (item < 300) drawVehicle(canvas, item - 200, t);
             else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], walkers.get(item - 300)[0] == 1, t * 9 + walkers.get(item - 300)[5], true); }
-            else { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerPos(j, c); drawPerson(canvas, (j * 3 + c) % CityArt.PEOPLE.length, p[0], p[1], c % 2 == 1, t * 2 + j + c, false); }
+            else { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerState(j, c, t); drawPerson(canvas, (j * 3 + c + 2) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + c : t * 2 + j + c, p[3] == 1); if (p[3] == 0 && j == 0) drawChai(canvas, p[0], p[1], p[2] == 1, t + c * 1.7f); }
         }
         drawChips(canvas);
         drawBubbles(canvas, now);
@@ -331,9 +331,10 @@ final class CityView extends View {
             dash.setStrokeWidth(2.4f * density);
             dash.setPathEffect(new DashPathEffect(new float[]{7 * density, 6 * density}, (now / 40f) % (13 * density)));
             canvas.drawPath(path, dash);
-            // Flag on the plot.
+            // Flag only on plots that can be built now, at the back corner so it never hides a price chip.
+            if (!buildable[j]) return;
             stroke.setColor(ART_INK); stroke.setStrokeWidth(2.2f * density);
-            float fx = mx + tw * .06f, fy = my + th * .05f, pole = th * .9f;
+            float fx = sx(u0 + .22f, v0 + .22f), fy = sy(u0 + .22f, v0 + .22f), pole = th * .62f;
             canvas.drawLine(fx, fy, fx, fy - pole, stroke);
             path.reset(); path.moveTo(fx, fy - pole); path.lineTo(fx + tw * .14f, fy - pole + th * .14f); path.lineTo(fx, fy - pole + th * .28f); path.close();
             paint.setColor(buildable[j] ? SAFFRON : 0xffe8457c); canvas.drawPath(path, paint);
@@ -435,10 +436,13 @@ final class CityView extends View {
         if (want == walkerSeed) return;
         walkerSeed = want; walkers.clear();
         Random r = new Random(42);
+        // Pavement slots {axis, lane, side}: lanes carrying vehicles are left to the traffic.
+        int[][] slots = {{0, 2, 0}, {1, 1, 1}, {0, 4, 1}, {1, 3, 0}, {0, 2, 1}, {1, 4, 1}, {0, 4, 0}, {1, 1, 0}, {0, 0, 1}, {1, 3, 1}, {0, 5, 0}, {1, 4, 0}, {0, 0, 0}, {1, 5, 1}};
         for (int k = 0; k < want; k++) {
-            int axis = k % 2, lane = 1 + r.nextInt(4); boolean nearSide = r.nextBoolean();
-            float fixed = nearSide ? lane * S + .07f : lane * S - ROAD - .07f;
-            walkers.add(new float[]{axis, fixed, -6 + r.nextFloat() * 20, .14f + r.nextFloat() * .1f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6});
+            int[] sl = slots[k % slots.length]; int axis = sl[0], lane = sl[1];
+            float fixed = sl[2] == 1 ? lane * S + .07f : lane * S - ROAD - .07f;
+            float start = -6 + (k * 22f / want + (k / slots.length) * 5.5f) % 22f;
+            walkers.add(new float[]{axis, fixed, start, .17f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6});
         }
     }
 
@@ -456,10 +460,34 @@ final class CityView extends View {
         return lowPower ? Math.min(1, n) : n;
     }
 
-    private float[] customerPos(int j, int c) {
+    static final float CUSTOMER_CYCLE = 26f, WALK_IN = 3.5f, STAY = 14f;
+
+    /** Customer c of business j: walks in along the shop's front paving, waits (sips chai at the stall), walks out, gone.
+     *  Returns {u, v, mirror, walking, visible}. Spots sit on the lot's own paving, never in a vehicle lane. */
+    float[] customerState(int j, int c, float t) {
         float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
-        float[][] spots = {{u0 + .18f, v0 + 1.07f}, {u0 + .48f, v0 + 1.1f}, {u0 + 1.07f, v0 + .8f}};
-        return spots[c];
+        float[][] from = {{u0 - .12f, v0 + .97f}, {u0 + 1.12f, v0 + .98f}, {u0 + .99f, v0 - .12f}};
+        float[][] to = {{u0 + .22f, v0 + .95f}, {u0 + .54f, v0 + .96f}, {u0 + .97f, v0 + .7f}};
+        float ph = (t + j * 3.7f + c * 8.3f) % CUSTOMER_CYCLE;
+        float[] a = from[c], b = to[c];
+        boolean faceRight = sx(b[0], b[1]) > sx(a[0], a[1]);
+        if (!animations) return new float[]{b[0], b[1], c == 1 ? 0 : 1, 0, 1};
+        if (ph < WALK_IN) { float k = ph / WALK_IN; return new float[]{a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, faceRight ? 1 : 0, 1, 1}; }
+        if (ph < WALK_IN + STAY) return new float[]{b[0], b[1], c == 1 ? 0 : 1, 0, 1};
+        if (ph < 2 * WALK_IN + STAY) { float k = (ph - WALK_IN - STAY) / WALK_IN; return new float[]{b[0] + (a[0] - b[0]) * k, b[1] + (a[1] - b[1]) * k, faceRight ? 0 : 1, 1, 1}; }
+        return new float[]{a[0], a[1], 0, 0, 0};
+    }
+
+    /** A small chai cup with steam in a waiting customer's hand; lifted for a sip every few seconds. */
+    private void drawChai(Canvas canvas, float u, float v, boolean mirror, float t) {
+        float x = sx(u, v), y = sy(u, v), dh = tw * .23f;
+        float sip = (t % 5f) < .9f ? dh * .16f : 0;
+        float cx2 = x + (mirror ? 1 : -1) * dh * .14f, cy2 = y - dh * .5f - sip, r = dh * .055f;
+        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null);
+        paint.setColor(0xfffff6e5); rect.set(cx2 - r, cy2 - r * 1.3f, cx2 + r, cy2 + r); canvas.drawRoundRect(rect, r * .4f, r * .4f, paint);
+        paint.setColor(0xffb5651d); rect.set(cx2 - r * .8f, cy2 - r * 1.1f, cx2 + r * .8f, cy2 - r * .5f); canvas.drawRect(rect, paint);
+        stroke.setColor(0x99ffffff); stroke.setStrokeWidth(1.2f * density);
+        for (int k = 0; k < 2; k++) { float sx0 = cx2 - r * .4f + k * r * .8f, w = (float) Math.sin(t * 3 + k) * r * .5f; canvas.drawLine(sx0, cy2 - r * 1.5f, sx0 + w, cy2 - r * 3.2f, stroke); }
     }
 
     private void drawPerson(Canvas canvas, int sprite, float u, float v, boolean mirror, float phase, boolean walking) {
@@ -503,8 +531,10 @@ final class CityView extends View {
         if (b == null) return;
         float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]) + th * .08f;
         if (y < skyH * .86f || y > getHeight() + th) return;
-        float dw = tw * (k == 2 ? .5f : .34f), dh = dw * b.getHeight() / b.getWidth();
-        float bob = (float) Math.sin(t * 9 + k) * density * .6f;
+        float dw = tw * (k == 2 ? .36f : .28f), dh = dw * b.getHeight() / b.getWidth();
+        float bob = (float) Math.sin(t * 9 + k) * density * .4f;
+        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null); paint.setColor(0x40000000);
+        rect.set(x - dw * .44f, y - dh * .1f, x + dw * .44f, y + dh * .05f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
         canvas.save();
         if (k == 2) canvas.scale(-1, 1, x, y);
         rect.set(x - dw / 2, y - dh + bob, x + dw / 2, y + bob);

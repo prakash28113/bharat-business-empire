@@ -196,17 +196,23 @@ public class MainActivity extends Activity {
         android.widget.Switch sw=new android.widget.Switch(this);sw.setChecked(playerPrefs().getBoolean(key,def));sw.setContentDescription(title);int[][] st={{android.R.attr.state_checked},{}};sw.setThumbTintList(new android.content.res.ColorStateList(st,new int[]{SAFFRON,0xffb8b2a6}));sw.setTrackTintList(new android.content.res.ColorStateList(st,new int[]{0x99f0a23a,0x40888888}));sw.setOnCheckedChangeListener((b,on)->{playerPrefs().edit().putBoolean(key,on).apply();if(key.equals("sound")){Sfx.enabled=on;if(on)Sfx.play(Sfx.COIN);}if(key.equals("lowPower"))applyGraphics();if(key.equals("music")||key.equals("ambience"))Music.set(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));});row.addView(sw);t.setOnClickListener(v->sw.toggle());row.setOnClickListener(v->sw.toggle());parent.addView(row,new LinearLayout.LayoutParams(-1,-2));}
     /** Visible empire: a street that grows with every business you own. */
     int G_INK=FigmaDarkTheme.TEXT,G_CREAM=FigmaDarkTheme.SURFACE,G_SAFFRON=FigmaDarkTheme.PRIMARY,G_TEAL=FigmaUi.SECONDARY;
-    CityView cityView;TextView munimLine;
+    CityView cityView;TextView munimLine;String munimShownTip="";long munimShownAt;static final long MUNIM_TIP_MS=6000;
     /** Living City: the Home hero. Plots for all 12 businesses, growth-stage art, coin bubbles, Munim-ji and quick boosts. */
     void cityCard(){android.widget.FrameLayout f=new android.widget.FrameLayout(this);GradientDrawable bg=shape(0xffe6cfa6,20);f.setBackground(bg);f.setClipToOutline(true);
         cityView=new CityView(this);cityView.host=cityHost;cityView.setStaff(simulation.staff);cityView.set(owned,cityBuildable(),cityClosed(),CityArt.isNight(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)));for(int j=0;j<CityView.LOTS;j++){if(freshClosed[j]){freshClosed[j]=false;cityView.markClosed(j);}if(freshReopened[j]){freshReopened[j]=false;final int b=j;cityView.post(()->cityView.markReopened(b));}}
         int types=typesOwned();cityView.setContentDescription(Simulation.Progression.CITIES[Math.max(0,Math.min(Simulation.Progression.CITIES.length-1,simulation.city))]+" city: "+types+" of "+NAMES.length+" businesses built. Tap a building to open it, or an empty plot to build.");
         f.addView(cityView,new android.widget.FrameLayout.LayoutParams(-1,-2));
         // Munim-ji guide, top-left over the sky.
-        LinearLayout m=new LinearLayout(this);m.setGravity(Gravity.TOP);android.widget.ImageView av=new android.widget.ImageView(this);av.setImageResource(CityArt.MUNIM);av.setAdjustViewBounds(true);av.setContentDescription("Munim-ji, your accountant");m.addView(av,new LinearLayout.LayoutParams(dp(58),dp(98)));
-        String[] tip=munimTip();munimLine=gameText(tip[0],14,G_INK,false);munimLine.setPadding(dp(11),dp(7),dp(11),dp(8));munimLine.setBackground(gamePanel(14));munimLine.setLineSpacing(0,1f);munimLine.setMaxLines(3);munimLine.setEllipsize(android.text.TextUtils.TruncateAt.END);munimLine.setOnClickListener(v->munimAction(tip[1]));
-        LinearLayout.LayoutParams ml=new LinearLayout.LayoutParams(0,-2,1);ml.leftMargin=dp(2);ml.topMargin=dp(6);m.addView(munimLine,ml);
-        android.widget.FrameLayout.LayoutParams mlp=new android.widget.FrameLayout.LayoutParams(-1,-2,Gravity.TOP|Gravity.START);mlp.setMargins(dp(8),dp(10),dp(76),0);f.addView(m,mlp);
+        LinearLayout m=new LinearLayout(this);m.setGravity(Gravity.TOP);android.widget.FrameLayout avf=new android.widget.FrameLayout(this);android.widget.ImageView av=new android.widget.ImageView(this);av.setImageResource(CityArt.MUNIM);av.setAdjustViewBounds(true);av.setContentDescription("Munim-ji, your accountant. Tap for a tip");avf.addView(av,new android.widget.FrameLayout.LayoutParams(dp(46),dp(78)));
+        final View dot=new View(this);GradientDrawable dg=new GradientDrawable();dg.setShape(GradientDrawable.OVAL);dg.setColor(SAFFRON);dg.setStroke(dp(2),Color.WHITE);dot.setBackground(dg);android.widget.FrameLayout.LayoutParams dl=new android.widget.FrameLayout.LayoutParams(dp(14),dp(14),Gravity.TOP|Gravity.END);dl.topMargin=dp(4);avf.addView(dot,dl);m.addView(avf,new LinearLayout.LayoutParams(dp(46),dp(78)));
+        String[] tip=munimTip();munimLine=gameText(tip[0],13,G_INK,false);munimLine.setPadding(dp(10),dp(6),dp(10),dp(7));munimLine.setBackground(gamePanel(14));munimLine.setLineSpacing(0,1f);munimLine.setMaxLines(2);munimLine.setMaxWidth(dp(210));munimLine.setEllipsize(android.text.TextUtils.TruncateAt.END);munimLine.setOnClickListener(v->munimAction(tip[1]));
+        LinearLayout.LayoutParams ml=new LinearLayout.LayoutParams(-2,-2);ml.leftMargin=dp(2);ml.topMargin=dp(4);m.addView(munimLine,ml);
+        android.widget.FrameLayout.LayoutParams mlp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);mlp.setMargins(dp(6),dp(8),dp(76),0);f.addView(m,mlp);
+        // The tip shows for a few seconds, then tucks away so it never hides coins or buildings; tap Munim-ji to see it again.
+        long mnow=System.currentTimeMillis();if(!tip[0].equals(munimShownTip)){munimShownTip=tip[0];munimShownAt=mnow;}
+        final TextView line=munimLine;final Runnable hideTip=()->{if(munimLine!=line||line.getVisibility()!=View.VISIBLE)return;line.animate().alpha(0f).setDuration(250).withEndAction(()->{line.setVisibility(View.GONE);line.setAlpha(1f);dot.setVisibility(View.VISIBLE);}).start();};
+        boolean open=mnow-munimShownAt<MUNIM_TIP_MS;line.setVisibility(open?View.VISIBLE:View.GONE);dot.setVisibility(open?View.GONE:View.VISIBLE);if(open)handler.postDelayed(hideTip,MUNIM_TIP_MS-(mnow-munimShownAt));
+        avf.setClickable(true);avf.setOnClickListener(v->{buzz(v);handler.removeCallbacks(hideTip);if(line.getVisibility()==View.VISIBLE){hideTip.run();munimShownAt=0;return;}munimShownAt=System.currentTimeMillis();line.setAlpha(0f);line.setVisibility(View.VISIBLE);line.animate().alpha(1f).setDuration(200).start();dot.setVisibility(View.GONE);handler.postDelayed(hideTip,MUNIM_TIP_MS);});
         // Side buttons, top-right: boost and (when ready) the daily gift.
         LinearLayout side=vertical();side.setGravity(Gravity.CENTER_HORIZONTAL);side.addView(gameRoundButton("bolt",G_TEAL,0xffffd66b,simulation.boostSeconds>0?"2× on":"Boost 2×",()->watchBoost()));
         if(dailyClaimDay<utcDay()){View gift=gameRoundButton("gift",0xff0b7a53,G_CREAM,"Gift",()->{claimDaily();});LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-2,-2);gl.topMargin=dp(10);side.addView(gift,gl);}
@@ -979,7 +985,7 @@ public class MainActivity extends Activity {
             case BANK_DEPOSIT:ok=simulation.deposit(amount,cash);if(ok)cash-=amount;break;
             case BANK_WITHDRAW:ok=simulation.withdraw(amount);if(ok)cash+=amount;break;
             case BANK_BORROW:ok=simulation.borrow(amount,Math.max(0,assets()),level());if(ok)cash+=amount;break;
-            default:moved=simulation.repay(amount,cash);cash-=moved;ok=moved>0;
+            default:if(amount>=simulation.debt*.995-.01)amount=simulation.debt;/* 'Full' means the whole loan, including interest that ticked while the sheet was open */moved=simulation.repay(amount,cash);cash-=moved;ok=moved>0;
         }
         if(!ok){toast("Transaction unavailable: check funds, credit or existing loan.");return false;}
         logBank(kind==BANK_DEPOSIT?'D':kind==BANK_WITHDRAW?'W':kind==BANK_BORROW?'B':'R',moved);Sfx.play(Sfx.COIN);
