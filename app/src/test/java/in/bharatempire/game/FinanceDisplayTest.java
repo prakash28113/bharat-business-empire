@@ -3,7 +3,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 public class FinanceDisplayTest {
  @Test public void indianMagnitudeBoundaries(){
-  assertEquals("₹99,999.99",FinanceDisplay.money(99999.99));
+  assertEquals("₹1 lakh",FinanceDisplay.money(99999.99));assertEquals("₹4,000",FinanceDisplay.money(4000.01));assertEquals("₹999.99",FinanceDisplay.money(999.99));
   assertEquals("₹1 lakh",FinanceDisplay.money(100000));
   assertEquals("₹1 crore",FinanceDisplay.money(9999999.99));
   assertEquals("₹4,520 cr",FinanceDisplay.money(45200000000.0));assertEquals("₹1×10^100",FinanceDisplay.money(1e100));
