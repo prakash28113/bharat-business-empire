@@ -66,6 +66,19 @@ public class Market24Checks {
         long[] e = Market24.eventForDay(10, 8);
         ok(Market24.eventAt(e[2] - 1, 8)[0] == Market24.EVENT_NONE, "No event before window");
         ok(Market24.eventAt(e[2] + Market24.EVENT_STEPS, 8)[0] == Market24.EVENT_NONE, "No event after window");
+                // Start-up cache: resuming from the 8-day checkpoint matches a full replay exactly.
+        {
+            long T = Market24.EPOCH + 200L * 86_400_000L + 12_345_678L;
+            Market24 full = new Market24(GameContent.STOCK_BASE); full.advanceTo(T);
+            long ck = full.checkpointStep(); ok(ck > 0 && ck % Market24.STEPS_PER_DAY == 0, "Checkpoint captured at a day start: " + ck);
+            Market24 fast = new Market24(GameContent.STOCK_BASE); fast.restore(ck, full.checkpointX(), full.checkpointY()); fast.advanceTo(T);
+            for (int i = 0; i < GameContent.STOCK_BASE.length; i++) ok(fast.livePrice(i, T) == full.livePrice(i, T), "Same live price " + i);
+            ok(fast.liveIndex(T) == full.liveIndex(T), "Same index");
+            for (int r = 0; r < 2; r++) { double[][] a1 = full.series(3, r, 500), b1 = fast.series(3, r, 500); ok(java.util.Arrays.equals(a1[0], b1[0]), "Same chart range " + r); }
+            ok(GameContent.STOCK_NAMES.length >= 50, "50+ companies");
+            java.util.Set<String> syms = new java.util.HashSet<>(java.util.Arrays.asList(GameContent.STOCK_SYMBOLS)); ok(syms.size() == GameContent.STOCK_SYMBOLS.length, "Unique symbols");
+            long w0 = System.nanoTime(); Market24 cold = new Market24(GameContent.STOCK_BASE); cold.restore(ck, full.checkpointX(), full.checkpointY()); cold.advanceTo(T); System.out.println("Market24 warm start ms: " + (System.nanoTime() - w0) / 1e6);
+        }
         System.out.println("Market24Checks PASS: " + pass + " (history " + ms + " ms)");
     }
 }

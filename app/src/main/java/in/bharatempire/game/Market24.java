@@ -66,13 +66,18 @@ final class Market24 {
         return e;
     }
 
+    /** Random-series ids are pinned so adding companies never changes existing prices:
+     *  the market factor keeps id 8 (where it sat with the original 8 stocks); stocks 8+ skip it. */
+    static final int MARKET_SERIES = 8;
+    static int stockSeries(int i) { return i < MARKET_SERIES ? i : i + 1; }
+
     private void evolve(long s, double[] xs, double[] ys) {
         long[] event = eventAt(s, n);
         double shock = event[0] == EVENT_CRASH ? -0.0011 : 0;
-        ys[0] = ys[0] * (1 - MARKET_THETA) + MARKET_SIGMA * gauss(n, s) + shock;
+        ys[0] = ys[0] * (1 - MARKET_THETA) + MARKET_SIGMA * gauss(MARKET_SERIES, s) + shock;
         for (int i = 0; i < n; i++) {
             double kick = event[0] == EVENT_RALLY && event[1] == i ? 0.0016 : 0;
-            xs[i] = xs[i] * (1 - THETA) + SIGMA * gauss(i, s) + kick;
+            xs[i] = xs[i] * (1 - THETA) + SIGMA * gauss(stockSeries(i), s) + kick;
         }
     }
 
@@ -85,17 +90,35 @@ final class Market24 {
         return INDEX_SCALE * sum / n;
     }
 
-    /** Commits all whole steps up to {@code millis}. Cheap when called repeatedly. */
+    /** Commits all whole steps up to {@code millis}. Cheap when called repeatedly. Records the exact state at the
+     *  start of the day eight days back, so callers can cache it and skip most of the replay next launch. */
     synchronized void advanceTo(long millis) {
         long target = stepAt(millis);
         if (target <= step) return;
+        long mark = (target / STEPS_PER_DAY - CHECKPOINT_DAYS) * STEPS_PER_DAY;
+        if (mark >= 0 && step == mark) captureCheckpoint();
         double[] ys = {y};
         while (step < target) {
             step++;
             evolve(step, x, ys);
             y = ys[0];
             record();
+            if (step == mark) captureCheckpoint();
         }
+    }
+
+    static final int CHECKPOINT_DAYS = 8;
+    private long ckptStep = -1; private double[] ckptX; private double ckptY;
+    private void captureCheckpoint() { ckptStep = step; ckptX = x.clone(); ckptY = y; }
+    synchronized long checkpointStep() { return ckptStep; }
+    synchronized double[] checkpointX() { return ckptX == null ? null : ckptX.clone(); }
+    synchronized double checkpointY() { return ckptY; }
+    /** Resumes from a cached state (committed step, stock states, market state). History restarts from there. */
+    synchronized void restore(long atStep, double[] xs, double ys) {
+        if (xs == null || xs.length != n || atStep < 0 || atStep < step) return;
+        step = atStep; System.arraycopy(xs, 0, x, 0, n); y = ys;
+        fineCount = 0; hourlyCount = 0; daily.clear();
+        captureCheckpoint();
     }
 
     private void record() {

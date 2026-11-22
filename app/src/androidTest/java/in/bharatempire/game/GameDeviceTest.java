@@ -25,6 +25,7 @@ public class GameDeviceTest {
   assertTrue(context.getSharedPreferences("empire_save_v1",0).edit().clear().commit());
  }
  static View find(View view,String prefix){if(view instanceof TextView&&((TextView)view).getText().toString().startsWith(prefix))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=find(group.getChildAt(i),prefix);if(found!=null)return found;}}return null;}
+ static View findDesc(View view,String desc){if(desc.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDesc(g.getChildAt(i),desc);if(f!=null)return f;}}return null;}
  static void click(MainActivity app,String prefix){View target=find(app.root,prefix);assertNotNull("Missing control "+prefix,target);assertTrue(target.performClick());}
  void chooseDialogItem(String prefix,String label)throws Exception{
   try{
@@ -106,7 +107,7 @@ public class GameDeviceTest {
    for(int mode=0;mode<modes.length;mode++){
     int[] size=modes[mode];device.executeShellCommand("wm size "+size[0]+"x"+size[1]);device.executeShellCommand("wm density "+size[2]);device.executeShellCommand("settings put system font_scale "+(mode==2?"1.3":"1.5"));
     try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-     device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(app.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE?180:48));for(int i=0;i<5;i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped: "+label.getText()+" width="+label.getWidth()+" line="+label.getLayout().getLineWidth(line)+" font="+app.getResources().getConfiguration().fontScale,label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
+     device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(app.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE?180:48));assertEquals("Four tabs",4,app.nav.getChildCount());for(int i=0;i<app.nav.getChildCount();i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped: "+label.getText()+" width="+label.getWidth()+" line="+label.getLayout().getLineWidth(line)+" font="+app.getResources().getConfiguration().fontScale,label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
     }
    }
   }finally{device.executeShellCommand("settings put system font_scale 1.0");device.executeShellCommand("wm size 1080x2400");device.executeShellCommand("wm density "+density);}
@@ -168,7 +169,7 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.cash=1000000;app.save();app.showTab(2);
     long now=System.currentTimeMillis();Market24 fresh=new Market24(GameContent.STOCK_BASE);fresh.advanceTo(now);
     assertEquals("App prices follow the deterministic 24/7 market",fresh.livePrice(0,now),app.market.livePrice(0,now),0);
-    assertNotNull(find(app.root,"BHARAT 50 · SIMULATED INDEX"));assertNotNull(find(app.root,"Trending"));assertTrue("1D index chart has points",app.indexChart.values.length>=100);
+    assertNotNull(find(app.root,"BHARAT 50 · SIMULATED INDEX"));assertNotNull(find(app.root,"All"));assertTrue("50+ fictional companies",GameContent.STOCK_NAMES.length>=50&&GameContent.STOCK_SECTOR.length==GameContent.STOCK_NAMES.length&&GameContent.STOCK_SYMBOLS.length==GameContent.STOCK_NAMES.length&&GameContent.STOCK_BASE.length==GameContent.STOCK_NAMES.length);assertTrue("1D index chart has points",app.indexChart.values.length>=100);
     click(app,"1W");assertEquals(1,app.marketRange);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-markets-9-2");
    scenario.onActivity(app->{app.openStock(0);assertNotNull(find(app.root,"Key stats"));assertEquals(View.VISIBLE,app.actionBar.getVisibility());});
@@ -276,7 +277,7 @@ public class GameDeviceTest {
  }
  @Test public void settingsToggleSoundHapticsAndRename()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.playerPrefs().edit().putBoolean("sound",true).putBoolean("haptics",true).commit();app.showTab(4);click(app,"Settings");assertEquals(5,app.empireView);
+   scenario.onActivity(app->{app.playerPrefs().edit().putBoolean("sound",true).putBoolean("haptics",true).commit();app.showTab(4);View gear=findDesc(app.root,"Settings");assertNotNull("Gear opens Settings",gear);assertTrue(gear.performClick());assertEquals(5,app.empireView);
     click(app,"Sound effects");assertFalse(app.playerPrefs().getBoolean("sound",true));assertFalse(Sfx.enabled);click(app,"Haptics");assertFalse(app.playerPrefs().getBoolean("haptics",true));
     android.widget.EditText field=findEdit(app.root);assertNotNull(field);field.setText("Verma Industries");click(app,"SAVE NAME");assertEquals("Verma Industries",app.companyName());});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
