@@ -144,6 +144,8 @@ final class FigmaUi {
                 case "trend": p.moveTo(3, 17); p.lineTo(9, 11); p.lineTo(13, 15); p.lineTo(21, 7); p.moveTo(15.5f, 7); p.lineTo(21, 7); p.lineTo(21, 12.5f); break;
                 case "back": p.moveTo(15, 5); p.lineTo(8, 12); p.lineTo(15, 19); break;
                 case "gear": p.addCircle(12, 12, 3.2f, Path.Direction.CW); for (int k = 0; k < 8; k++) { double a = Math.PI * k / 4, w = .26; float r1 = 6.4f, r2 = 9.4f; p.moveTo(12 + (float) (Math.cos(a - w) * r1), 12 + (float) (Math.sin(a - w) * r1)); p.lineTo(12 + (float) (Math.cos(a - w * .7) * r2), 12 + (float) (Math.sin(a - w * .7) * r2)); p.lineTo(12 + (float) (Math.cos(a + w * .7) * r2), 12 + (float) (Math.sin(a + w * .7) * r2)); p.lineTo(12 + (float) (Math.cos(a + w) * r1), 12 + (float) (Math.sin(a + w) * r1)); } p.addCircle(12, 12, 6.4f, Path.Direction.CW); break;
+case "arrowdown": p.moveTo(12, 4); p.lineTo(12, 18.5f); p.moveTo(6, 12.5f); p.lineTo(12, 18.5f); p.lineTo(18, 12.5f); break;
+                case "arrowup": p.moveTo(12, 20); p.lineTo(12, 5.5f); p.moveTo(6, 11.5f); p.lineTo(12, 5.5f); p.lineTo(18, 11.5f); break;
 case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break;
                 case "lock": p.addRoundRect(new RectF(5, 10.5f, 19, 20.5f), 2, 2, Path.Direction.CW); p.moveTo(8, 10.5f); p.lineTo(8, 7.5f); p.cubicTo(8, 2.5f, 16, 2.5f, 16, 7.5f); p.lineTo(16, 10.5f); break;
                 default: p.addCircle(12, 12, 8, Path.Direction.CW);

@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
     void businessActions(int j){String[] labels={"Upgrade • "+money(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])),"Recruit employee • "+money(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])),"Train team • "+money(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])),"Hire manager • "+money(COST[j]*.8),"Automation • "+money(Economy.price(COST[j],1.8,simulation.automation[j])),"Sell one • "+money(Simulation.Business.saleValue(COST[j],1,simulation.upgrades[j]))};new android.app.AlertDialog.Builder(this).setTitle(NAMES[j]+" • team "+simulation.staff[j]+" • training "+simulation.training[j]).setItems(labels,(dialog,which)->runBusinessAction(j,which)).setNegativeButton("Close",null).show();}
     void runBusinessAction(int j,int which){if(owned[j]<=0)return;if(taxSuspended(j)){closedToast(j);return;}switch(which){case 0:if(simulation.upgrades[j]>=20)return;if(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j])))return;simulation.upgrades[j]++;break;case 1:if(simulation.staff[j]>=Math.min(20,owned[j]*5))return;if(!spend(Simulation.Workforce.recruitCost(COST[j],simulation.staff[j])))return;simulation.staff[j]++;break;case 2:if(simulation.staff[j]==0||simulation.training[j]>=10)return;if(!spend(Simulation.Workforce.trainingCost(COST[j],simulation.training[j])))return;simulation.training[j]++;break;case 3:if(simulation.managers[j]>0)return;if(!spend(COST[j]*.8))return;simulation.managers[j]=1;break;case 4:if(simulation.automation[j]>=5)return;if(!spend(Economy.price(COST[j],1.8,simulation.automation[j])))return;simulation.automation[j]++;break;case 5:confirm("Sell one "+NAMES[j]+"?","Sale returns "+money(Simulation.Business.saleValue(COST[j],1,simulation.upgrades[j]))+". Selling the last unit closes its team.",()->{settle();owned[j]--;cash=Simulation.safe(cash+Simulation.Business.saleValue(COST[j],1,simulation.upgrades[j]));if(owned[j]==0){simulation.staff[j]=0;simulation.training[j]=0;simulation.managers[j]=0;simulation.automation[j]=0;simulation.upgrades[j]=0;}complete(1);});return;}earnXp(20);complete(1);}
     void propertyActions(int j){new android.app.AlertDialog.Builder(this).setTitle(PROPERTIES[j]).setItems(new String[]{"Upgrade • "+money(Simulation.Property.upgradeCost(PROPERTY_COST[j],simulation.propertyUpgrades[j])),"Sell one • "+money(Simulation.Property.sale(PROPERTY_COST[j],simulation.propertyUpgrades[j]))},(dialog,which)->{if(properties[j]<=0)return;if(which==0){if(simulation.propertyUpgrades[j]>=10)return;if(!spend(Simulation.Property.upgradeCost(PROPERTY_COST[j],simulation.propertyUpgrades[j])))return;simulation.propertyUpgrades[j]++;complete(3);}else confirm("Sell property?","Return "+money(Simulation.Property.sale(PROPERTY_COST[j],simulation.propertyUpgrades[j])),()->{settle();properties[j]--;cash=Simulation.safe(cash+Simulation.Property.sale(PROPERTY_COST[j],simulation.propertyUpgrades[j]));if(properties[j]==0)simulation.propertyUpgrades[j]=0;complete(3);});}).setNegativeButton("Close",null).show();}
-    void banking(){settle();double credit=Simulation.Bank.credit(Math.max(0,assets()),level());String statement="Fictional game bank • Savings 1% / game day • Loan 3% / game day\nSavings "+money(simulation.savings)+" • Debt "+money(simulation.debt)+"\nCredit limit "+money(credit)+" • Loan due in "+String.format(Locale.US,"%.1f",simulation.loanSeconds/3600)+"h\nNet operating income "+rate(income())+" • Dividends "+money(simulation.dividends)+"\nGross receipts "+money(simulation.revenueEarned)+" • Operating expenses "+money(simulation.expensesPaid)+"\nLoan interest accrued "+money(simulation.interestPaid)+" • Net worth "+money(cash+assets());new android.app.AlertDialog.Builder(this).setTitle("Bharat Bank • Simulation").setItems(new String[]{"View financial statement","Deposit ₹1,000","Withdraw ₹1,000","Borrow ₹5,000 • due in 24h","Repay up to ₹1,000","Repay entire balance"},(dialog,which)->{settle();boolean ok=true;switch(which){case 0:new android.app.AlertDialog.Builder(this).setTitle("Financial statement").setMessage(statement).setPositiveButton("Close",null).show();return;case 1:ok=simulation.deposit(1000,cash);if(ok)cash-=1000;break;case 2:ok=simulation.withdraw(1000);if(ok)cash+=1000;break;case 3:ok=simulation.borrow(5000,Math.max(0,assets()),level());if(ok)cash+=5000;break;case 4:cash-=simulation.repay(1000,cash);break;case 5:cash-=simulation.repay(simulation.debt,cash);break;}if(!ok)toast("Transaction unavailable: check funds, credit or existing debt.");complete(4);}).setNegativeButton("Close",null).show();}
+    void banking(){openEmpire(7);}
     void missions(){int day=utcDay();if(simulation.missionDay<day){simulation.missionDay=day;simulation.missionMask=0;}int employees=0;for(int n:simulation.staff)employees+=n;boolean[] met={totalOwned()>=5,employees>=3,simulation.savings>=1000};String[] names={"Own five businesses","Recruit three employees","Save ₹1,000 in the bank"};for(int i=0;i<3;i++){final int j=i;LinearLayout c=card();line(c,"DAILY MISSION • "+names[i],WHITE);if((simulation.missionMask&(1<<i))!=0)line(c,"Reward collected",GREEN);else if(met[i])button(c,"CLAIM MISSION • ₹500",()->{if((simulation.missionMask&(1<<j))!=0)return;simulation.missionMask|=1<<j;cash=Simulation.safe(cash+500);earnXp(50);complete(4);save();showTab(4);rewardReveal("DAILY MISSION COMPLETE",names[j],500,"+50 XP",CityArt.MUNIM);});else line(c,"In progress • Reward ₹500",MUTED);add(content,c,10);}}
     int dp(float n){return (int)(getResources().getDisplayMetrics().density*n+0.5f);}
     GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
@@ -621,7 +621,7 @@ public class MainActivity extends Activity {
     static final double[] EMPIRE_TIER_AT={0,1e5,1e6,1e7,1e8,1e9,1e10};
     void openEmpire(int view){empireView=view;showTab(4);}
     int totalStaff(){int n=0;for(int s:simulation.staff)n+=s;return n;}
-    void profile(){if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missions();achievements();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
+    void profile(){if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missionsBento();return;}if(empireView==7){bankScreen();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
         TextView title=FigmaUi.style(text("Empire",22,WHITE,true),FigmaUi.Style.TITLE_M);title.setTextSize(22);title.setMinHeight(dp(44));title.setGravity(Gravity.CENTER_VERTICAL);add(content,title,14);
         double worth=cash+assets();int unlockedCity=Math.max(simulation.city,Simulation.Progression.cityFor(worth));simulation.city=unlockedCity;int tier=0;while(tier<EMPIRE_TIER_AT.length-1&&worth>=EMPIRE_TIER_AT[tier+1])tier++;
         LinearLayout hero=vertical();hero.setPadding(dp(18),dp(18),dp(18),dp(16));GradientDrawable hb=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{FigmaUi.PRIMARY_SOFT,FigmaUi.PRIMARY_SOFT});hb.setCornerRadius(dp(24));hb.setStroke(dp(1),SAFFRON);hero.setBackground(hb);
@@ -811,4 +811,279 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy(){super.onDestroy();if(isFinishing())Sfx.release();}
     void confirm(String title,String description,Runnable action){new android.app.AlertDialog.Builder(this).setTitle(title).setMessage(description).setNegativeButton("Cancel",null).setPositiveButton("Confirm",(dialog,which)->action.run()).show();}
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
+
+    // ===== Bharat Bank: full bank-app style screen (Empire › Banking, empireView 7) =====
+    static final int BANK_DEPOSIT=0,BANK_WITHDRAW=1,BANK_BORROW=2,BANK_REPAY=3;
+    static final int BANK_INK=0xff1e2240;
+
+    void bankScreen(){
+        settle();double credit=Simulation.Bank.credit(Math.max(0,assets()),level());
+        add(content,backTitle("Bharat Bank","Back to empire"),12);
+
+        // Debit-card style balance card
+        android.widget.FrameLayout cardFrame=new android.widget.FrameLayout(this);
+        GradientDrawable cb=shape(BANK_INK,24);cardFrame.setBackground(cb);cardFrame.setClipToOutline(true);
+        View glow=new View(this);GradientDrawable g=new GradientDrawable();g.setShape(GradientDrawable.OVAL);g.setColor(0x33f29f05);glow.setBackground(g);
+        android.widget.FrameLayout.LayoutParams gl=new android.widget.FrameLayout.LayoutParams(dp(220),dp(220),Gravity.TOP|Gravity.END);gl.topMargin=-dp(90);gl.rightMargin=-dp(70);cardFrame.addView(glow,gl);
+        View glow2=new View(this);GradientDrawable g2=new GradientDrawable();g2.setShape(GradientDrawable.OVAL);g2.setColor(0x1affffff);glow2.setBackground(g2);
+        android.widget.FrameLayout.LayoutParams gl2=new android.widget.FrameLayout.LayoutParams(dp(160),dp(160),Gravity.BOTTOM|Gravity.START);gl2.bottomMargin=-dp(80);gl2.leftMargin=-dp(40);cardFrame.addView(glow2,gl2);
+        LinearLayout c=vertical();c.setPadding(dp(20),dp(18),dp(20),dp(18));cardFrame.addView(c,new android.widget.FrameLayout.LayoutParams(-1,-2));
+        LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView brand=FigmaUi.style(text("BHARAT BANK",13,0xfff5b947,true),FigmaUi.Style.LABEL_M);top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        View chip=new View(this);GradientDrawable chipBg=shape(0xffd9a441,6);chip.setBackground(chipBg);top.addView(chip,new LinearLayout.LayoutParams(dp(34),dp(26)));
+        add(c,top,18);
+        add(c,FigmaUi.style(text("Savings balance",13,0xffc9cbe0,false),FigmaUi.Style.BODY_S),2);
+        TextView bal=FigmaUi.style(text(money(simulation.savings),34,Color.WHITE,true),FigmaUi.Style.NUMBER_XL);bal.setTextSize(34);FigmaUi.fitWidth(bal,18);add(c,bal,8);
+        TextView earn=FigmaUi.style(text("▲ 1% a day · earns ~"+money(simulation.savings*Simulation.Bank.SAVINGS_DAILY)+" daily",12,0xff3dd68c,true),FigmaUi.Style.LABEL_M);earn.setLetterSpacing(0);add(c,earn,18);
+        LinearLayout foot=new LinearLayout(this);foot.setGravity(Gravity.BOTTOM);
+        LinearLayout holder=vertical();foot.addView(holder,new LinearLayout.LayoutParams(0,-2,1));
+        add(holder,FigmaUi.style(text("ACCOUNT HOLDER",10,0xff9fa3c0,true),FigmaUi.Style.LABEL_S),2);
+        add(holder,FigmaUi.style(text(companyName().toUpperCase(Locale.US),14,Color.WHITE,true),FigmaUi.Style.TITLE_S),0);
+        TextView num=FigmaUi.style(text("•••• 2026",14,0xffc9cbe0,true),FigmaUi.Style.NUMBER_S);foot.addView(num);
+        c.addView(foot);
+        add(content,cardFrame,14);
+
+        // Quick actions
+        LinearLayout actions=new LinearLayout(this);
+        bankAction(actions,"arrowdown","Deposit",FigmaUi.GAIN_SOFT,GREEN,()->bankSheet(BANK_DEPOSIT));
+        bankAction(actions,"arrowup","Withdraw",FigmaUi.PRIMARY_SOFT,GOLD,()->bankSheet(BANK_WITHDRAW));
+        bankAction(actions,"bank","Borrow",FigmaUi.MARKET_SOFT,FigmaUi.MARKET,()->bankSheet(BANK_BORROW));
+        bankAction(actions,"wallet","Repay",FigmaUi.LOSS_SOFT,RED,()->bankSheet(BANK_REPAY));
+        add(content,actions,16);
+
+        // Loan: active loan or pre-approved offer
+        if(simulation.debt>0){
+            LinearLayout l=vertical();l.setPadding(dp(18),dp(16),dp(18),dp(16));GradientDrawable lb=shape(PANEL,20);lb.setStroke(dp(1),RED);l.setBackground(lb);
+            LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);h.addView(FigmaUi.style(text("ACTIVE LOAN",11,RED,true),FigmaUi.Style.LABEL_S),new LinearLayout.LayoutParams(0,-2,1));
+            String due=simulation.loanSeconds<=0?"Due now":"Due in "+FigmaUi.duration((long)simulation.loanSeconds);h.addView(FigmaUi.style(text(due,12,simulation.loanSeconds<=3600?RED:MUTED,true),FigmaUi.Style.LABEL_M));add(l,h,6);
+            TextView owed=FigmaUi.style(text(money(simulation.debt),28,WHITE,true),FigmaUi.Style.NUMBER_M);owed.setTextSize(28);add(l,owed,2);
+            add(l,FigmaUi.style(text("Outstanding · 3% interest a day · 24 h term",12,MUTED,false),FigmaUi.Style.BODY_S),10);
+            double used=1-Math.max(0,Math.min(1,simulation.loanSeconds/Simulation.Bank.TERM_SECONDS));LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(6));bl.bottomMargin=dp(14);l.addView(new FigmaUi.SegmentBar(this,new double[]{used,1-used},new int[]{RED,FigmaUi.TINT}),bl);
+            TextView rp=pillButton("Repay now",SAFFRON,FigmaUi.ON_ACCENT,()->bankSheet(BANK_REPAY));l.addView(rp,new LinearLayout.LayoutParams(-1,dp(48)));
+            add(content,l,14);
+        }else{
+            LinearLayout o=new LinearLayout(this);o.setGravity(Gravity.CENTER_VERTICAL);o.setPadding(dp(16),dp(16),dp(16),dp(16));GradientDrawable ob=shape(FigmaUi.PRIMARY_SOFT,20);ob.setStroke(dp(1),SAFFRON);o.setBackground(ob);
+            android.widget.FrameLayout ic=iconTile("bolt",SAFFRON,PANEL,52,26,16);LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(52),dp(52));il.rightMargin=dp(14);o.addView(ic,il);
+            LinearLayout oc=vertical();o.addView(oc,new LinearLayout.LayoutParams(0,-2,1));
+            add(oc,FigmaUi.style(text("PRE-APPROVED LOAN",11,GOLD,true),FigmaUi.Style.LABEL_S),2);
+            add(oc,FigmaUi.style(text(credit>=1000?"Up to "+money(credit):"Grow assets to unlock",17,WHITE,true),FigmaUi.Style.TITLE_S),2);
+            add(oc,FigmaUi.style(text("Instant · 3% a day · repay in 24 h",12,MUTED,false),FigmaUi.Style.BODY_S),0);
+            TextView go=pillButton("Get loan",SAFFRON,FigmaUi.ON_ACCENT,()->bankSheet(BANK_BORROW));go.setMinWidth(dp(84));o.addView(go);
+            add(content,o,14);
+        }
+
+        // Balances bento
+        LinearLayout duo=new LinearLayout(this);
+        bankStat(duo,"wallet","Wallet cash",money(cash),false);
+        bankStat(duo,"chart","Net worth",money(cash+assets()),true);
+        add(content,duo,8);
+        LinearLayout duo2=new LinearLayout(this);
+        bankStat(duo2,"bolt","Credit limit",money(credit),false);
+        bankStat(duo2,"coin","Interest paid",money(simulation.interestPaid),true);
+        add(content,duo2,18);
+
+        // Recent transactions
+        add(content,FigmaUi.style(text("Recent transactions",17,WHITE,true),FigmaUi.Style.TITLE_M),8);
+        LinearLayout tx=vertical();tx.setPadding(dp(14),dp(6),dp(14),dp(6));tx.setBackground(shape(PANEL,18));
+        String log=playerPrefs().getString("bankLog","");int shown=0;
+        if(!log.isEmpty())for(String e:log.split(";")){String[] p=e.split("\\|");if(p.length<3)continue;try{bankTxRow(tx,Long.parseLong(p[0]),p[1].charAt(0),Double.parseDouble(p[2]));shown++;}catch(RuntimeException ignored){}if(shown>=8)break;}
+        if(shown==0){TextView none=FigmaUi.style(text("No transactions yet. Deposit cash to start earning 1% a day.",13,MUTED,false),FigmaUi.Style.BODY_S);none.setPadding(0,dp(12),0,dp(12));tx.addView(none);}
+        add(content,tx,18);
+
+        // Statement
+        LinearLayout st=card();add(st,FigmaUi.style(text("Financial statement",15,WHITE,true),FigmaUi.Style.TITLE_S),10);
+        breakdownRow(st,"Net operating income",rate(income()),WHITE);
+        breakdownRow(st,"Gross receipts",money(simulation.revenueEarned),WHITE);
+        breakdownRow(st,"Operating expenses",money(simulation.expensesPaid),RED);
+        breakdownRow(st,"Dividends",money(simulation.dividends),GREEN);
+        breakdownRow(st,"Loan interest accrued",money(simulation.interestPaid),RED);
+        breakdownRow(st,"Net worth",money(cash+assets()),GOLD);
+        add(content,st,8);
+        TextView fine=FigmaUi.style(text("Fictional game bank. No real money, loans or financial services.",11,MUTED,false),FigmaUi.Style.BODY_S);fine.setGravity(Gravity.CENTER);add(content,fine,12);
+    }
+
+    void bankAction(LinearLayout row,String icon,String label,int soft,int tint,Runnable action){
+        LinearLayout b=vertical();b.setGravity(Gravity.CENTER_HORIZONTAL);b.setPadding(0,dp(12),0,dp(10));GradientDrawable bg=shape(PANEL,18);bg.setStroke(dp(1),FigmaDarkTheme.BORDER);b.setBackground(bg);
+        android.widget.FrameLayout circle=new android.widget.FrameLayout(this);GradientDrawable cg=new GradientDrawable();cg.setShape(GradientDrawable.OVAL);cg.setColor(soft);circle.setBackground(cg);
+        circle.addView(new FigmaUi.Icon(this,icon,tint),new android.widget.FrameLayout.LayoutParams(dp(24),dp(24),Gravity.CENTER));b.addView(circle,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        TextView t=FigmaUi.style(text(label,12,WHITE,true),FigmaUi.Style.LABEL_M);t.setLetterSpacing(0);LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-2,-2);tl.topMargin=dp(6);b.addView(t,tl);
+        b.setContentDescription(label);b.setClickable(true);b.setFocusable(true);b.setOnClickListener(v->{buzz(v);action.run();});
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);if(row.getChildCount()>0)lp.leftMargin=dp(8);row.addView(b,lp);
+    }
+
+    void bankStat(LinearLayout row,String icon,String label,String value,boolean gap){
+        LinearLayout t=vertical();t.setPadding(dp(14),dp(12),dp(14),dp(12));GradientDrawable bg=shape(PANEL,18);bg.setStroke(dp(1),FigmaDarkTheme.BORDER);t.setBackground(bg);
+        LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);h.addView(new FigmaUi.Icon(this,icon,MUTED),new LinearLayout.LayoutParams(dp(16),dp(16)));
+        TextView l=FigmaUi.style(text(label,12,MUTED,false),FigmaUi.Style.BODY_S);LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-2,-2);ll.leftMargin=dp(6);h.addView(l,ll);add(t,h,6);
+        TextView v=FigmaUi.style(text(value,17,WHITE,true),FigmaUi.Style.NUMBER_S);v.setTextSize(17);FigmaUi.fitWidth(v,11);add(t,v,0);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);if(gap)lp.leftMargin=dp(8);row.addView(t,lp);
+    }
+
+    void bankTxRow(LinearLayout parent,long at,char type,double amount){
+        boolean in=type=='W'||type=='B';String title=type=='D'?"Deposit to savings":type=='W'?"Withdrawn to wallet":type=='B'?"Loan received":"Loan repayment";
+        String icon=type=='D'?"arrowdown":type=='W'?"arrowup":type=='B'?"bank":"wallet";int tint=type=='D'?GREEN:type=='W'?GOLD:type=='B'?FigmaUi.MARKET:RED;int soft=type=='D'?FigmaUi.GAIN_SOFT:type=='W'?FigmaUi.PRIMARY_SOFT:type=='B'?FigmaUi.MARKET_SOFT:FigmaUi.LOSS_SOFT;
+        LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(0,dp(10),0,dp(10));
+        android.widget.FrameLayout ic=new android.widget.FrameLayout(this);GradientDrawable cg=new GradientDrawable();cg.setShape(GradientDrawable.OVAL);cg.setColor(soft);ic.setBackground(cg);ic.addView(new FigmaUi.Icon(this,icon,tint),new android.widget.FrameLayout.LayoutParams(dp(20),dp(20),Gravity.CENTER));
+        LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(40),dp(40));il.rightMargin=dp(12);r.addView(ic,il);
+        LinearLayout col=vertical();r.addView(col,new LinearLayout.LayoutParams(0,-2,1));
+        add(col,FigmaUi.style(text(title,14,WHITE,true),FigmaUi.Style.TITLE_S),2);
+        add(col,FigmaUi.style(text(new java.text.SimpleDateFormat("d MMM, h:mm a",Locale.US).format(new java.util.Date(at)),11,MUTED,false),FigmaUi.Style.BODY_S),0);
+        String sign=type=='D'?"→ ":in?"+ ":"− ";TextView a=FigmaUi.style(text(sign+money(amount),14,type=='D'?WHITE:in?GREEN:RED,true),FigmaUi.Style.NUMBER_S);r.addView(a);
+        if(parent.getChildCount()>0){View rule=new View(this);rule.setBackgroundColor(FigmaDarkTheme.BORDER);parent.addView(rule,new LinearLayout.LayoutParams(-1,1));}
+        parent.addView(r);
+    }
+
+    void logBank(char type,double amount){String log=playerPrefs().getString("bankLog","");StringBuilder b=new StringBuilder(System.currentTimeMillis()+"|"+type+"|"+amount);int n=0;if(!log.isEmpty())for(String e:log.split(";")){if(++n>=30)break;b.append(';').append(e);}playerPrefs().edit().putString("bankLog",b.toString()).apply();}
+
+    /** Bottom sheet with ₹ presets, a live preview and one confirm button. */
+    void bankSheet(int kind){
+        settle();double credit=Simulation.Bank.credit(Math.max(0,assets()),level());
+        if(kind==BANK_BORROW&&simulation.debt>0){toast("Repay your current loan first.");return;}
+        if(kind==BANK_REPAY&&simulation.debt<=0){toast("No loan to repay.");return;}
+        final double max=kind==BANK_DEPOSIT?cash:kind==BANK_WITHDRAW?simulation.savings:kind==BANK_BORROW?credit:Math.min(simulation.debt,cash);
+        final String verb=kind==BANK_DEPOSIT?"Deposit":kind==BANK_WITHDRAW?"Withdraw":kind==BANK_BORROW?"Borrow":"Repay";
+        String title=kind==BANK_DEPOSIT?"Add to savings":kind==BANK_WITHDRAW?"Take out savings":kind==BANK_BORROW?"Take a loan":"Pay back loan";
+        String sub=kind==BANK_DEPOSIT?"Wallet "+money(cash)+" · savings earn 1% a day":kind==BANK_WITHDRAW?"Savings "+money(simulation.savings):kind==BANK_BORROW?"Pre-approved up to "+money(credit)+" · 3% a day · 24 h":"Outstanding "+money(simulation.debt)+" · wallet "+money(cash);
+        double[] presets=kind==BANK_BORROW?new double[]{5000,25000,100000}:new double[]{1000,10000,100000};
+        final double[] amount={presets[0]};
+        android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout s=vertical();s.setGravity(Gravity.CENTER_HORIZONTAL);s.setPadding(dp(20),dp(10),dp(20),dp(22));GradientDrawable bg=new GradientDrawable();bg.setColor(PANEL);float r=dp(28);bg.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});s.setBackground(bg);
+        View handle=new View(this);handle.setBackground(shape(FigmaDarkTheme.BORDER,3));LinearLayout.LayoutParams hl=new LinearLayout.LayoutParams(dp(36),dp(4));hl.bottomMargin=dp(16);s.addView(handle,hl);
+        TextView t=FigmaUi.style(text(title,20,WHITE,true),FigmaUi.Style.TITLE_M);t.setTextSize(20);t.setGravity(Gravity.CENTER);s.addView(t,new LinearLayout.LayoutParams(-1,-2));
+        TextView st=FigmaUi.style(text(sub,13,MUTED,false),FigmaUi.Style.BODY_S);st.setGravity(Gravity.CENTER);LinearLayout.LayoutParams stl=new LinearLayout.LayoutParams(-1,-2);stl.topMargin=dp(4);stl.bottomMargin=dp(18);s.addView(st,stl);
+        final TextView big=FigmaUi.style(text(money(amount[0]),40,WHITE,true),FigmaUi.Style.NUMBER_XL);big.setTextSize(40);big.setGravity(Gravity.CENTER);s.addView(big,new LinearLayout.LayoutParams(-1,-2));
+        final TextView after=FigmaUi.style(text("",13,MUTED,false),FigmaUi.Style.BODY_S);after.setGravity(Gravity.CENTER);LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(-1,-2);al.topMargin=dp(4);al.bottomMargin=dp(16);s.addView(after,al);
+        LinearLayout chips=new LinearLayout(this);s.addView(chips,new LinearLayout.LayoutParams(-1,-2));
+        final java.util.List<TextView> chipViews=new java.util.ArrayList<>();
+        final TextView confirm=pillButton(verb,SAFFRON,FigmaUi.ON_ACCENT,()->{});
+        final Runnable refresh=()->{double a=amount[0];boolean ok=a>0&&a<=max+1e-6;big.setText(money(a));
+            String preview=kind==BANK_DEPOSIT?"Savings after: "+money(simulation.savings+a)+" · ~"+money((simulation.savings+a)*Simulation.Bank.SAVINGS_DAILY)+"/day":kind==BANK_WITHDRAW?"Savings after: "+money(Math.max(0,simulation.savings-a)):kind==BANK_BORROW?"Repay ~"+money(a*(1+Simulation.Bank.LOAN_DAILY))+" within 24 h":"Loan after: "+money(Math.max(0,simulation.debt-a));
+            after.setText(ok?preview:(max<=0?(kind==BANK_DEPOSIT?"No cash in wallet":kind==BANK_WITHDRAW?"No savings yet":kind==BANK_BORROW?"No credit yet — grow your assets":"No cash to repay with"):"More than available ("+money(max)+")"));after.setTextColor(ok?MUTED:RED);
+            confirm.setText(verb+" "+money(a));confirm.setEnabled(ok);confirm.setAlpha(ok?1f:.45f);
+            for(TextView cv:chipViews){boolean sel=cv.getTag()!=null&&Math.abs((Double)cv.getTag()-a)<0.005;cv.setBackground(shape(sel?SAFFRON:PANEL2,12));cv.setTextColor(sel?FigmaUi.ON_ACCENT:WHITE);}};
+        java.util.List<Double> values=new java.util.ArrayList<>();java.util.List<String> labels=new java.util.ArrayList<>();
+        for(double p:presets){values.add(p);labels.add(money(p));}
+        values.add(Math.floor(Math.max(0,max)*100)/100);labels.add((kind==BANK_REPAY&&max>=simulation.debt-1e-6?"Full ":kind==BANK_BORROW?"Max ":"All ")+money(Math.max(0,max)));
+        for(int k=0;k<values.size();k++){final double v=values.get(k);TextView cv=FigmaUi.style(text(labels.get(k),12,WHITE,true),FigmaUi.Style.LABEL_M);cv.setLetterSpacing(0);cv.setGravity(Gravity.CENTER);cv.setSingleLine(true);cv.setMinHeight(dp(40));cv.setPadding(dp(6),0,dp(6),0);cv.setTag(v);FigmaUi.fitWidth(cv,9);
+            cv.setClickable(true);cv.setOnClickListener(x->{buzz(x);amount[0]=v;refresh.run();});LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,k==values.size()-1?1.4f:1f);if(k>0)cl.leftMargin=dp(6);chips.addView(cv,cl);chipViews.add(cv);}
+        confirm.setOnClickListener(v->{if(!v.isEnabled())return;buzz(v);if(bankDo(kind,amount[0]))d.dismiss();});
+        LinearLayout.LayoutParams cfl=new LinearLayout.LayoutParams(-1,dp(52));cfl.topMargin=dp(18);s.addView(confirm,cfl);
+        TextView cancel=FigmaUi.style(text("Cancel",15,GOLD,true),FigmaUi.Style.TITLE_S);cancel.setGravity(Gravity.CENTER);cancel.setMinHeight(dp(48));cancel.setOnClickListener(v->d.dismiss());LinearLayout.LayoutParams xl=new LinearLayout.LayoutParams(-1,-2);xl.topMargin=dp(6);s.addView(cancel,xl);
+        refresh.run();
+        android.widget.ScrollView sv=new android.widget.ScrollView(this);sv.addView(s);d.setContentView(sv);android.view.Window w=d.getWindow();if(w!=null){w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));w.setLayout(-1,-2);w.setGravity(Gravity.BOTTOM);w.setDimAmount(.6f);}d.show();
+    }
+
+    boolean bankDo(int kind,double amount){
+        settle();boolean ok;double moved=amount;
+        switch(kind){
+            case BANK_DEPOSIT:ok=simulation.deposit(amount,cash);if(ok)cash-=amount;break;
+            case BANK_WITHDRAW:ok=simulation.withdraw(amount);if(ok)cash+=amount;break;
+            case BANK_BORROW:ok=simulation.borrow(amount,Math.max(0,assets()),level());if(ok)cash+=amount;break;
+            default:moved=simulation.repay(amount,cash);cash-=moved;ok=moved>0;
+        }
+        if(!ok){toast("Transaction unavailable: check funds, credit or existing loan.");return false;}
+        logBank(kind==BANK_DEPOSIT?'D':kind==BANK_WITHDRAW?'W':kind==BANK_BORROW?'B':'R',moved);Sfx.play(Sfx.COIN);
+        if(kind==BANK_REPAY&&simulation.debt<=0)toast("Loan fully repaid");
+        complete(4);return true;
+    }
+
+    // ===== Missions & awards: bento grid (empireView 3) =====
+    void missionsBento(){
+        int day=utcDay();if(simulation.missionDay<day){simulation.missionDay=day;simulation.missionMask=0;}
+        int employees=0;for(int n:simulation.staff)employees+=n;
+        final String[] names={"Own five businesses","Recruit three employees","Save ₹1,000 in the bank"};
+        double[] have={totalOwned(),employees,simulation.savings},need={5,3,1000};
+        String[] icons={"store","users","bank"};String[] units={"businesses","employees",""};
+        int done=0,ready=0;for(int i=0;i<3;i++){if((simulation.missionMask&(1<<i))!=0)done++;else if(have[i]>=need[i])ready++;}
+        long left=Math.max(0,(long)(day+1)*86400L-System.currentTimeMillis()/1000);
+
+        // Hero tile
+        LinearLayout hero=new LinearLayout(this);hero.setGravity(Gravity.CENTER_VERTICAL);hero.setPadding(dp(18),dp(16),dp(18),dp(16));GradientDrawable hb=shape(FigmaUi.PRIMARY_SOFT,22);hb.setStroke(dp(1),SAFFRON);hero.setBackground(hb);
+        LinearLayout hc=vertical();hero.addView(hc,new LinearLayout.LayoutParams(0,-2,1));
+        add(hc,FigmaUi.style(text("TODAY",11,GOLD,true),FigmaUi.Style.LABEL_S),4);
+        TextView ht=FigmaUi.style(text(done==3?"All missions done!":done+" of 3 missions done",20,WHITE,true),FigmaUi.Style.TITLE_M);ht.setTextSize(20);add(hc,ht,4);
+        add(hc,FigmaUi.style(text((ready>0?ready+" ready to claim · ":"")+"New missions in "+FigmaUi.duration(left),12,MUTED,false),FigmaUi.Style.BODY_S),0);
+        final float frac=done/3f;View ring=new View(this){final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas c){float w=getWidth(),h=getHeight(),sw=dp(7),rr=Math.min(w,h)/2-sw;android.graphics.RectF o=new android.graphics.RectF(w/2-rr,h/2-rr,w/2+rr,h/2+rr);p.setStyle(android.graphics.Paint.Style.STROKE);p.setStrokeWidth(sw);p.setStrokeCap(android.graphics.Paint.Cap.ROUND);p.setColor(FigmaUi.TINT);c.drawArc(o,0,360,false,p);p.setColor(SAFFRON);if(frac>0)c.drawArc(o,-90,360*frac,false,p);
+                p.setStyle(android.graphics.Paint.Style.FILL);p.setColor(WHITE);p.setTypeface(FigmaUi.bold());p.setTextSize(dp(17));p.setTextAlign(android.graphics.Paint.Align.CENTER);c.drawText((int)(frac*3+.01)+"/3",w/2,h/2+dp(6),p);}};
+        ring.setContentDescription(done+" of 3 missions done");hero.addView(ring,new LinearLayout.LayoutParams(dp(72),dp(72)));
+        add(content,hero,10);
+
+        // Missions: one tall tile + two stacked tiles
+        LinearLayout grid=new LinearLayout(this);
+        View big=missionTile(0,names,have,need,icons,units,true);LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(0,-1,1);grid.addView(big,bl);
+        LinearLayout stack=vertical();LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(0,-2,1);sl.leftMargin=dp(10);grid.addView(stack,sl);
+        add(stack,missionTile(1,names,have,need,icons,units,false),10);add(stack,missionTile(2,names,have,need,icons,units,false),0);
+        add(content,grid,20);
+
+        // Milestones
+        String[] mNames={"First Entrepreneur","Local Business Owner","Rising Investor","Property Baron","Crorepati"};
+        String[] mDesc={"Open your first business","Own five businesses","Own ten stock shares","Buy your first property","Reach ₹1 crore net worth"};
+        String[] mIcons={"store","building","trend","home","crown"};
+        double[] prizes={500,2500,5000,15000,100000};
+        double worth=cash+assets();double[] mHave={totalOwned(),totalOwned(),totalShares(),totalProperties(),worth},mNeed={1,5,10,1,10000000};
+        int claimed=0;for(int i=0;i<5;i++)if((rewardMask&(1<<i))!=0)claimed++;
+        LinearLayout mh=new LinearLayout(this);mh.setGravity(Gravity.CENTER_VERTICAL);mh.addView(FigmaUi.style(text("Milestones",17,WHITE,true),FigmaUi.Style.TITLE_M),new LinearLayout.LayoutParams(0,-2,1));
+        mh.addView(FigmaUi.style(text(claimed+" of 5 claimed",12,MUTED,true),FigmaUi.Style.LABEL_M));add(content,mh,10);
+        java.util.List<Integer> claimable=new java.util.ArrayList<>(),rest=new java.util.ArrayList<>();
+        for(int i=0;i<4;i++){boolean got=(rewardMask&(1<<i))!=0;if(!got&&mHave[i]>=mNeed[i])claimable.add(i);else rest.add(i);}
+        boolean bigReady=(rewardMask&(1<<4))==0&&mHave[4]>=mNeed[4];if(bigReady)claimable.add(4);
+        for(int i:claimable)add(content,milestoneTile(i,mNames,mDesc,mIcons,prizes,mHave,mNeed,true),10);
+        for(int k=0;k<rest.size();k+=2){LinearLayout row=new LinearLayout(this);row.addView(milestoneTile(rest.get(k),mNames,mDesc,mIcons,prizes,mHave,mNeed,false),new LinearLayout.LayoutParams(0,-1,1));
+            if(k+1<rest.size()){LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(0,-1,1);rl.leftMargin=dp(10);row.addView(milestoneTile(rest.get(k+1),mNames,mDesc,mIcons,prizes,mHave,mNeed,false),rl);}
+            else{LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(0,-1,1);rl.leftMargin=dp(10);row.addView(new View(this),rl);}
+            add(content,row,10);}
+        if(!bigReady)add(content,crorepatiTile(prizes[4],worth,(rewardMask&(1<<4))!=0),12);
+    }
+
+    View missionTile(int i,String[] names,double[] have,double[] need,String[] icons,String[] units,boolean tall){
+        final int j=i;boolean got=(simulation.missionMask&(1<<i))!=0,ready=!got&&have[i]>=need[i];
+        LinearLayout t=vertical();t.setPadding(dp(14),dp(14),dp(14),dp(14));GradientDrawable bg=shape(ready?FigmaUi.PRIMARY_SOFT:PANEL,20);bg.setStroke(dp(1),ready?SAFFRON:FigmaDarkTheme.BORDER);t.setBackground(bg);
+        LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);h.addView(iconTile(got?"check":icons[i],got?GREEN:ready?SAFFRON:GOLD,got?FigmaUi.GAIN_SOFT:ready?PANEL:FigmaUi.PRIMARY_SOFT,tall?44:36,tall?22:18,12),new LinearLayout.LayoutParams(dp(tall?44:36),dp(tall?44:36)));
+        View sp=new View(this);h.addView(sp,new LinearLayout.LayoutParams(0,1,1));
+        TextView rw=FigmaUi.style(text("₹500",12,got?MUTED:GOLD,true),FigmaUi.Style.NUMBER_S);h.addView(rw);add(t,h,tall?14:10);
+        TextView nm=FigmaUi.style(text(names[i],tall?17:14,WHITE,true),FigmaUi.Style.TITLE_S);nm.setTextSize(tall?17:14);add(t,nm,6);
+        double f=Math.max(0,Math.min(1,have[i]/need[i]));String prog=i==2?money(Math.min(have[i],need[i]))+" / "+money(need[i]):(int)Math.min(have[i],need[i])+" / "+(int)need[i]+" "+units[i];
+        if(tall){TextView pct=FigmaUi.style(text((int)Math.round(f*100)+"%",32,got?GREEN:WHITE,true),FigmaUi.Style.NUMBER_M);pct.setTextSize(32);add(t,pct,2);}
+        add(t,FigmaUi.style(text(got?"Collected · +50 XP":prog,12,MUTED,false),FigmaUi.Style.BODY_S),8);
+        LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(6));bl.bottomMargin=dp(ready||tall?12:0);t.addView(new FigmaUi.SegmentBar(this,new double[]{got?1:f,got?0:1-f},new int[]{got?GREEN:SAFFRON,FigmaUi.TINT}),bl);
+        if(tall&&!ready){View fill=new View(this);t.addView(fill,new LinearLayout.LayoutParams(-1,0,1));add(t,FigmaUi.style(text(got?"Come back tomorrow for new missions":"Reward ₹500 · +50 XP",12,got?MUTED:GOLD,true),FigmaUi.Style.LABEL_M),0);}
+        if(ready){if(tall){View fill=new View(this);t.addView(fill,new LinearLayout.LayoutParams(-1,0,1));}
+            TextView claim=pillButton("CLAIM ₹500",SAFFRON,FigmaUi.ON_ACCENT,()->{if((simulation.missionMask&(1<<j))!=0)return;simulation.missionMask|=1<<j;cash=Simulation.safe(cash+500);earnXp(50);complete(4);save();showTab(4);rewardReveal("DAILY MISSION COMPLETE",names[j],500,"+50 XP",CityArt.MUNIM);});
+            claim.setMinWidth(0);t.addView(claim,new LinearLayout.LayoutParams(-1,dp(44)));}
+        t.setContentDescription(names[i]+(got?", collected":ready?", ready to claim":", in progress"));
+        return t;
+    }
+
+    View milestoneTile(int i,String[] names,String[] desc,String[] icons,double[] prizes,double[] have,double[] need,boolean wide){
+        final int j=i;boolean got=(rewardMask&(1<<i))!=0,ready=!got&&have[i]>=need[i];
+        LinearLayout t=vertical();t.setPadding(dp(14),dp(14),dp(14),dp(14));GradientDrawable bg=shape(ready?FigmaUi.PRIMARY_SOFT:PANEL,20);bg.setStroke(dp(1),ready?SAFFRON:FigmaDarkTheme.BORDER);t.setBackground(bg);
+        LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);
+        h.addView(iconTile(got?"check":ready?"trophy":icons[i],got?GREEN:ready?SAFFRON:MUTED,got?FigmaUi.GAIN_SOFT:ready?PANEL:PANEL2,36,18,12),new LinearLayout.LayoutParams(dp(36),dp(36)));
+        if(wide){LinearLayout hc=vertical();LinearLayout.LayoutParams hcl=new LinearLayout.LayoutParams(0,-2,1);hcl.leftMargin=dp(12);h.addView(hc,hcl);add(hc,FigmaUi.style(text("MILESTONE UNLOCKED",10,GOLD,true),FigmaUi.Style.LABEL_S),2);add(hc,FigmaUi.style(text(names[i],16,WHITE,true),FigmaUi.Style.TITLE_S),0);
+            h.addView(FigmaUi.style(text(money(prizes[i]),18,GOLD,true),FigmaUi.Style.NUMBER_S));add(t,h,12);
+            TextView claim=pillButton("CLAIM REWARD · "+money(prizes[i]),SAFFRON,FigmaUi.ON_ACCENT,()->{if((rewardMask&(1<<j))!=0)return;rewardMask|=1<<j;cash+=prizes[j];earnXp(75);save();showTab(4);rewardReveal("MILESTONE UNLOCKED",names[j],prizes[j],"+75 XP",CityArt.MUNIM);});
+            t.addView(claim,new LinearLayout.LayoutParams(-1,dp(46)));return t;}
+        View sp=new View(this);h.addView(sp,new LinearLayout.LayoutParams(0,1,1));h.addView(FigmaUi.style(text(got?"Claimed":money(prizes[i]),12,got?GREEN:GOLD,true),FigmaUi.Style.NUMBER_S));add(t,h,12);
+        add(t,FigmaUi.style(text(names[i],14,got?MUTED:WHITE,true),FigmaUi.Style.TITLE_S),2);
+        TextView ds=FigmaUi.style(text(desc[i],12,MUTED,false),FigmaUi.Style.BODY_S);add(t,ds,10);
+        View fill=new View(this);t.addView(fill,new LinearLayout.LayoutParams(-1,0,1));
+        double f=got?1:Math.max(0,Math.min(1,have[i]/need[i]));t.addView(new FigmaUi.SegmentBar(this,new double[]{f,1-f},new int[]{got?GREEN:SAFFRON,FigmaUi.TINT}),new LinearLayout.LayoutParams(-1,dp(5)));
+        TextView pr=FigmaUi.style(text(got?"Done":(int)Math.min(have[i],need[i])+" / "+(int)need[i],11,MUTED,true),FigmaUi.Style.LABEL_S);LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-2,-2);pl.topMargin=dp(5);t.addView(pr,pl);
+        return t;
+    }
+
+    View crorepatiTile(double prize,double worth,boolean got){
+        android.widget.FrameLayout f=new android.widget.FrameLayout(this);f.setBackground(shape(BANK_INK,22));f.setClipToOutline(true);
+        View glow=new View(this);GradientDrawable g=new GradientDrawable();g.setShape(GradientDrawable.OVAL);g.setColor(0x33f29f05);glow.setBackground(g);android.widget.FrameLayout.LayoutParams gl=new android.widget.FrameLayout.LayoutParams(dp(180),dp(180),Gravity.END|Gravity.CENTER_VERTICAL);gl.rightMargin=-dp(60);f.addView(glow,gl);
+        LinearLayout t=vertical();t.setPadding(dp(18),dp(16),dp(18),dp(16));f.addView(t,new android.widget.FrameLayout.LayoutParams(-1,-2));
+        LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);h.addView(new FigmaUi.Icon(this,"crown",0xfff5b947),new LinearLayout.LayoutParams(dp(26),dp(26)));
+        LinearLayout hc=vertical();LinearLayout.LayoutParams hcl=new LinearLayout.LayoutParams(0,-2,1);hcl.leftMargin=dp(10);h.addView(hc,hcl);
+        add(hc,FigmaUi.style(text("THE BIG GOAL",10,0xfff5b947,true),FigmaUi.Style.LABEL_S),2);add(hc,FigmaUi.style(text("Crorepati",20,Color.WHITE,true),FigmaUi.Style.TITLE_M),0);
+        h.addView(FigmaUi.style(text(got?"Claimed":money(prize),16,got?0xff3dd68c:0xfff5b947,true),FigmaUi.Style.NUMBER_S));add(t,h,12);
+        double fr=got?1:Math.max(0,Math.min(1,worth/10000000));add(t,FigmaUi.style(text(got?"You made it — ₹1 crore net worth":"Net worth "+money(worth)+" of ₹1 crore",12,0xffc9cbe0,false),FigmaUi.Style.BODY_S),8);
+        t.addView(new FigmaUi.SegmentBar(this,new double[]{fr,1-fr},new int[]{0xfff5b947,0x33ffffff}),new LinearLayout.LayoutParams(-1,dp(8)));
+        return f;
+    }
+
 }
