@@ -676,7 +676,7 @@ public class MainActivity extends Activity {
         empireTile(g1,"bank",owedAll>0?RED:GREEN,owedAll>0?FigmaUi.LOSS_SOFT:FigmaUi.GAIN_SOFT,"Taxes",owedAll>0?money(owedAll)+" due · pay now":"All clear",owedAll>0,false,()->openEmpire(6));
         if(owedAll>0){View tile=g1.getChildAt(1);GradientDrawable tb=shape(FigmaUi.LOSS_SOFT,18);tb.setStroke(dp(2),RED);tile.setBackground(tb);if(overdue&&CityView.animations){android.animation.ObjectAnimator pulse=android.animation.ObjectAnimator.ofFloat(tile,"alpha",1f,.7f);pulse.setDuration(700);pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);pulse.setRepeatCount(5);pulse.start();}}
         add(content,g1,10);
-        empireTile(g2,"wallet",FigmaUi.MARKET,FigmaUi.MARKET_SOFT,"Bank",simulation.debt>0?"Loan "+money(simulation.debt):"Loan up to "+money(Simulation.Bank.credit(Math.max(0,assets()),level())),simulation.debt>0,false,()->banking());
+        empireTile(g2,"wallet",FigmaUi.MARKET,FigmaUi.MARKET_SOFT,"Bank",simulation.debt>0?"Loan "+money(simulation.debt):Simulation.Bank.credit(Math.max(0,assets()),level())>=1000?"Loan up to "+money(Simulation.Bank.credit(Math.max(0,assets()),level())):"Own shops to unlock loans",simulation.debt>0,false,()->banking());
         empireTile(g2,"car",FigmaUi.LUXURY,FigmaUi.LUXURY_SOFT,"Luxury",lux==0?"+income forever":lux+" owned · +"+String.format(Locale.US,"%.1f%%",Luxury.reputationPct(Luxury.score(simulation.luxury))),false,false,()->openEmpire(1));
         add(content,g2,16);
         // The restart (listing) system stays out of the way until it matters.

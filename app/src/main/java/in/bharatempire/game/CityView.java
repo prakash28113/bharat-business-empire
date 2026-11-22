@@ -372,14 +372,7 @@ final class CityView extends View {
             dash.setStrokeWidth(2.4f * density);
             dash.setPathEffect(new DashPathEffect(new float[]{7 * density, 6 * density}, (now / 40f) % (13 * density)));
             canvas.drawPath(path, dash);
-            // Flag only on plots that can be built now, at the back corner so it never hides a price chip.
-            if (!buildable[j]) return;
-            stroke.setColor(ART_INK); stroke.setStrokeWidth(2.2f * density);
-            float fx = sx(u0 + .22f, v0 + .22f), fy = sy(u0 + .22f, v0 + .22f), pole = th * .62f;
-            canvas.drawLine(fx, fy, fx, fy - pole, stroke);
-            path.reset(); path.moveTo(fx, fy - pole); path.lineTo(fx + tw * .14f, fy - pole + th * .14f); path.lineTo(fx, fy - pole + th * .28f); path.close();
-            paint.setColor(buildable[j] ? SAFFRON : 0xffe8457c); canvas.drawPath(path, paint);
-            stroke.setStrokeWidth(1.6f * density); canvas.drawPath(path, stroke);
+            // No flags: the saffron dashed outline already marks plots you can build.
         }
     }
 
