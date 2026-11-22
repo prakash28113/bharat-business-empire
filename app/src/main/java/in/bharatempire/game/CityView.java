@@ -853,10 +853,7 @@ final class CityView extends View {
 
     private void drawFestivalBack(Canvas canvas, int w, float t, float dt, long now) {
         if (festival < 0) return;
-        Bitmap toran = bitmap(CityArt.FEST_TORAN);
-        if (toran != null) { float tw0 = w / 3f, th0 = tw0 * toran.getHeight() / toran.getWidth(); for (int k = 0; k < 3; k++) { rect.set(k * tw0, skyH * .58f, (k + 1) * tw0, skyH * .58f + th0); canvas.drawBitmap(toran, null, rect, paint); } }
-        Bitmap rangoli = bitmap(CityArt.FEST_RANGOLI);
-        if (rangoli != null) for (int[] pk : PARKS) { float u = pk[0] * S + .5f, v = pk[1] * S + .5f, x = sx(u, v), y = sy(u, v); float rw = tw * .55f, rh = rw * .5f; rect.set(x - rw / 2, y - rh / 2, x + rw / 2, y + rh / 2); canvas.drawBitmap(rangoli, null, rect, paint); }
+        // Board review: no world-space toran across the city and no rangoli on park plots (they read as clutter).
         if (night && festival == 4 && !lowPower) {
             if (now >= nextFirework) {
                 nextFirework = now + 900 + random.nextInt(900);
@@ -873,8 +870,7 @@ final class CityView extends View {
 
     private void drawFestivalFront(Canvas canvas, int w, float t) {
         if (festival < 0) return;
-        Bitmap lantern = bitmap(CityArt.FEST_LANTERN);
-        if (lantern != null) for (int k = 0; k < 2; k++) { float lw = w * .11f, lh = lw * lantern.getHeight() / lantern.getWidth(), x = k == 0 ? w * .06f : w * .83f, y = skyH * .03f; canvas.save(); canvas.rotate((float) Math.sin(t * 1.3 + k * 2) * 6, x + lw / 2, y); rect.set(x, y, x + lw, y + lh); canvas.drawBitmap(lantern, null, rect, paint); canvas.restore(); }
+        // Festival decor lives on the shops: diya strings at night only.
         if (night) { Bitmap diyas = bitmap(CityArt.FEST_DIYAS); if (diyas != null) for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || lotRect[j].width() <= 0) continue; float dw = lotRect[j].width() * .6f, dh = dw * diyas.getHeight() / diyas.getWidth(); float x = lotRect[j].centerX() - dw / 2, y = lotRect[j].bottom - lotRect[j].height() * .22f; rect.set(x, y, x + dw, y + dh); canvas.drawBitmap(diyas, null, rect, paint); } }
     }
 

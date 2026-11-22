@@ -27,6 +27,7 @@ public class GameDeviceTest {
   Construction.timeScale=0;Construction.licencesOn=false;Store.available=true;Store.ownedNow.clear();Ads.available=true;
  }
  static View find(View view,String prefix){if(view instanceof TextView&&((TextView)view).getText().toString().startsWith(prefix))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=find(group.getChildAt(i),prefix);if(found!=null)return found;}}return null;}
+ static void tapTutorial(MainActivity app){View v=findDescStarts(app.root,"Tutorial step");assertNotNull("Tutorial bubble",v);assertTrue("Tapping the bubble acts",v.performClick());}
  static View findContains(View view,String part){if(view instanceof TextView&&((TextView)view).getText().toString().contains(part))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findContains(g.getChildAt(i),part);if(f!=null)return f;}}return null;}
  static View findDescStarts(View view,String p){CharSequence d=view.getContentDescription();if(d!=null&&d.toString().startsWith(p))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDescStarts(g.getChildAt(i),p);if(f!=null)return f;}}return null;}
  static View findDesc(View view,String desc){if(desc.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDesc(g.getChildAt(i),desc);if(f!=null)return f;}}return null;}
@@ -247,7 +248,7 @@ public class GameDeviceTest {
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{assertFalse("Markets locked for a new player",app.tabUnlocked(2));assertFalse(app.tabUnlocked(3));assertTrue("Empire (taxes, bank, missions) is always open",app.tabUnlocked(4));assertNotNull(find(app.root,"Name your company"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("onboarding-name");
-   scenario.onActivity(app->{click(app,"START MY EMPIRE");assertEquals("Sharma Traders",app.companyName());assertNotNull("One tutorial step at a time",find(app.root,"STEP 1 OF 6"));assertNull("No second goal card during the tutorial",find(app.root,"NEXT GOAL"));click(app,"BUY ");assertEquals("Goal buys the first business",1,app.owned[0]);
+   scenario.onActivity(app->{click(app,"START MY EMPIRE");assertEquals("Sharma Traders",app.companyName());assertNotNull("One tutorial step at a time",findContains(app.root,"Build your Chai Stall"));assertNull("No second goal card during the tutorial",find(app.root,"NEXT GOAL"));tapTutorial(app);});chooseDialogItem("Confirm purchase","tutorial-buy-sheet");scenario.onActivity(app->{assertEquals("Goal buys the first business",1,app.owned[0]);
     app.owned[1]=1;app.showTab(0);assertTrue("Markets unlock at 2 business types",app.tabUnlocked(2));click(app,"CLAIM 10 SHARES");assertEquals(10,app.shares[0]);assertEquals(2,app.selectedTab);assertEquals(0,app.stockDetail);
     app.showTab(0);assertNull("Gift only once",find(app.root,"CLAIM 10 SHARES"));});
    scenario.recreate();scenario.onActivity(app->{assertEquals(10,app.shares[0]);assertEquals("Sharma Traders",app.companyName());});
@@ -598,7 +599,7 @@ public class GameDeviceTest {
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
    scenario.onActivity(app->{assertNotNull("New player is asked for a company name",find(app.root,"Name your company"));assertEquals(0,app.totalOwned());});screenshot("fresh-00-start");
-   scenario.onActivity(app->{click(app,"START MY EMPIRE");click(app,"BUY ");assertEquals("Chai stall is being built",1,app.simulation.building[0]);assertEquals(0,app.owned[0]);});device.waitForIdle();screenshot("fresh-01-chai-building");
+   scenario.onActivity(app->{click(app,"START MY EMPIRE");tapTutorial(app);});chooseDialogItem("Confirm purchase","fresh-buy-sheet");scenario.onActivity(app->{assertEquals("Chai stall is being built",1,app.simulation.building[0]);assertEquals(0,app.owned[0]);});device.waitForIdle();screenshot("fresh-01-chai-building");
    scenario.onActivity(app->{skipTime(app,11);assertEquals("Chai stall opens after 10 s",1,app.owned[0]);app.showTab(0);});device.waitForIdle();screenshot("fresh-02-chai-open");
    final int[] counts=new int[6];final double[] start=new double[1];
    for(int m=1;m<=15;m++){final int min=m;scenario.onActivity(app->{if(min==1)start[0]=Math.max(.01,app.income());skipTime(app,60);beginnerTurn(app,counts);
@@ -617,10 +618,10 @@ public class GameDeviceTest {
   context.getSharedPreferences("bbe_profile",0).edit().clear().putLong("firstSeen",1).commit();
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
-   scenario.onActivity(app->{click(app,"START MY EMPIRE");assertNotNull(find(app.root,"STEP 1 OF 6"));assertEquals("Target plot highlighted",0,app.cityView.highlightLot);assertNull("No festival during the tutorial",findContains(app.root,"hustles pay +"));click(app,"BUY CHAI STALL");assertEquals(1,app.owned[0]);app.showTab(0);assertNotNull("Next step only",find(app.root,"STEP 3 OF 6"));assertNull(find(app.root,"STEP 1 OF 6"));});
+   scenario.onActivity(app->{click(app,"START MY EMPIRE");assertNotNull(findContains(app.root,"Build your Chai Stall"));assertEquals("Target plot highlighted",0,app.cityView.highlightLot);assertNull("No festival during the tutorial",findContains(app.root,"hustles pay +"));tapTutorial(app);});chooseDialogItem("Confirm purchase","tutorial-buy-sheet-2");scenario.onActivity(app->{assertEquals(1,app.owned[0]);app.showTab(0);assertNotNull("Next step only",findDescStarts(app.root,"Tutorial step 3"));assertNull(findContains(app.root,"Build your Chai Stall"));});
    device.waitForIdle();screenshot("tutorial-step-coin");
-   scenario.recreate();scenario.onActivity(app->{assertNotNull("Progress saved across restart",find(app.root,"STEP 3 OF 6"));click(app,"Skip");assertNull("Skipped tutorial is gone",findContains(app.root,"OF 6"));assertEquals(-1,app.cityView.highlightLot);});
-   scenario.recreate();scenario.onActivity(app->assertNull("Never comes back",findContains(app.root,"OF 6")));
+   scenario.recreate();scenario.onActivity(app->{assertNotNull("Progress saved across restart",findDescStarts(app.root,"Tutorial step 3"));click(app,"Skip");assertNull("Skipped tutorial is gone",findDescStarts(app.root,"Tutorial step"));assertEquals(-1,app.cityView.highlightLot);});
+   scenario.recreate();scenario.onActivity(app->assertNull("Never comes back",findDescStarts(app.root,"Tutorial step")));
    device.waitForIdle();screenshot("tutorial-skipped-home");
   }
  }
