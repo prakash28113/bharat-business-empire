@@ -1,6 +1,6 @@
 > Latest checkpoint: [CURRENT_CHECKPOINT.md](CURRENT_CHECKPOINT.md). Branch `claude/v0.8-r2-baseline` is built and emulator-verified (API 29/35) by `.github/workflows/claude-ci.yml`; evidence is on the `ci-results` branch.
 
-# Chai Se Crore (formerly Bharat Business Empire) — v0.8 development candidate
+# Gully Tycoon (formerly Bharat Business Empire) — v0.8 development candidate
 
 **© 2026 Prakash. All rights reserved.** Source, art and design are proprietary and are public only for development. No reuse, redistribution or derivative apps/games without written permission. See [LICENSE](LICENSE).
 
