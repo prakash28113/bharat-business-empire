@@ -42,8 +42,11 @@ final class Shop {
     }
 
     /** Festival seasons (month 1-12, day): Republic Day, Holi, IPL, Independence Day, Navratri–Diwali, Wedding season. */
-    static final int[][] FESTIVALS = {{1, 20, 1, 30}, {3, 1, 3, 20}, {3, 21, 5, 31}, {8, 10, 8, 20}, {10, 1, 11, 10}, {11, 15, 12, 15}};
-    static final String[] FESTIVAL_NAMES = {"Republic Day", "Holi", "IPL Season", "Independence Day", "Diwali", "Wedding Season"};
+    static final int[][] FESTIVALS = {{1, 20, 1, 30}, {3, 1, 3, 20}, {3, 21, 5, 31}, {8, 10, 8, 20}, {10, 1, 11, 10}, {11, 15, 12, 15},
+            {1, 1, 1, 9}, {1, 10, 1, 19}, {6, 1, 6, 30}, {8, 25, 9, 10}, {9, 20, 9, 30}, {12, 20, 12, 31}};
+    static final String[] FESTIVAL_NAMES = {"Republic Day", "Holi", "IPL Season", "Independence Day", "Diwali", "Wedding Season",
+            "New Year", "Sankranti & Pongal", "Monsoon Sale", "Ganesh Chaturthi", "Navratri", "Christmas"};
+    static final int DIWALI = 4, NEW_YEAR = 6;
     /** Index of the festival running on this calendar date, or -1. */
     static int festival(int month, int day) {
         int d = month * 100 + day;

@@ -894,7 +894,7 @@ final class CityView extends View {
     private void drawFestivalBack(Canvas canvas, int w, float t, float dt, long now) {
         if (festival < 0) return;
         // Board review: no world-space toran across the city and no rangoli on park plots (they read as clutter).
-        if (night && festival == 4 && !lowPower) {
+        if (night && (festival == Shop.DIWALI || festival == Shop.NEW_YEAR) && !lowPower) {
             if (now >= nextFirework) {
                 nextFirework = now + 900 + random.nextInt(900);
                 float fx = w * (.15f + random.nextFloat() * .7f), fy = skyH * (.12f + random.nextFloat() * .3f);

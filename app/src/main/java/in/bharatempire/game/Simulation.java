@@ -79,8 +79,11 @@ final class Simulation {
     }
     static final class Progression {
         /** v0.9 long game: chapters at ₹10 lakh, ₹10 crore, ₹1,000 crore and ₹1 lakh crore net worth. */
-        static int cityFor(double worth){return worth>=1e12?4:worth>=1e10?3:worth>=1e8?2:worth>=1e6?1:0;}
-        static final String[] CITIES={"Mumbai","Pune","Bengaluru","Delhi","Across Bharat"};
+        static final double[] AT={0,1e6,1e7,1e8,1e9,1e10,1e11,1e12};
+        static int cityFor(double worth){int c=0;for(int i=0;i<AT.length;i++)if(worth>=AT[i])c=i;return c;}
+        static final String[] CITIES={"Mumbai","Pune","Hyderabad","Bengaluru","Chennai","Delhi","Kolkata","Across Bharat"};
+        /** Saves written before v1.0 had five cities (Mumbai, Pune, Bengaluru, Delhi, Across Bharat). */
+        static final int[] OLD_CITY={0,1,3,5,7};
     }
     double businessGross(int i,double base,int count){return Business.revenue(base,count,upgrades[i],staff[i],training[i],managers[i],automation[i]);}
     double businessCosts(int i,double base,int count){double gross=businessGross(i,base,count);return Business.expense(gross)+(count>0?Workforce.payroll(base,staff[i],training[i],managers[i]):0);}
@@ -118,7 +121,7 @@ final class Simulation {
         map.put("simpleModel",1);
         for(int i=0;i<STOCKS;i++){map.put("basis"+i,Double.doubleToRawLongBits(basis[i]));map.put("watch"+i,watch[i]);}for(int i=0;i<Luxury.COUNT;i++)map.put("lux"+i,luxury[i]);
         String[] keys={"savings","debt","loanSeconds","dividends","realized","interestPaid","revenueEarned","expensesPaid"};double[] values={savings,debt,loanSeconds,dividends,realized,interestPaid,revenueEarned,expensesPaid};for(int i=0;i<keys.length;i++)map.put(keys[i],Double.doubleToRawLongBits(safe(values[i])));
-        map.put("missionDay",missionDay);map.put("missionMask",missionMask);map.put("city",city);map.put("prestige",prestige);map.put("founderShares",founderShares);map.put("chapterClaimed",chapterClaimed);map.put("runEarned",Double.doubleToRawLongBits(runEarned));map.put("boostSeconds",Double.doubleToRawLongBits(Boost.clean(boostSeconds)));map.put("boostDay",boostDay);map.put("boostCount",boostCount);map.put("taxPaid",Double.doubleToRawLongBits(taxPaid));tax.write(map);hustle.write(map);map.put("creditScore",creditScore);map.put("loanLate",loanLate);for(int i=0;i<BUSINESSES;i++){map.put("bld"+i,building[i]);map.put("bldAt"+i,Long.toString(buildUntil[i]));}map.put("skips",skips);map.put("taxOnTime",taxOnTime);map.put("shopBoostUntil",Long.toString(shopBoostUntil));
+        map.put("missionDay",missionDay);map.put("missionMask",missionMask);map.put("city",city);map.put("cityMap",8);map.put("prestige",prestige);map.put("founderShares",founderShares);map.put("chapterClaimed",chapterClaimed);map.put("runEarned",Double.doubleToRawLongBits(runEarned));map.put("boostSeconds",Double.doubleToRawLongBits(Boost.clean(boostSeconds)));map.put("boostDay",boostDay);map.put("boostCount",boostCount);map.put("taxPaid",Double.doubleToRawLongBits(taxPaid));tax.write(map);hustle.write(map);map.put("creditScore",creditScore);map.put("loanLate",loanLate);for(int i=0;i<BUSINESSES;i++){map.put("bld"+i,building[i]);map.put("bldAt"+i,Long.toString(buildUntil[i]));}map.put("skips",skips);map.put("taxOnTime",taxOnTime);map.put("shopBoostUntil",Long.toString(shopBoostUntil));
     }
     static int integer(Map<String,String> map,String key){try{return Integer.parseInt(map.get(key));}catch(RuntimeException e){return 0;}}
     static long longOf(Map<String,String> map,String key){try{return Math.max(0,Long.parseLong(map.get(key)));}catch(RuntimeException e){return 0;}}

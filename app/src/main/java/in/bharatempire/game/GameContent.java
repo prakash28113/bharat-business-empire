@@ -17,9 +17,9 @@ final class GameContent {
  static final double[] STOCK_BASE={120,250,80,450,180,340,95,220,1180,640,410,275,890,530,310,145,720,66,205,158,980,48,1520,385,112,265,760,425,198,310,88,430,172,615,57,350,128,540,92,64,238,145,188,96,142,455,310,77,134,286,52,168,224,118,392,146,505,1290,84,212,73,156,268,99};
  /** All companies are fictional; names are invented and do not refer to real listed companies. */
  static final String[] STOCK_SECTOR={"Technology","Automotive","Energy","Retail","Banking","Pharma","Logistics","Food & FMCG","Technology","Technology","Technology","Technology","Technology","Banking","Banking","Banking","Banking","Energy","Energy","Energy","Energy","Energy","Automotive","Automotive","Automotive","Automotive","Pharma","Pharma","Pharma","Pharma","Food & FMCG","Food & FMCG","Food & FMCG","Food & FMCG","Food & FMCG","Retail","Retail","Retail","Telecom & Media","Telecom & Media","Telecom & Media","Telecom & Media","Infrastructure","Infrastructure","Infrastructure","Real estate","Real estate","Real estate","Metals","Metals","Metals","Logistics","Logistics","Logistics","Travel","Travel","Chemicals","Chemicals","Textiles","Textiles","Agriculture","Agriculture","Education","Education"};
- static final String[] PROPERTY_NAMES={"Pune Studio","Hyderabad Apartment","Bengaluru Office","Delhi Retail Plaza","Mumbai Sea View Tower"};
- static final String[] PROPERTY_ICONS={"🏠","🏢","🏙️","🏬","🌇"};
- static final double[] PROPERTY_COST={25000,180000,1200000,9500000,85000000};
- static final double[] PROPERTY_RENT={1.5,11,72,560,5200};
+ static final String[] PROPERTY_NAMES={"Pune Studio","Hyderabad Apartment","Bengaluru Office","Delhi Retail Plaza","Mumbai Sea View Tower","Chennai Beach Villa","Kolkata Heritage Bungalow","Jaipur Palace Hotel"};
+ static final String[] PROPERTY_ICONS={"🏠","🏢","🏙️","🏬","🌇","🏖️","🏛️","🏰"};
+ static final double[] PROPERTY_COST={25000,180000,1200000,9500000,85000000,650000000,4800000000.0,35000000000.0};
+ static final double[] PROPERTY_RENT={1.5,11,72,560,5200,40000,300000,2200000};
  private GameContent(){}
 }

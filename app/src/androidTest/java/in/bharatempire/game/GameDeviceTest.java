@@ -262,7 +262,7 @@ public class GameDeviceTest {
  }
  @Test public void citiesAreChaptersWithOneTimeBonus()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.cash=1e12;app.checkChapter();assertEquals("₹1 lakh crore reaches the last city",4,app.simulation.city);app.showTab(0);assertNotNull(find(app.root,"Chapter 2: Pune"));double before=app.cash;click(app,"COLLECT CITY BONUS");assertEquals(1,app.simulation.chapterClaimed);assertTrue("Bonus paid (5% of the chapter threshold)",app.cash>=before+50000-1);assertNotNull("Next chapter follows",find(app.root,"Chapter 3: Bengaluru"));});
+   scenario.onActivity(app->{app.cash=1e12;app.checkChapter();assertEquals("₹1 lakh crore reaches the last city",Simulation.Progression.CITIES.length-1,app.simulation.city);app.showTab(0);assertNotNull(find(app.root,"Chapter 2: Pune"));double before=app.cash;click(app,"COLLECT CITY BONUS");assertEquals(1,app.simulation.chapterClaimed);assertTrue("Bonus paid (5% of the chapter threshold)",app.cash>=before+50000-1);assertNotNull("Next chapter follows",find(app.root,"Chapter 3: Bengaluru"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("chapter-card");
    scenario.recreate();scenario.onActivity(app->assertEquals("Claim persists",1,app.simulation.chapterClaimed));
   }

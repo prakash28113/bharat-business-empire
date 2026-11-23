@@ -38,7 +38,8 @@ public class LongGameChecks {
         for (String id : Shop.IDS) ok(id.matches("[a-z0-9_]+"), "Play product id format " + id);
         ok(Shop.cash(24, 30000, 0) == 30000 && Shop.cash(24, 30000, 100) == 8640000, "Tijori = hours of income, with a floor");
         ok(Shop.cash(4, 5000, Double.NaN) == 5000, "Bad income gives the floor");
-        ok(Shop.festival(11, 22) == 5 && Shop.festival(10, 20) == 4 && Shop.festival(7, 1) == -1 && Shop.festival(4, 15) == 2, "Festival seasons");
+        { java.util.Map<String,Object> old = new java.util.HashMap<>(); old.put("city", "2"); old.put("chapterClaimed", "2"); java.util.Map<String,String> m = SaveCodec.normalize(old, 0); ok("3".equals(m.get("city")) && "3".equals(m.get("chapterClaimed")), "Old 5-city saves map Bengaluru to the new index"); java.util.Map<String,Object> again = new java.util.HashMap<>(m); ok("3".equals(SaveCodec.normalize(again, 0).get("city")), "City migration runs only once"); }
+        ok(Shop.festival(11, 22) == 5 && Shop.festival(10, 20) == 4 && Shop.festival(7, 1) == -1 && Shop.festival(4, 15) == 2 && Shop.festival(9, 1) == 9 && Shop.festival(12, 25) == 11 && Shop.festival(7, 15) == -1, "Festival seasons");
         // Save round trip of the new state and four hustle slots.
         Simulation s = new Simulation();
         s.building[4] = 2; s.buildUntil[4] = now + 3_600_000L; s.skips = 7; s.taxOnTime = 9; s.shopBoostUntil = now + 86_400_000L;
