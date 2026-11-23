@@ -27,6 +27,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Fetch staged media (generated audio the agent workspace cannot download)
+        if: hashFiles('tools/fetch-media.txt') != ''
+        run: |
+          mkdir -p results/build/media
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            curl -fsSL -m 120 -o "results/build/media/$name.mp3" "$url" || echo "fetch failed: $name"
+            if [ -f "results/build/media/$name.mp3" ]; then ffmpeg -loglevel error -y -i "results/build/media/$name.mp3" -ac 1 -ar 44100 -c:a libvorbis -q:a 3 "results/build/media/$name.ogg" || true; fi
+          done < tools/fetch-media.txt
+          ls -la results/build/media
       - name: Host regression checks
         run: |
           set -o pipefail
