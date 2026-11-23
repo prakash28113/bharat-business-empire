@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
     void welcomePage(){if(header!=null)header.setVisibility(View.GONE);if(nav!=null)nav.setVisibility(View.GONE);
         LinearLayout page=vertical();page.setGravity(Gravity.CENTER_HORIZONTAL);page.setPadding(dp(4),dp(18),dp(4),dp(20));page.setMinimumHeight(getResources().getDisplayMetrics().heightPixels-dp(60));
         android.widget.FrameLayout hero=new android.widget.FrameLayout(this);hero.setBackground(gradient(0xffffd36b,0xfff28c18,20));hero.setClipToOutline(true);
-        android.widget.ImageView sky=new android.widget.ImageView(this);sky.setImageResource(R.drawable.ic_launcher_art);sky.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);sky.setAlpha(.28f);sky.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);hero.addView(sky,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        
         android.widget.ImageView munim=new android.widget.ImageView(this);munim.setImageResource(CityArt.MUNIM_CHEER);munim.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);munim.setContentDescription("Munim-ji waves hello");hero.addView(munim,new android.widget.FrameLayout.LayoutParams(-1,dp(190),Gravity.CENTER));
         page.addView(hero,new LinearLayout.LayoutParams(-1,dp(220)));
         TextView hi=text("Namaste, Seth!",30,WHITE,true);hi.setTypeface(FigmaUi.bold());hi.setGravity(Gravity.CENTER);LinearLayout.LayoutParams hl=new LinearLayout.LayoutParams(-1,-2);hl.topMargin=dp(18);page.addView(hi,hl);
