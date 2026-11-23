@@ -24,14 +24,25 @@ final class Music {
         final File dir = context.getApplicationContext().getCacheDir();
         new Thread(() -> {
             try {
-                File m = new File(dir, "music_v1.wav"), a = new File(dir, "ambience_v2.wav");
+                File m = new File(dir, "music_v1.wav");
                 if (!m.exists()) SfxData.writeWavAt(m, MusicData.music(), MusicData.RATE);
-                if (!a.exists()) SfxData.writeWavAt(a, MusicData.ambience(), MusicData.RATE);
-                MediaPlayer mp = player(m, .32f), ap = player(a, .45f);
+                // City ambience is a real-sounding street recording (crowd, horns, bells, vendors), looped seamlessly.
+                MediaPlayer mp = player(m, .32f), ap = rawPlayer(context.getApplicationContext(), R.raw.city_ambience, .6f);
                 synchronized (Music.class) { music = mp; ambience = ap; }
                 update();
             } catch (Exception ignored) { prepared = false; }
         }, "music-init").start();
+    }
+
+    private static MediaPlayer rawPlayer(Context c, int res, float volume) throws Exception {
+        MediaPlayer p = new MediaPlayer();
+        p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        android.content.res.AssetFileDescriptor fd = c.getResources().openRawResourceFd(res);
+        p.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength()); fd.close();
+        p.setLooping(true);
+        p.setVolume(volume, volume);
+        p.prepare();
+        return p;
     }
 
     private static MediaPlayer player(File f, float volume) throws Exception {
