@@ -1,0 +1,552 @@
+--------- beginning of main
+11-23 03:27:43.215  2394  2394 I LatinIME: Timeout waiting for dictionary load
+--------- beginning of system
+11-23 03:27:43.286  1917  2575 I WindowManager: Using new display size: 1080x2400
+11-23 03:27:43.287  1917  2575 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:43.287  1917  2575 I chatty  : uid=1000(system) Binder:1917_8 identical 8 lines
+11-23 03:27:43.287  1917  2575 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:43.290  2626  2765 D ConfigMonitor: Display size changed from Point(1080, 1920) to Point(1080, 2400)
+11-23 03:27:43.307  1721  1816 D PermissionCache: checking android.permission.READ_FRAME_BUFFER for uid=1000 => granted (6692 us)
+11-23 03:27:43.308  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+11-23 03:27:43.558  2626  2763 D LoaderTask: loadWorkspace: loading default favorites
+11-23 03:27:43.562  1917  1917 V SettingsProvider: Notifying for 0: content://settings/global/display_size_forced
+11-23 03:27:43.563  1917  1938 W system_server: Long monitor contention with owner Binder:1917_8 (2575) at void com.android.server.wm.WindowManagerService.setForcedDisplaySize(int, int, int)(WindowManagerService.java:5018) waiters=2 in void com.android.server.wm.WindowAnimator.lambda$new$1$WindowAnimator(long) for 264ms
+11-23 03:27:43.564  1917  1935 W Looper  : Slow dispatch took 276ms android.ui h=android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate c=null m=2
+11-23 03:27:43.564  1917  1935 W Looper  : Slow delivery took 274ms android.ui h=android.os.Handler c=com.android.server.wm.-$$Lambda$PinnedStackController$PinnedStackControllerCallback$MdGjZinCTxKrX3GJTl1CXkAuFro@2cee8b3 m=0
+11-23 03:27:43.574  1917  1937 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:43.575  1917  1937 I ActivityTaskManager: Config changes=20000500 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.31}
+11-23 03:27:43.585  1917  1935 W Looper  : Drained
+11-23 03:27:43.630  1917  1937 I ActivityTaskManager: Override config changes=20000500 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.31} for displayId=0
+11-23 03:27:43.575  1917  1937 I chatty  : uid=1000(system) android.display identical 8 lines
+11-23 03:27:43.575  1917  1937 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:43.636  1917  1937 I InputManager-JNI: Viewport [0] to add: local:0
+11-23 03:27:43.648  1917  2006 I InputReader: Reconfiguring input devices.  changes=0x00000004
+11-23 03:27:43.648  1917  2006 I InputReader: Device reconfigured: id=1, name='virtio_input_multi_touch_1', size 1350x2400, orientation 0, mode 1, display id 0
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.648  1917  2006 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+11-23 03:27:43.656  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:43.664  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:43.676  2626  2763 D LoaderTask: loadWorkspace: loading default favorites
+11-23 03:27:43.697  2626  2818 D EGL_emulation: eglMakeCurrent: 0x709d5f329ac0: ver 3 0 (tinfo 0x709da8f5a1a0)
+11-23 03:27:43.699  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:43.715  1661  2184 I netd    : trafficSwapActiveStatsMap() <50.48ms>
+11-23 03:27:43.719  1661  2184 I netd    : tetherGetStats() <0.39ms>
+11-23 03:27:43.724  2626  2818 D EGL_emulation: eglMakeCurrent: 0x709d5f329ac0: ver 3 0 (tinfo 0x709da8f5a1a0)
+11-23 03:27:43.736  1917  2694 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:43.736  1917  1917 V SettingsProvider: Notifying for 0: content://settings/secure/display_density_forced
+11-23 03:27:43.736  1917  2694 I chatty  : uid=1000(system) Binder:1917_C identical 8 lines
+11-23 03:27:43.736  1917  2694 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:43.742  1917  1937 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:43.744  1917  1937 I ActivityTaskManager: Config changes=1c00 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h737dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.63}
+11-23 03:27:43.743  1917  1937 I chatty  : uid=1000(system) android.display identical 8 lines
+11-23 03:27:43.743  1917  1937 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:43.777  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:43.795  1917  1937 I ActivityTaskManager: Override config changes=1c00 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h737dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.63} for displayId=0
+11-23 03:27:43.878  2626  2649 I droid.launcher: NativeAlloc concurrent copying GC freed 26714(1603KB) AllocSpace objects, 25(2132KB) LOS objects, 49% free, 2864KB/5728KB, paused 911us total 112.009ms
+11-23 03:27:43.905  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:43.916  1917  3426 W system_server: Long monitor contention with owner Binder:1917_F (3418) at int com.android.server.wm.WindowManagerService.addWindow(com.android.server.wm.Session, android.view.IWindow, int, android.view.WindowManager$LayoutParams, int, int, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.view.DisplayCutout$ParcelableWrapper, android.view.InputChannel, android.view.InsetsState)(WindowManagerService.java:1236) waiters=3 in boolean com.android.server.wm.WindowManagerService.hasNavigationBar(int) for 103ms
+11-23 03:27:43.942  2626  2818 D EGL_emulation: eglMakeCurrent: 0x709d5f329ac0: ver 3 0 (tinfo 0x709da8f5a1a0)
+11-23 03:27:43.948  3432  3432 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+11-23 03:27:43.961  3432  3432 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+11-23 03:27:43.978  1661  2184 I netd    : trafficSwapActiveStatsMap() <48.36ms>
+11-23 03:27:43.980  1661  2184 I netd    : tetherGetStats() <0.46ms>
+11-23 03:27:43.950  1917  1917 W Binder:1917_F: type=1400 audit(0.0:16): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-23 03:27:43.950  1917  1917 I chatty  : uid=1000 system_server identical 1 line
+11-23 03:27:43.950  1917  1917 W Binder:1917_F: type=1400 audit(0.0:18): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-23 03:27:44.025  2626  2763 D LoaderTask: loadWorkspace: loading default favorites
+11-23 03:27:44.046  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:44.063  2626  2818 D EGL_emulation: eglMakeCurrent: 0x709d5f329ac0: ver 3 0 (tinfo 0x709da8f5a1a0)
+11-23 03:27:44.067  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:44.100  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:44.100  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:44.113  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:44.115  2626  2626 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-23 03:27:44.116  2626  2626 D ConfigMonitor: Configuration changed.
+11-23 03:27:44.117  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:44.139  1917  1938 I WindowManager: Screen frozen for +851ms due to Window{731fbfb u0 StatusBar}
+11-23 03:27:43.950  1731  1731 W adbd    : type=1400 audit(0.0:19): avc: denied { shutdown } for scontext=u:r:adbd:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-23 03:27:44.148  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:44.148  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:44.202  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:44.202  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:44.222  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:44.222  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:44.230  1917  1917 W Binder:1917_F: type=1400 audit(0.0:20): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-23 03:27:44.430  1917  1956 I PackageManager: Un-granting permission android.permission.GLOBAL_SEARCH from package com.android.quicksearchbox (protectionLevel=18 flags=0x3088be45)
+11-23 03:27:44.430  1917  1956 I PackageManager: Un-granting permission android.permission.BIND_WALLPAPER from package com.android.camera2 (protectionLevel=18 flags=0x20d8bc45)
+11-23 03:27:44.435  1917  1956 I PackageManager: Un-granting permission android.permission.CONNECTIVITY_USE_RESTRICTED_NETWORKS from package com.android.captiveportallogin (protectionLevel=18 flags=0x38c8be45)
+11-23 03:27:44.435  1917  1956 I PackageManager: Un-granting permission android.permission.NETWORK_BYPASS_PRIVATE_DNS from package com.android.captiveportallogin (protectionLevel=2 flags=0x38c8be45)
+11-23 03:27:44.475  1917  1956 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+11-23 03:27:44.476  1917  1956 D PackageManager: Clear ephemeral installer activity
+11-23 03:27:44.476  2056  2056 D StatusBar: disable<e i a s b h r c s > disable2<q i n >
+11-23 03:27:44.493  1917  1956 V BackupManagerService: restoreAtInstall pkg=in.bharatempire.game.qa token=1 restoreSet=0
+11-23 03:27:44.493  1917  1956 V BackupManagerService: Finishing install immediately
+11-23 03:27:44.494  1917  1956 W PackageManager: Cannot whitelist unknown permission: android.permission.POST_NOTIFICATIONS
+11-23 03:27:44.497  1661  2184 I netd    : trafficSetNetPermForUids(0, [10116]) <0.03ms>
+11-23 03:27:44.499  2074  2122 E BackupHelper: Could not parse delayed permissions
+11-23 03:27:44.499  2074  2122 E BackupHelper: java.io.FileNotFoundException: /data/user_de/0/com.android.permissioncontroller/files/delayed_restore_permissions.xml: open failed: ENOENT (No such file or directory)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:496)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at android.app.ContextImpl.openFileInput(ContextImpl.java:600)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at com.android.packageinstaller.permission.service.BackupHelper.restoreDelayedState(BackupHelper.java:338)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at com.android.packageinstaller.permission.service.PermissionControllerServiceImpl.onRestoreDelayedRuntimePermissionsBackup(PermissionControllerServiceImpl.java:358)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at com.android.packageinstaller.permission.service.PermissionControllerServiceImpl.lambda$onRestoreDelayedRuntimePermissionsBackup$3$PermissionControllerServiceImpl(PermissionControllerServiceImpl.java:352)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at com.android.packageinstaller.permission.service.-$$Lambda$PermissionControllerServiceImpl$wHAhob5PsX8wKMTaFp8IJWkb1LE.run(Unknown Source:8)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:289)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at java.lang.Thread.run(Thread.java:919)
+11-23 03:27:44.499  2074  2122 E BackupHelper: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at libcore.io.Linux.open(Native Method)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:252)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7255)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	at libcore.io.IoBridge.open(IoBridge.java:482)
+11-23 03:27:44.499  2074  2122 E BackupHelper: 	... 10 more
+11-23 03:27:44.506  1742  1981 E         : Couldn't opendir /data/app/vmdl652459522.tmp: No such file or directory
+11-23 03:27:44.506  1742  1981 E installd: Failed to delete /data/app/vmdl652459522.tmp: No such file or directory
+11-23 03:27:44.500  1917  1917 W Binder:1917_F: type=1400 audit(0.0:21): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-23 03:27:44.515  1917  1917 I RoleManagerService: Granting default permissions...
+11-23 03:27:44.500  1917  1917 I chatty  : uid=1000 system_server identical 1 line
+11-23 03:27:44.500  1917  1917 W Binder:1917_F: type=1400 audit(0.0:23): avc: denied { getopt } for scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-23 03:27:44.518  3432  3432 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+11-23 03:27:44.519  1917  2006 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-23 03:27:44.520  1917  1985 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+11-23 03:27:44.530  3432  3432 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+11-23 03:27:44.539  1917  1942 W VoiceInteractionManagerService: no available voice recognition services found for user 0
+11-23 03:27:44.546  1917  1943 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+11-23 03:27:44.547  1917  1943 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+11-23 03:27:44.568  2626  2763 D LoaderTask: loadWorkspace: loading default favorites
+11-23 03:27:44.500  1731  1731 W adbd    : type=1400 audit(0.0:24): avc: denied { shutdown } for scontext=u:r:adbd:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+11-23 03:27:44.590  2304  2304 D CarrierSvcBindHelper: No carrier app for: 0
+11-23 03:27:44.610  2304  2304 D CarrierConfigLoader: mHandler: 9 phoneId: 0
+11-23 03:27:44.644  1917  1917 W Looper  : Slow dispatch took 129ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@67c4ccc m=0
+11-23 03:27:44.655  1917  1917 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT->CM.CCCR->CM.UECNT@AEM
+11-23 03:27:44.657  1917  1917 V BackupManagerConstants: getFullBackupIntervalMilliseconds(...) returns 86400000
+11-23 03:27:44.658  1917  1917 V BackupManagerConstants: getFullBackupRequiredNetworkType(...) returns 2
+11-23 03:27:44.658  1917  1917 V BackupManagerConstants: getFullBackupRequireCharging(...) returns true
+11-23 03:27:44.681  1917  1928 I system_server: Background concurrent copying GC freed 71590(4063KB) AllocSpace objects, 35(1944KB) LOS objects, 42% free, 7955KB/13MB, paused 1.937ms total 178.309ms
+11-23 03:27:44.683  1917  1956 W PackageParser: Unknown element under <manifest>: queries at /data/app/vmdl1450414787.tmp/base.apk Binary XML file line #16
+11-23 03:27:44.683  1917  1956 W PackageParser: No actions in intent filter at /data/app/vmdl1450414787.tmp/base.apk Binary XML file line #33
+11-23 03:27:44.683  1917  1956 W PackageParser: No actions in intent filter at /data/app/vmdl1450414787.tmp/base.apk Binary XML file line #41
+11-23 03:27:44.684  1917  1956 W PackageParser: No actions in intent filter at /data/app/vmdl1450414787.tmp/base.apk Binary XML file line #49
+11-23 03:27:44.692  1917  1956 I PackageManager: Un-granting permission android.permission.GLOBAL_SEARCH from package com.android.quicksearchbox (protectionLevel=18 flags=0x3088be45)
+11-23 03:27:44.692  1917  1956 I PackageManager: Un-granting permission android.permission.BIND_WALLPAPER from package com.android.camera2 (protectionLevel=18 flags=0x20d8bc45)
+11-23 03:27:44.697  1917  1956 I PackageManager: Un-granting permission android.permission.CONNECTIVITY_USE_RESTRICTED_NETWORKS from package com.android.captiveportallogin (protectionLevel=18 flags=0x38c8be45)
+11-23 03:27:44.697  1917  1956 I PackageManager: Un-granting permission android.permission.NETWORK_BYPASS_PRIVATE_DNS from package com.android.captiveportallogin (protectionLevel=2 flags=0x38c8be45)
+11-23 03:27:44.785  1917  1956 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+11-23 03:27:44.785  1917  1956 D PackageManager: Clear ephemeral installer activity
+11-23 03:27:44.789  1917  1936 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-23 03:27:44.815  1917  1936 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-23 03:27:44.818  1917  1956 V BackupManagerService: restoreAtInstall pkg=in.bharatempire.game.qa.test token=2 restoreSet=0
+11-23 03:27:44.818  1917  1956 V BackupManagerService: Finishing install immediately
+11-23 03:27:44.823  1661  2184 I netd    : trafficSetNetPermForUids(0, [10117]) <0.03ms>
+11-23 03:27:44.825  1917  1936 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-23 03:27:44.853  2056  2056 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+11-23 03:27:44.859  1742  1742 E         : Couldn't opendir /data/app/vmdl1450414787.tmp: No such file or directory
+11-23 03:27:44.859  1742  1742 E installd: Failed to delete /data/app/vmdl1450414787.tmp: No such file or directory
+11-23 03:27:44.899  1917  2006 I InputReader: Reconfiguring input devices.  changes=0x00000010
+11-23 03:27:44.830  1917  1936 I chatty  : uid=1000(system) android.io identical 1 line
+11-23 03:27:44.833  1917  1936 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-23 03:27:44.904  1917  1917 I RoleManagerService: Granting default permissions...
+11-23 03:27:44.907  1917  2101 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa.test flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+11-23 03:27:44.909  1917  1943 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa.test flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+11-23 03:27:44.909  1917  1943 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:in.bharatempire.game.qa.test flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+11-23 03:27:44.965  2304  2304 D CarrierSvcBindHelper: No carrier app for: 0
+11-23 03:27:44.979  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 311296
+11-23 03:27:44.989  2304  2304 D CarrierConfigLoader: mHandler: 9 phoneId: 0
+11-23 03:27:44.991  2056  2056 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{f9f2da6 V.E...... ......ID 7,0-46,58 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+11-23 03:27:44.993  2056  2056 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{b1333e7 V.E...... ......ID 7,0-46,58 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+11-23 03:27:44.997  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:45.020  1917  1917 W Looper  : Slow dispatch took 116ms main h=android.app.ActivityThread$H c=android.app.-$$Lambda$LoadedApk$ReceiverDispatcher$Args$_BumDX2UKsnxLVrE6UJsJZkotuA@bde2855 m=0
+11-23 03:27:45.022  1917  1917 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: CM.CCCR->CM.UECNT->CM.CCCR->CM.UECNT@AEM
+11-23 03:27:45.023  1917  1917 V BackupManagerConstants: getFullBackupIntervalMilliseconds(...) returns 86400000
+11-23 03:27:45.023  1917  1917 V BackupManagerConstants: getFullBackupRequiredNetworkType(...) returns 2
+11-23 03:27:45.023  1917  1917 V BackupManagerConstants: getFullBackupRequireCharging(...) returns true
+11-23 03:27:45.031  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 311296
+11-23 03:27:45.039  2056  2287 I OpenGLRenderer: Davey! duration=1022ms; Flags=1, IntendedVsync=37400649221, Vsync=38233982521, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=38237749090, AnimationStart=38237797120, PerformTraversalsStart=38238170840, DrawStart=38380871440, SyncQueued=38381265680, SyncStart=38381922780, IssueDrawCommandsStart=38382389710, SwapBuffers=38413234920, FrameCompleted=38423653140, DequeueBufferDuration=7125000, QueueBufferDuration=353000, 
+11-23 03:27:45.059  2056  2070 I ndroid.systemu: NativeAlloc concurrent copying GC freed 69309(2710KB) AllocSpace objects, 29(644KB) LOS objects, 49% free, 6317KB/12MB, paused 460us total 205.361ms
+11-23 03:27:45.072  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 622592
+11-23 03:27:45.076  1917  1942 W VoiceInteractionManagerService: no available voice recognition services found for user 0
+11-23 03:27:45.114  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:45.137  2056  2499 D HostConnection: HostConnection::get() New Host Connection established 0x709d5a690120, tid 2499
+11-23 03:27:45.138  2056  2499 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+11-23 03:27:45.139  2056  2499 D EGL_emulation: eglCreateContext: 0x709d5a6901c0: maj 3 min 0 rcv 3
+11-23 03:27:45.140  2056  2499 D EGL_emulation: eglMakeCurrent: 0x709d5a6901c0: ver 3 0 (tinfo 0x709d5cc891e0)
+11-23 03:27:45.149  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:45.152  1692  1829 I chatty  : uid=1000(system) HwBinder:1692_2 identical 2 lines
+11-23 03:27:45.155  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:45.291  1917  1928 I system_server: Background concurrent copying GC freed 46594(3124KB) AllocSpace objects, 24(1532KB) LOS objects, 42% free, 6873KB/11MB, paused 938us total 431.470ms
+11-23 03:27:45.307  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:45.344  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:45.376  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 622592
+11-23 03:27:45.378  2626  2626 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-23 03:27:45.406  2056  2287 I OpenGLRenderer: Davey! duration=1377ms; Flags=1, IntendedVsync=37400649221, Vsync=38233982521, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=38237749090, AnimationStart=38237797120, PerformTraversalsStart=38238170840, DrawStart=38498638020, SyncQueued=38728647570, SyncStart=38740694720, IssueDrawCommandsStart=38740841520, SwapBuffers=38758734080, FrameCompleted=38790551680, DequeueBufferDuration=7725000, QueueBufferDuration=221000, 
+11-23 03:27:45.527  2626  2626 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-23 03:27:45.536  1917  2372 D WificondControl: Scan result ready event
+11-23 03:27:45.804  1917  1942 I RoleUserState: Wrote roles.xml successfully
+11-23 03:27:46.131  2626  2649 I droid.launcher: NativeAlloc concurrent copying GC freed 21661(1116KB) AllocSpace objects, 5(232KB) LOS objects, 49% free, 3134KB/6268KB, paused 590us total 187.627ms
+11-23 03:27:46.295  1917  1937 I system_server: Explicit concurrent copying GC freed 16472(921KB) AllocSpace objects, 3(60KB) LOS objects, 42% free, 6475KB/11MB, paused 2.793ms total 145.601ms
+11-23 03:27:46.398  2074  2087 I ssioncontrolle: Background young concurrent copying GC freed 22728(1365KB) AllocSpace objects, 0(0B) LOS objects, 56% free, 1169KB/2662KB, paused 738us total 119.145ms
+11-23 03:27:46.405  1917  2372 D AlarmManagerService: Kernel timezone updated to 0 minutes west of GMT
+11-23 03:27:46.505  2056  2056 D StatusBar: disable<e i a s b h r c s > disable2<q i n >
+11-23 03:27:46.521  3471  3471 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-23 03:27:46.537  3471  3471 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+11-23 03:27:46.537  3471  3471 I AndroidRuntime: Using default boot image
+11-23 03:27:46.537  3471  3471 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+11-23 03:27:46.537  3471  3471 I AndroidRuntime: Leaving lock profiling enabled
+11-23 03:27:46.538  3471  3471 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+11-23 03:27:46.543  3471  3471 I app_process: Core platform API reporting enabled, enforcing=false
+11-23 03:27:46.568  2056  2056 I Choreographer: Skipped 102 frames!  The application may be doing too much work on its main thread.
+11-23 03:27:46.520  3471  3471 W app_process: type=1400 audit(0.0:34): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+11-23 03:27:46.530  3471  3471 I chatty  : uid=2000(shell) app_process identical 1 line
+11-23 03:27:46.530  3471  3471 W app_process: type=1400 audit(0.0:36): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=6750 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+11-23 03:27:46.633  2056  2056 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{17ca717 V.E...... ......ID 8,0-53,66 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+11-23 03:27:46.633  2056  2056 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{fc65704 V.E...... ......ID 8,0-53,66 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+11-23 03:27:46.636  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:46.645  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 311296
+11-23 03:27:46.646  2056  2287 I OpenGLRenderer: Davey! duration=1779ms; Flags=0, IntendedVsync=38250561914, Vsync=39950561846, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=39953173620, AnimationStart=39953220000, PerformTraversalsStart=39953567890, DrawStart=40019856740, SyncQueued=40020672640, SyncStart=40021346720, IssueDrawCommandsStart=40022350920, SwapBuffers=40028045670, FrameCompleted=40030540400, DequeueBufferDuration=930000, QueueBufferDuration=994000, 
+11-23 03:27:46.647  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:46.654  1692  1829 I chatty  : uid=1000(system) HwBinder:1692_2 identical 1 line
+11-23 03:27:46.674  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:46.688  1692  1692 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:46.689  1692  1692 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+11-23 03:27:46.691  1692  1692 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:46.693  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:46.698  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 622592
+11-23 03:27:46.700  2056  2287 I OpenGLRenderer: Davey! duration=1834ms; Flags=0, IntendedVsync=38250561914, Vsync=39950561846, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=39953173620, AnimationStart=39953220000, PerformTraversalsStart=39953567890, DrawStart=40031409890, SyncQueued=40077869530, SyncStart=40078353990, IssueDrawCommandsStart=40078617060, SwapBuffers=40081638880, FrameCompleted=40085148490, DequeueBufferDuration=2069000, QueueBufferDuration=541000, 
+11-23 03:27:46.717  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:46.717  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:46.759  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:46.759  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:46.761  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:46.767  2056  2287 I chatty  : uid=10102(com.android.systemui) RenderThread identical 1 line
+11-23 03:27:46.805  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:46.826  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:46.826  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:46.909  3471  3471 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+11-23 03:27:46.920  3471  3471 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+11-23 03:27:46.923  3471  3471 I app_process: The ClassLoaderContext is a special shared library.
+11-23 03:27:46.940  3471  3471 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+11-23 03:27:46.942  3471  3471 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+11-23 03:27:46.864  1917  1942 I RoleUserState: Wrote roles.xml successfully
+11-23 03:27:46.946  1917  2162 I ActivityManager: Force stopping in.bharatempire.game.qa appid=10116 user=0: start instr
+11-23 03:27:46.980  1662  1662 D Zygote  : Forked child process 3486
+11-23 03:27:46.983  1917  1944 I ActivityManager: Start proc 3486:in.bharatempire.game.qa/u0a116 for added application in.bharatempire.game.qa
+11-23 03:27:46.996  3486  3486 I tempire.game.q: Late-enabling -Xcheck:jni
+11-23 03:27:47.013  3486  3486 E tempire.game.q: Unknown bits set in runtime_flags: 0x8000
+11-23 03:27:47.014  3486  3486 W tempire.game.q: Unexpected CPU variant for X86 using defaults: x86_64
+11-23 03:27:47.063  3486  3486 I tempire.game.q: The ClassLoaderContext is a special shared library.
+11-23 03:27:47.241  3486  3486 I chatty  : uid=10116(in.bharatempire.game.qa) identical 2 lines
+11-23 03:27:47.242  3486  3486 I tempire.game.q: The ClassLoaderContext is a special shared library.
+11-23 03:27:47.324  3486  3486 W tempire.game.q: Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Landroid/app/Activity;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (greylist, linking, allowed)
+11-23 03:27:47.324  3486  3486 W tempire.game.q: Accessing hidden method Landroid/app/Instrumentation;->execStartActivity(Landroid/content/Context;Landroid/os/IBinder;Landroid/os/IBinder;Ljava/lang/String;Landroid/content/Intent;ILandroid/os/Bundle;)Landroid/app/Instrumentation$ActivityResult; (greylist, linking, allowed)
+11-23 03:27:47.331  3486  3486 I AndroidJUnitRunner: newApplication android.app.Application
+11-23 03:27:47.337  3486  3486 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=100]
+11-23 03:27:47.339  3486  3486 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+11-23 03:27:47.351  3486  3486 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+11-23 03:27:47.352  3486  3505 D AndroidJUnitRunner: onStart is called.
+11-23 03:27:47.404  3486  3505 I TestRunner: run started: 60 tests
+11-23 03:27:47.407  3486  3505 I TestRunner: started: shopPacksGrantOnceAndPersist(in.bharatempire.game.GameDeviceTest)
+11-23 03:27:47.477  3486  3505 W tempire.game.q: Accessing hidden method Landroid/view/View;->getWindowInsetsController()Landroid/view/WindowInsetsController; (blacklist, linking, denied)
+11-23 03:27:47.505  3486  3505 I UiDevice: Creating a new instance, old instance exists: false
+11-23 03:27:47.511  1917  1917 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+11-23 03:27:47.515  3486  3505 D UiDevice: Setting accessibility service flags: 65618
+11-23 03:27:47.538  3486  3505 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qisn't responding\E.*$'].
+11-23 03:27:49.095  3486  3505 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qisn't responding\E.*$'].
+11-23 03:27:49.107  3486  3505 I EmpireSave: Snapshot unavailable; trying recovery
+11-23 03:27:49.107  3486  3505 I EmpireSave: Snapshot unavailable; trying recovery
+11-23 03:27:49.131  3486  3505 D EmpireSave: durable_save_ms=24
+11-23 03:27:49.138  3486  3505 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+11-23 03:27:49.144  1917  1985 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity} from uid 10116
+11-23 03:27:49.157  1917  1938 E system_server: Invalid ID 0x00000000.
+11-23 03:27:49.164  1917  2101 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:49.168  1917  2101 I chatty  : uid=1000(system) Binder:1917_4 identical 8 lines
+11-23 03:27:49.168  1917  2101 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:49.189  2626  2765 D ConfigMonitor: Available size changed from [Point(1080, 1017), Point(2274, 2211)] to [Point(1080, 1008), Point(2256, 2184)]
+11-23 03:27:49.233  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:49.328  1917  2101 I ActivityTaskManager: Config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h728dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2256) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.95}
+11-23 03:27:49.351  1917  2101 I ActivityTaskManager: Override config changes=20000400 {1.0 310mcc260mnc [en_US] ldltr sw360dp w360dp h728dp 480dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2256) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.95} for displayId=0
+11-23 03:27:49.353  1917  2101 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:49.354  1917  2101 I chatty  : uid=1000(system) Binder:1917_4 identical 18 lines
+11-23 03:27:49.354  1917  2101 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:49.358  1917  1938 W system_server: Long monitor contention with owner Binder:1917_4 (2101) at void com.android.server.wm.ActivityTaskManagerService.activityPaused(android.os.IBinder)(ActivityTaskManagerService.java:1696) waiters=1 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, int, android.view.WindowManager$LayoutParams, int, int, int, int, long, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.view.DisplayCutout$ParcelableWrapper, android.util.MergedConfiguration, android.view.SurfaceControl, android.view.InsetsState) for 185ms
+11-23 03:27:49.359  1917  1935 W Looper  : Slow dispatch took 184ms android.ui h=android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate c=null m=2
+11-23 03:27:49.360  3486  3486 W ActivityThread: handleWindowVisibility: no activity for token android.os.BinderProxy@c3e93a9
+11-23 03:27:49.362  1917  1937 I ActivityManager: Killing 3096:com.android.carrierconfig/u0a98 (adj 985): empty #17
+11-23 03:27:49.363  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:49.379  3486  3486 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@14c50cf in: PRE_ON_CREATE
+11-23 03:27:49.379  3486  3486 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+11-23 03:27:49.404  1917  1938 D eglCodecCommon: allocate: Ask for block of size 0x9e4000
+11-23 03:27:49.404  1917  1938 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fee24000 size 0x9e5000
+11-23 03:27:49.432  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:49.432  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:49.433  2626  2763 D LoaderTask: loadWorkspace: loading default favorites
+11-23 03:27:49.443  2626  2763 D LoaderTask: loadWorkspace: loading default favorites
+11-23 03:27:49.460  1721  2378 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-23 03:27:49.460  1721  2378 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+11-23 03:27:49.462  3486  3517 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+11-23 03:27:49.463  3486  3486 I EmpireSave: Snapshot unavailable; trying recovery
+11-23 03:27:49.474  2626  2818 D EGL_emulation: eglMakeCurrent: 0x709d5f329ac0: ver 3 0 (tinfo 0x709da8f5a1a0)
+11-23 03:27:49.478  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:49.479  3486  3517 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: An unhandled exception was thrown by the app.
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: java.lang.NumberFormatException: s == null
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at java.lang.Integer.parseInt(Integer.java:577)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at java.lang.Integer.parseInt(Integer.java:650)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.Activity.performCreate(Activity.java:7802)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.Activity.performCreate(Activity.java:7791)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.os.Looper.loop(Looper.java:214)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+11-23 03:27:49.513  3486  3486 W AndroidJUnitRunner: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+11-23 03:27:49.518  3486  3486 D AndroidJUnitRunner: Reporting the crash to an event service.
+11-23 03:27:49.518  3486  3486 W TestEventClient: Process crashed before connection to orchestrator
+11-23 03:27:49.518  3486  3486 I AndroidJUnitRunner: Bringing down the entire Instrumentation process.
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: Exception encountered by: in.bharatempire.game.MainActivity@14c50cf. Dumping thread state to outputs and pining for the fjords.
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: java.lang.NumberFormatException: s == null
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at java.lang.Integer.parseInt(Integer.java:577)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at java.lang.Integer.parseInt(Integer.java:650)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7802)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7791)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.os.Looper.loop(Looper.java:214)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+11-23 03:27:49.518  3486  3486 E MonitoringInstr: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[sfx-init,5,main]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     java.lang.Math.min(Math.java:1416)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     in.bharatempire.game.SfxData.tones(SfxData.java:16)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     in.bharatempire.game.Sfx.lambda$init$1(Sfx.java:30)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     in.bharatempire.game.Sfx$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     java.lang.Thread.run(Thread.java:919)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[SoundPoolThread,5,main]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[Binder:3486_2,5,main]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[Jit thread pool worker thread 0,5,main]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[Instr: androidx.test.runner.AndroidJUnitRunner,5,main]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     java.lang.Object.wait(Object.java:442)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     java.lang.Object.wait(Object.java:568)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:525)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:422)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:428)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:203)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     in.bharatempire.game.GameDeviceTest.shopPacksGrantOnceAndPersist(GameDeviceTest.java:549)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:128)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:27)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2189)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[UiAutomation,5,main]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:336)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     android.os.Looper.loop(Looper.java:174)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:67)
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[HeapTaskDaemon,5,system]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[SoundPool,5,main]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[Signal Catcher,5,system]
+11-23 03:27:49.535  3486  3486 E THREAD_STATE: 
+11-23 03:27:49.535  3486  3486 E THREAD_STATE:   Thread[FinalizerWatchdogDaemon,5,
+11-23 03:27:49.535  3486  3486 E MonitoringInstr: Dying now...
+11-23 03:27:49.536  3486  3486 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: FATAL EXCEPTION: main
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: Process: in.bharatempire.game.qa, PID: 3486
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity}: java.lang.NumberFormatException: s == null
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3270)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: Caused by: java.lang.NumberFormatException: s == null
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at java.lang.Integer.parseInt(Integer.java:577)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at java.lang.Integer.parseInt(Integer.java:650)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7802)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7791)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	... 11 more
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: Handling an uncaught exception thrown on the thread main.
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: java.lang.RuntimeException: Unable to start activity ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity}: java.lang.NumberFormatException: s == null
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3270)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.os.Looper.loop(Looper.java:214)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: Caused by: java.lang.NumberFormatException: s == null
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at java.lang.Integer.parseInt(Integer.java:577)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at java.lang.Integer.parseInt(Integer.java:650)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7802)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:7791)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+11-23 03:27:49.537  3486  3486 D MonitoringInstr: 	... 11 more
+11-23 03:27:49.537  3486  3486 D AndroidJUnitRunner: We've already handled this exception java.lang.NumberFormatException. Ignoring.
+11-23 03:27:49.537  3486  3486 W MonitoringInstr: Invoking default uncaught exception handler com.android.internal.os.RuntimeInit$KillApplicationHandler@1e8d453 (a class com.android.internal.os.RuntimeInit$KillApplicationHandler)
+11-23 03:27:49.568  3486  3517 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+11-23 03:27:49.569  3486  3517 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+11-23 03:27:49.569  3486  3486 I Process : Sending signal. PID: 3486 SIG: 9
+11-23 03:27:49.450  3486  3486 W RenderThread: type=1400 audit(0.0:37): avc: denied { write } for name="property_service" dev="tmpfs" ino=6844 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=in.bharatempire.game.qa
+11-23 03:27:49.571  1917  3518 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+11-23 03:27:49.576  1662  1662 I Zygote  : Process 3096 exited due to signal 9 (Killed)
+11-23 03:27:49.579  1917  1942 E memtrack: Couldn't load memtrack module
+11-23 03:27:49.591  1917  1942 W android.os.Debug: failed to get memory consumption info: -1
+11-23 03:27:49.616  1662  1662 I Zygote  : Process 3486 exited due to signal 9 (Killed)
+11-23 03:27:49.617  1917  2101 I ActivityManager: Process in.bharatempire.game.qa (pid 3486) has died: fore TOP 
+11-23 03:27:49.618  1917  2101 W ActivityManager: Crash of app in.bharatempire.game.qa running instrumentation ComponentInfo{in.bharatempire.game.qa.test/androidx.test.runner.AndroidJUnitRunner}
+11-23 03:27:49.618  1917  2101 I ActivityManager: Force stopping in.bharatempire.game.qa appid=10116 user=0: finished inst
+11-23 03:27:49.618  1917  1945 I libprocessgroup: Successfully killed process cgroup uid 10098 pid 3096 in 256ms
+11-23 03:27:49.619  1917  2101 I ActivityTaskManager:   Force finishing activity ActivityRecord{4ba2fcc u0 in.bharatempire.game.qa/in.bharatempire.game.MainActivity t6}
+11-23 03:27:49.620  1917  2101 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:49.620  1917  2101 I chatty  : uid=1000(system) Binder:1917_4 identical 8 lines
+11-23 03:27:49.620  1917  2101 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:49.621  1917  1945 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 3486 in 0ms
+11-23 03:27:49.626  1917  2101 I ActivityTaskManager:   Force finishing activity ActivityRecord{4ba2fcc u0 in.bharatempire.game.qa/in.bharatempire.game.MainActivity t6 f}
+11-23 03:27:49.627  1917  2101 W ActivityTaskManager: Duplicate finish request for ActivityRecord{4ba2fcc u0 in.bharatempire.game.qa/in.bharatempire.game.MainActivity t6 f}
+11-23 03:27:49.628  3471  3485 W Binder  : Caught a RuntimeException from the binder stub implementation.
+11-23 03:27:49.628  3471  3485 W Binder  : java.lang.SecurityException: Calling from not trusted UID!
+11-23 03:27:49.628  3471  3485 W Binder  : 	at android.app.UiAutomationConnection.throwIfCalledByNotTrustedUidLocked(UiAutomationConnection.java:520)
+11-23 03:27:49.628  3471  3485 W Binder  : 	at android.app.UiAutomationConnection.shutdown(UiAutomationConnection.java:424)
+11-23 03:27:49.628  3471  3485 W Binder  : 	at android.app.IUiAutomationConnection$Stub.onTransact(IUiAutomationConnection.java:390)
+11-23 03:27:49.628  3471  3485 W Binder  : 	at android.os.Binder.execTransactInternal(Binder.java:1021)
+11-23 03:27:49.628  3471  3485 W Binder  : 	at android.os.Binder.execTransact(Binder.java:994)
+11-23 03:27:49.628  1917  2101 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:49.632  1917  3511 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@c8a2a3
+11-23 03:27:49.628  1917  2101 I chatty  : uid=1000(system) Binder:1917_4 identical 8 lines
+11-23 03:27:49.628  1917  2101 W InputReader: Device has associated, but no associated display id.
+11-23 03:27:49.637  1917  3519 W Binder  : Outgoing transactions from this process must be FLAG_ONEWAY
+11-23 03:27:49.637  1917  3519 W Binder  : java.lang.Throwable
+11-23 03:27:49.637  1917  3519 W Binder  : 	at android.os.BinderProxy.transact(BinderProxy.java:480)
+11-23 03:27:49.637  1917  3519 W Binder  : 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:205)
+11-23 03:27:49.637  1917  3519 W Binder  : 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+11-23 03:27:49.642  3471  3471 D AndroidRuntime: Shutting down VM
+11-23 03:27:49.650  1917  1917 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+11-23 03:27:49.659  1917  1938 W WindowManager: Failed looking up window callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5281 com.android.server.wm.WindowManagerService.removeWindow:1753 com.android.server.wm.Session.remove:176 
+11-23 03:27:49.664  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:49.676  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:49.683  1692  1692 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:49.698  1692  1692 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+11-23 03:27:49.706  1692  1692 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+11-23 03:27:49.714  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:49.715  2626  2818 D EGL_emulation: eglMakeCurrent: 0x709d5f329ac0: ver 3 0 (tinfo 0x709da8f5a1a0)
+11-23 03:27:49.746  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:49.836  2626  2626 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-23 03:27:49.874  2626  2626 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+11-23 03:27:49.878  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:49.937  1692  1829 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 36864
+11-23 03:27:49.940  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:50.027  1917  1938 I WindowManager: Screen frozen for +852ms due to Window{dfb7770 u0 com.android.systemui.ImageWallpaper}
+11-23 03:27:50.026  2056  2287 D EGL_emulation: eglMakeCurrent: 0x709daac63360: ver 3 0 (tinfo 0x709daacec760)
+11-23 03:27:50.028  1917  1948 E BluetoothAdapter: Bluetooth binder is null
+11-23 03:27:50.064  1917  1948 E KernelCpuUidFreqTimeReader: Failed to read /proc/uid_time_in_state: java.nio.file.NoSuchFileException: /proc/uid_time_in_state
+11-23 03:27:50.065  1917  1948 W KernelCpuProcStringReader: File not found. It's normal if not implemented: /proc/uid_time_in_state
+11-23 03:27:50.068  1917  1948 W KernelCpuProcStringReader: File not found. It's normal if not implemented: /proc/uid_concurrent_active_time
+11-23 03:27:50.068  1917  1948 W KernelCpuProcStringReader: File not found. It's normal if not implemented: /proc/uid_concurrent_policy_time
+11-23 03:27:50.130  1661  2184 I netd    : trafficSwapActiveStatsMap() <53.44ms>
+11-23 03:27:50.131  1661  2184 I netd    : tetherGetStats() <0.59ms>
+11-23 03:27:50.263  1662  1662 D Zygote  : Forked child process 3529
+11-23 03:27:50.271  1917  1936 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-23 03:27:50.278  3529  3529 W ndroid.keychai: Unexpected CPU variant for X86 using defaults: x86_64
+11-23 03:27:50.288  1917  1936 I chatty  : uid=1000(system) android.io identical 1 line
+11-23 03:27:50.294  1917  1936 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-23 03:27:50.301  1917  1944 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating battery stats
+11-23 03:27:50.301  1917  1944 W ActivityManager: Slow operation: 54ms so far, now at startProcess: building log message
+11-23 03:27:50.301  1917  1944 I ActivityManager: Start proc 3529:com.android.keychain/1000 for service {com.android.keychain/com.android.keychain.KeyChainService}
+11-23 03:27:50.301  1917  1944 W ActivityManager: Slow operation: 54ms so far, now at startProcess: starting to update pids map
+11-23 03:27:50.301  1917  1944 W ActivityManager: Slow operation: 54ms so far, now at startProcess: done updating pids map
+11-23 03:27:50.323  1917  1936 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-23 03:27:50.412  3529  3529 I ndroid.keychai: The ClassLoaderContext is a special shared library.
+11-23 03:27:50.450  1917  1923 I system_server: Compiler allocated 25MB to compile void android.os.BatteryStats.dumpLocked(android.content.Context, java.io.PrintWriter, java.lang.String, int, int, boolean)
+11-23 03:27:50.361  1917  1936 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+11-23 03:27:50.461  1917  3511 I ActivityManager: Killing 2897:com.android.calendar/u0a106 (adj 985): empty #17

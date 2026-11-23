@@ -1,0 +1,936 @@
+--------- beginning of main
+11-23 03:27:48.176   859   859 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+11-23 03:27:48.178   859   859 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+11-23 03:27:48.179   859   859 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+11-23 03:27:48.181  1248  1266 D SessionCommitReceiver: Removing PromiseIcon for package: in.bharatempire.game.qa.test, install reason: 0, alreadyAddedPromiseIcon: false
+11-23 03:27:48.182   859   859 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+11-23 03:27:48.259  2214  2214 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+11-23 03:27:48.262  2214  2214 I AndroidRuntime: Using default boot image
+11-23 03:27:48.262  2214  2214 I AndroidRuntime: Leaving lock profiling enabled
+11-23 03:27:48.264  2214  2214 I app_process: Core platform API reporting enabled, enforcing=false
+11-23 03:27:48.264  2214  2214 I app_process: Using CollectorTypeCMC GC.
+11-23 03:27:48.318  2214  2214 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+11-23 03:27:48.324  2214  2214 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+11-23 03:27:48.324  2214  2214 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/8/icu") succeeded. 
+11-23 03:27:48.324  2214  2214 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt75l.dat
+11-23 03:27:48.325  2214  2214 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+11-23 03:27:48.325  2214  2214 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+11-23 03:27:48.326  2214  2214 W app_process: Unexpected CPU variant for x86: x86_64.
+11-23 03:27:48.326  2214  2214 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+11-23 03:27:48.342  2214  2214 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-23 03:27:48.342  2214  2214 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+11-23 03:27:48.344  2214  2214 D UiAutomationConnection: Created on user UserHandle{0}
+--------- beginning of system
+11-23 03:27:48.345   532  1872 I ActivityManager: Force stopping in.bharatempire.game.qa appid=10148 user=0: start instr
+11-23 03:27:48.346   532  1872 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10148, packageName = null, attributionTag = null, token = android.os.Binder@227838e, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-23 03:27:48.355   344   344 D Zygote  : Forked child process 2225
+11-23 03:27:48.355   532   808 I AppWidgetServiceImpl: Received broadcast: android.intent.action.PACKAGE_UNSTOPPED on user 0
+11-23 03:27:48.357   532   808 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10148 package in.bharatempire.game.qa isStopped false
+11-23 03:27:48.358   532   571 I ActivityManager: Start proc 2225:in.bharatempire.game.qa/u0a148 for added application in.bharatempire.game.qa
+11-23 03:27:48.376  2225  2225 I tempire.game.qa: Late-enabling -Xcheck:jni
+11-23 03:27:48.389  2225  2225 I tempire.game.qa: Using CollectorTypeCMC GC.
+11-23 03:27:48.390  2225  2225 W tempire.game.qa: Unexpected CPU variant for x86: x86_64.
+11-23 03:27:48.390  2225  2225 W tempire.game.qa: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+11-23 03:27:48.414   425   435 I adbd    : jdwp connection from 2225
+11-23 03:27:48.418  2225  2225 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-23 03:27:48.437  2225  2225 W tempire.game.qa: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[])
+11-23 03:27:48.439  2225  2225 W tempire.game.qa: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986])
+11-23 03:27:48.440  2225  2225 W tempire.game.qa: ClassLoaderContext classpath size mismatch. expected=0, found=2 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902])
+11-23 03:27:48.441  2225  2225 W ziparchive: Unable to open '/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/base.dm': No such file or directory
+11-23 03:27:48.441  2225  2225 W ziparchive: Unable to open '/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/base.dm': No such file or directory
+11-23 03:27:48.474  2225  2225 W ziparchive: Unable to open '/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.dm': No such file or directory
+11-23 03:27:48.474  2225  2225 W ziparchive: Unable to open '/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.dm': No such file or directory
+11-23 03:27:48.479  2225  2225 D nativeloader: Configuring clns-7 for other apk /system/framework/android.test.runner.jar:/system/framework/android.test.mock.jar:/system/framework/android.test.base.jar:/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/base.apk:/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/lib/x86_64:/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/in.bharatempire.game.qa
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{668375a com.android.cts.priv.ctsshim/10133} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4d92d8b com.android.uwb.resources/10127} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{daee68 com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{e4b6281 com.android.internal.display.cutout.emulation.double/10031} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ee26f26 com.android.healthconnect.controller/10129} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1ab1767 com.android.health.connect.backuprestore/10130} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7a48914 com.android.virtualmachine.res/10132} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c4aa5bd com.android.carrierconfig.auto_generated_rro_vendor__/10059} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{77657b2 com.android.systemui.emulation.pixel_3_xl/10016} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1c7c303 com.android.systemui.emulation.pixel_4_xl/10039} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6cb2280 com.android.systemui.emulation.pixel_fold/10032} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{800e0b9 com.android.providers.telephony.auto_generated_characteristics_rro/10027} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4ee3cfe com.android.htmlviewer/10082} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a798c5f com.android.quicksearchbox/10104} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{effe6ac com.android.networkstack.tethering.emulator/10054} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{45cf75 com.android.internal.emulation.pixel_3a_xl/10035} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c6d2b0a com.android.internal.emulation.pixel_6_pro/10012} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1548f7b com.android.internal.emulation.pixel_7_pro/10047} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8dac198 com.android.internal.emulation.pixel_8_pro/10048} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{fb0edf1 com.android.internal.emulation.pixel_3a/10000} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3aedd6 com.android.internal.emulation.pixel_4a/10050} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{712a857 com.android.internal.emulation.pixel_6a/10011} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c865f44 com.android.internal.emulation.pixel_7a/10013} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8d5782d com.android.internal.emulation.pixel_8a/10028} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{d501162 com.android.safetycenter.resources/10143} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{42f72f3 com.android.simappdialog/10088} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{82c2bb0 com.android.connectivity.resources/10128} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a3e6a29 com.android.internal.display.cutout.emulation.hole/10003} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5a1e1ae com.android.internal.display.cutout.emulation.tall/10007} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3444b4f com.android.modulemetadata/10106} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{12052dc com.android.internal.systemui.navbar.threebutton/10049} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{62a7fe5 com.android.wifi.dialog/10138} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{32e6aba com.android.contacts/10102} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5244d6b com.android.camera2/10107} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bcdc0c8 com.android.internal.ranchu.commonoverlay/10038} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a083561 com.android.launcher3/10121} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{fc87886 com.android.systemui.auto_generated_rro_vendor__/10055} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ab85547 com.android.internal.systemui.navbar.twobutton/10008} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6622174 com.android.settings.intelligence/10099} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1b1c69d com.android.calendar/10110} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{da39712 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9afee3 com.android.systemui.emulation.pixel_4/10010} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{239e0e0 com.android.systemui.emulation.pixel_5/10041} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2692f99 com.android.systemui.emulation.pixel_6/10045} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ca0125e com.android.systemui.emulation.pixel_7/10014} BLOCKED
+11-23 03:27:48.479   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{874a63f com.android.systemui.emulation.pixel_8/10029} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{80c2b0c com.android.printspooler/10083} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9942c55 com.android.dreams.basic/10087} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{856f66a com.android.webview/10113} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c17675b com.android.rkpdapp/10147} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2d6ebf8 com.android.internal.emulation.pixel_3/10051} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b3838d1 com.android.internal.emulation.pixel_4/10017} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ae60f36 com.android.internal.emulation.pixel_5/10046} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{65b1e37 com.android.internal.emulation.pixel_6/10004} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{d8acfa4 com.android.internal.emulation.pixel_7/10020} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c36910d com.android.internal.emulation.pixel_8/10019} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7be8c2 android.auto_generated_characteristics_rro/10021} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{db966d3 com.android.musicfx/10060} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{f774210 com.android.phone.auto_generated_characteristics_rro/10015} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4483109 com.android.printservice.recommendation/10094} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7a3cf0e com.android.dialer/10101} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ca99d2f com.android.gallery3d/10109} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3766f3c com.android.wifi.resources/10136} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3b9d4c5 com.android.theme.font.notoserifsource/10036} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a51ce1a com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3bcdd4b com.android.inputmethod.latin/10108} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5d94328 com.android.internal.systemui.navbar.transparent/10002} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8e7f841 org.chromium.webview_shell/10103} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{baeb1e6 com.android.systemui.emulation.pixel_3a_xl/10042} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{17a0327 com.android.systemui.emulation.pixel_6_pro/10033} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{51369d4 com.android.systemui.emulation.pixel_7_pro/10026} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{17ad77d com.android.systemui.emulation.pixel_8_pro/10018} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6a40672 com.android.dreams.phototable/10112} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bf9aac3 com.android.providers.partnerbookmarks/10084} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1274f40 com.android.wallpaper.livepicker/10076} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3626e79 com.android.cellbroadcastreceiver.module/10139} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{92817be com.android.phone.auto_generated_rro_vendor__/10056} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{842301f com.android.apps.tag/10075} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5d21f6c com.android.imsserviceentitlement/10100} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9927935 com.android.appsearch.apk/10126} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{849f1ca com.android.internal.emulation.pixel_2_xl/10043} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b63af3b com.android.internal.emulation.pixel_3_xl/10024} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b77c658 com.android.internal.emulation.pixel_4_xl/10023} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7e73b1 com.android.internal.emulation.pixel_fold/10052} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8fd6096 com.android.bookmarkprovider/10081} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1540417 com.android.systemui.emulation.pixel_3a/10022} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{acef004 com.android.systemui.emulation.pixel_4a/10030} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{e5599ed com.android.systemui.emulation.pixel_6a/10005} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9a6f022 com.android.systemui.emulation.pixel_7a/10053} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{58acab3 com.android.systemui.emulation.pixel_8a/10037} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7720373 com.android.cts.ctsshim/10134} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{f4d0870 com.android.wallpaper/10117} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2fee7e9 com.android.connectivity.resources.goldfish.overlay/10058} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{867ec6e com.android.music/10105} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{95d5f0f com.android.hotspot2.osulogin/10137} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4523b9c com.android.companiondevicemanager.auto_generated_characteristics_rro/10009} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bd519a5 com.android.internal.systemui.navbar.gestural/10044} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{22a617a com.android.deskclock/10111} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{41add2b com.android.bluetoothmidiservice/10086} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9157588 com.android.captiveportallogin/10091} BLOCKED
+11-23 03:27:48.480   532  1562 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{722ab21 android.auto_generated_rro_vendor__/10057} BLOCKED
+11-23 03:27:48.484  2225  2225 V GraphicsEnvironment: Currently set values for:
+11-23 03:27:48.484  2225  2225 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+11-23 03:27:48.484  2225  2225 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+11-23 03:27:48.484  2225  2225 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+11-23 03:27:48.484  2225  2225 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-23 03:27:48.487  2225  2225 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+11-23 03:27:48.488  2225  2225 D nativeloader: Configuring clns-8 for other apk /system/framework/android.test.mock.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/lib/x86_64:/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/lib/x86_64, permitted_path=/data:/mnt/expand
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{668375a com.android.cts.priv.ctsshim/10133} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4d92d8b com.android.uwb.resources/10127} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{daee68 com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{e4b6281 com.android.internal.display.cutout.emulation.double/10031} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ee26f26 com.android.healthconnect.controller/10129} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1ab1767 com.android.health.connect.backuprestore/10130} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7a48914 com.android.virtualmachine.res/10132} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c4aa5bd com.android.carrierconfig.auto_generated_rro_vendor__/10059} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{77657b2 com.android.systemui.emulation.pixel_3_xl/10016} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1c7c303 com.android.systemui.emulation.pixel_4_xl/10039} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6cb2280 com.android.systemui.emulation.pixel_fold/10032} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{800e0b9 com.android.providers.telephony.auto_generated_characteristics_rro/10027} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4ee3cfe com.android.htmlviewer/10082} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a798c5f com.android.quicksearchbox/10104} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{effe6ac com.android.networkstack.tethering.emulator/10054} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{45cf75 com.android.internal.emulation.pixel_3a_xl/10035} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c6d2b0a com.android.internal.emulation.pixel_6_pro/10012} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1548f7b com.android.internal.emulation.pixel_7_pro/10047} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8dac198 com.android.internal.emulation.pixel_8_pro/10048} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{fb0edf1 com.android.internal.emulation.pixel_3a/10000} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3aedd6 com.android.internal.emulation.pixel_4a/10050} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{712a857 com.android.internal.emulation.pixel_6a/10011} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c865f44 com.android.internal.emulation.pixel_7a/10013} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8d5782d com.android.internal.emulation.pixel_8a/10028} BLOCKED
+11-23 03:27:48.488  2225  2225 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{d501162 com.android.safetycenter.resources/10143} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{42f72f3 com.android.simappdialog/10088} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{82c2bb0 com.android.connectivity.resources/10128} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a3e6a29 com.android.internal.display.cutout.emulation.hole/10003} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5a1e1ae com.android.internal.display.cutout.emulation.tall/10007} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3444b4f com.android.modulemetadata/10106} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{12052dc com.android.internal.systemui.navbar.threebutton/10049} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{62a7fe5 com.android.wifi.dialog/10138} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{32e6aba com.android.contacts/10102} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5244d6b com.android.camera2/10107} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bcdc0c8 com.android.internal.ranchu.commonoverlay/10038} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a083561 com.android.launcher3/10121} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{fc87886 com.android.systemui.auto_generated_rro_vendor__/10055} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ab85547 com.android.internal.systemui.navbar.twobutton/10008} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6622174 com.android.settings.intelligence/10099} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1b1c69d com.android.calendar/10110} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{da39712 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9afee3 com.android.systemui.emulation.pixel_4/10010} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{239e0e0 com.android.systemui.emulation.pixel_5/10041} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2692f99 com.android.systemui.emulation.pixel_6/10045} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ca0125e com.android.systemui.emulation.pixel_7/10014} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{874a63f com.android.systemui.emulation.pixel_8/10029} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{80c2b0c com.android.printspooler/10083} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9942c55 com.android.dreams.basic/10087} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{856f66a com.android.webview/10113} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c17675b com.android.rkpdapp/10147} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2d6ebf8 com.android.internal.emulation.pixel_3/10051} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b3838d1 com.android.internal.emulation.pixel_4/10017} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ae60f36 com.android.internal.emulation.pixel_5/10046} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{65b1e37 com.android.internal.emulation.pixel_6/10004} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{d8acfa4 com.android.internal.emulation.pixel_7/10020} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c36910d com.android.internal.emulation.pixel_8/10019} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7be8c2 android.auto_generated_characteristics_rro/10021} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{db966d3 com.android.musicfx/10060} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{f774210 com.android.phone.auto_generated_characteristics_rro/10015} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4483109 com.android.printservice.recommendation/10094} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7a3cf0e com.android.dialer/10101} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ca99d2f com.android.gallery3d/10109} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3766f3c com.android.wifi.resources/10136} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3b9d4c5 com.android.theme.font.notoserifsource/10036} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a51ce1a com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3bcdd4b com.android.inputmethod.latin/10108} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5d94328 com.android.internal.systemui.navbar.transparent/10002} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8e7f841 org.chromium.webview_shell/10103} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{baeb1e6 com.android.systemui.emulation.pixel_3a_xl/10042} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{17a0327 com.android.systemui.emulation.pixel_6_pro/10033} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{51369d4 com.android.systemui.emulation.pixel_7_pro/10026} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{17ad77d com.android.systemui.emulation.pixel_8_pro/10018} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6a40672 com.android.dreams.phototable/10112} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bf9aac3 com.android.providers.partnerbookmarks/10084} BLOCKED
+11-23 03:27:48.488   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1274f40 com.android.wallpaper.livepicker/10076} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3626e79 com.android.cellbroadcastreceiver.module/10139} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{92817be com.android.phone.auto_generated_rro_vendor__/10056} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{842301f com.android.apps.tag/10075} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5d21f6c com.android.imsserviceentitlement/10100} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9927935 com.android.appsearch.apk/10126} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{849f1ca com.android.internal.emulation.pixel_2_xl/10043} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b63af3b com.android.internal.emulation.pixel_3_xl/10024} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b77c658 com.android.internal.emulation.pixel_4_xl/10023} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7e73b1 com.android.internal.emulation.pixel_fold/10052} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8fd6096 com.android.bookmarkprovider/10081} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1540417 com.android.systemui.emulation.pixel_3a/10022} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{acef004 com.android.systemui.emulation.pixel_4a/10030} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{e5599ed com.android.systemui.emulation.pixel_6a/10005} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9a6f022 com.android.systemui.emulation.pixel_7a/10053} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{58acab3 com.android.systemui.emulation.pixel_8a/10037} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7720373 com.android.cts.ctsshim/10134} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{f4d0870 com.android.wallpaper/10117} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2fee7e9 com.android.connectivity.resources.goldfish.overlay/10058} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{867ec6e com.android.music/10105} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{95d5f0f com.android.hotspot2.osulogin/10137} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4523b9c com.android.companiondevicemanager.auto_generated_characteristics_rro/10009} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bd519a5 com.android.internal.systemui.navbar.gestural/10044} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{22a617a com.android.deskclock/10111} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{41add2b com.android.bluetoothmidiservice/10086} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9157588 com.android.captiveportallogin/10091} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{722ab21 android.auto_generated_rro_vendor__/10057} BLOCKED
+11-23 03:27:48.489  2225  2225 D nativeloader: Configuring clns-9 for other apk /system/framework/android.test.runner.jar. target_sdk_version=36, uses_libraries=ALL, library_path=/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/lib/x86_64:/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/lib/x86_64, permitted_path=/data:/mnt/expand
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{668375a com.android.cts.priv.ctsshim/10133} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4d92d8b com.android.uwb.resources/10127} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{daee68 com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{e4b6281 com.android.internal.display.cutout.emulation.double/10031} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ee26f26 com.android.healthconnect.controller/10129} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1ab1767 com.android.health.connect.backuprestore/10130} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7a48914 com.android.virtualmachine.res/10132} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c4aa5bd com.android.carrierconfig.auto_generated_rro_vendor__/10059} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{77657b2 com.android.systemui.emulation.pixel_3_xl/10016} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1c7c303 com.android.systemui.emulation.pixel_4_xl/10039} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6cb2280 com.android.systemui.emulation.pixel_fold/10032} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{800e0b9 com.android.providers.telephony.auto_generated_characteristics_rro/10027} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4ee3cfe com.android.htmlviewer/10082} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a798c5f com.android.quicksearchbox/10104} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{effe6ac com.android.networkstack.tethering.emulator/10054} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{45cf75 com.android.internal.emulation.pixel_3a_xl/10035} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c6d2b0a com.android.internal.emulation.pixel_6_pro/10012} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1548f7b com.android.internal.emulation.pixel_7_pro/10047} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8dac198 com.android.internal.emulation.pixel_8_pro/10048} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{fb0edf1 com.android.internal.emulation.pixel_3a/10000} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3aedd6 com.android.internal.emulation.pixel_4a/10050} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{712a857 com.android.internal.emulation.pixel_6a/10011} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c865f44 com.android.internal.emulation.pixel_7a/10013} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8d5782d com.android.internal.emulation.pixel_8a/10028} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{d501162 com.android.safetycenter.resources/10143} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{42f72f3 com.android.simappdialog/10088} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{82c2bb0 com.android.connectivity.resources/10128} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a3e6a29 com.android.internal.display.cutout.emulation.hole/10003} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5a1e1ae com.android.internal.display.cutout.emulation.tall/10007} BLOCKED
+11-23 03:27:48.489   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3444b4f com.android.modulemetadata/10106} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{12052dc com.android.internal.systemui.navbar.threebutton/10049} BLOCKED
+11-23 03:27:48.490  2225  2225 W tempire.game.qa: ClassLoaderContext shared library size mismatch. Expected=2, found=3 (PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]} | PCL[]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/base.apk*662108302:/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.apk*1780506823])
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{62a7fe5 com.android.wifi.dialog/10138} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{32e6aba com.android.contacts/10102} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5244d6b com.android.camera2/10107} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bcdc0c8 com.android.internal.ranchu.commonoverlay/10038} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a083561 com.android.launcher3/10121} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{fc87886 com.android.systemui.auto_generated_rro_vendor__/10055} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ab85547 com.android.internal.systemui.navbar.twobutton/10008} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6622174 com.android.settings.intelligence/10099} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1b1c69d com.android.calendar/10110} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{da39712 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9afee3 com.android.systemui.emulation.pixel_4/10010} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{239e0e0 com.android.systemui.emulation.pixel_5/10041} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2692f99 com.android.systemui.emulation.pixel_6/10045} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ca0125e com.android.systemui.emulation.pixel_7/10014} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{874a63f com.android.systemui.emulation.pixel_8/10029} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{80c2b0c com.android.printspooler/10083} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9942c55 com.android.dreams.basic/10087} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{856f66a com.android.webview/10113} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c17675b com.android.rkpdapp/10147} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2d6ebf8 com.android.internal.emulation.pixel_3/10051} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b3838d1 com.android.internal.emulation.pixel_4/10017} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ae60f36 com.android.internal.emulation.pixel_5/10046} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{65b1e37 com.android.internal.emulation.pixel_6/10004} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{d8acfa4 com.android.internal.emulation.pixel_7/10020} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c36910d com.android.internal.emulation.pixel_8/10019} BLOCKED
+11-23 03:27:48.490  2225  2225 W tempire.game.qa: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/base.apk*662108302:/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.apk*1780506823])
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7be8c2 android.auto_generated_characteristics_rro/10021} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{db966d3 com.android.musicfx/10060} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{f774210 com.android.phone.auto_generated_characteristics_rro/10015} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4483109 com.android.printservice.recommendation/10094} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7a3cf0e com.android.dialer/10101} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ca99d2f com.android.gallery3d/10109} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3766f3c com.android.wifi.resources/10136} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3b9d4c5 com.android.theme.font.notoserifsource/10036} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a51ce1a com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+11-23 03:27:48.490   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3bcdd4b com.android.inputmethod.latin/10108} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5d94328 com.android.internal.systemui.navbar.transparent/10002} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8e7f841 org.chromium.webview_shell/10103} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{baeb1e6 com.android.systemui.emulation.pixel_3a_xl/10042} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{17a0327 com.android.systemui.emulation.pixel_6_pro/10033} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{51369d4 com.android.systemui.emulation.pixel_7_pro/10026} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{17ad77d com.android.systemui.emulation.pixel_8_pro/10018} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6a40672 com.android.dreams.phototable/10112} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bf9aac3 com.android.providers.partnerbookmarks/10084} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1274f40 com.android.wallpaper.livepicker/10076} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3626e79 com.android.cellbroadcastreceiver.module/10139} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{92817be com.android.phone.auto_generated_rro_vendor__/10056} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{842301f com.android.apps.tag/10075} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5d21f6c com.android.imsserviceentitlement/10100} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9927935 com.android.appsearch.apk/10126} BLOCKED
+11-23 03:27:48.491  2225  2225 W tempire.game.qa: ClassLoaderContext classpath size mismatch. expected=0, found=2 (PCL[] | PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]#PCL[/system/framework/android.test.runner.jar*2496447986]{PCL[/system/framework/android.test.base.jar*724373495]#PCL[/system/framework/android.test.mock.jar*1452759902]}};PCL[/system/framework/android.test.runner.jar*2496447986:/system/framework/android.test.mock.jar*1452759902:/system/framework/android.test.base.jar*724373495:/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/base.apk*662108302:/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.apk*1780506823])
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{849f1ca com.android.internal.emulation.pixel_2_xl/10043} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b63af3b com.android.internal.emulation.pixel_3_xl/10024} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b77c658 com.android.internal.emulation.pixel_4_xl/10023} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7e73b1 com.android.internal.emulation.pixel_fold/10052} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8fd6096 com.android.bookmarkprovider/10081} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1540417 com.android.systemui.emulation.pixel_3a/10022} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{acef004 com.android.systemui.emulation.pixel_4a/10030} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{e5599ed com.android.systemui.emulation.pixel_6a/10005} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9a6f022 com.android.systemui.emulation.pixel_7a/10053} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{58acab3 com.android.systemui.emulation.pixel_8a/10037} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7720373 com.android.cts.ctsshim/10134} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{f4d0870 com.android.wallpaper/10117} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2fee7e9 com.android.connectivity.resources.goldfish.overlay/10058} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{867ec6e com.android.music/10105} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{95d5f0f com.android.hotspot2.osulogin/10137} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4523b9c com.android.companiondevicemanager.auto_generated_characteristics_rro/10009} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bd519a5 com.android.internal.systemui.navbar.gestural/10044} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{22a617a com.android.deskclock/10111} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{41add2b com.android.bluetoothmidiservice/10086} BLOCKED
+11-23 03:27:48.491  2225  2225 W ziparchive: Unable to open '/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/base.dm': No such file or directory
+11-23 03:27:48.491  2225  2225 W ziparchive: Unable to open '/data/app/~~ik4juxQ0Fh0lACEzvCTkWQ==/in.bharatempire.game.qa.test-JjGUuPXGjfIz2v7mpleRWQ==/base.dm': No such file or directory
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9157588 com.android.captiveportallogin/10091} BLOCKED
+11-23 03:27:48.491   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{722ab21 android.auto_generated_rro_vendor__/10057} BLOCKED
+11-23 03:27:48.525  2225  2225 W ziparchive: Unable to open '/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.dm': No such file or directory
+11-23 03:27:48.525  2225  2225 W ziparchive: Unable to open '/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.dm': No such file or directory
+11-23 03:27:48.529   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{668375a com.android.cts.priv.ctsshim/10133} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4d92d8b com.android.uwb.resources/10127} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{daee68 com.android.internal.display.cutout.emulation.corner/10001} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{e4b6281 com.android.internal.display.cutout.emulation.double/10031} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ee26f26 com.android.healthconnect.controller/10129} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1ab1767 com.android.health.connect.backuprestore/10130} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7a48914 com.android.virtualmachine.res/10132} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c4aa5bd com.android.carrierconfig.auto_generated_rro_vendor__/10059} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{77657b2 com.android.systemui.emulation.pixel_3_xl/10016} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1c7c303 com.android.systemui.emulation.pixel_4_xl/10039} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6cb2280 com.android.systemui.emulation.pixel_fold/10032} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{800e0b9 com.android.providers.telephony.auto_generated_characteristics_rro/10027} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4ee3cfe com.android.htmlviewer/10082} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a798c5f com.android.quicksearchbox/10104} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{effe6ac com.android.networkstack.tethering.emulator/10054} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{45cf75 com.android.internal.emulation.pixel_3a_xl/10035} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c6d2b0a com.android.internal.emulation.pixel_6_pro/10012} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1548f7b com.android.internal.emulation.pixel_7_pro/10047} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8dac198 com.android.internal.emulation.pixel_8_pro/10048} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{fb0edf1 com.android.internal.emulation.pixel_3a/10000} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3aedd6 com.android.internal.emulation.pixel_4a/10050} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{712a857 com.android.internal.emulation.pixel_6a/10011} BLOCKED
+11-23 03:27:48.533   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c865f44 com.android.internal.emulation.pixel_7a/10013} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8d5782d com.android.internal.emulation.pixel_8a/10028} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{d501162 com.android.safetycenter.resources/10143} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{42f72f3 com.android.simappdialog/10088} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{82c2bb0 com.android.connectivity.resources/10128} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a3e6a29 com.android.internal.display.cutout.emulation.hole/10003} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5a1e1ae com.android.internal.display.cutout.emulation.tall/10007} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3444b4f com.android.modulemetadata/10106} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{12052dc com.android.internal.systemui.navbar.threebutton/10049} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{62a7fe5 com.android.wifi.dialog/10138} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{32e6aba com.android.contacts/10102} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5244d6b com.android.camera2/10107} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bcdc0c8 com.android.internal.ranchu.commonoverlay/10038} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a083561 com.android.launcher3/10121} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{fc87886 com.android.systemui.auto_generated_rro_vendor__/10055} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ab85547 com.android.internal.systemui.navbar.twobutton/10008} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6622174 com.android.settings.intelligence/10099} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1b1c69d com.android.calendar/10110} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{da39712 com.android.systemui.emulation.pixel_3/10025} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9afee3 com.android.systemui.emulation.pixel_4/10010} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{239e0e0 com.android.systemui.emulation.pixel_5/10041} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2692f99 com.android.systemui.emulation.pixel_6/10045} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ca0125e com.android.systemui.emulation.pixel_7/10014} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{874a63f com.android.systemui.emulation.pixel_8/10029} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{80c2b0c com.android.printspooler/10083} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9942c55 com.android.dreams.basic/10087} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{856f66a com.android.webview/10113} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c17675b com.android.rkpdapp/10147} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2d6ebf8 com.android.internal.emulation.pixel_3/10051} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b3838d1 com.android.internal.emulation.pixel_4/10017} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ae60f36 com.android.internal.emulation.pixel_5/10046} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{65b1e37 com.android.internal.emulation.pixel_6/10004} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{d8acfa4 com.android.internal.emulation.pixel_7/10020} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{c36910d com.android.internal.emulation.pixel_8/10019} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7be8c2 android.auto_generated_characteristics_rro/10021} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{db966d3 com.android.musicfx/10060} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{f774210 com.android.phone.auto_generated_characteristics_rro/10015} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4483109 com.android.printservice.recommendation/10094} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7a3cf0e com.android.dialer/10101} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{ca99d2f com.android.gallery3d/10109} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3766f3c com.android.wifi.resources/10136} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3b9d4c5 com.android.theme.font.notoserifsource/10036} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{a51ce1a com.android.internal.display.cutout.emulation.waterfall/10034} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3bcdd4b com.android.inputmethod.latin/10108} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5d94328 com.android.internal.systemui.navbar.transparent/10002} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8e7f841 org.chromium.webview_shell/10103} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{baeb1e6 com.android.systemui.emulation.pixel_3a_xl/10042} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{17a0327 com.android.systemui.emulation.pixel_6_pro/10033} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{51369d4 com.android.systemui.emulation.pixel_7_pro/10026} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{17ad77d com.android.systemui.emulation.pixel_8_pro/10018} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{6a40672 com.android.dreams.phototable/10112} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bf9aac3 com.android.providers.partnerbookmarks/10084} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1274f40 com.android.wallpaper.livepicker/10076} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{3626e79 com.android.cellbroadcastreceiver.module/10139} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{92817be com.android.phone.auto_generated_rro_vendor__/10056} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{842301f com.android.apps.tag/10075} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{5d21f6c com.android.imsserviceentitlement/10100} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9927935 com.android.appsearch.apk/10126} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{849f1ca com.android.internal.emulation.pixel_2_xl/10043} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b63af3b com.android.internal.emulation.pixel_3_xl/10024} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{b77c658 com.android.internal.emulation.pixel_4_xl/10023} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7e73b1 com.android.internal.emulation.pixel_fold/10052} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{8fd6096 com.android.bookmarkprovider/10081} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{1540417 com.android.systemui.emulation.pixel_3a/10022} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{acef004 com.android.systemui.emulation.pixel_4a/10030} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{e5599ed com.android.systemui.emulation.pixel_6a/10005} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9a6f022 com.android.systemui.emulation.pixel_7a/10053} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{58acab3 com.android.systemui.emulation.pixel_8a/10037} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{7720373 com.android.cts.ctsshim/10134} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{f4d0870 com.android.wallpaper/10117} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{2fee7e9 com.android.connectivity.resources.goldfish.overlay/10058} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{867ec6e com.android.music/10105} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{95d5f0f com.android.hotspot2.osulogin/10137} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{4523b9c com.android.companiondevicemanager.auto_generated_characteristics_rro/10009} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{bd519a5 com.android.internal.systemui.navbar.gestural/10044} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{22a617a com.android.deskclock/10111} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{41add2b com.android.bluetoothmidiservice/10086} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{9157588 com.android.captiveportallogin/10091} BLOCKED
+11-23 03:27:48.534   532  1872 I AppsFilter: interaction: PackageSetting{a6f1b05 in.bharatempire.game.qa/10148} -> PackageSetting{722ab21 android.auto_generated_rro_vendor__/10057} BLOCKED
+11-23 03:27:48.536  2225  2225 I AndroidJUnitRunner: newApplication android.app.Application
+11-23 03:27:48.537  2225  2225 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=100]
+11-23 03:27:48.537  2225  2225 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+11-23 03:27:48.546  2225  2225 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+11-23 03:27:48.547  2225  2239 D AndroidJUnitRunner: onStart is called.
+11-23 03:27:48.551  2225  2239 I InstrConnection: Could not send broadcast or register receiver (isolatedProcess?)
+11-23 03:27:48.569  2225  2239 I TestRunner: run started: 60 tests
+11-23 03:27:48.570  2225  2239 I TestRunner: started: shopPacksGrantOnceAndPersist(in.bharatempire.game.GameDeviceTest)
+11-23 03:27:48.597  2225  2239 I UiDevice: Creating a new instance, old instance exists: false
+11-23 03:27:48.597  2225  2239 I UiAutomation: Initialized for user 0 on display 0
+11-23 03:27:48.598   532  1872 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+11-23 03:27:48.598   532  1872 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+11-23 03:27:48.599   532  1872 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-23 03:27:48.601   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:48.601  2225  2241 V UiAutomation: Init UiAutomation@26f97d6[id=1, displayId=0, flags=0]
+11-23 03:27:48.601   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:48.601  2225  2239 D UiDevice: Setting accessibility service flags: 65618
+11-23 03:27:48.603   532  1872 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-23 03:27:48.604   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:48.604   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:48.605   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:48.605  2225  2239 D UiDevice: Retrieving node with selector: BySelector [TEXT='^.*\Qisn't responding\E.*$'].
+11-23 03:27:48.606   867  1121 D AccessibilitySourceService: enabled a11y services count 0
+11-23 03:27:48.607   532   532 D BatterySaverPolicy: accessibility changed to true, updating policy.
+11-23 03:27:48.607   867  1121 D AccessibilitySourceService: a11y source sending 0 issue to sc
+11-23 03:27:48.610   532  1872 D SafetySourceDataValidat: No cert check requested for package com.android.permissioncontroller
+11-23 03:27:48.684   532   633 I RoleService: Granting default roles...
+11-23 03:27:48.693   532   980 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.android.devicelockcontroller, role: android.app.role.SYSTEM_FINANCED_DEVICE_CONTROLLER
+11-23 03:27:48.834  1357  1384 W d.process.acore: ApkAssets: Deleting an ApkAssets object '<empty> and /product/priv-app/Contacts/Contacts.apk' with 1 weak references
+11-23 03:27:49.124  2225  2239 D UiDevice: Node not found with selector: BySelector [TEXT='^.*\Qisn't responding\E.*$'].
+11-23 03:27:49.132  2225  2239 I EmpireSave: Snapshot unavailable; trying recovery
+11-23 03:27:49.132  2225  2239 I EmpireSave: Snapshot unavailable; trying recovery
+11-23 03:27:49.163  2225  2239 D EmpireSave: durable_save_ms=31
+11-23 03:27:49.165  2225  2239 W Settings: Setting always_finish_activities has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+11-23 03:27:49.170   532   552 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE
+11-23 03:27:49.171   532   552 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10148, packageName = null, attributionTag = null, token = android.os.Binder@227838e, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-23 03:27:49.171   532   552 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES
+11-23 03:27:49.171   532   552 W OptProp : Cannot read opt property android.window.PROPERTY_COMPAT_ALLOW_MIN_ASPECT_RATIO_OVERRIDE
+11-23 03:27:49.178   859   979 V WindowManagerShell: Transition requested (#6): android.os.BinderProxy@a7dbbec TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity } baseActivity=ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity} topActivity=ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity} origActivity=null realActivity=ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity} numActivities=1 lastActiveTime=49234 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@b531bb5} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7d2224a in.bharatempire.game.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 6 }
+11-23 03:27:49.179   532   552 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity} with LAUNCH_MULTIPLE from uid 10148 (BAL_ALLOW_PERMISSION) result code=0
+11-23 03:27:49.186  1248  1248 W SplitSelectStateCtor: Missing session instanceIds
+11-23 03:27:49.186  1248  1248 D StatsLog: LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+11-23 03:27:49.191   859   979 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=false, height=294
+11-23 03:27:49.192   859   998 D SplashScreenView: Build android.window.SplashScreenView{de6be31 V.E...... ......ID 0,0-0,0}
+11-23 03:27:49.192   859   998 D SplashScreenView: Icon: view: null drawable: null size: 0
+11-23 03:27:49.192   859   998 D SplashScreenView: Branding: view: android.view.View{4181916 G.ED..... ......I. 0,0-0,0 #1020503 android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+11-23 03:27:49.196   413   413 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+11-23 03:27:49.200   343   373 I netd    : tetherGetStats() -> {[]} <0.55ms>
+11-23 03:27:49.202  1248  1248 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=8, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity }
+11-23 03:27:49.237  2225  2225 D LifecycleMonitor: Lifecycle status change: in.bharatempire.game.MainActivity@57ba286 in: PRE_ON_CREATE
+11-23 03:27:49.237  2225  2225 V ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
+11-23 03:27:49.244   859  1331 V WindowManagerShell: onTransitionReady(transaction=2284922601791)
+11-23 03:27:49.244   859   979 V WindowManagerShell: onTransitionReady (#6) android.os.BinderProxy@a7dbbec: {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@35df81c} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x6d60269 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2435c25} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x41134ee sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+11-23 03:27:49.244   859   979 V WindowManagerShell: Playing animation for (#6) android.os.BinderProxy@a7dbbec@0
+11-23 03:27:49.244   859   979 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@b19e243
+11-23 03:27:49.244   859   979 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@fc7f0c0
+11-23 03:27:49.245   859   979 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@7fc31f9
+11-23 03:27:49.245   859   979 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@d31553e
+11-23 03:27:49.245   859   979 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@1ee5f9f
+11-23 03:27:49.245   859   979 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+11-23 03:27:49.245   859   979 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@79b58ec
+11-23 03:27:49.245   859   979 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@4c4f4b5
+11-23 03:27:49.245   859   979 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@35df81c} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x6d60269 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2435c25} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x41134ee sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+11-23 03:27:49.245   859   979 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@369874a, appThread = android.app.IApplicationThread$Stub$Proxy@86356bb, debugName = QuickstepLaunchHome }}
+11-23 03:27:49.245   859   979 V WindowManagerShell:  Delegate animation for (#6) to null
+11-23 03:27:49.245   859   979 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@65b17d8
+11-23 03:27:49.245   859   979 V WindowManagerShell: start default transition animation, info = {id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@35df81c} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x6d60269 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@2435c25} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x41134ee sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+11-23 03:27:49.250   859   979 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@5523ab animAttr=0x13 type=OPEN isEntrance=false
+11-23 03:27:49.250   859   979 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@8c04f87 animAttr=0x12 type=OPEN isEntrance=true
+11-23 03:27:49.251   532   557 V WindowManager: Sent Transition (#6) createdAt=11-23 03:27:49.172 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity } baseActivity=ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity} topActivity=ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity} origActivity=null realActivity=ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity} numActivities=1 lastActiveTime=49234 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{95b183a Task{47ee2f5 #8 type=standard A=10148:in.bharatempire.game.qa}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{4072ceb in.bharatempire.game.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 6 }
+11-23 03:27:49.252   532   557 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+11-23 03:27:49.252   532   557 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+11-23 03:27:49.252   532   557 V WindowManager:         {WCT{RemoteToken{95b183a Task{47ee2f5 #8 type=standard A=10148:in.bharatempire.game.qa}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xffae45c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+11-23 03:27:49.252   532   557 V WindowManager:         {WCT{RemoteToken{314c199 Task{d71f897 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9031b74 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}
+11-23 03:27:49.252   532   557 V WindowManager:     ]}
+11-23 03:27:49.255   859   979 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@65b17d8
+11-23 03:27:49.288  1248  1461 D EGL_emulation: app_time_stats: avg=386.72ms min=36.34ms max=1448.32ms count=5
+11-23 03:27:49.302  1248  1461 D EGL_emulation: app_time_stats: avg=329.37ms min=6.27ms max=1438.68ms count=6
+11-23 03:27:49.310   532  1816 W UserManagerService: Requested status bar icon for non-badged user 0
+11-23 03:27:49.353  2225  2225 I EmpireSave: Snapshot unavailable; trying recovery
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: An unhandled exception was thrown by the app.
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: java.lang.NumberFormatException: s == null
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at java.lang.Integer.parseInt(Integer.java:752)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at java.lang.Integer.parseInt(Integer.java:908)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.Activity.performCreate(Activity.java:9002)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.Activity.performCreate(Activity.java:8980)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4030)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:112)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.os.Looper.loopOnce(Looper.java:232)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.os.Looper.loop(Looper.java:317)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+11-23 03:27:49.355  2225  2225 W AndroidJUnitRunner: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+11-23 03:27:49.377  2225  2225 D AndroidJUnitRunner: Reporting the crash to an event service.
+11-23 03:27:49.377  2225  2225 W TestEventClient: Process crashed before connection to orchestrator
+11-23 03:27:49.377  2225  2225 I AndroidJUnitRunner: Bringing down the entire Instrumentation process.
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: Exception encountered by: in.bharatempire.game.MainActivity@57ba286. Dumping thread state to outputs and pining for the fjords.
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: java.lang.NumberFormatException: s == null
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at java.lang.Integer.parseInt(Integer.java:752)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at java.lang.Integer.parseInt(Integer.java:908)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:9002)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:8980)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4030)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:112)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.os.Looper.loopOnce(Looper.java:232)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.os.Looper.loop(Looper.java:317)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+11-23 03:27:49.377  2225  2225 E MonitoringInstr: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[sfx-init,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Math.round(Math.java:964)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     in.bharatempire.game.SfxData.tones(SfxData.java:18)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     in.bharatempire.game.Sfx.lambda$init$1(Sfx.java:30)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     in.bharatempire.game.Sfx$$ExternalSyntheticLambda1.run(D8$$SyntheticClass:0)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1012)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[Signal Catcher,10,system]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[ReferenceQueueDaemon,5,system]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Object.java:405)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Object.java:543)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:251)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:131)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1012)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[Instr: androidx.test.runner.AndroidJUnitRunner,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Object.java:405)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Object.java:543)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.Instrumentation.startActivitySync(Instrumentation.java:631)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:422)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.core.app.InstrumentationActivityInvoker.startActivity(InstrumentationActivityInvoker.java:428)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:203)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     in.bharatempire.game.GameDeviceTest.shopPacksGrantOnceAndPersist(GameDeviceTest.java:549)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.rules.TestWatcher$1.evaluate(TestWatcher.java:61)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:128)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.Suite.runChild(Suite.java:27)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[Jit thread pool worker thread 0,5,system]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[InstrumentationConnectionThread,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:346)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:189)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.Looper.loop(Looper.java:317)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:85)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[binder:2225_2,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[binder:2225_3,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[FinalizerWatchdogDaemon,5,system]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Object.java:405)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Object.java:543)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded(Daemons.java:464)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Daemons$FinalizerWatchdogDaemon.runInternal(Daemons.java:444)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:131)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1012)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[binder:2225_1,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[binder:2225_4,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[main,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     dalvik.system.VMStack.getThreadStackTrace(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Thread.getStackTrace(Thread.java:1841)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Thread.getAllStackTraces(Thread.java:1909)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.getThreadState(MonitoringInstrumentation.java:735)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.dumpThreadStateToOutputs(MonitoringInstrumentation.java:730)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.runner.MonitoringInstrumentation.onException(MonitoringInstrumentation.java:724)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     androidx.test.runner.AndroidJUnitRunner.onException(AndroidJUnitRunner.java:639)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4045)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:112)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:232)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.Looper.loop(Looper.java:317)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.app.ActivityThread.main(ActivityThread.java:8705)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[SharedPreferences,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     jdk.internal.misc.Unsafe.park(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:252)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1672)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:460)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1070)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1131)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1012)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[RenderThread,7,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[HeapTaskDaemon,5,system]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[Profile Saver,5,system]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[UiAutomation,5,main]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.MessageQueue.nativePollOnce(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.MessageQueue.next(MessageQueue.java:346)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.Looper.loopOnce(Looper.java:189)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.Looper.loop(Looper.java:317)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     android.os.HandlerThread.run(HandlerThread.java:85)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:   Thread[FinalizerDaemon,5,system]
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Native Method)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Object.wait(Object.java:405)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:207)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:228)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:331)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Daemons$Daemon.run(Daemons.java:131)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE:     java.lang.Thread.run(Thread.java:1012)
+11-23 03:27:49.379  2225  2225 E THREAD_STATE: 
+11-23 03:27:49.379  2225  2225 E MonitoringInstr: Dying now...
+11-23 03:27:49.383  2225  2225 E TransactionExecutor: Failed to execute the transaction: tId:-622051313 ClientTransaction{
+11-23 03:27:49.383  2225  2225 E TransactionExecutor: tId:-622051313   transactionItems=[
+11-23 03:27:49.383  2225  2225 E TransactionExecutor: tId:-622051313     LaunchActivityItem{activityToken=android.os.BinderProxy@dbb4cdc,intent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10008000 cmp=in.bharatempire.game.qa/in.bharatempire.game.MainActivity },ident=99293228,info=ActivityInfo{623acc3 in.bharatempire.game.MainActivity},curConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.32 fontWeightAdjustment=0},overrideConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h914dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2400) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.2 fontWeightAdjustment=0},deviceId=0,referrer=in.bharatempire.game.qa,procState=4,state=null,persistentState=null,pendingResults=null,pendingNewIntents=null,sceneTransitionInfo=null,profilerInfo=null,assistToken=android.os.BinderProxy@778a3d4,shareableActivityToken=android.os.BinderProxy@a40897d,activityWindowInfo=ActivityWindowInfo{isEmbedded=false, taskBounds=Rect(0, 0 - 1080, 2400), taskFragmentBounds=Rect(0, 0 - 1080, 2400)}}
+11-23 03:27:49.383  2225  2225 E TransactionExecutor: tId:-622051313     ResumeActivityItem{mActivityToken=android.os.BinderProxy@dbb4cdc,procState=-1,updateProcState=false,isForward=true,shouldSendCompatFakeFocus=false}
+11-23 03:27:49.383  2225  2225 E TransactionExecutor: tId:-622051313     Target activity: in.bharatempire.game.MainActivity
+11-23 03:27:49.383  2225  2225 E TransactionExecutor: tId:-622051313   ]
+11-23 03:27:49.383  2225  2225 E TransactionExecutor: tId:-622051313 }
+11-23 03:27:49.383  2225  2225 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: FATAL EXCEPTION: main
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: Process: in.bharatempire.game.qa, PID: 2225
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity}: java.lang.NumberFormatException: s == null
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4048)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:112)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:232)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:317)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: Caused by: java.lang.NumberFormatException: s == null
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at java.lang.Integer.parseInt(Integer.java:752)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at java.lang.Integer.parseInt(Integer.java:908)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:9002)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8980)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4030)
+11-23 03:27:49.384  2225  2225 E AndroidRuntime: 	... 13 more
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: Handling an uncaught exception thrown on the thread main.
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: java.lang.RuntimeException: Unable to start activity ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity}: java.lang.NumberFormatException: s == null
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4048)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4235)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:112)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:174)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:109)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:81)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2636)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.os.Looper.loopOnce(Looper.java:232)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.os.Looper.loop(Looper.java:317)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: Caused by: java.lang.NumberFormatException: s == null
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at java.lang.Integer.parseInt(Integer.java:752)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at java.lang.Integer.parseInt(Integer.java:908)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:9002)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.Activity.performCreate(Activity.java:8980)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1526)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4030)
+11-23 03:27:49.386  2225  2225 D MonitoringInstr: 	... 13 more
+11-23 03:27:49.387  2225  2225 D AndroidJUnitRunner: We've already handled this exception java.lang.NumberFormatException. Ignoring.
+11-23 03:27:49.387  2225  2225 W MonitoringInstr: Invoking default uncaught exception handler com.android.internal.os.RuntimeInit$KillApplicationHandler@7d14079 (a class com.android.internal.os.RuntimeInit$KillApplicationHandler)
+11-23 03:27:49.399   532  2250 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+11-23 03:27:49.400  2225  2225 I Process : Sending signal. PID: 2225 SIG: 9
+11-23 03:27:49.410   859   987 W Looper  : Slow delivery took 44ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@dfb89ee m=0
+11-23 03:27:49.412   859   987 W Looper  : Drained
+11-23 03:27:49.434   425   425 I adbd    : Remote process closed the socket (on MSG_PEEK)
+11-23 03:27:49.434   532  1816 W ActivityManager: pid 532 system sent binder code 1 with flags 1 to frozen apps and got error -32
+11-23 03:27:49.434   344   344 I Zygote  : Process 2225 exited due to signal 9 (Killed)
+11-23 03:27:49.434   532  1021 I ActivityManager: Process in.bharatempire.game.qa (pid 2225) has died: fg  TOP 
+11-23 03:27:49.435   532  1816 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-23 03:27:49.435   532   558 D DisplayManagerService: Drop pending events for gone uid 10148
+11-23 03:27:49.438   859   979 V WindowManagerShell: Transition requested (#7): android.os.BinderProxy@ac28220 TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 7 }
+11-23 03:27:49.441   532  1021 W ActivityManager: Crash of app in.bharatempire.game.qa running instrumentation ComponentInfo{in.bharatempire.game.qa.test/androidx.test.runner.AndroidJUnitRunner}
+11-23 03:27:49.441   532  1021 I ActivityManager: Force stopping in.bharatempire.game.qa appid=10148 user=0: finished inst
+11-23 03:27:49.446  2214  2224 W Binder  : Caught a RuntimeException from the binder stub implementation.
+11-23 03:27:49.446  2214  2224 W Binder  : java.lang.SecurityException: Calling from not trusted UID!
+11-23 03:27:49.446  2214  2224 W Binder  : 	at android.app.UiAutomationConnection.throwIfCalledByNotTrustedUidLocked(UiAutomationConnection.java:723)
+11-23 03:27:49.446  2214  2224 W Binder  : 	at android.app.UiAutomationConnection.shutdown(UiAutomationConnection.java:622)
+11-23 03:27:49.446  2214  2224 W Binder  : 	at android.app.IUiAutomationConnection$Stub.onTransact(IUiAutomationConnection.java:432)
+11-23 03:27:49.446  2214  2224 W Binder  : 	at android.os.Binder.execTransactInternal(Binder.java:1505)
+11-23 03:27:49.446  2214  2224 W Binder  : 	at android.os.Binder.execTransact(Binder.java:1444)
+11-23 03:27:49.446  2214  2214 I app_process: System.exit called, status: 0
+11-23 03:27:49.446  2214  2214 I AndroidRuntime: VM exiting with result code 0.
+11-23 03:27:49.447   532  1816 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+11-23 03:27:49.447   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:49.447   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:49.448   532  1021 I WindowManager:   Force removing ActivityRecord{5eb182c u0 in.bharatempire.game.qa/in.bharatempire.game.MainActivity t8}
+11-23 03:27:49.453   532   560 V GrammaticalInflectionUtils: AttributionSource: AttributionSource { uid = 10148, packageName = null, attributionTag = null, token = android.os.Binder@227838e, deviceId = 0, next = null } does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-23 03:27:49.455   532   572 I libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_10148/pid_2225
+11-23 03:27:49.460   859  2110 V WindowManagerShell: onTransitionReady(transaction=2284922601801)
+11-23 03:27:49.514   532   557 V WindowManager: Sent Transition (#7) createdAt=11-23 03:27:49.435 via request=TransitionRequestInfo { type = CLOSE, triggerTask = null, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 7 }
+11-23 03:27:49.514   532   557 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+11-23 03:27:49.514   532   557 V WindowManager:     info={id=7 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+11-23 03:27:49.514   532   557 V WindowManager:         {WCT{RemoteToken{95b183a Task{47ee2f5 #8 type=standard A=10148:in.bharatempire.game.qa}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xffae45c sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},
+11-23 03:27:49.514   532   557 V WindowManager:         {WCT{RemoteToken{314c199 Task{d71f897 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x9031b74 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}
+11-23 03:27:49.514   532   557 V WindowManager:     ]}
+11-23 03:27:49.526   344   344 D Zygote  : Forked child process 2254
+11-23 03:27:49.528   532   571 W ActivityManager: Slow operation: 73ms so far, now at startProcess: returned from zygote!
+11-23 03:27:49.528   532   571 W ActivityManager: Slow operation: 73ms so far, now at startProcess: done updating battery stats
+11-23 03:27:49.528   532   571 W ActivityManager: Slow operation: 73ms so far, now at startProcess: building log message
+11-23 03:27:49.528   532   571 I ActivityManager: Start proc 2254:in.bharatempire.game.qa/u0a148 for top-activity {in.bharatempire.game.qa/in.bharatempire.game.MainActivity}
+11-23 03:27:49.528   532   571 W ActivityManager: Slow operation: 73ms so far, now at startProcess: starting to update pids map
+11-23 03:27:49.528   532   571 W ActivityManager: Slow operation: 73ms so far, now at startProcess: done updating pids map
+11-23 03:27:49.543   859   979 W Looper  : Slow dispatch took 87ms wmshell.main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.accessibility.AccessibilityManager$$ExternalSyntheticLambda0@7088daa m=0
+11-23 03:27:49.543   859   979 W Looper  : Slow delivery took 87ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda4@54a4d9b m=0
+11-23 03:27:49.543   859   979 V WindowManagerShell: onTransitionReady (#7) android.os.BinderProxy@ac28220: {id=7 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@52a7538} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xd3757d9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@41b2911} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x82ab59e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+11-23 03:27:49.543   859   979 V WindowManagerShell: Transition (#7) android.os.BinderProxy@ac28220@0 ready while (#6) android.os.BinderProxy@a7dbbec@0 is still animating. Notify the animating transition in case they can be merged
+11-23 03:27:49.544   859   979 W Looper  : Drained
+11-23 03:27:49.549  2254  2254 I tempire.game.qa: Late-enabling -Xcheck:jni
+11-23 03:27:49.570   532   532 W Looper  : Slow dispatch took 123ms main h=com.android.server.accessibility.AccessibilityManagerService$MainHandler c=<recycled PooledLambda@f3126db> m=0
+11-23 03:27:49.574   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:49.574   532   532 W IPCThreadState: Sending oneway calls to frozen process.
+11-23 03:27:49.574   532   532 D BatterySaverPolicy: accessibility changed to false, updating policy.
+11-23 03:27:49.583   859   987 W Looper  : Slow dispatch took 38ms wmshell.anim h=android.os.Handler c=com.android.wm.shell.splitscreen.SplitScreenTransitions$$ExternalSyntheticLambda1@8762877 m=0
+11-23 03:27:49.583   859   987 W Looper  : Slow delivery took 37ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@dfb89ee m=0
+11-23 03:27:49.583   859   979 W Looper  : Slow delivery took 39ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda11@dadace4 m=0
+11-23 03:27:49.583   859   979 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#6) android.os.BinderProxy@a7dbbec@0
+11-23 03:27:49.596   532   557 V WindowManager: Finish Transition (#6): created at 11-23 03:27:49.172 collect-started=0.021ms request-sent=4.395ms started=13.6ms ready=27.267ms sent=71.8ms finished=424.083ms
+11-23 03:27:49.600  2254  2254 I tempire.game.qa: Using CollectorTypeCMC GC.
+11-23 03:27:49.600  2254  2254 W tempire.game.qa: Unexpected CPU variant for x86: x86_64.
+11-23 03:27:49.600  2254  2254 W tempire.game.qa: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+11-23 03:27:49.605  1248  1248 D StatsLog: LAUNCHER_ONRESUME
+11-23 03:27:49.611   532  2192 D ActivityManager: freezer override set to true
+11-23 03:27:49.614   532  2192 D ActivityManager: sync unfroze 1414 com.android.music for 19
+11-23 03:27:49.614   532  2192 D ActivityManager: sync unfroze 1732 com.android.quicksearchbox for 19
+11-23 03:27:49.614   532  2192 D ActivityManager: sync unfroze 1394 com.android.printspooler for 19
+11-23 03:27:49.614   532  2192 D ActivityManager: sync unfroze 1229 com.android.carrierconfig for 19
+11-23 03:27:49.614   532  2192 D ActivityManager: sync unfroze 1181 com.android.cellbroadcastreceiver for 19
+11-23 03:27:49.614   532  2192 D ActivityManager: sync unfroze 1441 com.android.sdksetup for 19
+11-23 03:27:49.614   532  2192 D ActivityManager: sync unfroze 1758 com.android.carrierdefaultapp for 19
+11-23 03:27:49.614   532  2192 D ActivityManager: sync unfroze 1621 com.android.externalstorage for 19
+11-23 03:27:49.615   532  2192 D ActivityManager: freezer override set to false
+11-23 03:27:49.640  2254  2254 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+11-23 03:27:49.650   532  2192 D OomAdjuster: Not killing cached processes
+11-23 03:27:49.659   859   979 V WindowManagerShell: Playing animation for (#7) android.os.BinderProxy@ac28220@0
+11-23 03:27:49.659   859   979 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@b19e243
+11-23 03:27:49.659   859   979 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@fc7f0c0
+11-23 03:27:49.659   859   979 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@7fc31f9
+11-23 03:27:49.659   859   979 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@d31553e
+11-23 03:27:49.659   859   979 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@1ee5f9f
+11-23 03:27:49.659   859   979 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+11-23 03:27:49.659   859   979 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@79b58ec
+11-23 03:27:49.659   859   979 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@4c4f4b5
+11-23 03:27:49.659   859   979 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=7 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@52a7538} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xd3757d9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@41b2911} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x82ab59e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+11-23 03:27:49.659   859   979 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher} launchCookie=null},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@369874a, appThread = android.app.IApplicationThread$Stub$Proxy@86356bb, debugName = QuickstepLaunchHome }}
+11-23 03:27:49.659   859   979 V WindowManagerShell:  Delegate animation for (#7) to null
+11-23 03:27:49.659   859   979 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@65b17d8
+11-23 03:27:49.659   859   979 V WindowManagerShell: start default transition animation, info = {id=7 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@52a7538} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0xd3757d9 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1},{WCT{android.window.IWindowContainerToken$Stub$Proxy@41b2911} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x82ab59e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 taskParent=-1}]}
+11-23 03:27:49.659   859   979 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@a612802 animAttr=0x10 type=CLOSE isEntrance=true
+11-23 03:27:49.659   859   979 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@10e949 animAttr=0x11 type=CLOSE isEntrance=false
+11-23 03:27:49.662   859   979 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@65b17d8
+11-23 03:27:49.662   859   979 W Looper  : Drained
+11-23 03:27:49.662   859   979 W Looper  : Slow dispatch took 78ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda11@953af6f m=0
+11-23 03:27:49.662   859   979 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=true, height=294
+11-23 03:27:49.662   859   979 W Looper  : Slow delivery took 78ms wmshell.main h=android.os.Handler c=com.android.wm.shell.common.ExternalInterfaceBinder$$ExternalSyntheticLambda0@6efb47c m=0
+11-23 03:27:49.662   425   435 I adbd    : jdwp connection from 2254
+11-23 03:27:49.666   859   987 W Looper  : Drained
+11-23 03:27:49.694   532  2192 W UserManagerService: Requested status bar icon for non-badged user 0
+11-23 03:27:49.706   532  2192 D ActivityManager: freezer override set to true
+11-23 03:27:49.708   532   532 W AccessibilityManagerService:  wait for adding window timeout: 8
+11-23 03:27:49.708   859   979 W Looper  : Drained
+11-23 03:27:49.726   532   602 W UserManagerService: Requested status bar icon for non-badged user 0
+11-23 03:27:49.739   532  1560 W InputManager-JNI: Input channel object 'a371fd7 Splash Screen in.bharatempire.game.qa (client)' was disposed without first being removed with the input manager!
+11-23 03:27:49.740  2254  2254 W ziparchive: Unable to open '/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.dm': No such file or directory
+11-23 03:27:49.742  2254  2254 W ziparchive: Unable to open '/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.dm': No such file or directory
+11-23 03:27:49.744   532  1468 W UserManagerService: Requested status bar icon for non-badged user 0
+11-23 03:27:49.758  2254  2254 D nativeloader: Configuring clns-7 for other apk /data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~CYEwfL7J5-UUj1oJPR21qQ==/in.bharatempire.game.qa-22vfqPzRGYQ2_ELC8jai1w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/in.bharatempire.game.qa
+11-23 03:27:49.768   532   649 I ImeTracker: com.android.launcher3:fc818eb3: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+11-23 03:27:49.770   532   649 I ImeTracker: com.android.launcher3:fc818eb3: onCancelled at PHASE_SERVER_SHOULD_HIDE
+11-23 03:27:49.775  2254  2254 V GraphicsEnvironment: Currently set values for:
+11-23 03:27:49.775  2254  2254 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+11-23 03:27:49.775  2254  2254 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+11-23 03:27:49.775  2254  2254 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+11-23 03:27:49.775  2254  2254 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+11-23 03:27:49.921   859   979 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#7) android.os.BinderProxy@ac28220@0
+11-23 03:27:49.949   532  1468 W UserManagerService: Requested status bar icon for non-badged user 0
+11-23 03:27:49.950   532   557 V WindowManager: Finish Transition (#7): created at 11-23 03:27:49.435 collect-started=0.031ms request-sent=0.057ms started=20.185ms ready=20.176ms sent=23.894ms finished=485.811ms
+11-23 03:27:49.953   532  2282 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+11-23 03:27:49.953   532  2282 I EGL_emulation: Opening libGLESv2_emulation.so
+11-23 03:27:49.966   859   979 V WindowManagerShell: Track 0 became idle
+11-23 03:27:49.966   859   979 V WindowManagerShell: All active transition animations finished
+11-23 03:27:49.966   859   979 W Looper  : Slow dispatch took 46ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda11@9c19c68 m=0
+11-23 03:27:49.973   532  2282 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+11-23 03:27:49.994   532  1560 W UserManagerService: Requested status bar icon for non-badged user 0
+11-23 03:27:50.006  2254  2276 I tempire.game.qa: Explicit concurrent mark compact GC freed 756KB AllocSpace bytes, 0(0B) LOS objects, 24% free, 1836KB/2448KB, paused 3.053ms,680us total 84.659ms
+11-23 03:27:50.038  1248  1248 I TopTaskTracker: onTaskRemoved: taskId=8
+11-23 03:27:50.038  1248  1248 I TopTaskTracker: onTaskRemoved: taskId=8
+11-23 03:27:50.068   532  2192 D ActivityManager: freezer override set to false
+11-23 03:27:50.187   532  1560 D TelephonyManager: requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=50244 mSleepTimeMs=0 mIdleTimeMs=50240 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+11-23 03:27:50.188   532  1468 W BatteryExternalStatsWorker: error reading Bluetooth stats: 11
+11-23 03:27:50.222   343   373 I netd    : tetherGetStats() -> {[]} <0.41ms>
+--------- beginning of kernel
+11-23 03:27:50.471     0     0 I logd    : logdr: UID=2000 GID=2000 PID=2286 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

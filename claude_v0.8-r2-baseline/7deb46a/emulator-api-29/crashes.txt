@@ -1,0 +1,26 @@
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: FATAL EXCEPTION: main
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: Process: in.bharatempire.game.qa, PID: 3486
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity}: java.lang.NumberFormatException: s == null
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3270)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: Caused by: java.lang.NumberFormatException: s == null
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at java.lang.Integer.parseInt(Integer.java:577)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at java.lang.Integer.parseInt(Integer.java:650)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7802)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7791)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+11-23 03:27:49.536  3486  3486 E AndroidRuntime: 	... 11 more

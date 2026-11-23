@@ -1,0 +1,104 @@
+PASS: 9 crash classification regression cases
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.GameDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=60
+INSTRUMENTATION_STATUS: stream=
+in.bharatempire.game.GameDeviceTest:
+INSTRUMENTATION_STATUS: test=shopPacksGrantOnceAndPersist
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.GameDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=60
+INSTRUMENTATION_STATUS: stack=java.lang.NumberFormatException: s == null
+	at java.lang.Integer.parseInt(Integer.java:743)
+	at java.lang.Integer.parseInt(Integer.java:897)
+	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+	at android.app.Activity.performCreate(Activity.java:9155)
+	at android.app.Activity.performCreate(Activity.java:9133)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1521)
+	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4262)
+	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4467)
+	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:222)
+	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:133)
+	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:103)
+	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:80)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2823)
+	at android.os.Handler.dispatchMessage(Handler.java:110)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+INSTRUMENTATION_STATUS: stream=
+Process crashed while executing shopPacksGrantOnceAndPersist(in.bharatempire.game.GameDeviceTest):
+java.lang.NumberFormatException: s == null
+	at java.lang.Integer.parseInt(Integer.java:743)
+	at java.lang.Integer.parseInt(Integer.java:897)
+	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+	at android.app.Activity.performCreate(Activity.java:9155)
+	at android.app.Activity.performCreate(Activity.java:9133)
+	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1521)
+	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4262)
+	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4467)
+	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:222)
+	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:133)
+	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:103)
+	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:80)
+	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2823)
+	at android.os.Handler.dispatchMessage(Handler.java:110)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+INSTRUMENTATION_STATUS: test=shopPacksGrantOnceAndPersist
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0
+adb: error: failed to stat remote object '/sdcard/Android/data/in.bharatempire.game.qa/files/qa-screenshots': No such file or directory
+11-23 03:28:28.108  2973  3128 D EmpireSave: durable_save_ms=288
+QA_EXIT_STATUS=1
+--------- beginning of crash
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: FATAL EXCEPTION: main
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: Process: in.bharatempire.game.qa, PID: 2973
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{in.bharatempire.game.qa/in.bharatempire.game.MainActivity}: java.lang.NumberFormatException: s == null
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4280)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:4467)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:222)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeNonLifecycleItem(TransactionExecutor.java:133)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeTransactionItems(TransactionExecutor.java:103)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:80)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2823)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:248)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:338)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: Caused by: java.lang.NumberFormatException: s == null
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at java.lang.Integer.parseInt(Integer.java:743)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at java.lang.Integer.parseInt(Integer.java:897)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at in.bharatempire.game.MainActivity.load(MainActivity.java:82)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at in.bharatempire.game.MainActivity.onCreate(MainActivity.java:58)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:9155)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:9133)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1521)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(MonitoringInstrumentation.java:766)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:4262)
+11-23 03:28:29.447  2973  2973 E AndroidRuntime: 	... 13 more
+qa-evidence/meminfo.txt:           TOTAL PSS:    16205            TOTAL RSS:   113656       TOTAL SWAP PSS:       19
