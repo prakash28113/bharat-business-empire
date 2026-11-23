@@ -23,7 +23,7 @@ public class GameDeviceTest {
  @Before public void isolatedFixture()throws Exception {MainActivity.introOn=false;dismissSystemAnr();context=InstrumentationRegistry.getInstrumentation().getTargetContext();assertTrue("Tests require disposable QA variant",context.getPackageName().endsWith(".qa"));
   for(String name:new String[]{"empire_v2.save","empire_v2.previous"}){new android.util.AtomicFile(new File(context.getFilesDir(),name)).delete();}
   assertTrue(context.getSharedPreferences("empire_save_v1",0).edit().clear().commit());
-  android.content.SharedPreferences.Editor pe=context.getSharedPreferences("bbe_profile",0).edit();for(String id:Shop.IDS)pe.remove("ent_"+id);pe.remove("premium").remove("packTokens").remove("ent_festive_frame").putLong("firstSeen",1);assertTrue(pe.commit());
+  android.content.SharedPreferences.Editor pe=context.getSharedPreferences("bbe_profile",0).edit();for(String id:Shop.IDS)pe.remove("ent_"+id);pe.remove("premium").remove("licences").remove("packTokens").remove("ent_festive_frame").putLong("firstSeen",1);assertTrue(pe.commit());
   Construction.timeScale=0;Construction.licencesOn=false;Store.available=true;Store.ownedNow.clear();Ads.available=true;
  }
  static View find(View view,String prefix){if(view instanceof TextView&&((TextView)view).getText().toString().startsWith(prefix))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=find(group.getChildAt(i),prefix);if(found!=null)return found;}}return null;}
@@ -281,7 +281,7 @@ public class GameDeviceTest {
  }
  @Test public void watchAdDoublesOfflineEarningsOnce()throws Exception {
   fixture();Ads.available=true;try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.awayEarned=5000;app.awaySeconds=3600;app.awayDoubled=false;app.awayDismissed=false;app.showTab(0);double before=app.cash;click(app,"▶ WATCH AD · DOUBLE IT");assertTrue("Paid again",app.cash>=before+5000-1);assertTrue(app.awayDoubled);assertNull("Only once",find(app.root,"▶ WATCH AD · DOUBLE IT"));double after=app.cash;app.doubleAway();assertEquals(after,app.cash,1);});
+   scenario.onActivity(app->{app.awayEarned=5000;app.awaySeconds=3600;app.awayDoubled=false;app.awayDismissed=false;app.showTab(0);double before=app.cash;click(app,"▶ BONUS +");assertTrue("Paid again",app.cash>=before+5000-1);assertTrue(app.awayDoubled);assertNull("Only once",find(app.root,"▶ BONUS +"));double after=app.cash;app.doubleAway();assertEquals(after,app.cash,1);});
   }
  }
  @Test public void settingsToggleSoundHapticsAndRename()throws Exception {
@@ -539,7 +539,7 @@ public class GameDeviceTest {
  @Test public void licenceNeedsReputation()throws Exception{
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{Construction.licencesOn=true;app.owned[0]=5;app.cash=1e9;assertFalse(app.licensed(3));app.buyUnits(3,1,475000);assertEquals("Blocked without licence",0,app.owned[3]);assertEquals(1e9,app.cash,1);
-    app.simulation.hustle.done=1;app.simulation.taxOnTime=1;assertEquals(3,app.licenceRep());assertTrue(app.licensed(3));app.buyUnits(3,1,475000);assertEquals("Bought with licence",1,app.owned[3]);
+    app.simulation.hustle.done=1;app.simulation.taxOnTime=1;assertEquals(3,app.licenceRep());assertFalse("Reputation alone is not a licence",app.licensed(3));assertTrue(app.licenceEligible(3));double c1=app.cash;app.applyLicence(3);assertEquals("Fee paid",c1-app.licenceFee(3),app.cash,1);assertTrue(app.licensed(3));app.cash=1e9;app.buyUnits(3,1,475000);assertEquals("Bought with licence",1,app.owned[3]);
     assertFalse(app.licensed(4));app.showTab(1);assertNotNull(findContains(app.root,"Licence 3/8"));app.openEmpire(9);assertNotNull(find(app.root,"YOUR REPUTATION"));});
    screenshot("licences");
    scenario.onActivity(app->app.licenceSheet(4));screenshot("licence-sheet");

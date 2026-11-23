@@ -20,6 +20,6 @@ final class GameContent {
  static final String[] PROPERTY_NAMES={"Pune Studio","Hyderabad Apartment","Bengaluru Office","Delhi Retail Plaza","Mumbai Sea View Tower"};
  static final String[] PROPERTY_ICONS={"🏠","🏢","🏙️","🏬","🌇"};
  static final double[] PROPERTY_COST={25000,180000,1200000,9500000,85000000};
- static final double[] PROPERTY_RENT={.25,1.8,12,90,850};
+ static final double[] PROPERTY_RENT={1.5,11,72,560,5200};
  private GameContent(){}
 }
