@@ -625,6 +625,18 @@ public class GameDeviceTest {
    device.waitForIdle();screenshot("tutorial-skipped-home");
   }
  }
+ @Test public void askMunimAnswersFromTheGameState()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.showTab(0);app.askMunim();});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("How do taxes work?")).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(androidx.test.espresso.action.ViewActions.click());
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText(org.hamcrest.CoreMatchers.containsString("72 hours"))).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+   screenshot("ask-munim-answer");
+   scenario.onActivity(app->{MunimBrain.Facts f=app.munimFacts();assertEquals(app.owned.length,f.totalTypes);assertTrue(f.cash==app.cash);app.playerPrefs().edit().remove("tip_bank").commit();app.openEmpire(7);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+  }
+ }
  @Test public void businessDetailShowsMoneyPictureAndLooks()throws Exception{
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.owned[1]=12;app.simulation.upgrades[1]=3;app.openBusiness(1);assertNotNull(find(app.root,"UPGRADE LOOKS"));assertNotNull(find(app.root,"MONEY PICTURE"));assertNotNull(find(app.root,"Net profit"));assertNotNull(find(app.root,"Business value"));int before=app.owned[1];click(app,"+1 unit · ₹");assertEquals("Buy another unit from detail",before+1,app.owned[1]);});
