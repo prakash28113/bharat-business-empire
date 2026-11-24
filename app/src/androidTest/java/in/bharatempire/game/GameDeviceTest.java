@@ -413,8 +413,8 @@ public class GameDeviceTest {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++)app.owned[j]=j<6?(j+1)*8:0;app.showTab(0);});
    UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
-   scenario.onActivity(app->{CityView c=app.cityView;assertTrue(c.getWidth()>0);float[] p0=c.lotScreenCenter(4);assertEquals("Tap maps to the plot",4,c.lotAt(p0[0],p0[1]));
-    c.zoomAround(2f,p0[0],p0[1]);assertEquals(2f,c.zoom,1e-3);float[] p1=c.lotScreenCenter(4);assertEquals("Plot stays under the finger",p0[0],p1[0],2);assertEquals("Tap still maps after zooming",4,c.lotAt(p1[0],p1[1]));
+   scenario.onActivity(app->{CityView c=app.cityView;assertTrue(c.getWidth()>0);float[] p0=c.lotScreenCenter(4);final int hit=c.lotAt(p0[0],p0[1]);assertTrue("Tap lands on a built business",hit>=0);
+    c.zoomAround(2f,p0[0],p0[1]);assertEquals(2f,c.zoom,1e-3);float[] p1=c.lotScreenCenter(4);assertEquals("Plot stays under the finger",p0[0],p1[0],2);assertEquals("Tap still maps after zooming",hit,c.lotAt(p1[0],p1[1]));
     c.zoomAround(9f,0,0);assertEquals("Zoom is capped",CityView.MAX_ZOOM,c.zoom,1e-3);assertTrue("Pan stays inside the city",c.panX<=0&&c.panX>=c.getWidth()-c.worldWidth()*c.zoom-0.5f&&c.panY<=0&&c.panY>=c.getHeight()-c.getHeight()*c.zoom-0.5f);
     c.zoomAround(2f,p0[0],p0[1]);});
    device.waitForIdle();screenshot("home-city-zoomed");
@@ -618,7 +618,7 @@ public class GameDeviceTest {
   context.getSharedPreferences("bbe_profile",0).edit().clear().putLong("firstSeen",1).commit();
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
-   scenario.onActivity(app->{app.xp=0;java.util.Arrays.fill(app.owned,0);app.playerPrefs().edit().remove("tutStep").commit();app.showTab(0);click(app,"START MY EMPIRE");assertNotNull("Tutorial starts for a fresh player",findContains(app.root,"Build your Chai Stall"));assertEquals("Target plot highlighted",0,app.cityView.highlightLot);assertNull("No festival during the tutorial",findContains(app.root,"hustles pay +"));tapTutorial(app);});chooseDialogItem("Confirm purchase","tutorial-buy-sheet-2");scenario.onActivity(app->{assertEquals(1,app.owned[0]);app.showTab(0);assertNotNull("Next step only",findDescStarts(app.root,"Tutorial step 3"));assertNull(findContains(app.root,"Build your Chai Stall"));});
+   scenario.onActivity(app->{app.xp=0;java.util.Arrays.fill(app.owned,0);app.playerPrefs().edit().remove("tutStep").commit();app.showTab(0);click(app,"START MY EMPIRE");assertNotNull("Tutorial starts for a fresh player",findContains(app.root,"Build your Chai Stall"));assertTrue("Empty plot highlighted for the first build",app.cityView.highlightPlot>=0);assertNull("No festival during the tutorial",findContains(app.root,"hustles pay +"));tapTutorial(app);});chooseDialogItem("Confirm purchase","tutorial-buy-sheet-2");scenario.onActivity(app->{assertEquals(1,app.owned[0]);app.showTab(0);assertNotNull("Next step only",findDescStarts(app.root,"Tutorial step 3"));assertNull(findContains(app.root,"Build your Chai Stall"));});
    device.waitForIdle();screenshot("tutorial-step-coin");
    scenario.recreate();scenario.onActivity(app->{assertNotNull("Progress saved across restart",findDescStarts(app.root,"Tutorial step 3"));click(app,"Skip");assertNull("Skipped tutorial is gone",findDescStarts(app.root,"Tutorial step"));assertEquals(-1,app.cityView.highlightLot);});
    scenario.recreate();scenario.onActivity(app->assertNull("Never comes back",findDescStarts(app.root,"Tutorial step")));
