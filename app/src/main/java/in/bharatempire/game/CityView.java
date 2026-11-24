@@ -432,40 +432,41 @@ final class CityView extends View {
     @Override protected void onDetachedFromWindow() { removeCallbacks(tick); tickQueued = false; super.onDetachedFromWindow(); }
 
     private ColorMatrixColorFilter nightTint;
-    private Bitmap[] mapTiles, mapDay, mapNight; private boolean mapTried; private int mapScaledW = -1;
-    /** Day strips pre-scaled to the screen, and a night copy dimmed once, so frames only blit (no per-frame scaling or colour filter). */
+    private Bitmap[] mapDay, mapNight; private boolean mapFailed; private int mapScaledW = -1;
+    /** True while the painted ground map is usable. */
+    private boolean painted() { return !mapFailed; }
+    /** Cuts the map into three strips pre-scaled to the screen, so each frame only blits (no per-frame scaling) and every GPU texture stays small.
+     *  The full-size source is dropped straight away; the night copy is dimmed once, only when first needed. */
     private void ensureScaledMap() {
         int wantW = Math.round(ww);
-        if (mapDay != null && mapScaledW == wantW) return;
-        if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.66f, 0, 0, 0, 0, 0, .66f, 0, 0, 0, 0, 0, .66f, 0, 0, 0, 0, 0, 1, 0});
-        int n = mapTiles.length, sw = (int) Math.ceil(ww / n) + 1, sh = Math.max(1, Math.round(ww * MAP_RATIO));
-        mapDay = new Bitmap[n]; mapNight = new Bitmap[n];
-        Paint cp = new Paint(Paint.FILTER_BITMAP_FLAG);
+        if (wantW <= 0 || (mapDay != null && mapScaledW == wantW)) return;
+        mapDay = null; mapNight = null;
+        Bitmap full = bitmap(CityArt.MAP_MUMBAI);
+        if (full == null) { mapFailed = true; return; }
+        int n = 3, srcW = full.getWidth() / n, sw = (int) Math.ceil(ww / n) + 1, sh = Math.max(1, Math.round(ww * MAP_RATIO));
+        Bitmap[] day = new Bitmap[n];
         for (int i = 0; i < n; i++) {
-            mapDay[i] = Bitmap.createScaledBitmap(mapTiles[i], sw, sh, true);
-            mapNight[i] = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
-            cp.setColorFilter(nightTint); new Canvas(mapNight[i]).drawBitmap(mapDay[i], 0, 0, cp);
+            Bitmap strip = Bitmap.createBitmap(full, i * srcW, 0, i == n - 1 ? full.getWidth() - i * srcW : srcW, full.getHeight());
+            day[i] = Bitmap.createScaledBitmap(strip, sw, sh, true);
+            if (strip != day[i]) strip.recycle();
         }
-        mapScaledW = wantW;
+        bitmaps.remove(CityArt.MAP_MUMBAI); full.recycle();
+        mapDay = day; mapScaledW = wantW;
     }
-    /** True when the painted ground map is available. It is cut into three strips so each GPU texture stays small. */
-    private boolean painted() {
-        if (!mapTried) {
-            mapTried = true;
-            Bitmap full = bitmap(CityArt.MAP_MUMBAI);
-            if (full != null) {
-                int n = 3, tw0 = full.getWidth() / n; mapTiles = new Bitmap[n];
-                for (int i = 0; i < n; i++) mapTiles[i] = Bitmap.createBitmap(full, i * tw0, 0, i == n - 1 ? full.getWidth() - i * tw0 : tw0, full.getHeight());
-                bitmaps.remove(CityArt.MAP_MUMBAI); full.recycle();
-            }
-        }
-        return mapTiles != null;
+    private void ensureNightMap() {
+        if (mapNight != null || mapDay == null) return;
+        if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.66f, 0, 0, 0, 0, 0, .66f, 0, 0, 0, 0, 0, .66f, 0, 0, 0, 0, 0, 1, 0});
+        Paint cp = new Paint(); cp.setColorFilter(nightTint);
+        Bitmap[] nt = new Bitmap[mapDay.length];
+        for (int i = 0; i < nt.length; i++) { nt[i] = Bitmap.createBitmap(mapDay[i].getWidth(), mapDay[i].getHeight(), Bitmap.Config.RGB_565); new Canvas(nt[i]).drawBitmap(mapDay[i], 0, 0, cp); }
+        mapNight = nt;
     }
     private void drawRoads(Canvas canvas, int w, int h, long now) {
         if (painted()) {
             paint.setStyle(Paint.Style.FILL); paint.setAlpha(255); paint.setColorFilter(null);
-            ensureScaledMap();
-            Bitmap[] strips = night ? mapNight : mapDay;
+            ensureScaledMap(); if (night) ensureNightMap();
+            Bitmap[] strips = night && mapNight != null ? mapNight : mapDay;
+            if (strips == null) { paint.setColorFilter(null); for (int p = 0; p < PLOTS; p++) if (!plotTaken(p)) drawEmptyPlot(canvas, p, now); return; }
             float tileW = ww / strips.length, mh = ww * MAP_RATIO, vl = -panX / zoom, vr = (w - panX) / zoom;
             paint.setFilterBitmap(zoom != 1f);   // 1:1 blits at the default zoom are the cheapest draw there is
             for (int i = 0; i < strips.length; i++) {
