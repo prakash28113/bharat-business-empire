@@ -9,7 +9,15 @@ android { namespace 'in.bharatempire.game'; compileSdk 36
         }
     }
     buildTypes {
+        // Debug/tester builds always show Google test ads (watching or tapping real ads on your own builds can get the AdMob account suspended).
+        debug {
+            buildConfigField 'String', 'ADMOB_REWARDED', '"ca-app-pub-3940256099942544/5224354917"'
+            buildConfigField 'boolean', 'ADMOB_TEST', 'true'
+        }
+        // Store (release) builds use the real Gully Tycoon rewarded ad unit. These IDs are public (they ship inside the APK), not secrets.
         release {
+            buildConfigField 'String', 'ADMOB_REWARDED', '"' + (System.getenv('BBE_ADMOB_REWARDED_ID') ?: 'ca-app-pub-1766837612818123/4225320380') + '"'
+            buildConfigField 'boolean', 'ADMOB_TEST', 'false'
             minifyEnabled true; shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             def ks = System.getenv('BBE_KEYSTORE_FILE')
@@ -26,12 +34,8 @@ android {
     productFlavors {
         production {
             dimension 'environment'
-            // Google's public AdMob test IDs unless real ones are provided as CI secrets.
-            def appId = System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713'
-            def unit = System.getenv('BBE_ADMOB_REWARDED_ID') ?: 'ca-app-pub-3940256099942544/5224354917'
-            manifestPlaceholders = [admobAppId: appId]
-            buildConfigField 'String', 'ADMOB_REWARDED', '"' + unit + '"'
-            buildConfigField 'boolean', 'ADMOB_TEST', (System.getenv('BBE_ADMOB_REWARDED_ID') ? 'false' : 'true')
+            // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
+            manifestPlaceholders = [admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
         }
         qa { dimension 'environment'; applicationIdSuffix '.qa'; versionNameSuffix '-qa' }
     }
