@@ -415,10 +415,10 @@ public class GameDeviceTest {
    UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
    scenario.onActivity(app->{CityView c=app.cityView;assertTrue(c.getWidth()>0);float[] p0=c.lotScreenCenter(4);assertEquals("Tap maps to the plot",4,c.lotAt(p0[0],p0[1]));
     c.zoomAround(2f,p0[0],p0[1]);assertEquals(2f,c.zoom,1e-3);float[] p1=c.lotScreenCenter(4);assertEquals("Plot stays under the finger",p0[0],p1[0],2);assertEquals("Tap still maps after zooming",4,c.lotAt(p1[0],p1[1]));
-    c.zoomAround(9f,0,0);assertEquals("Zoom is capped",CityView.MAX_ZOOM,c.zoom,1e-3);assertTrue("Pan stays inside the city",c.panX<=0&&c.panX>=c.getWidth()-c.getWidth()*c.zoom-0.5f&&c.panY<=0&&c.panY>=c.getHeight()-c.getHeight()*c.zoom-0.5f);
+    c.zoomAround(9f,0,0);assertEquals("Zoom is capped",CityView.MAX_ZOOM,c.zoom,1e-3);assertTrue("Pan stays inside the city",c.panX<=0&&c.panX>=c.getWidth()-c.worldWidth()*c.zoom-0.5f&&c.panY<=0&&c.panY>=c.getHeight()-c.getHeight()*c.zoom-0.5f);
     c.zoomAround(2f,p0[0],p0[1]);});
    device.waitForIdle();screenshot("home-city-zoomed");
-   scenario.onActivity(app->{CityView c=app.cityView;c.zoomBy(1/10f);assertEquals("Zoom out returns to the whole city",1f,c.zoom,1e-3);assertEquals(0,c.panX,1e-3);assertEquals(0,c.panY,1e-3);});
+   scenario.onActivity(app->{CityView c=app.cityView;c.zoomBy(1/10f);assertEquals("Zoom out returns to the whole screen height",1f,c.zoom,1e-3);assertTrue("Pan stays inside the wide town",c.panX<=0&&c.panX>=c.getWidth()-c.worldWidth()-0.5f);assertEquals(0,c.panY,1e-3);});
   }
  }
  @Test public void musicAndAmbienceAreOptionalAndSeparate()throws Exception {

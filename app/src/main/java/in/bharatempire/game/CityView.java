@@ -37,15 +37,19 @@ final class CityView extends View {
         String money(double value);
         /** A pedestrian was tapped: return a tip label (already credited) or null. */
         default String personTapped() { return null; }
+        /** An empty plot was tapped (plot index 0..PLOTS-1). */
+        default void plotTapped(int plot) {}
+        /** Chip shown on the next free plot ("Build ₹5,000", "Lv 3"), or null. */
+        default String plotLabel() { return null; }
     }
 
     static final int LOTS = 12;
-    /** Plot cells on the iso grid, top to bottom: a five-lane band so the whole city fits on about one screen. */
-    static final int[][] CELLS = {{0, 0}, {1, 0}, {0, 1}, {2, 0}, {1, 1}, {0, 2}, {2, 1}, {1, 2}, {3, 1}, {2, 2}, {1, 3}, {3, 2}};
-    /** Plot pitch S (plot 1 + road), road width with a sidewalk SW on each side, view aspect. Roads fit vehicles and people. */
-    static final float S = 1.45f, ROAD = 0.45f, SW = 0.09f, ASPECT = 1.24f;
-    /** Free grid cells (no business) become small parks. */
-    static final int[][] PARKS = {{3, 0}, {0, 3}, {2, 3}, {3, 3}};
+    /** Buildable plots on the wide map: any business can stand on any free plot (12 businesses, 2 spare). */
+    static final int PLOTS = 14;
+    /** Plot pitch S (plot 1 + road), road width ROAD with a sidewalk SW on each side, view aspect. The town is WORLD_W screens wide; a tile is TWU of the view width. */
+    static final float S = 1.55f, ROAD = 0.55f, SW = 0.09f, ASPECT = 1.24f, WORLD_W = 3f, TWU = .33f;
+    /** Layout of the 27 map cells by distance from the centre: P plot, H house, M shopping complex, T park (non-plot types are shuffled per city). */
+    private static final String PATTERN = "PPHPPHPPHPPHPPHMPHPTHPTMHTP";
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
     private static final int INK = 0xff1e2240, CREAM = 0xffffffff, SAFFRON = 0xfff29f05, GOLD = 0xfff7c948, ART_INK = 0xff3b2414;
 
@@ -76,14 +80,35 @@ final class CityView extends View {
     private float tw, th, cx, y0, skyH;
     private int groundDay = 0xffe6cfa6, groundNight = 0xff5d5168;
     private long lastFrame;
-    private final Integer[] order = new Integer[120];
-    private final float[] depth = new float[120];
+    private final Integer[] order = new Integer[320];
+    private final float[] depth = new float[320];
     /** Walkers: {axis (0 = along v, 1 = along u), fixed coordinate, start, speed, sprite, phase}. */
     private final List<float[]> walkers = new ArrayList<>();
     final int[] staff = new int[LOTS];
     /** Fewer people and effects for low-power devices. */
     static volatile boolean lowPower;
     private int walkerSeed = -1;
+    // ===== wide map: plots, houses, parks, residents =====
+    /** Plot each business stands on (-1 = not placed yet). Owned by MainActivity (saved) and pushed with setPlots. */
+    final int[] plotOf = new int[LOTS];
+    final float[] plotU = new float[PLOTS], plotV = new float[PLOTS];
+    private final RectF[] plotRect = new RectF[PLOTS];
+    private final int[] occ = new int[PLOTS];
+    private final long[] plotBounce = new long[PLOTS];
+    /** Decor cells {u0, v0, kind (0 house, 1 shopping complex), variant}, nearest the centre first. */
+    private final List<float[]> decos = new ArrayList<>();
+    private final List<Integer> houseIdx = new ArrayList<>();
+    private final List<float[]> parkCells = new ArrayList<>();
+    private final List<float[]> parkProps = new ArrayList<>();
+    private int theme = 0;
+    private float ww;
+    private boolean panInit, canBuildAny;
+    int highlightPlot = -1;
+    private final int[] openShops = new int[LOTS];
+    private int openCount;
+    private static final int RESIDENTS = 8;
+    private final int[] resCycle = new int[RESIDENTS], resShop = new int[RESIDENTS];
+    private final float[][][] resPts = new float[RESIDENTS][][];
     /** Camera: 1 = whole city; up to MAX_ZOOM with panning. */
     static final float MAX_ZOOM = 2.4f;
     float zoom = 1, panX, panY;
@@ -94,6 +119,9 @@ final class CityView extends View {
         super(context);
         density = context.getResources().getDisplayMetrics().density;
         for (int i = 0; i < LOTS; i++) { lotRect[i] = new RectF(); bubbleRect[i] = new RectF(); }
+        for (int p = 0; p < PLOTS; p++) plotRect[p] = new RectF();
+        Arrays.fill(plotOf, -1); Arrays.fill(occ, -1);
+        buildLayout();
         label.setTypeface(FigmaUi.gameHeavy());
         label.setTextAlign(Paint.Align.CENTER);
         stroke.setStyle(Paint.Style.STROKE);
@@ -107,7 +135,7 @@ final class CityView extends View {
         });
     }
 
-    /** Sets the zoom keeping the screen point (fx, fy) fixed, then clamps the pan to the city edges. */
+    /** Sets the zoom keeping the screen point (fx, fy) fixed, then clamps the pan to the town edges. */
     void zoomAround(float z, float fx, float fy) {
         float nz = Math.max(1, Math.min(MAX_ZOOM, z));
         float wx = (fx - panX) / zoom, wy = (fy - panY) / zoom;
@@ -121,28 +149,114 @@ final class CityView extends View {
         android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1); a.setDuration(260);
         a.addUpdateListener(v -> zoomAround(from + (target - from) * (float) v.getAnimatedValue(), cx0, cy0)); a.start();
     }
-    void resetZoom() { zoom = 1; panX = 0; panY = 0; invalidate(); }
+    void resetZoom() { zoom = 1; panX = -(ww - getWidth()) / 2f; panY = 0; clampPan(); invalidate(); }
     private void clampPan() {
-        float w = getWidth(), h = getHeight();
-        panX = Math.min(0, Math.max(w - w * zoom, panX)); panY = Math.min(0, Math.max(h - h * zoom, panY));
+        float w = getWidth(), h = getHeight(), wide = ww > 0 ? ww : w;
+        panX = Math.min(0, Math.max(w - wide * zoom, panX)); panY = Math.min(0, Math.max(h - h * zoom, panY));
     }
+    /** Brings a world x into the middle 60% of the view (instant). */
+    void revealX(float wx) {
+        float w = getWidth(); if (w <= 0) return;
+        float sxp = wx * zoom + panX;
+        if (sxp < w * .2f || sxp > w * .8f) { panX = w / 2f - wx * zoom; clampPan(); invalidate(); }
+    }
+    /** Smoothly centres the view on a world x. */
+    void panToWorldX(float wx) {
+        final float w = getWidth(); if (w <= 0) return;
+        final float target = Math.max(w - (ww > 0 ? ww : w) * zoom, Math.min(0, w / 2f - wx * zoom)), from = panX;
+        if (!animations) { panX = target; invalidate(); return; }
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1); a.setDuration(420);
+        a.addUpdateListener(v -> { panX = from + (target - from) * (float) v.getAnimatedValue(); clampPan(); invalidate(); }); a.start();
+    }
+    boolean occupied(int j) { return j >= 0 && j < LOTS && plotOf[j] >= 0 && (owned[j] > 0 || constructing[j]); }
+    /** Plot of business j (its own, else the one it would get). */
+    int plot(int j) { return plotOf[j] >= 0 ? plotOf[j] : Math.max(0, Math.min(PLOTS - 1, j)); }
+    private void rebuildOcc() { Arrays.fill(occ, -1); for (int j = 0; j < LOTS; j++) if (occupied(j)) occ[plotOf[j]] = j; }
+    /** Which plot each business stands on (index per business, -1 = none). */
+    void setPlots(int[] p) {
+        for (int j = 0; j < LOTS; j++) plotOf[j] = p != null && j < p.length && p[j] >= 0 && p[j] < PLOTS ? p[j] : -1;
+        rebuildOcc(); invalidate();
+    }
+    /** Free plot nearest the centre, or -1. */
+    int freePlot() { rebuildOcc(); for (int p = 0; p < PLOTS; p++) if (occ[p] < 0 && !plotTaken(p)) return p; return -1; }
+    private boolean plotTaken(int p) { for (int j = 0; j < LOTS; j++) if (plotOf[j] == p) return true; return false; }
+    int plotCount() { return PLOTS; }
+    float worldWidth() { return ww > 0 ? ww : getWidth(); }
+    boolean plotFree(int p) { return p >= 0 && p < PLOTS && !plotTaken(p); }
     /** Business plot under a screen point at the current zoom, or -1. */
     int lotAt(float sxp, float syp) {
         float x = (sxp - panX) / zoom, y = (syp - panY) / zoom;
         int hit = -1; float best = -1;
         for (int j = 0; j < LOTS; j++) {
+            if (!occupied(j)) continue;
             RectF r = lotRect[j];
             boolean inside = owned[j] > 0 ? (x >= r.left + r.width() * .12f && x <= r.right - r.width() * .12f && y >= r.top + r.height() * .15f && y <= r.bottom) : r.contains(x, y);
-            float d = CELLS[j][0] + CELLS[j][1];
+            float d = plotU[plotOf[j]] + plotV[plotOf[j]];
             if (inside && d > best) { best = d; hit = j; }
         }
         return hit;
     }
-    /** Screen position of a plot's centre at the current zoom (for tests and hints). */
-    float[] lotScreenCenter(int j) {
-        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
-        return new float[]{sx(u0 + .5f, v0 + .5f) * zoom + panX, (sy(u0 + .5f, v0 + .5f) - th * .2f) * zoom + panY};
+    /** Empty plot under a screen point, or -1. */
+    int plotAt(float sxp, float syp) {
+        float x = (sxp - panX) / zoom, y = (syp - panY) / zoom;
+        int hit = -1; float best = -1;
+        for (int p = 0; p < PLOTS; p++) {
+            if (plotTaken(p) || !plotRect[p].contains(x, y)) continue;
+            float d = plotU[p] + plotV[p];
+            if (d > best) { best = d; hit = p; }
+        }
+        return hit;
     }
+    /** Screen position of a plot's centre at the current zoom; scrolls it into view first (for tests and hints). */
+    float[] plotScreenCenter(int p) {
+        float wx = sx(plotU[p] + .5f, plotV[p] + .5f), wy = sy(plotU[p] + .5f, plotV[p] + .5f) - th * .2f;
+        revealX(wx);
+        return new float[]{wx * zoom + panX, wy * zoom + panY};
+    }
+    float[] lotScreenCenter(int j) {
+        int p = plotOf[j] >= 0 ? plotOf[j] : Math.max(0, freePlot());
+        return plotScreenCenter(p);
+    }
+
+    /** Lays out the 27 map cells (unit space, the same on every phone): plots first, houses between them, parks and a shopping complex around. */
+    private void buildLayout() {
+        final float tw0 = TWU, th0 = tw0 / 2, cx0 = WORLD_W / 2, y00 = .6667f * .82f, yc = y00 + (ASPECT - y00) * .5f;
+        List<float[]> cells = new ArrayList<>();
+        for (int m = 0; m < 12; m++) for (int d = -14; d <= 14; d++) {
+            if (((d - m) & 1) != 0) continue;
+            float X = cx0 + d * S * tw0 / 2, Y = y00 + (m * S + 1) * th0 / 2;
+            if (X < S * tw0 * .33f || X > WORLD_W - S * tw0 * .33f || Y > ASPECT - th0 * .12f) continue;
+            cells.add(new float[]{((m + d) / 2) * S, ((m - d) / 2) * S, X, Y});
+        }
+        final float fcx = cx0, fyc = yc;
+        java.util.Collections.sort(cells, (a, b) -> { int c = Float.compare(Math.abs(a[2] - fcx) + Math.abs(a[3] - fyc) * 1.6f, Math.abs(b[2] - fcx) + Math.abs(b[3] - fyc) * 1.6f); return c != 0 ? c : Float.compare(a[2], b[2]); });
+        char[] types = new char[cells.size()]; List<Integer> freeRanks = new ArrayList<>();
+        for (int r = 0; r < types.length; r++) { types[r] = r < PATTERN.length() ? PATTERN.charAt(r) : 'H'; if (types[r] != 'P') freeRanks.add(r); }
+        List<Character> pool = new ArrayList<>(); for (int r : freeRanks) pool.add(types[r]);
+        java.util.Collections.shuffle(pool, new Random(1000L + theme * 977L));
+        for (int k = 0; k < freeRanks.size(); k++) types[freeRanks.get(k)] = pool.get(k);
+        decos.clear(); houseIdx.clear(); parkCells.clear(); parkProps.clear();
+        int p = 0;
+        for (int r = 0; r < cells.size(); r++) {
+            float[] c = cells.get(r);
+            switch (types[r]) {
+                case 'P': if (p < PLOTS) { plotU[p] = c[0]; plotV[p] = c[1]; p++; } break;
+                case 'M': decos.add(new float[]{c[0], c[1], 1, 0}); break;
+                case 'T': parkCells.add(new float[]{c[0], c[1]}); break;
+                default: houseIdx.add(decos.size()); decos.add(new float[]{c[0], c[1], 0, (r * 5 + theme) % 3});
+            }
+        }
+        int[] arts = {CityArt.TREE_NEEM, CityArt.TREE_PINK, CityArt.LAMP, CityArt.BENCH, CityArt.PLANTS, CityArt.MARIGOLD, CityArt.TREE_NEEM, CityArt.TREE_PINK, CityArt.BENCH};
+        float[][] at = {{.2f, .22f}, {.78f, .2f}, {.5f, .52f}, {.22f, .8f}, {.8f, .78f}};
+        for (int q = 0; q < parkCells.size(); q++) for (int k = 0; k < at.length; k++) {
+            float[] pc = parkCells.get(q);
+            parkProps.add(new float[]{pc[0] + at[k][0], pc[1] + at[k][1], arts[(q * 3 + k + theme) % arts.length]});
+        }
+        resetPeople();
+    }
+    /** Each city gets its own mix of houses, shops and parks (plots never move). */
+    void setTheme(int t) { if (t != theme) { theme = t; buildLayout(); invalidate(); } }
+    private void resetPeople() { walkerSeed = -1; vehInit = false; Arrays.fill(resCycle, -1); }
 
     /** Binds live state. Newly built businesses get their first coin bubble after a few seconds. */
     void set(int[] ownedCounts, boolean[] canBuild, boolean isNight) { set(ownedCounts, canBuild, null, isNight); }
@@ -158,6 +272,8 @@ final class CityView extends View {
             if (closed[i]) bubble[i] = false;
         }
         night = isNight;
+        canBuildAny = false; for (int i = 0; i < LOTS; i++) if (buildable[i]) canBuildAny = true;
+        rebuildOcc();
         invalidate();
     }
 
@@ -167,11 +283,14 @@ final class CityView extends View {
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        tw = w / (1f + 2 * S);
+        ww = w * WORLD_W;
+        tw = w * TWU;
         th = tw / 2f;
-        cx = w / 2f;
+        cx = ww / 2f;
         skyH = w * 960f / 1440f;
-        y0 = skyH * 0.82f;   // ring road starts on the sand, below the promenade railing
+        y0 = skyH * 0.82f;   // streets start on the sand, below the promenade railing
+        if (!panInit && w > 0) { panX = -(ww - w) / 2f; panInit = true; } else clampPan();
+        resetPeople();
         groundDay = sampleBottom(CityArt.SKY_DAY, groundDay);
         groundNight = sampleBottom(CityArt.SKY_NIGHT, groundNight);
     }
@@ -209,19 +328,33 @@ final class CityView extends View {
         canvas.translate(panX, panY);
         canvas.scale(zoom, zoom);
         Bitmap sky = bitmap(night ? CityArt.SKY_NIGHT : CityArt.SKY_DAY);
-        if (sky != null) { rect.set(0, 0, w, skyH); paint.setColorFilter(null); paint.setAlpha(255); canvas.drawBitmap(sky, null, rect, paint); }
+        if (sky != null) {
+            paint.setColorFilter(null); paint.setAlpha(255);
+            for (int k = 0; k < (int) Math.ceil(WORLD_W); k++) {
+                canvas.save();
+                if (k % 2 == 1) canvas.scale(-1, 1, k * w + w / 2f, 0);   // mirrored tiles hide the seams
+                rect.set(k * w, 0, (k + 1) * w, skyH); canvas.drawBitmap(sky, null, rect, paint);
+                canvas.restore();
+            }
+        }
         drawRoads(canvas, w, h, now);
         float tFest = now / 1000f; drawFestivalBack(canvas, w, tFest, dt, now);
-        // Depth-sorted scene: plots, side decor and vehicles.
+        // Depth-sorted scene: businesses, houses, park props, vehicles and people.
+        refreshOpen();
         int count = 0;
-        for (int i = 0; i < LOTS; i++) { order[count] = i; depth[count++] = CELLS[i][0] * S + CELLS[i][1] * S + 1f; }
-        for (int d = 0; d < Math.min(PROPS.length, 1 + neighbourhood * 2); d++) { order[count] = 100 + d; depth[count++] = propU(d) + propV(d); }
+        float vx0 = -panX / zoom - tw * 1.6f, vx1 = (w - panX) / zoom + tw * 1.6f;
+        for (int i = 0; i < LOTS; i++) { if (!occupied(i)) continue; order[count] = i; depth[count++] = plotU[plotOf[i]] + plotV[plotOf[i]] + 1f; }
+        int shown = parkPropsShown();
+        for (int d = 0; d < shown; d++) { float[] pp = parkProps.get(d); float px = sx(pp[0], pp[1]); if (px < vx0 || px > vx1) continue; order[count] = 100 + d; depth[count++] = pp[0] + pp[1]; }
         float t = now / 1000f;
         float[] vehicleDepth = vehicles(t, dt);
         for (int k = 0; k < VEHICLES; k++) { if (vehicleAlpha(k) <= 0) continue; order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
         ensureWalkers();
         for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); order[count] = 300 + k; depth[count++] = p[0] + p[1]; }
-        for (int j = 0; j < LOTS && count < order.length - 3; j++) { int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], CELLS[j][0] * S + CELLS[j][1] * S + 1f) + .02f + c * .001f; } }
+        for (int j = 0; j < LOTS && count < order.length - 40; j++) { if (!occupied(j)) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], plotU[plotOf[j]] + plotV[plotOf[j]] + 1f) + .02f + c * .001f; } }
+        for (int d = 0; d < decos.size(); d++) { float[] c = decos.get(d); float px = sx(c[0] + .5f, c[1] + .5f); if (px < vx0 || px > vx1) continue; order[count] = 500 + d; depth[count++] = c[0] + c[1] + 1f; }
+        int rc = residentCount();
+        for (int k = 0; k < rc; k++) { float[] p = residentState(k, t); if (p[4] == 0) continue; order[count] = 600 + k; depth[count++] = p[0] + p[1] + .01f; }
         Integer[] items = Arrays.copyOf(order, count);
         final float[] dd = Arrays.copyOf(depth, count);
         Integer[] idx = new Integer[count];
@@ -230,10 +363,12 @@ final class CityView extends View {
         for (Integer k : idx) {
             int item = items[k];
             if (item < LOTS) drawLot(canvas, item, now);
-            else if (item < 200) drawProp(canvas, item - 100);
+            else if (item < 200) drawParkProp(canvas, item - 100);
             else if (item < 300) drawVehicle(canvas, item - 200, t);
             else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], p[2] == 1, t * 9 + walkers.get(item - 300)[5], true); }
-            else { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerState(j, c, t); drawPerson(canvas, (j * 3 + c + 2) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + c : t * 2 + j + c, p[3] == 1); if (p[3] == 0 && j == 0) drawChai(canvas, p[0], p[1], p[2] == 1, t + c * 1.7f); else if (j > 0 && (p[3] == 0 || (t + j * 3.7f + c * 8.3f) % CUSTOMER_CYCLE > WALK_IN + STAY)) drawProp(canvas, j, p[0], p[1], p[2] == 1); }
+            else if (item < 500) { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerState(j, c, t); drawPerson(canvas, (j * 3 + c + 2) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + c : t * 2 + j + c, p[3] == 1); if (p[3] == 0 && j == 0) drawChai(canvas, p[0], p[1], p[2] == 1, t + c * 1.7f); else if (j > 0 && (p[3] == 0 || (t + j * 3.7f + c * 8.3f) % CUSTOMER_CYCLE > WALK_IN + STAY)) drawProp(canvas, j, p[0], p[1], p[2] == 1); }
+            else if (item < 600) drawDeco(canvas, item - 500);
+            else drawResident(canvas, item - 600, t);
         }
         drawFestivalFront(canvas, w, t);
         drawConstruction(canvas, t, now);
@@ -261,54 +396,83 @@ final class CityView extends View {
     @Override protected void onDetachedFromWindow() { removeCallbacks(tick); tickQueued = false; super.onDetachedFromWindow(); }
 
     private void drawRoads(Canvas canvas, int w, int h, long now) {
-        float lo = -ROAD, hi = 3 * S + 1 + ROAD;
         paint.setColorFilter(null);
         paint.setStyle(Paint.Style.FILL);
-        // Block base = sidewalk colour, with a darker curb outline.
-        quad(lo, lo, hi, lo, hi, hi, lo, hi);
-        paint.setColor(night ? 0xff6f6774 : 0xffded2bd); canvas.drawPath(path, paint);
-        stroke.setColor(night ? 0xff4d4654 : 0xffb9a98f); stroke.setStrokeWidth(2f * density); canvas.drawPath(path, stroke);
-        int road = night ? 0xff4a4552 : 0xff8f8a86;
-        paint.setColor(road);
-        for (int i = 0; i <= 4; i++) {
-            float a = i * S - ROAD + SW, b = i * S - SW;
-            quad(a, lo + SW, b, lo + SW, b, hi - SW, a, hi - SW); canvas.drawPath(path, paint);
-            quad(lo + SW, a, hi - SW, a, hi - SW, b, lo + SW, b); canvas.drawPath(path, paint);
-        }
-        // Dashed centre lines only along plot sides (none inside crossings).
+        canvas.save();
+        canvas.clipRect(0, y0, ww, h);
+        // Sidewalk colour everywhere; roads and parks go on top.
+        paint.setColor(night ? 0xff6f6774 : 0xffded2bd); canvas.drawRect(0, y0, ww, h, paint);
+        float umin = 1e9f, umax = -1e9f, vmin = 1e9f, vmax = -1e9f;
+        float[][] corner = {{0, y0}, {ww, y0}, {0, h}, {ww, h}};
+        for (float[] c : corner) { float xx = (c[0] - cx) * 2 / tw, yy = (c[1] - y0) * 2 / th, u = (xx + yy) / 2, v = (yy - xx) / 2; umin = Math.min(umin, u); umax = Math.max(umax, u); vmin = Math.min(vmin, v); vmax = Math.max(vmax, v); }
+        int i0 = (int) Math.floor(umin / S) - 1, i1 = (int) Math.ceil(umax / S) + 1, j0 = (int) Math.floor(vmin / S) - 1, j1 = (int) Math.ceil(vmax / S) + 1;
+        float ulo = i0 * S - ROAD, uhi = i1 * S + 1, vlo2 = j0 * S - ROAD, vhi2 = j1 * S + 1;
+        paint.setColor(night ? 0xff4a4552 : 0xff8f8a86);
+        for (int i = i0; i <= i1; i++) { float a = i * S - ROAD + SW, b = i * S - SW; quad(a, vlo2, b, vlo2, b, vhi2, a, vhi2); canvas.drawPath(path, paint); }
+        for (int j = j0; j <= j1; j++) { float a = j * S - ROAD + SW, b = j * S - SW; quad(ulo, a, uhi, a, uhi, b, ulo, b); canvas.drawPath(path, paint); }
+        // Dashed centre lines only along plot sides (none inside crossings), drawn as one path.
         dash.setColor(night ? 0xccffd66b : 0xeefff6e5);
         dash.setStrokeWidth(2f * density);
         dash.setPathEffect(new DashPathEffect(new float[]{7 * density, 7 * density}, 0));
-        for (int i = 0; i <= 4; i++) {
+        path.reset();
+        for (int i = i0; i <= i1; i++) {
             float m = i * S - ROAD / 2f;
-            for (int j = 0; j < 4; j++) {
+            for (int j = j0; j <= j1; j++) {
                 float s0 = j * S, s1 = j * S + 1;
-                canvas.drawLine(sx(m, s0), sy(m, s0), sx(m, s1), sy(m, s1), dash);
-                canvas.drawLine(sx(s0, m), sy(s0, m), sx(s1, m), sy(s1, m), dash);
+                path.moveTo(sx(m, s0), sy(m, s0)); path.lineTo(sx(m, s1), sy(m, s1));
+                path.moveTo(sx(s0, m), sy(s0, m)); path.lineTo(sx(s1, m), sy(s1, m));
             }
         }
-        // Parks on the free cells.
-        for (int[] pk : PARKS) {
-            float u0 = pk[0] * S, v0 = pk[1] * S;
+        canvas.drawPath(path, dash);
+        // Parks.
+        for (float[] pk : parkCells) {
+            float u0 = pk[0], v0 = pk[1];
             quad(u0, v0, u0 + 1, v0, u0 + 1, v0 + 1, u0, v0 + 1);
             paint.setColor(night ? 0xff3f5a46 : 0xff7dbb5c); canvas.drawPath(path, paint);
             quad(u0 + .38f, v0 + .02f, u0 + .5f, v0 + .02f, u0 + .5f, v0 + .98f, u0 + .38f, v0 + .98f);
             paint.setColor(night ? 0xff7b6f66 : 0xffe9d9b8); canvas.drawPath(path, paint);
         }
+        // Empty plots: green pads with a dashed outline and a plus; saffron when something can be built.
+        for (int p = 0; p < PLOTS; p++) if (!plotTaken(p)) drawEmptyPlot(canvas, p, now);
+        canvas.restore();
     }
 
-    /** Park props: {cell index in PARKS, u, v (0..1 inside the cell), art}. */
-    // The two side parks sit mostly off-screen, so they get one tree each at their inner corner.
-    private static final int[][] PROP_CELL = {{0}, {1}, {2}, {2}, {2}, {2}, {3}, {3}, {3}, {3}, {3}};
-    private static final float[][] PROP_AT = {{.14f, .86f}, {.86f, .14f}, {.22f, .24f}, {.78f, .2f}, {.7f, .62f}, {.26f, .78f}, {.24f, .24f}, {.16f, .62f}, {.74f, .3f}, {.66f, .72f}, {.3f, .86f}};
-    private static final int[] PROPS = {CityArt.TREE_NEEM, CityArt.TREE_PINK, CityArt.TREE_PINK, CityArt.LAMP, CityArt.BENCH, CityArt.PLANTS, CityArt.TREE_NEEM, CityArt.LAMP, CityArt.MARIGOLD, CityArt.BENCH, CityArt.TREE_PINK};
-    private float propU(int d) { return PARKS[PROP_CELL[d][0]][0] * S + PROP_AT[d][0]; }
-    private float propV(int d) { return PARKS[PROP_CELL[d][0]][1] * S + PROP_AT[d][1]; }
-    private void drawProp(Canvas canvas, int d) {
-        int res = PROPS[d];
+    private void drawEmptyPlot(Canvas canvas, int p, long now) {
+        float u0 = plotU[p], v0 = plotV[p];
+        quad(u0, v0, u0 + 1, v0, u0 + 1, v0 + 1, u0, v0 + 1);
+        plotRect[p].set(sx(u0, v0 + 1), sy(u0, v0), sx(u0 + 1, v0), sy(u0 + 1, v0 + 1));
+        long age = now - plotBounce[p];
+        float pop = age >= 0 && age < BOUNCE_MS ? 1 + .06f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
+        canvas.save(); canvas.scale(pop, pop, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f));
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(night ? 0xff4f6c55 : 0xff8fcb6e);
+        canvas.drawPath(path, paint);
+        stroke.setColor(0xffffffff); stroke.setAlpha(150); stroke.setStrokeWidth(1.5f * density);
+        canvas.drawPath(path, stroke);
+        stroke.setAlpha(255);
+        float in = .14f;
+        quad(u0 + in, v0 + in, u0 + 1 - in, v0 + in, u0 + 1 - in, v0 + 1 - in, u0 + in, v0 + 1 - in);
+        dash.setColor(canBuildAny ? SAFFRON : 0xccfff6e5);
+        dash.setStrokeWidth(2.4f * density);
+        dash.setPathEffect(new DashPathEffect(new float[]{7 * density, 6 * density}, (now / 40f) % (13 * density)));
+        canvas.drawPath(path, dash);
+        float x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f), r = th * .2f;
+        paint.setColor(canBuildAny ? SAFFRON : 0xccffffff); canvas.drawCircle(x, y, r, paint);
+        stroke.setColor(canBuildAny ? 0xffffffff : 0xff6b8f5a); stroke.setStrokeWidth(2.6f * density); stroke.setStrokeCap(Paint.Cap.ROUND);
+        canvas.drawLine(x - r * .5f, y, x + r * .5f, y, stroke); canvas.drawLine(x, y - r * .5f, x, y + r * .5f, stroke);
+        stroke.setStrokeCap(Paint.Cap.BUTT);
+        canvas.restore();
+    }
+
+    /** How many park props show: grows with the neighbourhood level (0..5). */
+    private int parkPropsShown() { int total = parkProps.size(); return Math.min(total, (int) Math.ceil(total * (1 + Math.max(0, Math.min(5, neighbourhood))) / 6f)); }
+
+    private void drawParkProp(Canvas canvas, int d) {
+        float[] pp = parkProps.get(d);
+        int res = (int) pp[2];
         Bitmap b = bitmap(res);
         if (b == null) return;
-        float x = sx(propU(d), propV(d)), y = sy(propU(d), propV(d));
+        float x = sx(pp[0], pp[1]), y = sy(pp[0], pp[1]);
         float dw = tw * (res == CityArt.LAMP ? .22f : res == CityArt.BENCH || res == CityArt.MARIGOLD || res == CityArt.PLANTS ? .34f : .5f), dh = dw * b.getHeight() / b.getWidth();
         if (night && res == CityArt.LAMP) {
             paint.setShader(new RadialGradient(x, y - dh * .75f, tw * .4f, 0x88ffd66b, 0x00ffd66b, Shader.TileMode.CLAMP));
@@ -321,13 +485,34 @@ final class CityView extends View {
         paint.setColorFilter(null);
     }
 
+    /** Houses (three looks) and the shopping complex between the businesses. */
+    private void drawDeco(Canvas canvas, int d) {
+        float[] c = decos.get(d);
+        boolean mall = c[2] == 1;
+        Bitmap b = bitmap(mall ? CityArt.MALL : CityArt.HOMES[(int) c[3] % CityArt.HOMES.length]);
+        if (b == null) return;
+        float u0 = c[0], v0 = c[1], mx = sx(u0 + .5f, v0 + .5f), by = sy(u0 + 1, v0 + 1);
+        float dw = tw * (mall ? 1.0f : .9f), dh = dw * b.getHeight() / b.getWidth();
+        rect.set(mx - dw / 2, by + th * .06f - dh, mx + dw / 2, by + th * .06f);
+        if (night) {
+            paint.setColorFilter(null);
+            paint.setShader(new RadialGradient(mx, sy(u0 + .5f, v0 + .5f), tw * .6f, 0x55ffb347, 0x00ffb347, Shader.TileMode.CLAMP));
+            canvas.drawCircle(mx, sy(u0 + .5f, v0 + .5f), tw * .6f, paint);
+            paint.setShader(null);
+        }
+        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
+        paint.setColorFilter(null);
+    }
+
     private void quad(float u1, float v1, float u2, float v2, float u3, float v3, float u4, float v4) {
         path.reset();
         path.moveTo(sx(u1, v1), sy(u1, v1)); path.lineTo(sx(u2, v2), sy(u2, v2)); path.lineTo(sx(u3, v3), sy(u3, v3)); path.lineTo(sx(u4, v4), sy(u4, v4)); path.close();
     }
 
     private void drawLot(Canvas canvas, int j, long now) {
-        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
+        if (!occupied(j)) return;
+        float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
         float bx = sx(u0 + 1, v0 + 1), by = sy(u0 + 1, v0 + 1), mx = sx(u0 + .5f, v0 + .5f), my = sy(u0 + .5f, v0 + .5f);
         int stage = CityArt.stage(owned[j]);
         if (stage > 0) {
@@ -390,12 +575,15 @@ final class CityView extends View {
         if (host == null) return;
         for (int j = 0; j < LOTS; j++) if (owned[j] > 0 && closed[j] && lotRect[j].width() > 0) closedChip(canvas, lotRect[j].centerX(), lotRect[j].top + lotRect[j].height() * .42f);
         for (int j = 0; j < LOTS; j++) {
-            if (owned[j] > 0) continue;
+            if (owned[j] > 0 || !occupied(j)) continue;   // construction countdown
             String text = host.lotLabel(j);
             if (text == null) continue;
-            float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
-            chip(canvas, text, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f) + th * .28f, buildable[j] ? SAFFRON : CREAM, buildable[j]);
+            float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
+            chip(canvas, text, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f) + th * .28f, CREAM, false);
         }
+        int fp = freePlot();
+        String pl = fp >= 0 ? host.plotLabel() : null;
+        if (pl != null) chip(canvas, pl, sx(plotU[fp] + .5f, plotV[fp] + .5f), sy(plotU[fp] + .5f, plotV[fp] + .5f) + th * .36f, canBuildAny ? SAFFRON : CREAM, canBuildAny);
     }
 
     private void closedChip(Canvas canvas, float x, float y) {
@@ -433,7 +621,7 @@ final class CityView extends View {
         if (j < 0 || j >= LOTS) return;
         if (!animations) { celebrate(j); return; }
         builtAt[j] = SystemClock.uptimeMillis();
-        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S, x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f) + th * .2f;
+        float u0 = plotU[plot(j)], v0 = plotV[plot(j)], x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f) + th * .2f;
         for (int i = 0; i < 10; i++) { double a = Math.PI * 2 * i / 10; float sp = (40 + random.nextFloat() * 40) * density / 3; particles.add(new float[]{x + (float) Math.cos(a) * tw * .2f, y + (float) Math.sin(a) * th * .2f, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp * .5f, 0, .7f + random.nextFloat() * .3f, 0, 2, 0}); }
         celebrate(j);
         builtAt[j] = SystemClock.uptimeMillis();
@@ -452,6 +640,28 @@ final class CityView extends View {
         canvas.drawText(shown, x, y + 4f * density, label);
     }
 
+    /** Visible stretch {lo, hi} of a road line inside the town (axis 0: along v at fixed u; axis 1: along u at fixed v). */
+    private float[] lineRange(int axis, float fixed) {
+        float h = getHeight();
+        if (ww <= 0 || h <= 0) return new float[]{-1f, 6f};
+        float a = cx * 2 / tw, b = (ww - cx) * 2 / tw, c = (h - y0) * 2 / th;
+        if (axis == 0) return new float[]{Math.max(fixed - b, -fixed), Math.min(fixed + a, -fixed + c)};
+        return new float[]{Math.max(fixed - a, -fixed), Math.min(fixed + b, -fixed + c)};
+    }
+    /** Index of the road nearest the middle of the plots, per axis. */
+    private int centreRoad(int axis) { float sum = 0; for (int p = 0; p < PLOTS; p++) sum += axis == 0 ? plotU[p] : plotV[p]; return Math.round(sum / PLOTS / S); }
+
+    private void initVehicles() {
+        if (vehInit || ww <= 0) return;
+        vehInit = true;
+        for (int k = 0; k < VEHICLES; k++) {
+            vehRoad[k] = centreRoad((int) VEH[k][0]) + (int) VEH[k][1];
+            float[] r = lineRange((int) VEH[k][0], laneOf(k));
+            vlo[k] = r[0] - .6f; vhi[k] = r[1] + .6f;
+            vpos[k] = vlo[k] + (vhi[k] - vlo[k]) * (k + .5f) / VEHICLES;
+        }
+    }
+
     /** Pedestrian count grows with the empire: 4 + one per business type (max 14; 6 in low power). */
     private void ensureWalkers() {
         int types = 0; for (int n : owned) if (n > 0) types++;
@@ -459,20 +669,20 @@ final class CityView extends View {
         if (want == walkerSeed) return;
         walkerSeed = want; walkers.clear();
         Random r = new Random(42);
-        // Sidewalk slots {axis, road, side}; each walker owns one stretch so nobody overlaps.
-        int[][] slots = {{0, 2, 0}, {1, 1, 1}, {0, 4, 1}, {1, 3, 0}, {0, 0, 1}, {1, 4, 0}, {0, 2, 1}, {1, 0, 1}, {0, 1, 0}, {1, 2, 1}, {0, 3, 1}, {1, 3, 1}, {0, 4, 0}, {1, 1, 0}};
+        // Each walker owns a stretch of sidewalk along a road near the middle of the town: {axis, fixed, start, speed, sprite, phase, lo, hi}.
         for (int k = 0; k < want; k++) {
-            int[] sl = slots[k % slots.length];
-            float a = sl[1] * S - ROAD, b = sl[1] * S;
-            float fixed = sl[2] == 1 ? b - SW / 2 : a + SW / 2;
-            walkers.add(new float[]{sl[0], fixed, k * 2.3f, .16f + (k % 3) * .02f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6});
+            int axis = k % 2, off = ((k / 2) % 7) - 3, side = (k / 2) % 2;
+            float a = (centreRoad(axis) + off) * S - ROAD;
+            float fixed = side == 1 ? a + ROAD - SW / 2 : a + SW / 2;
+            float[] range = lineRange(axis, fixed);
+            walkers.add(new float[]{axis, fixed, k * 2.3f, .16f + (k % 3) * .02f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6, range[0], range[1]});
         }
     }
 
     /** Iso position {u, v, mirror} of walker k: walks to the end of its sidewalk and turns back (no popping). */
     private float[] walkerPos(int k, float t) {
         float[] w = walkers.get(k);
-        float lo = -ROAD + SW, len = 3 * S + 1 + ROAD - SW - lo, cyc = 2 * len;
+        float lo = w[6] + SW, len = Math.max(.5f, w[7] - SW - lo), cyc = 2 * len;
         float d = (w[2] + t * w[3]) % cyc; boolean back = d > len; float pos = lo + (back ? cyc - d : d);
         // Facing: sprites face left by default; moving +u goes right on screen, moving +v goes left.
         boolean right = w[0] == 1 ? !back : back;
@@ -491,7 +701,7 @@ final class CityView extends View {
     /** Customer c of business j: walks in along the shop's front paving, waits (sips chai at the stall), walks out, gone.
      *  Returns {u, v, mirror, walking, visible}. Spots sit on the lot's own paving, never in a vehicle lane. */
     float[] customerState(int j, int c, float t) {
-        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S;
+        float u0 = plotU[plot(j)], v0 = plotV[plot(j)];
         float[][] from = {{u0 - .4f, v0 + 1.05f}, {u0 + 1.4f, v0 + 1.05f}, {u0 + 1.05f, v0 - .4f}};
         float[][] to = {{u0 + .22f, v0 + .95f}, {u0 + .54f, v0 + .96f}, {u0 + .97f, v0 + .7f}};
         float ph = (t + j * 3.7f + c * 8.3f) % CUSTOMER_CYCLE;
@@ -502,6 +712,60 @@ final class CityView extends View {
         if (ph < WALK_IN + STAY) return new float[]{b[0], b[1], c == 1 ? 0 : 1, 0, 1};
         if (ph < 2 * WALK_IN + STAY) { float k = (ph - WALK_IN - STAY) / WALK_IN; return new float[]{b[0] + (a[0] - b[0]) * k, b[1] + (a[1] - b[1]) * k, faceRight ? 0 : 1, 1, 1}; }
         return new float[]{a[0], a[1], 0, 0, 0};
+    }
+
+    // ===== residents: people leave their houses, walk along the sidewalks to a shop, buy something and walk home =====
+    private static final float RES_SPEED = .85f, RES_CYCLE = 60f, RES_STAY = 4f;
+    int residentCount() { return houseIdx.isEmpty() ? 0 : Math.min(RESIDENTS, Math.min(houseIdx.size(), lowPower ? 3 : RESIDENTS)); }
+    private void refreshOpen() { openCount = 0; for (int j = 0; j < LOTS; j++) if (occupied(j) && owned[j] > 0 && !closed[j]) openShops[openCount++] = j; }
+    private static int hash(int a, int b) { int h = a * 73856093 ^ b * 19349663; h ^= h >>> 13; h *= 0x5bd1e995; return h & 0x7fffffff; }
+
+    /** Polyline {u, v}... from a house door to the front of shop j along the sidewalks and one cross road. */
+    private float[][] residentPath(float hu, float hv, int j, int k) {
+        float su = plotU[plotOf[j]], sv = plotV[plotOf[j]];
+        float v1 = hv + 1f + SW / 2f, v2 = sv + 1f + SW / 2f;
+        int col = Math.round(hu / S);
+        float uc = (su >= hu ? col + 1 : col) * S - ROAD / 2f;
+        float eu = su + .25f + .5f * ((k % 3) / 2f);
+        return new float[][]{{hu + .62f, hv + 1f}, {hu + .62f, v1}, {uc, v1}, {uc, v2}, {eu, v2}, {eu, sv + .96f}};
+    }
+    private static float pathLength(float[][] p) { float l = 0; for (int i = 1; i < p.length; i++) l += (float) Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; }
+
+    /** {u, v, mirror, walking, visible, carrying bag, shop} of resident k. */
+    private float[] residentState(int k, float t) {
+        float[] h = decos.get(houseIdx.get(k));
+        float doorU = h[0] + .62f, doorV = h[1] + 1f;
+        if (openCount == 0) return new float[]{doorU, doorV, 0, 0, 0, 0, -1};
+        if (!animations) return new float[]{doorU, doorV + .14f, k % 2, 0, 1, 0, -1};
+        float tt = t + k * 11.3f;
+        int cyc = (int) Math.floor(tt / RES_CYCLE);
+        float ph = tt - cyc * RES_CYCLE;
+        if (resCycle[k] != cyc || resPts[k] == null || !occupied(resShop[k]) || closed[resShop[k]] || owned[resShop[k]] <= 0) {
+            resCycle[k] = cyc; resShop[k] = openShops[hash(k, cyc) % openCount];
+            resPts[k] = residentPath(h[0], h[1], resShop[k], k);
+        }
+        float[][] pts = resPts[k];
+        float len = pathLength(pts), tw2 = len / RES_SPEED;
+        float room = Math.max(0, RES_CYCLE - 2 * tw2 - RES_STAY - 4f);
+        float start = (hash(k, cyc + 7) % 1000) / 1000f * room;
+        float e = ph - start;
+        if (e < 0 || e > 2 * tw2 + RES_STAY) return new float[]{doorU, doorV, 0, 0, 0, 0, resShop[k]};
+        if (e >= tw2 && e <= tw2 + RES_STAY) { float[] end = pts[pts.length - 1]; return new float[]{end[0], end[1], k % 2, 0, 1, 0, resShop[k]}; }
+        boolean back = e > tw2 + RES_STAY;
+        float f = back ? 1 - (e - tw2 - RES_STAY) / tw2 : e / tw2;
+        float d = f * len; int i = 1;
+        while (i < pts.length - 1 && d > Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])) { d -= (float) Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); i++; }
+        float sl = (float) Math.max(1e-4, Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])), a = Math.min(1, d / sl);
+        float u = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * a, v = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * a;
+        float dx = (pts[i][0] - pts[i][1]) - (pts[i - 1][0] - pts[i - 1][1]);   // screen direction while heading to the shop
+        boolean right = back ? dx < 0 : dx > 0;
+        return new float[]{u, v, right ? 1 : 0, 1, 1, back ? 1 : 0, resShop[k]};
+    }
+
+    private void drawResident(Canvas canvas, int k, float t) {
+        float[] p = residentState(k, t);
+        drawPerson(canvas, (k * 3 + 1) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + k : t * 2 + k, p[3] == 1);
+        if (p[5] == 1 && p[6] >= 0) drawProp(canvas, (int) p[6], p[0], p[1], p[2] == 1);
     }
 
     /** A small chai cup with steam in a waiting customer's hand; lifted for a sip every few seconds. */
@@ -552,34 +816,36 @@ final class CityView extends View {
     void setStaff(int[] counts) { for (int i = 0; i < LOTS; i++) staff[i] = counts != null && i < counts.length ? Math.max(0, counts[i]) : 0; invalidate(); }
     int walkerCount() { ensureWalkers(); return walkers.size(); }
 
-    /** Vehicles: {axis (0 = drives along v, 1 = along u), road index, length (iso units), speed, art (0 auto, 1 bus)}. */
-    static final int VEHICLES = 3;
-    private static final float[][] VEH = {{0, 1, .32f, .55f, 0}, {1, 2, .5f, .38f, 1}, {0, 3, .32f, .47f, 0}};
-    private final float[] vpos = {-1.2f, 1.4f, 3.6f}, vu = new float[VEHICLES], vv = new float[VEHICLES];
-    private float laneOf(int k) { return VEH[k][1] * S - ROAD / 2f + .05f; }
+    /** Vehicles: {axis (0 = drives along v, 1 = along u), road offset from the town centre, length (iso units), speed, art (0 auto, 1 bus)}. */
+    static final int VEHICLES = 5;
+    private static final float[][] VEH = {{0, -1, .32f, .55f, 0}, {1, 0, .5f, .38f, 1}, {0, 2, .32f, .47f, 0}, {1, -2, .32f, .5f, 0}, {0, 1, .5f, .34f, 1}};
+    private final float[] vpos = new float[VEHICLES], vu = new float[VEHICLES], vv = new float[VEHICLES], vlo = new float[VEHICLES], vhi = new float[VEHICLES];
+    private final int[] vehRoad = new int[VEHICLES];
+    private boolean vehInit;
+    private float laneOf(int k) { return vehRoad[k] * S - ROAD / 2f + .05f; }
     private static float roadStart(int i) { return i * S - ROAD; }
-    float vehicleAlpha(int k) { float lo = -ROAD - .6f, hi = 3 * S + 1 + ROAD + .6f; return Math.max(0, Math.min(1, Math.min((vpos[k] - lo) / .6f, (hi - vpos[k]) / .6f))); }
+    float vehicleAlpha(int k) { return Math.max(0, Math.min(1, Math.min((vpos[k] - vlo[k]) / .6f, (vhi[k] - vpos[k]) / .6f))); }
 
     /** Advances traffic: a vehicle waits before a crossing while another is inside it (or about to enter with priority). */
     private float[] vehicles(float t, float dt) {
-        float lo = -ROAD - .6f, hi = 3 * S + 1 + ROAD + .6f;
+        initVehicles();
         if (animations) for (int k = 0; k < VEHICLES; k++) {
             float half = VEH[k][2] / 2, next = vpos[k] + VEH[k][3] * dt;
             boolean wait = false;
             for (int o = 0; o < VEHICLES && !wait; o++) {
                 if (o == k || VEH[o][0] == VEH[k][0]) continue;
                 // Crossing = the other vehicle's road band on my path.
-                float c0 = roadStart((int) VEH[o][1]) - .04f, c1 = c0 + ROAD + .08f;
+                float c0 = roadStart(vehRoad[o]) - .04f, c1 = c0 + ROAD + .08f;
                 boolean approaching = vpos[k] + half <= c0 && next + half > c0 - .25f;
                 if (!approaching) continue;
                 // Is the other vehicle inside my road band (or entering it first)?
-                float m0 = roadStart((int) VEH[k][1]) - .04f, m1 = m0 + ROAD + .08f, oh = VEH[o][2] / 2;
+                float m0 = roadStart(vehRoad[k]) - .04f, m1 = m0 + ROAD + .08f, oh = VEH[o][2] / 2;
                 boolean inside = vpos[o] + oh > m0 && vpos[o] - oh < m1;
                 boolean entering = vpos[o] + oh <= m0 && vpos[o] + oh > m0 - .25f && o < k;
                 wait = inside || entering;
             }
             if (!wait) vpos[k] = next;
-            if (vpos[k] > hi) vpos[k] = lo;
+            if (vpos[k] > vhi[k]) vpos[k] = vlo[k];
         }
         float[] d = new float[VEHICLES];
         for (int k = 0; k < VEHICLES; k++) {
@@ -671,10 +937,12 @@ final class CityView extends View {
                 return true;
             case MotionEvent.ACTION_MOVE:
                 if (scaling || e.getPointerCount() > 1) { lastX = e.getX(); lastY = e.getY(); return true; }
-                if (zoom > 1.01f) {
-                    if (Math.hypot(e.getX() - downX, e.getY() - downY) > 8 * density) dragging = true;
-                    if (dragging) { panX += e.getX() - lastX; panY += e.getY() - lastY; clampPan(); invalidate(); }
+                if (!dragging && Math.hypot(e.getX() - downX, e.getY() - downY) > 8 * density) {
+                    // Sideways swipes explore the wide town; a mostly vertical swipe scrolls the home screen instead.
+                    boolean horizontal = Math.abs(e.getX() - downX) > Math.abs(e.getY() - downY) * 1.2f;
+                    if (zoom > 1.01f || horizontal) { dragging = true; if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true); }
                 }
+                if (dragging) { panX += e.getX() - lastX; if (zoom > 1.01f) panY += e.getY() - lastY; clampPan(); invalidate(); }
                 lastX = e.getX(); lastY = e.getY();
                 return true;
             case MotionEvent.ACTION_UP:
@@ -685,6 +953,7 @@ final class CityView extends View {
                 int hit = lotAt(e.getX(), e.getY());
                 if (hit < 0 && tapPerson(x, y, SystemClock.uptimeMillis() / 1000f)) { performClick(); return true; }
                 if (hit >= 0) tapLot(hit);
+                else { int pl = plotAt(e.getX(), e.getY()); if (pl >= 0) tapPlot(pl); }
                 performClick();
                 return true;
             case MotionEvent.ACTION_CANCEL:
@@ -706,6 +975,15 @@ final class CityView extends View {
         invalidate();
         final int business = j;
         postDelayed(() -> { if (host != null) host.lotTapped(business); }, 140);
+    }
+
+    /** Bounce an empty plot, then let the host offer what to build there. */
+    void tapPlot(int p) {
+        if (p < 0 || p >= PLOTS) return;
+        plotBounce[p] = SystemClock.uptimeMillis();
+        invalidate();
+        final int plot = p;
+        postDelayed(() -> { if (host != null) host.plotTapped(plot); }, 140);
     }
 
     boolean hasBubble(int j) { return j >= 0 && j < LOTS && bubble[j]; }
@@ -786,7 +1064,7 @@ final class CityView extends View {
             {"Next patient, please", "Dawai yahan milegi"},
             {"Test ride free!", "Charge up!"}};
     static final String[] GENERIC = {"Kitna hua?", "Badhiya!", "Paisa vasool!", "Ek aur!", "Mast hai!", "Seth ji, namaste!"};
-    void setConstruction(boolean[] c) { for (int i = 0; i < LOTS; i++) constructing[i] = c != null && i < c.length && c[i]; invalidate(); }
+    void setConstruction(boolean[] c) { for (int i = 0; i < LOTS; i++) constructing[i] = c != null && i < c.length && c[i]; rebuildOcc(); invalidate(); }
 
     /** Grand opening: dust, confetti (via markBuilt) plus a ribbon and a gentle camera nudge toward the new shop. */
     void grandOpening(int j) {
@@ -812,7 +1090,7 @@ final class CityView extends View {
         List<float[]> who = new ArrayList<>();
         int n = customers(shop); for (int c = 0; c < n; c++) { float[] p = customerState(shop, c, t); if (p[4] != 0) who.add(p); }
         if (who.isEmpty() || random.nextInt(3) == 0) {
-            float u0 = CELLS[shop][0] * S, v0 = CELLS[shop][1] * S; String[] calls = VENDOR[shop % VENDOR.length];
+            float u0 = plotU[plot(shop)], v0 = plotV[plot(shop)]; String[] calls = VENDOR[shop % VENDOR.length];
             say(calls[random.nextInt(calls.length)], u0 + .5f, v0 + .55f, now); return;
         }
         float[] p = who.get(random.nextInt(who.size()));
@@ -824,7 +1102,8 @@ final class CityView extends View {
     boolean tapPerson(float x, float y, float t) {
         float best = 22 * density, bu = 0, bv = 0; boolean hit = false;
         for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
-        for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } } }
+        for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || !occupied(j)) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } } }
+        for (int k = 0; k < residentCount(); k++) { float[] p = residentState(k, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
         if (!hit) return false;
         long now = SystemClock.uptimeMillis();
         String tip = host != null ? host.personTapped() : null;
@@ -857,8 +1136,8 @@ final class CityView extends View {
     private void drawConstruction(Canvas canvas, float t, long now) {
         boolean dust = now >= nextDust;
         for (int j = 0; j < LOTS; j++) {
-            if (!constructing[j] || owned[j] > 0) continue;
-            float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S, in = .2f;
+            if (!constructing[j] || owned[j] > 0 || plotOf[j] < 0) continue;
+            float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]], in = .2f;
             float[][] c = {{sx(u0 + in, v0 + in), sy(u0 + in, v0 + in)}, {sx(u0 + 1 - in, v0 + in), sy(u0 + 1 - in, v0 + in)}, {sx(u0 + 1 - in, v0 + 1 - in), sy(u0 + 1 - in, v0 + 1 - in)}, {sx(u0 + in, v0 + 1 - in), sy(u0 + in, v0 + 1 - in)}};
             float hgt = th * 1.5f;
             paint.setStyle(Paint.Style.FILL); paint.setColor(0x55a0784a);
@@ -928,13 +1207,17 @@ final class CityView extends View {
     }
 
     private void drawHighlight(Canvas canvas, float t) {
-        int j = highlightLot; if (j < 0 || j >= LOTS) return;
-        float u0 = CELLS[j][0] * S, v0 = CELLS[j][1] * S, x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f);
+        int j = highlightLot, p;
+        boolean built = false;
+        if (highlightPlot >= 0 && highlightPlot < PLOTS) p = highlightPlot;
+        else if (j >= 0 && j < LOTS && occupied(j)) { p = plotOf[j]; built = owned[j] > 0 && lotRect[j].height() > 0; }
+        else return;
+        float u0 = plotU[p], v0 = plotV[p], x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f);
         float k = 1 + .08f * (float) Math.sin(t * 5);
         paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(4 * density); paint.setColor(SAFFRON);
         rect.set(x - tw * .55f * k, y - th * .55f * k, x + tw * .55f * k, y + th * .55f * k); canvas.drawOval(rect, paint);
         paint.setStyle(Paint.Style.FILL);
-        float ay = (owned[j] > 0 && lotRect[j].height() > 0 ? lotRect[j].top : y - th * 1.4f) - 10 * density + (float) Math.sin(t * 6) * 6 * density;
+        float ay = (built ? lotRect[j].top : y - th * 1.4f) - 10 * density + (float) Math.sin(t * 6) * 6 * density;
         Path arrow = new Path(); arrow.moveTo(x - 12 * density, ay - 14 * density); arrow.lineTo(x + 12 * density, ay - 14 * density); arrow.lineTo(x, ay); arrow.close();
         paint.setColor(0xffe8407a); canvas.drawPath(arrow, paint);
     }

@@ -52,6 +52,9 @@ final class CityArt {
     /** Illustrated UI icons (v0.9 board review): one art style for dock, Empire and Shop. */
     static int icon(String name) { switch (name) { case "munim_worried": return R.drawable.munim_worried; case "munim_think": return R.drawable.munim_think; case "munim_cheer": return R.drawable.munim_cheer; case "ic_hustles": return R.drawable.ic_hustles; case "ic_earn": return R.drawable.ic_earn; case "ic_missions": return R.drawable.ic_missions; case "ic_shop": return R.drawable.ic_shop; case "ic_taxes": return R.drawable.ic_taxes; case "ic_bank": return R.drawable.ic_bank; case "ic_luxury": return R.drawable.ic_luxury; case "ic_licences": return R.drawable.ic_licences; case "ic_gift": return R.drawable.ic_gift; case "ic_starter": return R.drawable.ic_starter; case "ic_pass": return R.drawable.ic_pass; case "ic_income2x": return R.drawable.ic_income2x; case "ic_noads": return R.drawable.ic_noads; case "ic_tijori_s": return R.drawable.ic_tijori_s; case "ic_tijori_m": return R.drawable.ic_tijori_m; case "ic_tijori_l": return R.drawable.ic_tijori_l; case "ic_skips": return R.drawable.ic_skips; case "ic_festival": return R.drawable.ic_festival; case "munim_head": return R.drawable.munim_head; default: return R.drawable.ic_gift; } }
     static int sectorIndex(String sector) { for (int i = 0; i < SECTORS.length; i++) if (SECTORS[i].equals(sector)) return i; return 0; }
+    /** Wide map decor: three house looks and the shopping complex (generated art). */
+    static final int[] HOMES = {R.drawable.city_home0, R.drawable.city_home1, R.drawable.city_home2};
+    static final int MALL = R.drawable.city_mall;
     static final int[] PEOPLE = {R.drawable.city_person0, R.drawable.city_person1, R.drawable.city_person2, R.drawable.city_person3, R.drawable.city_person4, R.drawable.city_person5, R.drawable.city_person6};
     /** 0 = not built, else 1..4. */
     static int stage(int owned) {
