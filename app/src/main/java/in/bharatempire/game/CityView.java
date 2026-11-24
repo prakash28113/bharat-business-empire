@@ -48,29 +48,29 @@ final class CityView extends View {
     /** Buildable plots on the wide map: any business can stand on any free plot (12 businesses, 2 spare). */
     static final int PLOTS = 19;
     /** Plot pitch S (plot 1 + road), road width ROAD with a sidewalk SW on each side, view aspect. The town is WORLD_W screens wide; a tile is TWU of the view width. */
-    static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = 1.286f, WORLD_W = 3.0f, TWU = .23f;
+    static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = .943f, WORLD_W = 2.2f, TWU = .30f;
     /** Painted ground map (3024x1296): plot pad centres as fractions of the map, nearest the middle first. */
     static final float MAP_RATIO = 1296f / 3024f;
     static final float[][] MAP_PLOTS = {
-            {0.5466f, 0.5525f},
-            {0.6197f, 0.5162f},
-            {0.6581f, 0.7184f},
-            {0.7285f, 0.6860f},
-            {0.6944f, 0.4861f},
-            {0.5883f, 0.7515f},
-            {0.7993f, 0.6474f},
-            {0.7655f, 0.4468f},
-            {0.8793f, 0.6674f},
-            {0.8581f, 0.4514f},
-            {0.9309f, 0.4799f},
-            {0.9517f, 0.6944f},
-            {0.2384f, 0.7677f},
-            {0.8132f, 0.8796f},
-            {0.7345f, 0.9113f},
-            {0.6601f, 0.9437f},
-            {0.8922f, 0.8773f},
-            {0.5737f, 0.9676f},
-            {0.9729f, 0.8974f}};
+            {0.6098f, 0.5116f},
+            {0.5076f, 0.3688f},
+            {0.3062f, 0.5965f},
+            {0.7017f, 0.3843f},
+            {0.3118f, 0.3472f},
+            {0.7126f, 0.6412f},
+            {0.2189f, 0.4537f},
+            {0.8026f, 0.5340f},
+            {0.4124f, 0.7307f},
+            {0.5985f, 0.2500f},
+            {0.1161f, 0.5687f},
+            {0.8843f, 0.4090f},
+            {0.7907f, 0.2840f},
+            {0.1333f, 0.3326f},
+            {0.1885f, 0.7315f},
+            {0.9024f, 0.6705f},
+            {0.2235f, 0.2323f},
+            {0.8046f, 0.7824f},
+            {0.5023f, 0.8619f}};
     /** Layout of the 27 map cells by distance from the centre: P plot, H house, M shopping complex, T park (non-plot types are shuffled per city). */
     private static final String PATTERN = "PPHPPHPPHPPHPPHMPHPTHPTMHTP";
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
@@ -204,6 +204,7 @@ final class CityView extends View {
     int freePlot() { rebuildOcc(); for (int p = 0; p < PLOTS; p++) if (occ[p] < 0 && !plotTaken(p)) return p; return -1; }
     private boolean plotTaken(int p) { for (int j = 0; j < LOTS; j++) if (plotOf[j] == p) return true; return false; }
     int plotCount() { return PLOTS; }
+    RectF lotRectOf(int j) { return lotRect[j]; }
     float worldWidth() { return ww > 0 ? ww : getWidth(); }
     boolean plotFree(int p) { return p >= 0 && p < PLOTS && !plotTaken(p); }
     /** Business plot under a screen point at the current zoom, or -1. */

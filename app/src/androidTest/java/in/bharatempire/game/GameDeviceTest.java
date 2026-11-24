@@ -368,6 +368,23 @@ public class GameDeviceTest {
    scenario.onActivity(app->{Tax.Book t=app.simulation.tax;assertEquals(1,t.count(0));assertEquals(dates[1],t.issuedAt[0][0]);assertTrue(app.payBill(0,0));double p=app.simulation.taxPaid,c=app.cash;assertFalse("Idempotent",app.payBill(0,0));assertFalse(app.payTax(0));assertEquals(p,app.simulation.taxPaid,1e-9);assertEquals(c,app.cash,1e-9);});
   }
  }
+ @Test public void placementUsesOneCoordinateSystemOnThePaintedMap()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.upgrades[j]=0;}app.owned[0]=5;app.owned[1]=3;app.owned[4]=2;app.showTab(0);
+    CityView c=app.cityView;float ww=c.worldWidth(),mh=ww*CityView.MAP_RATIO;assertEquals("Map and view share one aspect ratio",CityView.ASPECT,CityView.WORLD_W*CityView.MAP_RATIO,.01f);
+    assertEquals(19,c.plotCount());float tw=c.getWidth()*CityView.TWU,th=tw/2;
+    for(int p=0;p<c.plotCount();p++){float x=c.sx(c.plotU[p]+.5f,c.plotV[p]+.5f),y=c.sy(c.plotU[p]+.5f,c.plotV[p]+.5f);
+     assertEquals("Plot "+p+" x lands on its painted pad",CityView.MAP_PLOTS[p][0]*ww,x,1.5f);assertEquals("Plot "+p+" y lands on its painted pad",CityView.MAP_PLOTS[p][1]*mh,y,1.5f);
+     assertTrue("Plot "+p+" footprint stays inside the map",x-tw/2>=0&&x+tw/2<=ww&&y-th/2>=0&&y+th/2<=mh);
+     for(int q=p+1;q<c.plotCount();q++){float x2=c.sx(c.plotU[q]+.5f,c.plotV[q]+.5f),y2=c.sy(c.plotU[q]+.5f,c.plotV[q]+.5f);assertTrue("Footprints "+p+" and "+q+" do not overlap",Math.abs(x-x2)/tw+Math.abs(y-y2)/th>=.98f);}}
+    int[] plots=new int[CityView.LOTS];java.util.Arrays.fill(plots,-1);plots[0]=3;plots[1]=7;plots[4]=11;c.setPlots(plots);c.set(app.owned,new boolean[CityView.LOTS],false);
+    android.graphics.Bitmap a=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(a));
+    int[] ids={0,1,4};for(int j:ids){android.graphics.RectF r=c.lotRectOf(j);float x=c.sx(c.plotU[plots[j]]+.5f,c.plotV[plots[j]]+.5f),y=c.sy(c.plotU[plots[j]]+.5f,c.plotV[plots[j]]+.5f);
+     assertEquals("Business "+j+" is centred on its plot",x,r.centerX(),1.5f);assertTrue("Business "+j+" stands on the plot, not floating above or below it",r.bottom>=y&&r.bottom<=y+th);assertTrue("Business "+j+" is no wider than its pad",r.width()<=tw*1.3f);}
+    c.zoomAround(1.8f,c.getWidth()/2f,c.getHeight()/2f);float[] s1=c.plotScreenCenter(3);float wx=c.sx(c.plotU[3]+.5f,c.plotV[3]+.5f);assertEquals("Zoom and pan keep the plot at the same world spot",wx,(s1[0]-c.panX)/c.zoom,1.5f);
+    c.resetZoom();});
+  }
+ }
  @Test public void cityCrowdGrowsWithEmpireAndStaff()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.upgrades[j]=0;}app.owned[0]=30;app.owned[1]=12;app.owned[2]=3;app.owned[3]=1;app.showTab(0);
