@@ -35,7 +35,7 @@ final class CityArt {
     };
     static final int TREE_NEEM = R.drawable.city_tree_neem, TREE_PINK = R.drawable.city_tree_pink, LAMP = R.drawable.city_lamp, BENCH = R.drawable.city_bench,
             AUTO = R.drawable.city_auto, BUS = R.drawable.city_bus, PLANTS = R.drawable.city_plants, MARIGOLD = R.drawable.city_marigold,
-            MUNIM = R.drawable.city_munim, MUNIM_CHEER = R.drawable.munim_cheer, SKY_DAY = R.drawable.city_skyday, SKY_NIGHT = R.drawable.city_skynight;
+            MUNIM = R.drawable.city_munim, MUNIM_CHEER = R.drawable.munim_cheer, SKY_DAY = R.drawable.city_skyday, SKY_NIGHT = R.drawable.city_skynight, MAP_MUMBAI = R.drawable.city_map_mumbai;
 
     /** Property art in GameContent.PROPERTY_NAMES order (Pune studio … Mumbai sea-view tower). */
     static final int[] PROPERTIES = {R.drawable.city_prop0, R.drawable.city_prop1, R.drawable.city_prop2, R.drawable.city_prop3, R.drawable.city_prop4, R.drawable.city_prop5, R.drawable.city_prop6, R.drawable.city_prop7};

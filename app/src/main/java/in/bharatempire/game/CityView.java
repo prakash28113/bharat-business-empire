@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Color;
 import android.graphics.DashPathEffect;
 import android.graphics.LightingColorFilter;
@@ -45,9 +46,31 @@ final class CityView extends View {
 
     static final int LOTS = 12;
     /** Buildable plots on the wide map: any business can stand on any free plot (12 businesses, 2 spare). */
-    static final int PLOTS = 14;
+    static final int PLOTS = 19;
     /** Plot pitch S (plot 1 + road), road width ROAD with a sidewalk SW on each side, view aspect. The town is WORLD_W screens wide; a tile is TWU of the view width. */
-    static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = 1.24f, WORLD_W = 3.4f, TWU = .28f;
+    static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = 1.286f, WORLD_W = 3.0f, TWU = .23f;
+    /** Painted ground map (3024x1296): plot pad centres as fractions of the map, nearest the middle first. */
+    static final float MAP_RATIO = 1296f / 3024f;
+    static final float[][] MAP_PLOTS = {
+            {0.5466f, 0.5525f},
+            {0.6197f, 0.5162f},
+            {0.6581f, 0.7184f},
+            {0.7285f, 0.6860f},
+            {0.6944f, 0.4861f},
+            {0.5883f, 0.7515f},
+            {0.7993f, 0.6474f},
+            {0.7655f, 0.4468f},
+            {0.8793f, 0.6674f},
+            {0.8581f, 0.4514f},
+            {0.9309f, 0.4799f},
+            {0.9517f, 0.6944f},
+            {0.2384f, 0.7677f},
+            {0.8132f, 0.8796f},
+            {0.7345f, 0.9113f},
+            {0.6601f, 0.9437f},
+            {0.8922f, 0.8773f},
+            {0.5737f, 0.9676f},
+            {0.9729f, 0.8974f}};
     /** Layout of the 27 map cells by distance from the centre: P plot, H house, M shopping complex, T park (non-plot types are shuffled per city). */
     private static final String PATTERN = "PPHPPHPPHPPHPPHMPHPTHPTMHTP";
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
@@ -252,10 +275,22 @@ final class CityView extends View {
             float[] pc = parkCells.get(q);
             parkProps.add(new float[]{pc[0] + at[k][0], pc[1] + at[k][1], arts[(q * 3 + k + theme) % arts.length]});
         }
+        decos.clear(); houseIdx.clear(); parkCells.clear(); parkProps.clear();   // the painted map carries the houses, parks and trees
+        placePlots();
         resetPeople();
     }
     /** Each city gets its own mix of houses, shops and parks (plots never move). */
     void setTheme(int t) { if (t != theme) { theme = t; buildLayout(); invalidate(); } }
+    /** Puts every plot on its painted pad: inverts the iso projection so sprites, taps and chips land on the map. */
+    private void placePlots() {
+        if (tw <= 0) return;
+        float mh = ww * MAP_RATIO;
+        for (int p = 0; p < PLOTS; p++) {
+            float x = MAP_PLOTS[p][0] * ww, y = MAP_PLOTS[p][1] * mh;
+            float a = 2 * (y - y0) / th, b = 2 * (x - cx) / tw;
+            plotU[p] = (a + b) / 2 - .5f; plotV[p] = (a - b) / 2 - .5f;
+        }
+    }
     private void resetPeople() { walkerSeed = -1; vehInit = false; Arrays.fill(resCycle, -1); }
 
     /** Binds live state. Newly built businesses get their first coin bubble after a few seconds. */
@@ -288,7 +323,8 @@ final class CityView extends View {
         th = tw / 2f;
         cx = ww / 2f;
         skyH = w * 960f / 1440f;
-        y0 = skyH * 0.82f;   // streets start on the sand, below the promenade railing
+        y0 = 0f;   // the painted map starts at the top of the view
+        placePlots();
         if (!panInit && w > 0) { panX = -(ww - w) / 2f; panInit = true; } else clampPan();
         resetPeople();
         groundDay = sampleBottom(CityArt.SKY_DAY, groundDay);
@@ -327,7 +363,7 @@ final class CityView extends View {
         canvas.save();
         canvas.translate(panX, panY);
         canvas.scale(zoom, zoom);
-        Bitmap sky = bitmap(night ? CityArt.SKY_NIGHT : CityArt.SKY_DAY);
+        Bitmap sky = null;   // the painted map includes the bay and skyline
         if (sky != null) {
             // One skyline, scaled up a little and slid slowly against the town (parallax): it never repeats and never has a seam.
             paint.setColorFilter(null); paint.setAlpha(255);
@@ -394,7 +430,18 @@ final class CityView extends View {
     }
     @Override protected void onDetachedFromWindow() { removeCallbacks(tick); tickQueued = false; super.onDetachedFromWindow(); }
 
+    private ColorMatrixColorFilter nightTint;
     private void drawRoads(Canvas canvas, int w, int h, long now) {
+        Bitmap map = bitmap(CityArt.MAP_MUMBAI);
+        if (map != null) {
+            if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.42f, 0, 0, 0, 6, 0, .52f, 0, 0, 10, 0, 0, .82f, 0, 34, 0, 0, 0, 1, 0});
+            paint.setStyle(Paint.Style.FILL); paint.setFilterBitmap(true); paint.setAlpha(255);
+            paint.setColorFilter(night ? nightTint : null);
+            rect.set(0, 0, ww, ww * MAP_RATIO); canvas.drawBitmap(map, null, rect, paint);
+            paint.setColorFilter(null);
+            for (int p = 0; p < PLOTS; p++) if (!plotTaken(p)) drawEmptyPlot(canvas, p, now);
+            return;
+        }
         paint.setColorFilter(null);
         paint.setStyle(Paint.Style.FILL);
         canvas.save();
@@ -442,6 +489,15 @@ final class CityView extends View {
         plotRect[p].set(sx(u0, v0 + 1), sy(u0, v0), sx(u0 + 1, v0), sy(u0 + 1, v0 + 1));
         long age = now - plotBounce[p];
         float pop = age >= 0 && age < BOUNCE_MS ? 1 + .06f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
+        if (bitmap(CityArt.MAP_MUMBAI) != null) {   // the painted pad already shows the outline and the plus; glow it when something can be built
+            if (canBuildAny) {
+                float gx = sx(u0 + .5f, v0 + .5f), gy = sy(u0 + .5f, v0 + .5f), k = pop * (1 + .05f * (float) Math.sin(now / 260.0));
+                paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(3f * density); paint.setColor(SAFFRON);
+                rect.set(gx - tw * .42f * k, gy - th * .42f * k, gx + tw * .42f * k, gy + th * .42f * k); canvas.drawOval(rect, paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
+            return;
+        }
         canvas.save(); canvas.scale(pop, pop, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f));
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(night ? 0xff4f6c55 : 0xff8fcb6e);
@@ -664,7 +720,7 @@ final class CityView extends View {
     /** Pedestrian count grows with the empire: 4 + one per business type (max 14; 6 in low power). */
     private void ensureWalkers() {
         int types = 0; for (int n : owned) if (n > 0) types++;
-        int want = Math.min(lowPower ? 6 : 14, 4 + types);
+        int want = bitmap(CityArt.MAP_MUMBAI) != null ? 0 : Math.min(lowPower ? 6 : 14, 4 + types);
         if (want == walkerSeed) return;
         walkerSeed = want; walkers.clear();
         Random r = new Random(42);
@@ -823,7 +879,8 @@ final class CityView extends View {
     private boolean vehInit;
     private float laneOf(int k) { return vehRoad[k] * S - ROAD / 2f + .05f; }
     private static float roadStart(int i) { return i * S - ROAD; }
-    float vehicleAlpha(int k) { return Math.max(0, Math.min(1, Math.min((vpos[k] - vlo[k]) / .6f, (vhi[k] - vpos[k]) / .6f))); }
+    float vehicleAlpha(int k) { if (bitmap(CityArt.MAP_MUMBAI) != null) return 0; return vehicleAlphaRoad(k); }
+    private float vehicleAlphaRoad(int k) { return Math.max(0, Math.min(1, Math.min((vpos[k] - vlo[k]) / .6f, (vhi[k] - vpos[k]) / .6f))); }
 
     /** Advances traffic: a vehicle waits before a crossing while another is inside it (or about to enter with priority). */
     private float[] vehicles(float t, float dt) {
