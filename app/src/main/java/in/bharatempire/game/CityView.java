@@ -431,13 +431,30 @@ final class CityView extends View {
     @Override protected void onDetachedFromWindow() { removeCallbacks(tick); tickQueued = false; super.onDetachedFromWindow(); }
 
     private ColorMatrixColorFilter nightTint;
+    private Bitmap[] mapTiles; private boolean mapTried;
+    /** True when the painted ground map is available. It is cut into three strips so each GPU texture stays small. */
+    private boolean painted() {
+        if (!mapTried) {
+            mapTried = true;
+            Bitmap full = bitmap(CityArt.MAP_MUMBAI);
+            if (full != null) {
+                int n = 3, tw0 = full.getWidth() / n; mapTiles = new Bitmap[n];
+                for (int i = 0; i < n; i++) mapTiles[i] = Bitmap.createBitmap(full, i * tw0, 0, i == n - 1 ? full.getWidth() - i * tw0 : tw0, full.getHeight());
+                bitmaps.remove(CityArt.MAP_MUMBAI); full.recycle();
+            }
+        }
+        return mapTiles != null;
+    }
     private void drawRoads(Canvas canvas, int w, int h, long now) {
-        Bitmap map = bitmap(CityArt.MAP_MUMBAI);
-        if (map != null) {
+        if (painted()) {
             if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.68f, 0, 0, 0, 0, 0, .64f, 0, 0, 0, 0, 0, .58f, 0, 0, 0, 0, 0, 1, 0});
             paint.setStyle(Paint.Style.FILL); paint.setFilterBitmap(true); paint.setAlpha(255);
             paint.setColorFilter(night ? nightTint : null);
-            rect.set(0, 0, ww, ww * MAP_RATIO); canvas.drawBitmap(map, null, rect, paint);
+            float tileW = ww / mapTiles.length, mh = ww * MAP_RATIO, vl = -panX / zoom, vr = (w - panX) / zoom;
+            for (int i = 0; i < mapTiles.length; i++) {
+                float l = i * tileW; if (l + tileW < vl || l > vr) continue;   // off-screen tiles are never drawn
+                rect.set(l, 0, l + tileW + 1f, mh); canvas.drawBitmap(mapTiles[i], null, rect, paint);
+            }
             paint.setColorFilter(null);
             for (int p = 0; p < PLOTS; p++) if (!plotTaken(p)) drawEmptyPlot(canvas, p, now);
             return;
@@ -489,7 +506,7 @@ final class CityView extends View {
         plotRect[p].set(sx(u0, v0 + 1), sy(u0, v0), sx(u0 + 1, v0), sy(u0 + 1, v0 + 1));
         long age = now - plotBounce[p];
         float pop = age >= 0 && age < BOUNCE_MS ? 1 + .06f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
-        if (bitmap(CityArt.MAP_MUMBAI) != null) {   // the painted pad already shows the outline and the plus; glow it when something can be built
+        if (painted()) {   // the painted pad already shows the outline and the plus; glow it when something can be built
             if (canBuildAny) {
                 float gx = sx(u0 + .5f, v0 + .5f), gy = sy(u0 + .5f, v0 + .5f), k = pop * (1 + .05f * (float) Math.sin(now / 260.0));
                 paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(3f * density); paint.setColor(SAFFRON);
@@ -720,7 +737,7 @@ final class CityView extends View {
     /** Pedestrian count grows with the empire: 4 + one per business type (max 14; 6 in low power). */
     private void ensureWalkers() {
         int types = 0; for (int n : owned) if (n > 0) types++;
-        int want = bitmap(CityArt.MAP_MUMBAI) != null ? 0 : Math.min(lowPower ? 6 : 14, 4 + types);
+        int want = painted() ? 0 : Math.min(lowPower ? 6 : 14, 4 + types);
         if (want == walkerSeed) return;
         walkerSeed = want; walkers.clear();
         Random r = new Random(42);
@@ -879,7 +896,7 @@ final class CityView extends View {
     private boolean vehInit;
     private float laneOf(int k) { return vehRoad[k] * S - ROAD / 2f + .05f; }
     private static float roadStart(int i) { return i * S - ROAD; }
-    float vehicleAlpha(int k) { if (bitmap(CityArt.MAP_MUMBAI) != null) return 0; return vehicleAlphaRoad(k); }
+    float vehicleAlpha(int k) { if (painted()) return 0; return vehicleAlphaRoad(k); }
     private float vehicleAlphaRoad(int k) { return Math.max(0, Math.min(1, Math.min((vpos[k] - vlo[k]) / .6f, (vhi[k] - vpos[k]) / .6f))); }
 
     /** Advances traffic: a vehicle waits before a crossing while another is inside it (or about to enter with priority). */
