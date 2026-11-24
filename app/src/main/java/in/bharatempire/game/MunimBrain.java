@@ -22,8 +22,28 @@ final class MunimBrain {
 
     /** The reply and an optional shortcut: "tab:N", "empire:N" or null. */
     static final class Answer {
-        final String text, action, actionLabel;
+        final String text, action, actionLabel; String[] suggestions = new String[0]; String topic = "";
         Answer(String text, String action, String actionLabel) { this.text = text; this.action = action; this.actionLabel = actionLabel; }
+        Answer with(String topic, String... suggest) { this.topic = topic; this.suggestions = suggest; return this; }
+    }
+
+    /** One conversation: remembers the last topic so repeated or follow-up questions get new information, never the same lines. */
+    static final class Session { String last = ""; int lastDepth, fallbacks; }
+
+    private static final java.util.Map<String, String[]> TIPS = new java.util.HashMap<>();
+    static {
+        TIPS.put("tax", new String[]{"Tip: keep a small cash reserve for taxes. Bills come about every day or two per profitable business, so the more businesses you own, the more often you will pay.", "Tip: Premium players can turn on tax autopay in Settings, so a bill is never missed while you are away.", "Remember: paying on time keeps your reputation up, and reputation unlocks licences for the bigger businesses."});
+        TIPS.put("bank", new String[]{"Tip: savings pay 1% a day, but only up to 8 hours of interest is collected per visit — so open the app a few times a day.", "Tip: your credit score starts at 650. Each on-time repayment adds 30 points; a late one costs 60. A higher score lets you borrow a bigger share of what you own.", "Tip: never take a loan to buy luxury. Take it only if the business you buy pays back faster than 3% a day."});
+        TIPS.put("shares", new String[]{"Tip: look at the candle colours. A run of red candles on a good company is often a buying chance; a long green run is a time to think about selling some.", "Tip: spread across several companies. The Bharat 50 index shows how the whole market is doing.", "Tip: shares are not needed for taxes — keep cash for the tax bill first, then invest what is left."});
+        TIPS.put("property", new String[]{"Tip: upgrade a property before you buy a second one — upgrades raise both rent and sale value.", "Tip: rent keeps coming in while you are away, so properties are a steady base under your businesses.", "Tip: selling a property is possible, but you lose some value. Buy ones you intend to keep."});
+        TIPS.put("luxury", new String[]{"Tip: each luxury item adds to your reputation score, which helps you unlock licences for bigger businesses.", "Tip: some items unlock only after Prestige or a high net worth — check the lock label on the card.", "Tip: luxury sells back at 70% of its price, so it is a store of value but not free."});
+        TIPS.put("earn", new String[]{"Tip: the Business tab shows \"Pays back in\" for every purchase. Always buy the one with the shortest payback first.", "Tip: managers pay for themselves quickly if you often play in short sessions or go offline for hours.", "Tip: collect the coin bubbles above shops — and never let a tax bill go overdue, because a closed shop earns nothing."});
+        TIPS.put("build", new String[]{"Tip: licences need reputation. Pay taxes on time and finish hustles and luxury purchases to raise it.", "Tip: the plot you choose does not change income, so place shops where you like the view — near houses gets more customers walking by.", "Tip: only one business of each type fits the map at a time, so the 14 plots fill up as you grow."});
+        TIPS.put("upgrade", new String[]{"Tip: upgrades have levels — a few small ones can beat one big purchase. Compare payback times.", "Tip: staff in the Staff tab of a business raise how many customers visit.", "Tip: once a business reaches the next growth stage, its building art changes and its income jumps."});
+        TIPS.put("prestige", new String[]{"Tip: wait until your income has slowed down before you list — you restart your businesses and cash.", "Tip: Founder Shares add +2% income each, permanently, so the second restart is faster than the first."});
+        TIPS.put("boost", new String[]{"Tip: boost minutes stack — watch several videos in a row before a long play session.", "Tip: a boost also applies to offline earnings only while it is running, so use it when you are actually playing."});
+        TIPS.put("offline", new String[]{"Tip: managers lift offline earnings from 60% to 80%. They are worth it if you often come back after hours.", "Tip: the 8-hour cap means checking in morning, afternoon and night collects the most."});
+        TIPS.put("start", new String[]{"Tip: the first Chai Stall costs about ₹500 — do a few hustles to afford it, then keep buying units.", "Tip: the red dot on my portrait means I have a tip for you. Tap it any time."});
     }
 
     /** Quick questions shown as chips. */
@@ -41,6 +61,7 @@ final class MunimBrain {
         new Topic("next", "what next", "what should i do", "what do i do", "next step", "suggest", "advice", "advise", "help me", "kya karu", "kya karna", "ab kya", "em cheyali", "emi cheyali", "guide me", "tip"),
         new Topic("start", "how to play", "how do i play", "how to start", "tutorial", "beginner", "new here", "basics", "how does this game", "explain the game", "kaise khele", "kaise khelna", "ela aadali", "game kya hai", "what is this game", "getting started"),
         new Topic("tax", "tax", "taxes", "gst", "challan", "bill due", "closed", "suspend", "overdue", "late fee", "kar ", "tax kaise", "pannu", "pannulu"),
+        new Topic("cantpay", "cannot pay", "cant pay", "can not pay", "dont have money for tax", "no cash for tax", "pay nahi", "afford tax", "not enough money"),
         new Topic("bank", "bank", "savings", "saving", "deposit", "loan", "borrow", "credit score", "interest", "emi", "udhaar", "karz", "byaj", "bank balance", "withdraw"),
         new Topic("shares", "share", "shares", "stock", "stocks", "market", "invest", "investment", "bharat 50", "index", "candle", "sensex", "nifty", "trade", "trading", "equity", "sip", "mutual"),
         new Topic("property", "property", "properties", "real estate", "flat", "apartment", "rent", "land", "plot of land", "rental", "ghar kharidna", "house to buy", "mansion rent"),
@@ -64,18 +85,85 @@ final class MunimBrain {
         new Topic("thanks", "thanks", "thank you", "thx", "dhanyavad", "shukriya", "great", "nice", "super", "bagundi"),
     };
 
-    /** Answers a question. Never returns null. */
-    static Answer ask(String question, Facts f, Money m) {
+    /** One-off question (no memory of earlier questions). */
+    static Answer ask(String question, Facts f, Money m) { return ask(question, f, m, new Session()); }
+
+    private static final String[] FOLLOW = {"more", "tell me more", "details", "explain", "elaborate", "why", "and", "what else", "aur batao", "aur", "samjhao", "how", "go on", "continue", "next"};
+
+    /** Answers a question. Never returns null; repeats and follow-ups get new information. */
+    static Answer ask(String question, Facts f, Money m, Session ses) {
         String q = normalise(question);
-        if (q.isEmpty()) return new Answer("Ask me anything about your empire, Seth! Try a question below.", null, null);
+        if (q.isEmpty()) return new Answer("Ask me anything about your empire, Seth! Try one of the questions below.", null, null).with("", pick(ses.last));
+        // Follow-up ("tell me more") continues the last topic.
+        if (!ses.last.isEmpty() && isFollowUp(q)) return deeper(ses.last, f, m, ses);
         Topic best = null; int bestScore = 0;
         for (Topic t : TOPICS) {
             int score = 0;
             for (String k : t.keys) if (matches(q, k)) score += k.length() + (k.indexOf(' ') >= 0 ? 6 : 0);
             if (score > bestScore) { bestScore = score; best = t; }
         }
-        if (best == null) return fallback();
-        return answer(best.id, f, m);
+        if (best == null) {   // typo tolerance
+            for (Topic t : TOPICS) { int score = fuzzy(q, t); if (score > bestScore) { bestScore = score; best = t; } }
+        }
+        if (best == null) return fallback(q, ses);
+        ses.fallbacks = 0;
+        if (best.id.equals(ses.last) && TIPS.containsKey(best.id)) return deeper(best.id, f, m, ses);
+        ses.last = best.id; ses.lastDepth = 0;
+        return answer(best.id, f, m).with(best.id, pick(best.id));
+    }
+
+    private static boolean isFollowUp(String q) {
+        if (q.split(" ").length > 4) return false;
+        for (String k : FOLLOW) if (q.equals(k) || q.startsWith(k + " ") || q.endsWith(" " + k)) return true;
+        return false;
+    }
+
+    private static Answer deeper(String topic, Facts f, Money m, Session ses) {
+        String[] tips = TIPS.get(topic);
+        if (tips == null || ses.lastDepth >= tips.length) {
+            ses.lastDepth = 0; ses.last = "";
+            return new Answer("That is everything I know on this one, Seth. Pick something else and I will tell you more.", null, null).with("", CHIPS[(topic.length() + 1) % CHIPS.length], CHIPS[(topic.length() + 3) % CHIPS.length], CHIPS[(topic.length() + 5) % CHIPS.length]);
+        }
+        Answer base = answer(topic, f, m);
+        Answer a = new Answer(tips[ses.lastDepth++], base.action, base.actionLabel);
+        return a.with(topic, ses.lastDepth < tips.length ? new String[]{"Tell me more"} : pick(topic));
+    }
+
+    /** Related questions to offer after an answer. */
+    private static String[] pick(String topic) {
+        switch (topic) {
+            case "tax": return new String[]{"What if I cannot pay my tax?", "How does the bank work?", "What should I do next?"};
+            case "bank": return new String[]{"How do taxes work?", "How do I earn more?", "What are founder shares?"};
+            case "shares": return new String[]{"Should I buy properties?", "How does the bank work?"};
+            case "property": return new String[]{"How do I invest in shares?", "What is luxury for?"};
+            case "luxury": return new String[]{"What are founder shares?", "How do I earn more?"};
+            case "earn": return new String[]{"What should I do next?", "How do taxes work?"};
+            default: return new String[]{"What should I do next?", "How do taxes work?", "How do I earn more?"};
+        }
+    }
+
+    private static int fuzzy(String q, Topic t) {
+        int best = 0;
+        for (String w : q.split(" ")) {
+            if (w.length() < 4) continue;
+            for (String k : t.keys) {
+                if (k.indexOf(' ') >= 0 || k.trim().length() < 4) continue;
+                int d = edit(w, k.trim()), lim = k.trim().length() >= 7 ? 2 : 1;
+                if (d <= lim) best = Math.max(best, k.trim().length() - d);
+            }
+        }
+        return best;
+    }
+
+    private static int edit(String a, String b) {
+        int[] prev = new int[b.length() + 1], cur = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) prev[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            cur[0] = i;
+            for (int j = 1; j <= b.length(); j++) cur[j] = Math.min(Math.min(cur[j - 1], prev[j]) + 1, prev[j - 1] + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+            int[] t = prev; prev = cur; cur = t;
+        }
+        return prev[b.length()];
     }
 
     private static String normalise(String s) {
@@ -91,8 +179,17 @@ final class MunimBrain {
         return (" " + q + " ").contains(" " + k + " ") || (k.length() >= 5 && k.indexOf(' ') < 0 && (" " + q + " ").contains(" " + k));
     }
 
-    private static Answer fallback() {
-        return new Answer("Hmm, I did not catch that, Seth. I can explain taxes, banking, shares, properties, luxury, boosts and more. Try one of the questions below, or ask in your own words — Hindi or English both work.", null, null);
+    private static final String[] MISS = {
+        "I am not sure about that one, Seth. I know taxes, the bank, shares, properties, luxury, boosts and how to grow faster — which of these do you need?",
+        "That is outside my books, I am afraid. Try asking about one of these, or put it in different words.",
+        "Hmm, I cannot answer that yet. I am an accountant, not a magician! Ask me about money, taxes or growing your empire.",
+        "Still not clear to me, Seth. Short questions work best — for example \"how do taxes work\" or \"kya karu\"."
+    };
+    private static Answer fallback() { return fallback("", new Session()); }
+    private static Answer fallback(String q, Session ses) {
+        String text = MISS[ses.fallbacks % MISS.length]; ses.fallbacks++;
+        int n = ses.fallbacks;
+        return new Answer(text, null, null).with("", CHIPS[(n * 2) % CHIPS.length], CHIPS[(n * 2 + 1) % CHIPS.length], CHIPS[(n * 2 + 3) % CHIPS.length]);
     }
 
     private static String pct(double v) { return String.format(Locale.US, "%.0f%%", v * 100); }
@@ -105,6 +202,7 @@ final class MunimBrain {
             case "next": return next(f, m);
             case "start": return new Answer("Simple, Seth: 1) Tap Hustles on Home to earn your first rupees. 2) Build a Chai Stall on a green plot. 3) Tap the coin bubbles above shops to collect. 4) Buy more units and upgrades, then build the next business. 5) Pay taxes on time and watch the Market once you are rich enough.", "tab:0", "Go Home");
             case "tax": return tax(f, m);
+            case "cantpay": return new Answer("If you cannot pay a tax bill yet: collect coin bubbles, take a boost, sell a little luxury (it returns 70%) or withdraw savings. A small loan costs 3% a day, so only borrow if it keeps a shop open. Remember: 72 hours after the due date the shop closes, so act early, Seth.", "empire:6", "Open Tax Centre");
             case "bank": return bank(f, m);
             case "shares": return new Answer("The Market tab has 8 fictional companies and the Bharat 50 index, open 24/7. Prices move on a fixed schedule, so watch the candles: buy when a company has dipped, sell after it rises. Do not put all your cash in one company, and keep enough for your taxes — you cannot invest money you owe the tax office." + (f.cash > 0 ? " You have " + m.of(f.cash) + " in cash right now." : ""), "tab:2", "Open Market");
             case "property": return new Answer("Properties in Pune, Hyderabad, Bengaluru, Delhi and Mumbai pay rent steadily and their value grows when you upgrade them. They are slower than businesses but safe, and rent keeps coming while you are away. Buy one when your businesses already pay well; upgrade it before buying a second.", "tab:3", "See Properties");

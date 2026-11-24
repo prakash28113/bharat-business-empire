@@ -47,7 +47,7 @@ final class CityView extends View {
     /** Buildable plots on the wide map: any business can stand on any free plot (12 businesses, 2 spare). */
     static final int PLOTS = 14;
     /** Plot pitch S (plot 1 + road), road width ROAD with a sidewalk SW on each side, view aspect. The town is WORLD_W screens wide; a tile is TWU of the view width. */
-    static final float S = 2.1f, ROAD = 0.95f, SW = 0.1f, ASPECT = 1.24f, WORLD_W = 3.4f, TWU = .27f;
+    static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = 1.24f, WORLD_W = 3.4f, TWU = .28f;
     /** Layout of the 27 map cells by distance from the centre: P plot, H house, M shopping complex, T park (non-plot types are shuffled per city). */
     private static final String PATTERN = "PPHPPHPPHPPHPPHMPHPTHPTMHTP";
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
@@ -329,13 +329,12 @@ final class CityView extends View {
         canvas.scale(zoom, zoom);
         Bitmap sky = bitmap(night ? CityArt.SKY_NIGHT : CityArt.SKY_DAY);
         if (sky != null) {
+            // One skyline, scaled up a little and slid slowly against the town (parallax): it never repeats and never has a seam.
             paint.setColorFilter(null); paint.setAlpha(255);
-            for (int k = 0; k < (int) Math.ceil(WORLD_W); k++) {
-                canvas.save();
-                if (k % 2 == 1) canvas.scale(-1, 1, k * w + w / 2f, 0);   // mirrored tiles hide the seams
-                rect.set(k * w, 0, (k + 1) * w, skyH); canvas.drawBitmap(sky, null, rect, paint);
-                canvas.restore();
-            }
+            float visL = -panX / zoom, visW = w / zoom, skyW = w * 1.2f, skyHh = skyH * 1.2f;
+            float travel = Math.max(1f, ww * zoom - w), prog = Math.max(0f, Math.min(1f, -panX / travel));
+            float left = visL - (skyW - visW) * prog;
+            rect.set(left, skyH - skyHh, left + skyW, skyH); canvas.drawBitmap(sky, null, rect, paint);
         }
         drawRoads(canvas, w, h, now);
         float tFest = now / 1000f; drawFestivalBack(canvas, w, tFest, dt, now);
@@ -492,8 +491,8 @@ final class CityView extends View {
         Bitmap b = bitmap(mall ? CityArt.MALL : CityArt.HOMES[(int) c[3] % CityArt.HOMES.length]);
         if (b == null) return;
         float u0 = c[0], v0 = c[1], mx = sx(u0 + .5f, v0 + .5f), by = sy(u0 + 1, v0 + 1);
-        float dw = tw * (mall ? 1.0f : .9f), dh = dw * b.getHeight() / b.getWidth();
-        rect.set(mx - dw / 2, by + th * .06f - dh, mx + dw / 2, by + th * .06f);
+        float dw = tw * 1.0f, dh = dw * b.getHeight() / b.getWidth();
+        rect.set(mx - dw / 2, by + th * .04f - dh, mx + dw / 2, by + th * .04f);
         if (night) {
             paint.setColorFilter(null);
             paint.setShader(new RadialGradient(mx, sy(u0 + .5f, v0 + .5f), tw * .6f, 0x55ffb347, 0x00ffb347, Shader.TileMode.CLAMP));
@@ -863,11 +862,12 @@ final class CityView extends View {
         float dw = tw * (bus ? .36f : .27f), dh = dw * b.getHeight() / b.getWidth();
         float bob = animations ? (float) Math.sin(t * 9 + k) * density * .4f : 0;
         int alpha = Math.round(255 * vehicleAlpha(k));
-        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null); paint.setColor(0x40000000); paint.setAlpha(alpha * 0x40 / 255);
-        rect.set(x - dw * .42f, y - dh * .08f, x + dw * .42f, y + dh * .06f); canvas.drawOval(rect, paint);
+        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null); paint.setColor(0xff000000); paint.setAlpha(alpha * 0x55 / 255);
+        rect.set(x - dw * .5f, y - dh * .26f, x + dw * .5f, y + dh * .08f); canvas.drawOval(rect, paint);
+        paint.setAlpha(alpha * 0x40 / 255); rect.set(x - dw * .36f, y - dh * .17f, x + dw * .36f, y + dh * .04f); canvas.drawOval(rect, paint);
         canvas.save();
         if (VEH[k][0] == 1) canvas.scale(-1, 1, x, y);   // driving along +u heads right on screen
-        rect.set(x - dw / 2, y - dh * .94f + bob, x + dw / 2, y + dh * .06f + bob);
+        rect.set(x - dw / 2, y - dh * .9f + bob, x + dw / 2, y + dh * .1f + bob);
         paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
         paint.setAlpha(alpha); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null); paint.setAlpha(255);
@@ -1203,7 +1203,19 @@ final class CityView extends View {
             paint.setColor(0xff3f9b3a);
             for (int k = 1; k < 6; k++) { float x = x0 + (x1 - x0) * k / 6f, y = y0 + sag * .6f + rad; Path leaf = leafPath; leaf.reset(); leaf.moveTo(x - rad * .9f, y); leaf.lineTo(x + rad * .9f, y); leaf.lineTo(x, y + rad * 3.2f); leaf.close(); canvas.drawPath(leaf, paint); }
         }
-        if (night) { Bitmap diyas = bitmap(CityArt.FEST_DIYAS); if (diyas != null) for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || lotRect[j].width() <= 0) continue; float dw = lotRect[j].width() * .6f, dh = dw * diyas.getHeight() / diyas.getWidth(); float x = lotRect[j].centerX() - dw / 2, y = lotRect[j].bottom - lotRect[j].height() * .22f; rect.set(x, y, x + dw, y + dh); canvas.drawBitmap(diyas, null, rect, paint); } }
+        if (night) {   // a row of small diyas along the pavement in front of each open shop
+            for (int j = 0; j < LOTS; j++) {
+                if (!occupied(j) || owned[j] <= 0) continue;
+                float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]], cup = th * .075f;
+                for (int e = 0; e < 2; e++) for (int k = 0; k < 4; k++) {
+                    float f = .16f + .68f * k / 3f, du = e == 0 ? u0 + f : u0 + 1.07f, dv = e == 0 ? v0 + 1.07f : v0 + f;
+                    float x = sx(du, dv), y = sy(du, dv), fl = 1f + .15f * (float) Math.sin(t * 8 + k * 1.7f + j + e);
+                    paint.setShader(new RadialGradient(x, y - cup, cup * 4.2f, 0x66ffb347, 0x00ffb347, Shader.TileMode.CLAMP)); canvas.drawCircle(x, y - cup, cup * 4.2f, paint); paint.setShader(null);
+                    paint.setColor(0xffb5521b); rect.set(x - cup, y - cup * .55f, x + cup, y + cup * .45f); canvas.drawOval(rect, paint);
+                    paint.setColor(0xffffd23f); rect.set(x - cup * .45f, y - cup * 1.9f * fl, x + cup * .45f, y - cup * .3f); canvas.drawOval(rect, paint);
+                }
+            }
+        }
     }
 
     private void drawHighlight(Canvas canvas, float t) {
