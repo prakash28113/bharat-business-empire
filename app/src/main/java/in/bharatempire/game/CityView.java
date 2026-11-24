@@ -47,7 +47,7 @@ final class CityView extends View {
     /** Buildable plots on the wide map: any business can stand on any free plot (12 businesses, 2 spare). */
     static final int PLOTS = 14;
     /** Plot pitch S (plot 1 + road), road width ROAD with a sidewalk SW on each side, view aspect. The town is WORLD_W screens wide; a tile is TWU of the view width. */
-    static final float S = 1.55f, ROAD = 0.55f, SW = 0.09f, ASPECT = 1.24f, WORLD_W = 3f, TWU = .33f;
+    static final float S = 2.1f, ROAD = 0.95f, SW = 0.1f, ASPECT = 1.24f, WORLD_W = 3.4f, TWU = .27f;
     /** Layout of the 27 map cells by distance from the centre: P plot, H house, M shopping complex, T park (non-plot types are shuffled per city). */
     private static final String PATTERN = "PPHPPHPPHPPHPPHMPHPTHPTMHTP";
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
