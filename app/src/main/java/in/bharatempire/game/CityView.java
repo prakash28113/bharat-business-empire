@@ -434,7 +434,7 @@ final class CityView extends View {
     private void drawRoads(Canvas canvas, int w, int h, long now) {
         Bitmap map = bitmap(CityArt.MAP_MUMBAI);
         if (map != null) {
-            if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.42f, 0, 0, 0, 6, 0, .52f, 0, 0, 10, 0, 0, .82f, 0, 34, 0, 0, 0, 1, 0});
+            if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.68f, 0, 0, 0, 0, 0, .64f, 0, 0, 0, 0, 0, .58f, 0, 0, 0, 0, 0, 1, 0});
             paint.setStyle(Paint.Style.FILL); paint.setFilterBitmap(true); paint.setAlpha(255);
             paint.setColorFilter(night ? nightTint : null);
             rect.set(0, 0, ww, ww * MAP_RATIO); canvas.drawBitmap(map, null, rect, paint);
