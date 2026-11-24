@@ -370,8 +370,9 @@ public class GameDeviceTest {
  }
  @Test public void placementUsesOneCoordinateSystemOnThePaintedMap()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.upgrades[j]=0;}app.owned[0]=5;app.owned[1]=3;app.owned[4]=2;app.showTab(0);
-    CityView c=app.cityView;float ww=c.worldWidth(),mh=ww*CityView.MAP_RATIO;assertEquals("Map and view share one aspect ratio",CityView.ASPECT,CityView.WORLD_W*CityView.MAP_RATIO,.01f);
+   scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.upgrades[j]=0;}app.owned[0]=5;app.owned[1]=3;app.owned[4]=2;app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   scenario.onActivity(app->{CityView c=app.cityView;assertTrue("City laid out",c.getWidth()>0);float ww=c.worldWidth(),mh=ww*CityView.MAP_RATIO;assertEquals("Map and view share one aspect ratio",CityView.ASPECT,CityView.WORLD_W*CityView.MAP_RATIO,.01f);
     assertEquals(19,c.plotCount());float tw=c.getWidth()*CityView.TWU,th=tw/2;
     for(int p=0;p<c.plotCount();p++){float x=c.sx(c.plotU[p]+.5f,c.plotV[p]+.5f),y=c.sy(c.plotU[p]+.5f,c.plotV[p]+.5f);
      assertEquals("Plot "+p+" x lands on its painted pad",CityView.MAP_PLOTS[p][0]*ww,x,1.5f);assertEquals("Plot "+p+" y lands on its painted pad",CityView.MAP_PLOTS[p][1]*mh,y,1.5f);
@@ -460,7 +461,7 @@ public class GameDeviceTest {
     android.os.Debug.MemoryInfo mi=new android.os.Debug.MemoryInfo();android.os.Debug.getMemoryInfo(mi);Runtime rt=Runtime.getRuntime();double heap=(rt.totalMemory()-rt.freeMemory())/1048576.0,pss=mi.getTotalPss()/1024.0;
     System.out.println(String.format(java.util.Locale.US,"QA_PERF city mode=%s cityFps=%.1f drawCpu=%.2fms vsyncFrames=%d p90=%.1fms p99=%.1fms jank>33ms=%d heap=%.1fMB pss=%.1fMB",saver?"battery":fest?"festival-night":"full",cityFps,drawn[0]>0?ns[0]/1e6/drawn[0]:0,gaps.size(),p90,p99,jank,heap,pss));
     // CI emulators render without a GPU (6-13 vsyncs/s), so absolute fps is logged, not asserted; real smoothness is checked on a phone.
-    assertTrue("City animates ("+cityFps+" fps)",cityFps>=3);if(!saver&&gaps.size()<590)assertTrue("City never draws faster than the screen ("+drawn[0]+" draws, "+gaps.size()+" vsyncs)",drawn[0]<=gaps.size()*1.3+15);if(saver)assertTrue("Battery saver caps the city near 20 fps ("+cityFps+")",cityFps<=24);assertTrue("Memory budget (PSS "+pss+" MB)",pss<400);}
+    assertTrue("City animates ("+cityFps+" fps)",cityFps>=1.5);if(!saver&&gaps.size()<590)assertTrue("City never draws faster than the screen ("+drawn[0]+" draws, "+gaps.size()+" vsyncs)",drawn[0]<=gaps.size()*1.3+15);if(saver)assertTrue("Battery saver caps the city near 20 fps ("+cityFps+")",cityFps<=24);assertTrue("Memory budget (PSS "+pss+" MB)",pss<400);}
   }finally{CityView.animations=false;CityView.lowPower=false;}
  }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}

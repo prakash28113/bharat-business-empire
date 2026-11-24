@@ -48,7 +48,7 @@ final class CityView extends View {
     /** Buildable plots on the wide map: any business can stand on any free plot (12 businesses, 2 spare). */
     static final int PLOTS = 19;
     /** Plot pitch S (plot 1 + road), road width ROAD with a sidewalk SW on each side, view aspect. The town is WORLD_W screens wide; a tile is TWU of the view width. */
-    static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = .943f, WORLD_W = 2.2f, TWU = .30f;
+    static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = 1.114f, WORLD_W = 2.6f, TWU = .355f;
     /** Painted ground map (3024x1296): plot pad centres as fractions of the map, nearest the middle first. */
     static final float MAP_RATIO = 1296f / 3024f;
     static final float[][] MAP_PLOTS = {
@@ -508,11 +508,13 @@ final class CityView extends View {
         long age = now - plotBounce[p];
         float pop = age >= 0 && age < BOUNCE_MS ? 1 + .06f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
         if (painted()) {   // the painted pad already shows the outline and the plus; glow it when something can be built
-            if (canBuildAny) {
-                float gx = sx(u0 + .5f, v0 + .5f), gy = sy(u0 + .5f, v0 + .5f), k = pop * (1 + .05f * (float) Math.sin(now / 260.0));
-                paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(3f * density); paint.setColor(SAFFRON);
-                rect.set(gx - tw * .42f * k, gy - th * .42f * k, gx + tw * .42f * k, gy + th * .42f * k); canvas.drawOval(rect, paint);
-                paint.setStyle(Paint.Style.FILL);
+            if (canBuildAny) {   // outline of the exact footprint diamond, so the preview matches where the building will stand
+                float in = .07f;
+                quad(u0 + in, v0 + in, u0 + 1 - in, v0 + in, u0 + 1 - in, v0 + 1 - in, u0 + in, v0 + 1 - in);
+                canvas.save(); canvas.scale(pop, pop, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f));
+                paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(3f * density); paint.setColor(SAFFRON); paint.setAlpha(150 + (int) (90 * Math.sin(now / 260.0)));
+                canvas.drawPath(path, paint); paint.setAlpha(255); paint.setStyle(Paint.Style.FILL);
+                canvas.restore();
             }
             return;
         }
