@@ -59,8 +59,8 @@ final class RoadmapView extends View {
         for (int i = 0; i < N; i++) { label[i] = ""; note[i] = ""; }
     }
 
-    float rowH() { return 156 * d; }
-    float node() { return 84 * d; }
+    float rowH() { return 152 * d; }
+    float node() { return 66 * d; }
     float cx(int j) { return getWidth() * COLS[POS[j][0]]; }
     float cy(int j) { return 18 * d + node() * .62f + POS[j][1] * rowH(); }
 
@@ -82,7 +82,7 @@ final class RoadmapView extends View {
     }
 
     private void edge(Canvas c, int a, int b, boolean dashed, float t) {
-        float ax = cx(a), ay = cy(a) + node() * .34f, bx = cx(b), by = cy(b) - node() * .5f;
+        float ax = cx(a), ay = cy(a) + node() * .5f + 34 * d, bx = cx(b), by = cy(b) - node() * .56f;
         float mid = (ay + by) / 2;
         path.reset(); path.moveTo(ax, ay); path.cubicTo(ax, mid, bx, mid, bx, by);
         boolean live = state[a] == OWNED, done = live && state[b] == OWNED;
@@ -108,7 +108,7 @@ final class RoadmapView extends View {
         float x = cx(j), y = cy(j), s = node();
         int st = state[j];
         // isometric platform
-        float pw = s * .98f, ph = s * .46f, py = y + s * .26f;
+        float pw = s * 1.0f, ph = s * .42f, py = y + s * .3f;
         tmp.reset(); tmp.moveTo(x, py - ph / 2); tmp.lineTo(x + pw / 2, py); tmp.lineTo(x, py + ph / 2); tmp.lineTo(x - pw / 2, py); tmp.close();
         p.setStyle(Paint.Style.FILL); p.setPathEffect(null);
         p.setColor(st == OWNED ? 0x33f2a71b : st == READY ? 0x3322a06b : soft); c.drawPath(tmp, p);
@@ -121,7 +121,7 @@ final class RoadmapView extends View {
         }
         // progress ring (how close the cash is) for businesses not yet owned
         if (st != OWNED) {
-            oval.set(x - s * .6f, y - s * .6f, x + s * .6f, y + s * .6f);
+            oval.set(x - s * .56f, y - s * .56f, x + s * .56f, y + s * .56f);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(4 * d); p.setStrokeCap(Paint.Cap.ROUND);
             p.setColor(line); c.drawArc(oval, 0, 360, false, p);
             if (progress[j] > 0) { p.setColor(st == READY ? green : gold); c.drawArc(oval, -90, 360 * Math.min(1f, progress[j]), false, p); }
@@ -129,7 +129,7 @@ final class RoadmapView extends View {
         // illustration
         Bitmap b = art[j];
         if (b != null) {
-            float w = s * 1.12f, h = w * b.getHeight() / b.getWidth(); if (h > s * 1.12f) { h = s * 1.12f; w = h * b.getWidth() / b.getHeight(); }
+            float w = s * .98f, h = w * b.getHeight() / b.getWidth(); if (h > s * .98f) { h = s * .98f; w = h * b.getWidth() / b.getHeight(); }
             float bob = (st == OWNED && animated()) ? (float) Math.sin(t * 1.6 + j) * 1.5f * d : 0;
             oval.set(x - w / 2, y - h / 2 - 2 * d + bob, x + w / 2, y + h / 2 - 2 * d + bob);
             c.drawBitmap(b, null, oval, st == FUTURE ? grey : artPaint);
@@ -154,9 +154,9 @@ final class RoadmapView extends View {
         // labels
         p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER); p.setFakeBoldText(true);
         p.setTextSize(12.5f * d); p.setColor(st == FUTURE ? muted : ink);
-        c.drawText(ellipsize(label[j], p, getWidth() * .3f), x, py + ph / 2 + 15 * d, p);
+        c.drawText(ellipsize(label[j], p, getWidth() * .3f), x, y + s * .56f + 17 * d, p);
         p.setFakeBoldText(false); p.setTextSize(10.5f * d); p.setColor(st == OWNED ? green : st == READY ? green : muted);
-        c.drawText(ellipsize(note[j], p, getWidth() * .3f), x, py + ph / 2 + 29 * d, p);
+        c.drawText(ellipsize(note[j], p, getWidth() * .3f), x, y + s * .56f + 31 * d, p);
     }
 
     private static String ellipsize(String s, Paint p, float max) {
