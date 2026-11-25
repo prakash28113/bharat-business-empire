@@ -655,6 +655,21 @@ public class GameDeviceTest {
    device.waitForIdle();screenshot("tutorial-skipped-home");
   }
  }
+ @Test public void roadmapShowsPlanningViewWithRealRequirements()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{app.openEmpire(10);});
+   UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("PLANNING VIEW")).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText(org.hamcrest.CoreMatchers.containsString("not enforced"))).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+   screenshot("roadmap-top");
+   int w=device.getDisplayWidth(),h=device.getDisplayHeight();device.swipe(w/2,h*3/4,w/2,h/4,20);device.waitForIdle();screenshot("roadmap-missions");
+   for(int i=0;i<3;i++){device.swipe(w/2,h*3/4,w/2,h/4,20);}device.waitForIdle();screenshot("roadmap-businesses");
+   scenario.onActivity(app->{app.properties[0]=Math.max(1,app.properties[0]);app.propertyDetail=0;app.propertyUpgradeView=false;app.showTab(3);});device.waitForIdle();
+   device.swipe(w/2,h*3/4,w/2,h/4,20);device.swipe(w/2,h*3/4,w/2,h/4,20);device.waitForIdle();screenshot("property-rental-agreement");
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("Rental agreement")).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+   scenario.onActivity(app->{app.propertyDetail=-1;});
+  }
+ }
  @Test public void askMunimAnswersFromTheGameState()throws Exception{
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.showTab(0);app.askMunim();});
