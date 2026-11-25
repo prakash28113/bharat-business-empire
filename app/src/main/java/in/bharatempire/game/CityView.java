@@ -603,6 +603,16 @@ final class CityView extends View {
         path.moveTo(sx(u1, v1), sy(u1, v1)); path.lineTo(sx(u2, v2), sy(u2, v2)); path.lineTo(sx(u3, v3), sy(u3, v3)); path.lineTo(sx(u4, v4), sy(u4, v4)); path.close();
     }
 
+    private ColorMatrixColorFilter gradeFilter;
+    /** Softens the glossy 3D render toward the map's painted palette: slightly less saturated, a touch warmer and flatter. */
+    private ColorMatrixColorFilter spriteGrade() {
+        if (gradeFilter == null) {
+            android.graphics.ColorMatrix m = new android.graphics.ColorMatrix(); m.setSaturation(.80f);
+            android.graphics.ColorMatrix t = new android.graphics.ColorMatrix(new float[]{.93f, 0, 0, 0, 14, 0, .91f, 0, 0, 11, 0, 0, .86f, 0, 8, 0, 0, 0, 1, 0});
+            m.postConcat(t); gradeFilter = new ColorMatrixColorFilter(m);
+        }
+        return gradeFilter;
+    }
     private void drawLot(Canvas canvas, int j, long now) {
         if (!occupied(j)) return;
         float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
@@ -611,7 +621,11 @@ final class CityView extends View {
         if (stage > 0) {
             Bitmap b = bitmap(CityArt.SPRITES[j][stage - 1]);
             if (b == null) return;
-            float dw = tw * 1.04f, dh = dw * b.getHeight() / b.getWidth(), bottom = by + th * .06f;
+            // Scale to the neighbours: the base is ~80% of the pad (lawn shows around it, like the painted buildings), and tall sprites are capped so
+            // businesses never tower over the map's own houses or the monuments. The base diamond stays centred on the plot.
+            float ar = b.getHeight() / (float) b.getWidth(), dw = tw * .80f, dh = dw * ar;
+            if (dh > tw * .95f) { dh = tw * .95f; dw = dh / ar; }
+            float bottom = my + dw * .28f;
             lotRect[j].set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
             if (night) {
                 paint.setColorFilter(null);
@@ -619,6 +633,11 @@ final class CityView extends View {
                 canvas.drawCircle(mx, my, tw * .7f, paint);
                 paint.setShader(null);
             }
+            // soft contact shadow on the lawn, cast to the lower right like the map's own lighting
+            paint.setColorFilter(null); paint.setStyle(Paint.Style.FILL);
+            canvas.save(); canvas.translate(mx + dw * .10f, my + dw * .08f); canvas.scale(1f, .34f);
+            paint.setShader(new RadialGradient(0, 0, dw * .52f, night ? 0x55000010 : 0x66151a08, 0x00151a08, Shader.TileMode.CLAMP));
+            canvas.drawCircle(0, 0, dw * .52f, paint); paint.setShader(null); canvas.restore();
             float age = now - bounceAt[j];
             float s = age >= 0 && age < BOUNCE_MS ? 1 + .12f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
             long ba = now - builtAt[j];
@@ -640,7 +659,7 @@ final class CityView extends View {
                 paint.setXfermode(null);
                 canvas.restoreToCount(layer);
             } else {
-                paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+                paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : spriteGrade());   // day: grade toward the painted map
                 paint.setAlpha(255); canvas.drawBitmap(b, null, lotRect[j], paint);
             }
             canvas.restore();
