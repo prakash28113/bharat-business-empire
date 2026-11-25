@@ -1759,7 +1759,7 @@ public class MainActivity extends Activity {
                 add(c,FigmaUi.style(text("REQUIRED TODAY",10,FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S),4);
                 line(c,(cash>=price?"✓ ":"○ ")+"Cash  ·  "+money(price),cash>=price?GREEN:MUTED);
                 if(need>0)line(c,(licensed(j)?"✓ Licence  ·  granted":"○ Licence  ·  "+need+" reputation (you have "+rep+"), one-time fee "+money(licenceFee(j))),licensed(j)?GREEN:MUTED);
-                line(c,"○ Build time  ·  "+FigmaUi.duration(Construction.seconds(j)),MUTED);
+                line(c,"•  Build time  ·  "+FigmaUi.duration(Construction.seconds(j)),MUTED);
                 java.util.List<Progress.Req> reqs=simulation.progress.requirements(j,f);
                 if(!reqs.isEmpty()){add(c,FigmaUi.style(text("PLANNED, NOT ENFORCED",10,FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S),4);for(Progress.Req q:reqs)line(c,(q.met?"✓ ":"○ ")+q.label+(q.progress.isEmpty()||q.progress.equals("done")?"":"  ·  "+q.progress),q.met?GREEN:MUTED);}}
             c.setContentDescription(NAMES[j]+(have?" owned":" requirements, planning view only"));add(content,c,10);}}
