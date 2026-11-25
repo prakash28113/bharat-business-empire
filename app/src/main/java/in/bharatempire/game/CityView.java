@@ -621,11 +621,11 @@ final class CityView extends View {
         if (stage > 0) {
             Bitmap b = bitmap(CityArt.SPRITES[j][stage - 1]);
             if (b == null) return;
-            // Scale to the neighbours: the base is ~80% of the pad (lawn shows around it, like the painted buildings), and tall sprites are capped so
-            // businesses never tower over the map's own houses or the monuments. The base diamond stays centred on the plot.
-            float ar = b.getHeight() / (float) b.getWidth(), dw = tw * .80f, dh = dw * ar;
-            if (dh > tw * .95f) { dh = tw * .95f; dw = dh / ar; }
-            float bottom = my + dw * .28f;
+            // Sprites are painted on their own isometric plinth in the map's art style: the plinth is ~94% of the pad, so a business sits on its
+            // plot like the map's own buildings. Very tall towers are capped so they never dwarf the monuments.
+            float ar = b.getHeight() / (float) b.getWidth(), dw = tw * .94f, dh = dw * ar;
+            if (dh > tw * 2.0f) { dh = tw * 2.0f; dw = dh / ar; }
+            float bottom = my + dw * .26f;
             lotRect[j].set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
             if (night) {
                 paint.setColorFilter(null);
@@ -633,11 +633,6 @@ final class CityView extends View {
                 canvas.drawCircle(mx, my, tw * .7f, paint);
                 paint.setShader(null);
             }
-            // soft contact shadow on the lawn, cast to the lower right like the map's own lighting
-            paint.setColorFilter(null); paint.setStyle(Paint.Style.FILL);
-            canvas.save(); canvas.translate(mx + dw * .10f, my + dw * .08f); canvas.scale(1f, .34f);
-            paint.setShader(new RadialGradient(0, 0, dw * .52f, night ? 0x55000010 : 0x66151a08, 0x00151a08, Shader.TileMode.CLAMP));
-            canvas.drawCircle(0, 0, dw * .52f, paint); paint.setShader(null); canvas.restore();
             float age = now - bounceAt[j];
             float s = age >= 0 && age < BOUNCE_MS ? 1 + .12f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
             long ba = now - builtAt[j];
@@ -659,7 +654,7 @@ final class CityView extends View {
                 paint.setXfermode(null);
                 canvas.restoreToCount(layer);
             } else {
-                paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : spriteGrade());   // day: grade toward the painted map
+                paint.setColorFilter(night ? new LightingColorFilter(0xffa8a8a8, 0x00000000) : null);   // night: the same neutral dim as the map
                 paint.setAlpha(255); canvas.drawBitmap(b, null, lotRect[j], paint);
             }
             canvas.restore();
