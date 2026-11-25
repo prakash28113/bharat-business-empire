@@ -386,6 +386,18 @@ public class GameDeviceTest {
     c.resetZoom();});
   }
  }
+ @Test public void everyBusinessSitsOnItsPlot()throws Exception {
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{for(int j=0;j<12;j++){app.owned[j]=new int[]{60,30,12,6,4,3,3,2,2,1,1,1}[j];app.simulation.upgrades[j]=0;}app.showTab(0);});
+   UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
+   final float[] span=new float[1];
+   for(int j=0;j<12;j++){final int biz=j;scenario.onActivity(app->{CityView c=app.cityView;int pl=c.plotOfLot(biz);assertTrue("Business "+biz+" has a plot",pl>=0);float x=c.sx(c.plotU[pl]+.5f,c.plotV[pl]+.5f),y=c.sy(c.plotU[pl]+.5f,c.plotV[pl]+.5f);c.panToWorldX(x);
+     android.graphics.Bitmap a=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(a));a.recycle();
+     android.graphics.RectF r=c.lotRectOf(biz);float tw=c.getWidth()*CityView.TWU,th=tw/2;
+     System.out.println("QA_AUDIT biz="+biz+" plot="+pl+" widthRatio="+(r.width()/tw)+" heightRatio="+(r.height()/tw)+" bottomOff="+((r.bottom-y)/th)+" centreOff="+((r.centerX()-x)/tw));});}
+   for(int k=0;k<3;k++){final int kk=k;scenario.onActivity(app->{CityView c=app.cityView;c.panToWorldX(c.worldWidth()*(.2f+.3f*kk));});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("city-all-"+k);}
+  }
+ }
  @Test public void cityCrowdGrowsWithEmpireAndStaff()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.upgrades[j]=0;}app.owned[0]=30;app.owned[1]=12;app.owned[2]=3;app.owned[3]=1;app.showTab(0);

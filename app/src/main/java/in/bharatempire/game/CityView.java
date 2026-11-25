@@ -204,6 +204,7 @@ final class CityView extends View {
     int freePlot() { rebuildOcc(); for (int p = 0; p < PLOTS; p++) if (occ[p] < 0 && !plotTaken(p)) return p; return -1; }
     private boolean plotTaken(int p) { for (int j = 0; j < LOTS; j++) if (plotOf[j] == p) return true; return false; }
     int plotCount() { return PLOTS; }
+    int plotOfLot(int j) { return plotOf[j]; }
     RectF lotRectOf(int j) { return lotRect[j]; }
     float worldWidth() { return ww > 0 ? ww : getWidth(); }
     boolean plotFree(int p) { return p >= 0 && p < PLOTS && !plotTaken(p); }
