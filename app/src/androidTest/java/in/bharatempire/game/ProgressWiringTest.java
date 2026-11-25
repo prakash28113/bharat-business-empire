@@ -78,7 +78,7 @@ import java.io.*;
     Progress p=app.simulation.progress;p.enforce=true;java.util.Arrays.fill(app.owned,0);app.owned[0]=1;long clock=System.currentTimeMillis();
     int rounds=0,lockedEncounters=0,missionsRun=0;double cashFree=1e30;app.cash=cashFree;
     for(int i=0;i<app.shares.length;i++)app.executeTrade(i,true,3,app.prices[i]);
-    app.properties[0]=1;app.simulation.syncLegacy(app.properties);app.signAgreement(0);p.agreementAt-=31*Progress.MIN;app.collectFirstRent();
+    app.simulation.hustle.done=3;app.properties[0]=1;app.simulation.syncLegacy(app.properties);app.signAgreement(0);p.agreementAt-=31*Progress.MIN;app.collectFirstRent();
     while(rounds<60){rounds++;app.cash=cashFree;p.refresh(app.progressFacts());boolean opened=false;
      for(int j=1;j<app.owned.length;j++){if(app.owned[j]>0)continue;if(p.canBuild(j,app.progressFacts())){app.owned[j]=1;p.refresh(app.progressFacts());opened=true;}else lockedEncounters++;}
      boolean all=true;for(int o:app.owned)if(o<=0)all=false;if(all)break;
