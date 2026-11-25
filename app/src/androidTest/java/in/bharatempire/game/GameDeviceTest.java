@@ -665,7 +665,7 @@ public class GameDeviceTest {
    int w=device.getDisplayWidth(),h=device.getDisplayHeight();device.swipe(w/2,h*3/4,w/2,h/4,20);device.waitForIdle();screenshot("roadmap-missions");
    for(int i=0;i<3;i++){device.swipe(w/2,h*3/4,w/2,h/4,20);}device.waitForIdle();screenshot("roadmap-businesses");
    scenario.onActivity(app->{app.properties[0]=Math.max(1,app.properties[0]);app.propertyDetail=0;app.propertyUpgradeView=false;app.showTab(3);});device.waitForIdle();
-   device.swipe(w/2,h*3/4,w/2,h/4,20);device.swipe(w/2,h*3/4,w/2,h/4,20);device.waitForIdle();screenshot("property-rental-agreement");
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("Rental agreement")).perform(androidx.test.espresso.action.ViewActions.scrollTo());device.waitForIdle();screenshot("property-rental-agreement");
    androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("Rental agreement")).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
    scenario.onActivity(app->{app.propertyDetail=-1;});
   }
