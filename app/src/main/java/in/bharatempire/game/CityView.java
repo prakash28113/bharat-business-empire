@@ -972,11 +972,14 @@ final class CityView extends View {
     private boolean vehInit;
     private float laneOf(int k) { return vehRoad[k] * S - ROAD / 2f + .05f; }
     private static float roadStart(int i) { return i * S - ROAD; }
-    float vehicleAlpha(int k) { if (painted()) return 0; return vehicleAlphaRoad(k); }
+    float vehicleAlpha(int k) { if (painted()) return 1; return vehicleAlphaRoad(k); }
+    private final boolean[] vmir = new boolean[VEHICLES];
+    private static final int[] VEH_PAD = {0, 3, 7, 11, 15};
     private float vehicleAlphaRoad(int k) { return Math.max(0, Math.min(1, Math.min((vpos[k] - vlo[k]) / .6f, (vhi[k] - vpos[k]) / .6f))); }
 
     /** Advances traffic: a vehicle waits before a crossing while another is inside it (or about to enter with priority). */
     private float[] vehicles(float t, float dt) {
+        if (painted()) return paintedVehicles(dt);
         initVehicles();
         if (animations) for (int k = 0; k < VEHICLES; k++) {
             float half = VEH[k][2] / 2, next = vpos[k] + VEH[k][3] * dt;
@@ -1004,6 +1007,24 @@ final class CityView extends View {
         return d;
     }
 
+    /** Painted map: each vehicle loops round one pad's block along the road centreline (the pad quad pushed ~38% out, where the map's lanes run). */
+    private float[] paintedVehicles(float dt) {
+        float[] d = new float[VEHICLES];
+        float mh = ww * MAP_RATIO;
+        for (int k = 0; k < VEHICLES; k++) {
+            if (animations) vpos[k] = (vpos[k] + VEH[k][3] * .3f * dt + (vpos[k] == 0 ? k * .9f : 0)) % 4f;
+            float[] q = PAD_QUADS[VEH_PAD[k] % PLOTS];
+            float mx = (q[0] + q[2] + q[4] + q[6]) / 4, my = (q[1] + q[3] + q[5] + q[7]) / 4;
+            int e = (int) vpos[k] % 4, f = (e + 1) % 4; float s = vpos[k] - (int) vpos[k];
+            float ax = mx + (q[e * 2] - mx) * 1.38f, ay = my + (q[e * 2 + 1] - my) * 1.38f, bx = mx + (q[f * 2] - mx) * 1.38f, by = my + (q[f * 2 + 1] - my) * 1.38f;
+            float x = (ax + (bx - ax) * s) * ww, y = (ay + (by - ay) * s) * mh;
+            float a = 2 * (y - y0) / th, b = 2 * (x - cx) / tw;
+            vu[k] = (a + b) / 2; vv[k] = (a - b) / 2; vmir[k] = bx - ax > 0;
+            d[k] = vu[k] + vv[k];
+        }
+        return d;
+    }
+
     private void drawVehicle(Canvas canvas, int k, float t) {
         boolean bus = VEH[k][4] == 1;
         Bitmap b = bitmap(bus ? CityArt.BUS : CityArt.AUTO);
@@ -1016,9 +1037,9 @@ final class CityView extends View {
         rect.set(x - dw * .5f, y - dh * .26f, x + dw * .5f, y + dh * .08f); canvas.drawOval(rect, paint);
         paint.setAlpha(alpha * 0x40 / 255); rect.set(x - dw * .36f, y - dh * .17f, x + dw * .36f, y + dh * .04f); canvas.drawOval(rect, paint);
         canvas.save();
-        if (VEH[k][0] == 1) canvas.scale(-1, 1, x, y);   // driving along +u heads right on screen
+        if (painted() ? vmir[k] : VEH[k][0] == 1) canvas.scale(-1, 1, x, y);   // heading right on screen = mirrored sprite
         rect.set(x - dw / 2, y - dh * .9f + bob, x + dw / 2, y + dh * .1f + bob);
-        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setColorFilter(night ? new LightingColorFilter(painted() ? 0xffa8a8a8 : 0xffb4b6d6, painted() ? 0 : 0x00140c20) : null);
         paint.setAlpha(alpha); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null); paint.setAlpha(255);
         canvas.restore();
