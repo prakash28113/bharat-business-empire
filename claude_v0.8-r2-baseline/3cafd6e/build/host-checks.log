@@ -1,0 +1,35 @@
+PASS: 521 economy regression assertions
+PASS: 12560 save migration, truncation, corruption and round-trip assertions
+PASS: 2208 business, payroll, bank, loan, property and v0.8 migration assertions
+PASS: 55 finance display and rate-unit assertions
+Market24 warm start ms: 7.132335
+Market24Checks PASS: 19047 (history 298 ms)
+LuxuryChecks PASS: 63
+PrestigeChecks PASS: 111
+BoostChecks PASS: 7
+SfxChecks PASS: 5
+TaxChecks PASS: 47
+MusicChecks PASS: 9
+HustleChecks PASS: 41
+LongGameChecks PASS: 83
+MunimChecks PASS: 69
+PASS: 102450 progression save, migration, dependency and mission assertions (4,096 owned-business combinations)
+app/src/main/java/in/bharatempire/game/Simulation.java:17: error: cannot find symbol
+    int missionDay=-1,missionMask,city,prestige,founderShares,chapterClaimed,boostDay=-1,boostCount;double runEarned,boostSeconds,taxPaid;final Tax.Book tax=new Tax.Book(BUSINESSES);final Hustle hustle=new Hustle();final Progress progress=new Progress();
+                                                                                                                                                                                                                             ^
+  symbol:   class Progress
+  location: class Simulation
+app/src/main/java/in/bharatempire/game/Simulation.java:17: error: cannot find symbol
+    int missionDay=-1,missionMask,city,prestige,founderShares,chapterClaimed,boostDay=-1,boostCount;double runEarned,boostSeconds,taxPaid;final Tax.Book tax=new Tax.Book(BUSINESSES);final Hustle hustle=new Hustle();final Progress progress=new Progress();
+                                                                                                                                                                                                                                                   ^
+  symbol:   class Progress
+  location: class Simulation
+app/src/main/java/in/bharatempire/game/SaveCodec.java:42: error: package Progress does not exist
+        putInt(out,input,"pgTd",0,(1<<Progress.TASKS.length)-1,0);out.put("pgClaim",Long.toString(longValue(input.get("pgClaim"),0,0,Long.MAX_VALUE)));
+                                              ^
+app/src/main/java/in/bharatempire/game/SaveCodec.java:43: error: package Progress does not exist
+        for(int i=0;i<Progress.TASKS.length;i++)out.put("pgTs"+i,Long.toString(longValue(input.get("pgTs"+i),0,0,Long.MAX_VALUE)));
+                              ^
+4 errors
+Exception in thread "main" java.lang.AssertionError: Compile failed
+	at RunSaveStoreChecks.main(RunSaveStoreChecks.java:17)
