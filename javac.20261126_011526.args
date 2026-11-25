@@ -1,0 +1,8 @@
+-proc:none
+-d
+/tmp/chk
+--release
+17
+-cp
+/dev/null
+app/src/main/java/in/bharatempire/game/MainActivity.java
