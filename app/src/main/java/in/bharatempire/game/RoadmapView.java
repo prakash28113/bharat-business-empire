@@ -26,9 +26,9 @@ final class RoadmapView extends View {
     /** {column 0..2, row 0..5} for each business id. */
     static final int[][] POS = {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {2, 0}, {2, 1}, {1, 4}, {1, 3}, {2, 2}, {1, 5}, {1, 2}, {2, 3}};
     /** Direct dependencies only (the transitive ones are implied). */
-    static final int[][] EDGES = {{0, 1}, {1, 2}, {2, 3}, {4, 5}, {5, 7}, {1, 7}, {3, 6}, {4, 6}, {5, 8}, {5, 10}, {8, 11}};
+    static final int[][] EDGES = {{0, 1}, {1, 2}, {2, 3}, {4, 5}, {5, 7}, {3, 6}, {5, 8}, {5, 10}, {8, 11}};
     /** "Needs variety" links into the Conglomerate. */
-    static final int[][] DASHED = {{7, 9}, {8, 9}, {6, 9}};
+    static final int[][] DASHED = {{7, 9}, {8, 9}};
     static final float[] COLS = {.19f, .5f, .81f};
     static final int N = 12, ROWS = 6;
 
@@ -113,6 +113,7 @@ final class RoadmapView extends View {
         p.setStyle(Paint.Style.FILL); p.setPathEffect(null);
         p.setColor(st == OWNED ? 0x33f2a71b : st == READY ? 0x3322a06b : soft); c.drawPath(tmp, p);
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2 * d); p.setColor(st == OWNED ? gold : st == READY ? green : line); c.drawPath(tmp, p);
+        p.setStyle(Paint.Style.FILL); p.setColor(panel); c.drawCircle(x, y, s * .56f, p);
         // ready pulse
         if (st == READY) {
             float k = animated() ? (t * .8f) % 1f : .35f;
@@ -153,10 +154,13 @@ final class RoadmapView extends View {
         }
         // labels
         p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER); p.setFakeBoldText(true);
-        p.setTextSize(12.5f * d); p.setColor(st == FUTURE ? muted : ink);
-        c.drawText(ellipsize(label[j], p, getWidth() * .3f), x, y + s * .56f + 17 * d, p);
-        p.setFakeBoldText(false); p.setTextSize(10.5f * d); p.setColor(st == OWNED ? green : st == READY ? green : muted);
-        c.drawText(ellipsize(note[j], p, getWidth() * .3f), x, y + s * .56f + 31 * d, p);
+        p.setTextSize(12.5f * d); halo(c, ellipsize(label[j], p, getWidth() * .3f), x, y + s * .56f + 17 * d, st == FUTURE ? muted : ink);
+        p.setFakeBoldText(false); p.setTextSize(10.5f * d); halo(c, ellipsize(note[j], p, getWidth() * .3f), x, y + s * .56f + 31 * d, st == FUTURE ? muted : green);
+    }
+
+    private void halo(Canvas c, String s, float x, float y, int color) {
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5 * d); p.setStrokeJoin(Paint.Join.ROUND); p.setColor(panel); c.drawText(s, x, y, p);
+        p.setStyle(Paint.Style.FILL); p.setColor(color); c.drawText(s, x, y, p);
     }
 
     private static String ellipsize(String s, Paint p, float max) {
