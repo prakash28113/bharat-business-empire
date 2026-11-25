@@ -56,8 +56,9 @@ import java.io.*;
    scenario.onActivity(app->{
     assertFalse("B 1.10 is disabled in the shipped game",app.simulation.tierRent);
     for(int i=0;i<app.properties.length;i++)app.properties[i]=3+i;app.simulation.syncLegacy(app.properties);app.cash=1e15;
-    double base=app.income();double price=app.propertyPrice(3);
+    double base=app.income();double price=app.propertyPrice(3);double[] off0=app.offlineRates();
     app.simulation.tierRent=true;assertEquals("switching it on changes nothing for owned units",base,app.income(),Math.abs(base)*1e-9);
+    double[] off1=app.offlineRates();for(int k=0;k<off0.length;k++)assertEquals("offline earnings rates unchanged at activation ["+k+"]",off0[k],off1[k],Math.abs(off0[k])*1e-9);
     app.buyProperty(3,price);assertEquals(7,app.properties[3]);assertEquals(6,app.simulation.legacyUnits[3]);
     double unit=Simulation.Property.rent(GameContent.PROPERTY_RENT[3],1,app.simulation.propertyUpgrades[3])*.92*app.prestigeBonus();
     assertEquals("the new unit earns 1/1.10^3 of a legacy unit",unit*Simulation.Property.unitFactor(3),app.income()-base,Math.abs(unit)*1e-6);
