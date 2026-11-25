@@ -15,9 +15,9 @@ import java.io.*;
   try(InputStream asset=InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("v071-migration.save")){byte[] b=new byte[4096];int n;while((n=asset.read(b))!=-1)fixture.write(b,0,n);}
   for(String name:new String[]{"empire_v2.save","empire_v2.previous"})new android.util.AtomicFile(new File(context.getFilesDir(),name)).delete();
   android.util.AtomicFile file=new android.util.AtomicFile(new File(context.getFilesDir(),"empire_v2.save"));FileOutputStream out=file.startWrite();try{out.write(fixture.toByteArray());file.finishWrite(out);}catch(Exception e){file.failWrite(out);throw e;}
-  // The file on disk really is the old format: it carries none of the new keys.
+  // The file on disk is the old format: decoding it yields the safe defaults for every new key.
   java.util.Map<String,String> raw=SaveCodec.decode(fixture.toByteArray(),System.currentTimeMillis());
-  assertFalse(raw.containsKey("pgGate"));assertFalse(raw.containsKey("pgv"));
+  assertEquals("old file decodes with the not-migrated default","0",raw.get("pgMig"));assertEquals("0",raw.get("pgv"));assertEquals("0",raw.get("pgGate"));
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{
     assertEquals(1,app.owned[0]);assertEquals(10,app.owned[9]);assertEquals(0,app.owned[10]);assertEquals(0,app.owned[11]);
