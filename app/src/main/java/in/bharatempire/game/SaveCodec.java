@@ -35,6 +35,12 @@ final class SaveCodec {
         putInt(out,input,"huRep",0,1000,0);putInt(out,input,"huDone",0,Integer.MAX_VALUE,0);out.put("huSeed",Long.toString(longValue(input.get("huSeed"),1,1,Long.MAX_VALUE)));
         putInt(out,input,"creditScore",Simulation.Bank.SCORE_MIN,Simulation.Bank.SCORE_MAX,Simulation.Bank.SCORE_START);putInt(out,input,"loanLate",0,1,0);
         for(int i=0;i<Simulation.BUSINESSES;i++){putInt(out,input,"bld"+i,0,1000,0);out.put("bldAt"+i,Long.toString(longValue(input.get("bldAt"+i),0,0,Long.MAX_VALUE)));}putInt(out,input,"skips",0,100000,0);putInt(out,input,"taxOnTime",0,Integer.MAX_VALUE,0);out.put("shopBoostUntil",Long.toString(longValue(input.get("shopBoostUntil"),0,0,Long.MAX_VALUE)));
+        // Connected-empire progression (Phase B). All optional: a save from before it loads with these defaults.
+        putInt(out,input,"pgv",0,1000,0);putInt(out,input,"pgMig",0,1,0);putInt(out,input,"pgGate",0,(1<<Simulation.BUSINESSES)-1,0);
+        putInt(out,input,"pgSh",0,1000000,0);putInt(out,input,"pgShc",Integer.MIN_VALUE,Integer.MAX_VALUE,0);putInt(out,input,"pgShd",Integer.MIN_VALUE,Integer.MAX_VALUE,0);
+        putInt(out,input,"pgAg",0,(1<<Simulation.PROPERTIES)-1,0);out.put("pgAgAt",Long.toString(longValue(input.get("pgAgAt"),0,0,Long.MAX_VALUE)));putInt(out,input,"pgRent",0,1,0);
+        putInt(out,input,"pgTd",0,(1<<Progress.TASKS.length)-1,0);out.put("pgClaim",Long.toString(longValue(input.get("pgClaim"),0,0,Long.MAX_VALUE)));
+        for(int i=0;i<Progress.TASKS.length;i++)out.put("pgTs"+i,Long.toString(longValue(input.get("pgTs"+i),0,0,Long.MAX_VALUE)));
         for(int i=0;i<32;i++)putBits(out,"h"+i,Economy.stock(bits(input,"h"+i,base[0]),base[0]));
         return out;
     }
