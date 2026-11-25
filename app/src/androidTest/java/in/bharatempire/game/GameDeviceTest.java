@@ -401,7 +401,7 @@ public class GameDeviceTest {
  @Test public void cityCrowdGrowsWithEmpireAndStaff()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.upgrades[j]=0;}app.owned[0]=30;app.owned[1]=12;app.owned[2]=3;app.owned[3]=1;app.showTab(0);
-    CityView c=app.cityView;assertEquals("Painted map: crowd is residents and customers, no grid walkers",0,c.walkerCount());int before=c.customers(1);c.setStaff(new int[]{0,6,0,0,0,0,0,0,0,0,0,0});assertTrue("Upgrades make a shop busier",c.customers(1)>before);assertEquals(3,c.customers(1));
+    CityView c=app.cityView;assertTrue("Painted map: residents stroll the pavements round the pads",c.walkerCount()>=4);int before=c.customers(1);c.setStaff(new int[]{0,6,0,0,0,0,0,0,0,0,0,0});assertTrue("Upgrades make a shop busier",c.customers(1)>before);assertEquals(3,c.customers(1));
     c.markClosed(1);assertEquals("Closed shop has no crowd",0,c.customers(1));CityView.lowPower=true;try{assertTrue("Low power trims the crowd",c.customers(0)<=1);}finally{CityView.lowPower=false;}
     app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("home-city-people");

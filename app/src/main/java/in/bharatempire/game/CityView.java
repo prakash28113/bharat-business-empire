@@ -51,6 +51,28 @@ final class CityView extends View {
     static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = 1.114f, WORLD_W = 2.6f, TWU = .355f;
     /** Painted ground map (3024x1296): plot pad centres as fractions of the map, nearest the middle first. */
     static final float MAP_RATIO = 1296f / 3024f;
+    /** Corners (fractions of the map) of each painted pad, in MAP_PLOTS order: walkers use them to stroll along the real pavements. */
+    static final float[][] PAD_QUADS = {
+        {0.5380f,0.4583f,0.5625f,0.4267f,0.6815f,0.5177f,0.6071f,0.6019f},
+        {0.5403f,0.2755f,0.5797f,0.3287f,0.5549f,0.4606f,0.4487f,0.3866f},
+        {0.2345f,0.5332f,0.3373f,0.5039f,0.3843f,0.6543f,0.2937f,0.6883f},
+        {0.6465f,0.3804f,0.6759f,0.2963f,0.7688f,0.3426f,0.7589f,0.4738f},
+        {0.2272f,0.3233f,0.3403f,0.2531f,0.3839f,0.3557f,0.2705f,0.4614f},
+        {0.6415f,0.6042f,0.6971f,0.5517f,0.7847f,0.6867f,0.7636f,0.7323f},
+        {0.1729f,0.3603f,0.2897f,0.4537f,0.2470f,0.5455f,0.1465f,0.5039f},
+        {0.7305f,0.4823f,0.8075f,0.4406f,0.8727f,0.4900f,0.7907f,0.6235f},
+        {0.3409f,0.6867f,0.3952f,0.6373f,0.4861f,0.7708f,0.4464f,0.8225f},
+        {0.5271f,0.1806f,0.6071f,0.1582f,0.6779f,0.2963f,0.5698f,0.3410f},
+        {0.1597f,0.4784f,0.1875f,0.5394f,0.1710f,0.6582f,0.0615f,0.5687f},
+        {0.8125f,0.4012f,0.9120f,0.3164f,0.9517f,0.3642f,0.8707f,0.4946f},
+        {0.8168f,0.1991f,0.8634f,0.2554f,0.7460f,0.3812f,0.7209f,0.3426f},
+        {0.0612f,0.3302f,0.1819f,0.2431f,0.2252f,0.2917f,0.1035f,0.4213f},
+        {0.1366f,0.6443f,0.2603f,0.7554f,0.2216f,0.8310f,0.1214f,0.7747f},
+        {0.8538f,0.5841f,0.9692f,0.6505f,0.9180f,0.7631f,0.8300f,0.6713f},
+        {0.2569f,0.1397f,0.2917f,0.2230f,0.1710f,0.3233f,0.1538f,0.2955f},
+        {0.7361f,0.7222f,0.7464f,0.6960f,0.8684f,0.7207f,0.8032f,0.8727f},
+        {0.4841f,0.7708f,0.5744f,0.9113f,0.4970f,0.9583f,0.4388f,0.8627f},
+    };
     static final float[][] MAP_PLOTS = {
             {0.6098f, 0.5116f},
             {0.5076f, 0.3688f},
@@ -772,11 +794,17 @@ final class CityView extends View {
     /** Pedestrian count grows with the empire: 4 + one per business type (max 14; 6 in low power). */
     private void ensureWalkers() {
         int types = 0; for (int n : owned) if (n > 0) types++;
-        int want = painted() ? 0 : Math.min(lowPower ? 6 : 14, 4 + types);
+        int want = Math.min(lowPower ? 6 : 14, 4 + types);
         if (want == walkerSeed) return;
         walkerSeed = want; walkers.clear();
         Random r = new Random(42);
         // Each walker owns a stretch of sidewalk along a road near the middle of the town: {axis, fixed, start, speed, sprite, phase, lo, hi}.
+        if (painted()) {
+            // Painted map: each walker owns one edge of a pad's pavement (the pad quad pushed ~18% outwards onto the sidewalk) and paces along it.
+            for (int k = 0; k < want; k++)
+                walkers.add(new float[]{2, k % PLOTS, k * 2.3f, .10f + (k % 3) * .015f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6, (k / PLOTS * 2 + k) % 4, 0});
+            return;
+        }
         for (int k = 0; k < want; k++) {
             int axis = k % 2, off = ((k / 2) % 7) - 3, side = (k / 2) % 2;
             float a = (centreRoad(axis) + off) * S - ROAD;
@@ -789,11 +817,24 @@ final class CityView extends View {
     /** Iso position {u, v, mirror} of walker k: walks to the end of its sidewalk and turns back (no popping). */
     private float[] walkerPos(int k, float t) {
         float[] w = walkers.get(k);
+        if (w[0] == 2) return paintedWalker(w, t);
         float lo = w[6] + SW, len = Math.max(.5f, w[7] - SW - lo), cyc = 2 * len;
         float d = (w[2] + t * w[3]) % cyc; boolean back = d > len; float pos = lo + (back ? cyc - d : d);
         // Facing: sprites face left by default; moving +u goes right on screen, moving +v goes left.
         boolean right = w[0] == 1 ? !back : back;
         return w[0] == 0 ? new float[]{w[1], pos, right ? 1 : 0} : new float[]{pos, w[1], right ? 1 : 0};
+    }
+
+    private float[] paintedWalker(float[] w, float t) {
+        float[] q = PAD_QUADS[(int) w[1]];
+        float mx = (q[0] + q[2] + q[4] + q[6]) / 4, my = (q[1] + q[3] + q[5] + q[7]) / 4;
+        int e = (int) w[6], f = (e + 1) % 4;
+        float ax = mx + (q[e * 2] - mx) * 1.18f, ay = my + (q[e * 2 + 1] - my) * 1.18f, bx = mx + (q[f * 2] - mx) * 1.18f, by = my + (q[f * 2 + 1] - my) * 1.18f;
+        float len = .76f, cyc = 2 * len, d = (w[2] + t * w[3]) % cyc; boolean back = d > len; float s = .12f + (back ? cyc - d : d);
+        float x = (ax + (bx - ax) * s) * ww, y = (ay + (by - ay) * s) * ww * MAP_RATIO;
+        float a = 2 * (y - y0) / th, b = 2 * (x - cx) / tw;
+        boolean right = (bx - ax > 0) != back;
+        return new float[]{(a + b) / 2, (a - b) / 2, right ? 1 : 0};
     }
 
     /** Customers outside an open business: one per growth look plus one per two staff (max 3). */
