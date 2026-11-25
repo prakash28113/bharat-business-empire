@@ -69,4 +69,26 @@ import java.io.*;
    scenario.recreate();
    scenario.onActivity(app->{assertFalse("flag is not saved, it is configuration",app.simulation.tierRent);assertEquals(7,app.properties[3]);});}
  }
+
+ /** Gate test: with gates ON, a brand-new player can reach every business from Chai Stall to EV Manufacturing without a dead end. Counts how often a business is locked while cash is no problem. */
+ @Test public void gatedJourneyReachesEveryBusiness()throws Exception{
+  android.content.Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();freshSave(context);
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{
+    Progress p=app.simulation.progress;p.enforce=true;java.util.Arrays.fill(app.owned,0);app.owned[0]=1;long clock=System.currentTimeMillis();
+    int rounds=0,lockedEncounters=0,missionsRun=0;double cashFree=1e30;app.cash=cashFree;
+    for(int i=0;i<app.shares.length;i++)app.executeTrade(i,true,3,app.prices[i]);
+    app.properties[0]=1;app.simulation.syncLegacy(app.properties);app.signAgreement(0);p.agreementAt-=31*Progress.MIN;app.collectFirstRent();
+    while(rounds<60){rounds++;app.cash=cashFree;p.refresh(app.progressFacts());boolean opened=false;
+     for(int j=1;j<app.owned.length;j++){if(app.owned[j]>0)continue;if(p.canBuild(j,app.progressFacts())){app.owned[j]=1;p.refresh(app.progressFacts());opened=true;}else lockedEncounters++;}
+     boolean all=true;for(int o:app.owned)if(o<=0)all=false;if(all)break;
+     if(!opened){boolean started=false;for(Progress.Task t:Progress.TASKS)if(!p.taskDone(t.id)&&p.taskStart[t.id]==0&&p.canStartTask(t.id,app.owned,clock)){if(p.startTask(t.id,app.owned,clock)){started=true;missionsRun++;}}
+      clock+=60*Progress.MIN;p.tickTasks(clock);p.refresh(app.progressFacts());
+      if(!started&&rounds>50)break;}}
+    boolean all=true;StringBuilder miss=new StringBuilder();for(int j=0;j<app.owned.length;j++)if(app.owned[j]<=0){all=false;miss.append(j).append(' ');}
+    assertTrue("dead end, still locked: "+miss+" after "+rounds+" rounds",all);
+    android.util.Log.i("GateJourney","rounds="+rounds+" lockedEncounters="+lockedEncounters+" missionsRun="+missionsRun);
+   });
+  }
+ }
 }

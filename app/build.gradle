@@ -34,10 +34,11 @@ android {
     productFlavors {
         production {
             dimension 'environment'
+            buildConfigField 'boolean', 'GATE_TEST_BUILD', 'false'
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
             manifestPlaceholders = [admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
         }
-        qa { dimension 'environment'; applicationIdSuffix '.qa'; versionNameSuffix '-qa' }
+        qa { dimension 'environment'; applicationIdSuffix '.qa'; versionNameSuffix '-qa'; buildConfigField 'boolean', 'GATE_TEST_BUILD', 'true' }
     }
 }
 dependencies {

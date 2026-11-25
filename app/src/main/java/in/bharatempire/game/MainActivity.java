@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<owned.length;i++)owned[i]=Integer.parseInt(state.get("b"+i));
         for(int i=0;i<properties.length;i++)properties[i]=Integer.parseInt(state.get("r"+i));
         for(int i=0;i<shares.length;i++){shares[i]=Integer.parseInt(state.get("s"+i));prices[i]=Double.longBitsToDouble(Long.parseLong(state.get("p"+i)));}
-        simulation.progress.migrate(owned,simulation.building);simulation.syncLegacy(properties);
+        simulation.progress.migrate(owned,simulation.building);simulation.syncLegacy(properties);applyGateTestMode();
     }
     void sanitize(){cash=Economy.balance(cash,1000);xp=Economy.balance(xp,0);tapLevel=Economy.count(tapLevel,200);tapValue=10+tapLevel*10;for(int i=0;i<owned.length;i++)owned[i]=Economy.count(owned[i],1000000);for(int i=0;i<properties.length;i++)properties[i]=Economy.count(properties[i],1000000);for(int i=0;i<shares.length;i++){shares[i]=Economy.count(shares[i],1000000);prices[i]=Economy.stock(prices[i],BASE[i]);}}
     java.util.Map<String,Object> snapshot(){simulation.syncLegacy(properties);java.util.Map<String,Object> state=new java.util.HashMap<>();
@@ -350,7 +350,7 @@ public class MainActivity extends Activity {
         TextView cancel=FigmaUi.style(text("Cancel",15,GOLD,true),FigmaUi.Style.TITLE_S);cancel.setGravity(Gravity.CENTER);cancel.setMinHeight(dp(48));cancel.setOnClickListener(v->{d.dismiss();pendingPlot=-1;});s.addView(cancel,new LinearLayout.LayoutParams(-1,-2));
         d.setContentView(s);android.view.Window w=d.getWindow();if(w!=null){w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));w.setLayout(-1,-2);w.setGravity(Gravity.BOTTOM);w.setDimAmount(.6f);}d.show();}
     /** Same rules as tapping an unbuilt business in the old city: licence, level, then the purchase sheet. */
-    void startBuild(int j){if(!licensed(j)){licenceSheet(j);return;}if(!simulation.progress.canBuild(j,progressFacts())){toast(NAMES[j]+" needs more of your empire first. See the Empire roadmap.");return;}if(level()<LEVEL_REQ[j]){toast(NAMES[j]+" unlocks at level "+LEVEL_REQ[j]);return;}buySheet(j);}
+    void startBuild(int j){if(!licensed(j)){licenceSheet(j);return;}if(!simulation.progress.canBuild(j,progressFacts())){gateBlocked(j);toast(NAMES[j]+" needs more of your empire first. See the Empire roadmap.");return;}if(level()<LEVEL_REQ[j]){toast(NAMES[j]+" unlocks at level "+LEVEL_REQ[j]);return;}buySheet(j);}
     // ---- Taxes (approved rules in Tax) ----
     long offlineStart,offlineEnd;boolean payAllInFlight;final boolean[] wasSuspended=new boolean[GameContent.BUSINESS_NAMES.length],freshClosed=new boolean[GameContent.BUSINESS_NAMES.length],freshReopened=new boolean[GameContent.BUSINESS_NAMES.length];
     boolean taxSuspended(int j){return j<owned.length&&owned[j]>0&&simulation.tax.suspended(j,System.currentTimeMillis());}
@@ -1719,6 +1719,14 @@ public class MainActivity extends Activity {
             r.addView(new FigmaUi.Icon(this,ok?"check":"lock",ok?GREEN:FigmaUi.TERTIARY_TEXT),new LinearLayout.LayoutParams(dp(20),dp(20)));r.setContentDescription(NAMES[j]+(ok?" licence granted":" licence needs "+need+" reputation"));add(content,r,10);}}
 
     // ---- Empire roadmap: planning view. The "planned" requirements are NOT enforced; only cash, licence and build time apply today. ----
+    /** Gate test mode: exists only in the QA build (BuildConfig.GATE_TEST_BUILD). Production can never turn gates on. */
+    void applyGateTestMode(){simulation.progress.enforce=BuildConfig.GATE_TEST_BUILD&&playerPrefs().getBoolean("dev_gates",false);}
+    void gateBlocked(int j){if(!BuildConfig.GATE_TEST_BUILD)return;android.content.SharedPreferences sp=playerPrefs();String k="gt_block_"+j;android.content.SharedPreferences.Editor e=sp.edit().putInt(k,sp.getInt(k,0)+1);if(sp.getLong("gt_first_"+j,0)==0)e.putLong("gt_first_"+j,System.currentTimeMillis());e.apply();}
+    void gateTestCard(){if(!BuildConfig.GATE_TEST_BUILD)return;final android.content.SharedPreferences sp=playerPrefs();boolean on=simulation.progress.enforce;LinearLayout c=card();add(c,tagPill("TEST BUILD ONLY",GOLD,FigmaUi.PRIMARY_SOFT),8);
+        add(c,FigmaUi.style(text("Gate test mode: "+(on?"ON":"OFF"),15,WHITE,true),FigmaUi.Style.TITLE_S),3);add(c,FigmaUi.style(text("Turns on the new progression gates for testing. Not available in the Play Store build.",12,MUTED,false),FigmaUi.Style.BODY_S),8);
+        StringBuilder sb=new StringBuilder();int total=0;for(int j=0;j<NAMES.length;j++){int n=sp.getInt("gt_block_"+j,0);if(n>0){total+=n;sb.append(sb.length()>0?"  ·  ":"").append(NAMES[j]).append(" ").append(n);}}
+        add(c,FigmaUi.style(text(total==0?"No locked-business taps yet":"Locked-business taps: "+total+"  ("+sb+")",12,GOLD,false),FigmaUi.Style.BODY_S),8);
+        LinearLayout row=new LinearLayout(this);row.addView(pillButton(on?"Turn off":"Turn on",SAFFRON,FigmaUi.ON_ACCENT,()->{sp.edit().putBoolean("dev_gates",!simulation.progress.enforce).apply();applyGateTestMode();showTab(4);}),new LinearLayout.LayoutParams(-2,dp(40)));row.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));row.addView(pillButton("Reset counts",PANEL2,WHITE,()->{android.content.SharedPreferences.Editor e=sp.edit();for(int j=0;j<NAMES.length;j++)e.remove("gt_block_"+j).remove("gt_first_"+j);e.apply();showTab(4);}),new LinearLayout.LayoutParams(-2,dp(40)));add(c,row,0);add(content,c,12);}
     Progress.Facts progressFacts(){double[] hold=new double[shares.length];for(int i=0;i<shares.length;i++)hold[i]=shares[i]*prices[i];return new Progress.Facts(owned.clone(),simulation.hustle.done,totalProperties(),cash+assets(),hold);}
     void tickMissions(){if(simulation.progress.tickTasks(System.currentTimeMillis())>0)simulation.progress.refresh(progressFacts());}
     void startMission(int id){tickMissions();if(simulation.progress.startTask(id,owned,System.currentTimeMillis())){toast(Progress.TASKS[id].name+" started");save();showTab(4);}else toast("This mission cannot start yet");}
@@ -1778,6 +1786,7 @@ public class MainActivity extends Activity {
         roadmapPrev=now2;rv.describe();rv.listener=new RoadmapView.Listener(){public void onNode(int j){businessSheet(j,f);}};
         LinearLayout treeCard=card();treeCard.setPadding(dp(4),dp(8),dp(4),dp(8));treeCard.addView(rv,new LinearLayout.LayoutParams(-1,-2));add(content,treeCard,10);
         LinearLayout key=card();key.setOrientation(LinearLayout.HORIZONTAL);key.setGravity(Gravity.CENTER);key.addView(tagPill("OWNED",GREEN,FigmaUi.GAIN_SOFT));key.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));key.addView(tagPill("READY TO OPEN",GREEN,FigmaUi.GAIN_SOFT));key.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));key.addView(tagPill("COMING UP",MUTED,FigmaUi.PRIMARY_SOFT));add(content,key,10);
+        gateTestCard();
         sectionHeader("Missions","+"+Progress.MISSION_XP+" XP each",null);
         for(Progress.Task t:Progress.TASKS)missionRow(t,now);}
     void businessSheet(int j,Progress.Facts f){final boolean strict=simulation.progress.enforce;boolean have=owned[j]>0;android.app.Dialog d=new android.app.Dialog(this,android.R.style.Theme_Translucent_NoTitleBar);android.widget.FrameLayout fl=new android.widget.FrameLayout(this);fl.setBackgroundColor(0xb30f1230);
