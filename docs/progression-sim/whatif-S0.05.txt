@@ -1,0 +1,402 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45693 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+### Daily (1 visit, 6 min) | BASELINE | opt
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	15m	17m	15m	0m	0m
+2	35.0h	35.3h	35.0h	0m	0m
+3	2.5d	2.5d	35.0h	16m	0m
+4	6.5d	6.5d	3.5d	35.0h	0m
+5	9.5d	9.5d	4.5d	2.5d	0m
+6	13.5d	13.6d	7.5d	3.5d	0m
+7	16.5d	16.7d	10.5d	4.5d	0m
+8	19.5d	19.8d	13.5d	6.5d	0m
+9	25.5d	26.0d	15.5d	8.5d	0m
+10	32.5d	33.2d	32.5d	10.5d	0m
+11	not reached	not reached	not reached	12.5d	0m
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?8	?669	?4,695	1.0	11	0.0	3	3
+1h	?27	?4,221	?18,703	2.0	18	0.0	4	4
+1d	?27	?4,221	?18,703	2.0	18	0.0	4	4
+7d	?43,599	?27.06 L	?43.99 cr	5.0	129	44.6	68	31
+30d	?21.13 cr	?1335.11 cr	?176967.11 cr	10.0	538	306.8	510	127
+90d	?34.24 cr	?679318.49 cr	?891182.28 cr	11.0	762	426.4	2084	389
+spend share: new business 1.0%; extra units 52.6%; upgrades 11.6%; managers 0.8%; property units 30.2%; property upgrades 0.1%; licence fees 0.1%; tax paid 3.7%; tap upgrades 0.0%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.1%; b6 0.7%; b7 2.7%; b8 7.9%; b9 16.8%; b10 10.0%; b11 0.0%; property 61.6%;
+tax-suspended checks (all seeds): 0
+
+### Daily (1 visit, 6 min) | GATED | opt
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	15m	17m	15m	0m	3m
+2	35.0h	35.3h	35.0h	0m	17m
+3	2.5d	2.5d	35.0h	16m	2.5d
+4	6.5d	6.5d	3.5d	35.0h	3.5d
+5	9.5d	9.5d	4.5d	2.5d	8.5d
+6	13.5d	13.6d	7.5d	3.5d	10.5d
+7	16.5d	16.7d	10.5d	4.5d	12.5d
+8	19.5d	19.8d	13.5d	6.5d	13.5d
+9	25.5d	26.0d	15.5d	8.5d	10.5d
+10	32.5d	33.2d	32.5d	10.5d	10.5d
+11	not reached	not reached	not reached	12.5d	21.5d
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?8	?653	?4,679	1.0	11	0.0	3	3
+1h	?28	?4,291	?19,177	2.0	18	0.0	4	4
+1d	?28	?4,291	?19,177	2.0	18	0.0	4	4
+7d	?43,609	?27.20 L	?43.99 cr	5.0	129	45.0	68	31
+30d	?21.14 cr	?1313.07 cr	?176923.49 cr	10.0	539	307.0	510	127
+90d	?34.24 cr	?681576.01 cr	?893439.41 cr	11.0	763	426.0	2083	388
+spend share: new business 1.0%; extra units 52.5%; upgrades 11.6%; managers 0.8%; property units 30.2%; property upgrades 0.1%; licence fees 0.1%; tax paid 3.7%; tap upgrades 0.0%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.1%; b6 0.7%; b7 2.7%; b8 7.9%; b9 16.8%; b10 10.0%; b11 0.0%; property 61.6%;
+tax-suspended checks (all seeds): 0
+
+### Daily (1 visit, 6 min) | BASELINE | push
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	5m	7m	5m	0m	0m
+2	20m	35m	20m	0m	0m
+3	35.0h	35.5h	35.0h	16m	0m
+4	3.5d	3.5d	3.5d	35.0h	0m
+5	5.5d	5.5d	5.5d	35.1h	0m
+6	8.5d	8.6d	8.5d	2.5d	0m
+7	12.5d	12.7d	12.5d	4.5d	0m
+8	16.5d	16.8d	16.5d	5.5d	0m
+9	20.5d	21.0d	20.5d	7.5d	0m
+10	25.5d	26.2d	25.5d	9.5d	0m
+11	36.5d	37.5d	36.5d	11.5d	0m
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?6	?9,304	?13,831	2.0	7	0.0	3	3
+1h	?24	?1,502	?18,713	3.0	13	0.0	4	4
+1d	?24	?1,502	?18,713	3.0	13	0.0	4	4
+7d	?12,245	?57.61 L	?10.23 cr	6.0	107	29.6	78	30
+30d	?12.72 cr	?701472.33 cr	?819528.30 cr	11.0	221	141.2	567	127
+90d	?35.66 cr	?697050.58 cr	?910092.85 cr	12.0	721	403.0	2253	388
+spend share: new business 6.8%; extra units 47.8%; upgrades 12.7%; managers 1.0%; property units 27.3%; property upgrades 0.1%; licence fees 0.7%; tax paid 3.6%; tap upgrades 0.0%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.1%; b6 0.5%; b7 2.1%; b8 6.5%; b9 14.6%; b10 9.7%; b11 4.3%; property 62.2%;
+tax-suspended checks (all seeds): 0
+
+### Daily (1 visit, 6 min) | GATED | push
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	6m	8m	6m	0m	3m
+2	20m	35m	20m	0m	8m
+3	35.0h	35.5h	35.0h	16m	35.0h
+4	3.5d	3.5d	3.5d	35.0h	2.5d
+5	5.5d	5.5d	5.5d	35.1h	5.5d
+6	8.5d	8.6d	8.5d	2.5d	6.5d
+7	11.5d	11.7d	11.5d	4.5d	8.5d
+8	15.5d	15.8d	15.5d	5.5d	9.5d
+9	19.5d	20.0d	19.5d	7.5d	12.5d
+10	24.5d	25.2d	24.5d	9.5d	6.5d
+11	35.5d	36.5d	35.5d	11.5d	17.5d
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?7	?6,996	?11,836	2.0	8	0.0	3	3
+1h	?24	?2,417	?19,490	3.0	13	0.0	4	4
+1d	?24	?2,417	?19,490	3.0	13	0.0	4	4
+7d	?17,225	?6.37 cr	?21.11 cr	6.0	112	33.0	77	30
+30d	?12.74 cr	?845424.46 cr	?963498.38 cr	11.0	224	142.4	572	126
+90d	?35.67 cr	?699561.91 cr	?912613.52 cr	12.0	724	404.2	2259	388
+spend share: new business 6.8%; extra units 48.2%; upgrades 12.5%; managers 1.0%; property units 27.1%; property upgrades 0.1%; licence fees 0.7%; tax paid 3.6%; tap upgrades 0.0%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.1%; b6 0.6%; b7 2.1%; b8 6.5%; b9 14.7%; b10 9.6%; b11 4.3%; property 62.1%;
+tax-suspended checks (all seeds): 0
+
+### Casual (3 visits, 5 min) | BASELINE | opt
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	16m	18m	16m	0m	0m
+2	4.0h	4.3h	4.0h	0m	0m
+3	24.0h	24.5h	11.0h	16m	0m
+4	2.2d	2.2d	24.0h	4.1h	0m
+5	3.2d	3.3d	35.0h	24.0h	0m
+6	5.0d	5.2d	3.0d	35.0h	0m
+7	6.5d	6.7d	4.0d	2.2d	0m
+8	7.5d	7.8d	5.0d	3.2d	0m
+9	9.2d	9.7d	6.5d	4.5d	0m
+10	15.0d	15.8d	13.0d	5.5d	0m
+11	not reached	not reached	not reached	7.2d	0m
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?11	?2,617	?7,459	1.0	13	0.0	3	3
+1h	?36	?56,467	?75,782	2.0	22	0.0	4	4
+1d	?840	?1.94 cr	?1.98 cr	3.0	71	2.4	13	13
+7d	?8.81 cr	?153108.88 cr	?239111.76 cr	8.0	307	178.6	143	81
+30d	?31.99 cr	?627285.17 cr	?830674.43 cr	11.0	716	401.0	864	330
+90d	?40.10 cr	?844612.92 cr	?1072500.02 cr	11.0	920	516.0	2849	995
+spend share: new business 0.4%; extra units 52.3%; upgrades 12.2%; managers 0.3%; property units 29.5%; property upgrades 0.0%; licence fees 0.0%; tax paid 4.5%; tap upgrades 0.7%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.9%; b7 3.2%; b8 8.7%; b9 18.3%; b10 12.6%; b11 0.0%; property 55.9%;
+tax-suspended checks (all seeds): 0
+
+### Casual (3 visits, 5 min) | GATED | opt
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	14m	16m	14m	0m	3m
+2	4.0h	4.3h	4.0h	0m	16m
+3	24.0h	24.5h	11.0h	16m	11.0h
+4	2.2d	2.2d	24.0h	4.1h	28.0h
+5	3.2d	3.3d	35.0h	24.0h	3.0d
+6	5.0d	5.2d	3.0d	35.0h	3.5d
+7	6.5d	6.7d	4.0d	2.2d	4.2d
+8	7.5d	7.8d	5.0d	3.2d	4.5d
+9	9.2d	9.7d	6.5d	4.5d	4.0d
+10	15.0d	15.8d	13.0d	5.5d	3.5d
+11	not reached	not reached	not reached	7.2d	8.2d
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?12	?953	?6,574	1.4	13	0.0	3	3
+1h	?36	?57,061	?76,652	2.0	22	0.0	4	4
+1d	?840	?1.94 cr	?1.98 cr	3.0	71	2.2	13	13
+7d	?8.81 cr	?153108.28 cr	?239111.21 cr	8.0	308	179.4	143	81
+30d	?31.99 cr	?627189.00 cr	?830580.67 cr	11.0	716	400.2	864	330
+90d	?40.60 cr	?867806.40 cr	?1095833.94 cr	11.0	919	515.6	2848	994
+spend share: new business 0.4%; extra units 52.2%; upgrades 12.6%; managers 0.3%; property units 29.3%; property upgrades 0.0%; licence fees 0.0%; tax paid 4.5%; tap upgrades 0.7%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.9%; b7 3.2%; b8 8.7%; b9 18.4%; b10 12.6%; b11 0.0%; property 55.9%;
+tax-suspended checks (all seeds): 0
+
+### Casual (3 visits, 5 min) | BASELINE | push
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	4m	6m	4m	0m	0m
+2	16m	31m	16m	0m	0m
+3	11.0h	11.5h	11.0h	16m	0m
+4	24.0h	25.0h	24.0h	4.1h	0m
+5	35.0h	37.0h	35.0h	24.0h	0m
+6	3.0d	3.2d	3.0d	28.0h	0m
+7	5.0d	5.3d	5.0d	2.2d	0m
+8	6.5d	6.8d	6.5d	3.2d	0m
+9	8.2d	8.7d	8.2d	4.2d	0m
+10	10.5d	11.2d	10.5d	5.2d	0m
+11	15.5d	16.5d	15.5d	6.5d	0m
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?6	?14,852	?19,092	2.0	6	0.0	3	3
+1h	?31	?43,610	?63,984	3.0	16	0.0	4	4
+1d	?624	?1.51 cr	?1.54 cr	4.0	52	0.0	13	13
+7d	?35.95 L	?6089.29 cr	?9527.07 cr	9.0	177	80.4	152	80
+30d	?32.10 cr	?620877.69 cr	?821706.09 cr	12.0	659	370.6	916	330
+90d	?39.97 cr	?850881.79 cr	?1074728.29 cr	12.0	918	513.2	3020	994
+spend share: new business 2.0%; extra units 51.5%; upgrades 12.3%; managers 0.3%; property units 28.1%; property upgrades 0.0%; licence fees 0.2%; tax paid 4.8%; tap upgrades 0.7%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.8%; b7 3.0%; b8 8.1%; b9 17.2%; b10 12.7%; b11 3.9%; property 54.0%;
+tax-suspended checks (all seeds): 0
+
+### Casual (3 visits, 5 min) | GATED | push
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	5m	7m	5m	0m	3m
+2	17m	32m	17m	0m	7m
+3	11.0h	11.5h	11.0h	16m	4.0h
+4	24.0h	25.0h	24.0h	4.1h	24.0h
+5	35.0h	37.0h	35.0h	24.0h	35.0h
+6	3.0d	3.2d	3.0d	28.0h	2.0d
+7	4.5d	4.7d	4.5d	2.2d	2.5d
+8	6.2d	6.5d	6.2d	3.2d	3.0d
+9	8.0d	8.5d	8.0d	4.2d	5.0d
+10	10.2d	10.9d	10.2d	5.2d	2.0d
+11	15.2d	16.2d	15.2d	6.5d	7.2d
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?8	?8,488	?13,555	2.0	8	0.0	3	3
+1h	?30	?41,220	?60,891	3.0	16	0.0	4	4
+1d	?753	?1.71 cr	?1.74 cr	4.0	64	1.4	13	13
+7d	?49.80 L	?8599.02 cr	?13418.28 cr	9.0	180	89.8	152	80
+30d	?32.15 cr	?622499.44 cr	?824019.79 cr	12.0	658	370.4	916	330
+90d	?41.49 cr	?904199.64 cr	?1133807.65 cr	12.0	918	514.0	3021	995
+spend share: new business 2.0%; extra units 51.2%; upgrades 11.9%; managers 0.3%; property units 28.9%; property upgrades 0.0%; licence fees 0.2%; tax paid 4.7%; tap upgrades 0.7%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.8%; b7 3.0%; b8 8.1%; b9 17.1%; b10 12.7%; b11 3.9%; property 54.1%;
+tax-suspended checks (all seeds): 0
+
+### Engaged (5 visits, 8 min) | BASELINE | opt
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	7m	9m	7m	0m	0m
+2	3.0h	3.3h	3.0h	0m	0m
+3	11.0h	11.5h	3.0h	16m	0m
+4	35.0h	36.0h	11.0h	3.1h	0m
+5	2.5d	2.6d	23.0h	11.0h	0m
+6	4.3d	4.5d	47.0h	23.0h	0m
+7	5.3d	5.5d	3.0d	31.0h	0m
+8	6.0d	6.3d	4.3d	47.0h	0m
+9	7.5d	8.0d	6.0d	2.5d	0m
+10	14.0d	14.7d	11.0d	3.5d	0m
+11	not reached	not reached	not reached	4.5d	0m
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?27	?660	?15,247	2.0	16	0.0	3	3
+1h	?49	?77,601	?1.02 L	2.0	26	0.0	4	4
+1d	?5,752	?1.26 cr	?5.53 cr	4.0	107	26.8	27	27
+7d	?14.77 cr	?28946.40 cr	?168350.56 cr	9.0	486	276.4	234	161
+30d	?31.38 cr	?83326.39 cr	?284365.40 cr	11.0	796	445.0	1244	684
+90d	?46.71 cr	?213005.58 cr	?456656.52 cr	11.0	940	527.2	3931	2051
+spend share: new business 0.3%; extra units 52.2%; upgrades 12.4%; managers 0.2%; property units 29.0%; property upgrades 0.0%; licence fees 0.0%; tax paid 4.9%; tap upgrades 0.9%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.9%; b7 3.0%; b8 8.2%; b9 18.3%; b10 17.2%; b11 0.0%; property 52.3%;
+tax-suspended checks (all seeds): 0
+
+### Engaged (5 visits, 8 min) | GATED | opt
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	7m	9m	7m	0m	3m
+2	3.0h	3.3h	3.0h	0m	10m
+3	11.0h	11.5h	7.0h	16m	7.0h
+4	35.0h	36.0h	11.0h	3.1h	13.0h
+5	2.5d	2.6d	23.0h	11.0h	47.0h
+6	4.3d	4.5d	47.0h	23.0h	3.0d
+7	5.1d	5.4d	3.0d	31.0h	3.3d
+8	6.0d	6.3d	4.3d	47.0h	3.5d
+9	7.5d	8.0d	6.0d	2.5d	3.1d
+10	14.0d	14.7d	11.0d	3.5d	3.0d
+11	not reached	not reached	not reached	4.5d	6.5d
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?25	?1,001	?14,862	2.0	15	0.0	3	3
+1h	?50	?78,435	?1.03 L	2.0	26	0.0	4	4
+1d	?5,760	?1.26 cr	?5.54 cr	4.0	108	26.4	26	26
+7d	?14.77 cr	?28931.75 cr	?168353.03 cr	9.0	485	276.4	234	161
+30d	?31.37 cr	?81766.40 cr	?282804.48 cr	11.0	795	444.6	1244	684
+90d	?46.59 cr	?240568.47 cr	?483211.41 cr	11.0	941	527.6	3931	2050
+spend share: new business 0.3%; extra units 52.9%; upgrades 11.6%; managers 0.2%; property units 29.1%; property upgrades 0.0%; licence fees 0.0%; tax paid 4.9%; tap upgrades 0.9%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.9%; b7 3.0%; b8 8.2%; b9 18.2%; b10 17.3%; b11 0.0%; property 52.2%;
+tax-suspended checks (all seeds): 0
+
+### Engaged (5 visits, 8 min) | BASELINE | push
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	2m	4m	2m	0m	0m
+2	11m	26m	11m	0m	0m
+3	3.1h	3.6h	3.1h	16m	0m
+4	11.0h	12.0h	11.0h	3.1h	0m
+5	27.0h	29.0h	27.0h	11.0h	0m
+6	2.5d	2.6d	2.5d	23.0h	0m
+7	4.0d	4.2d	4.0d	31.0h	0m
+8	5.1d	5.5d	5.1d	47.0h	0m
+9	7.0d	7.5d	7.0d	2.5d	0m
+10	8.5d	9.2d	8.5d	3.3d	0m
+11	13.0d	14.0d	13.0d	4.3d	0m
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?12	?204	?6,451	2.0	11	0.0	3	3
+1h	?49	?73,109	?1.04 L	3.0	23	0.0	4	4
+1d	?1,756	?3.47 cr	?3.59 cr	5.0	84	5.8	27	27
+7d	?4.96 cr	?10788.83 cr	?59363.89 cr	9.0	206	115.6	246	162
+30d	?32.59 cr	?83440.07 cr	?288945.42 cr	12.0	750	422.0	1298	684
+90d	?49.23 cr	?217061.58 cr	?462535.62 cr	12.0	940	525.8	4105	2051
+spend share: new business 1.5%; extra units 51.1%; upgrades 13.1%; managers 0.2%; property units 27.9%; property upgrades 0.0%; licence fees 0.1%; tax paid 5.2%; tap upgrades 0.9%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.8%; b7 2.8%; b8 7.5%; b9 17.7%; b10 17.5%; b11 3.8%; property 49.7%;
+tax-suspended checks (all seeds): 0
+
+### Engaged (5 visits, 8 min) | GATED | push
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	4m	6m	4m	0m	3m
+2	12m	27m	12m	0m	6m
+3	3.0h	3.5h	3.0h	16m	27m
+4	11.0h	12.0h	11.0h	3.1h	7.0h
+5	27.0h	29.0h	27.0h	11.0h	23.0h
+6	2.5d	2.6d	2.5d	23.0h	31.0h
+7	4.0d	4.2d	4.0d	31.0h	37.0h
+8	5.1d	5.5d	5.1d	47.0h	47.0h
+9	6.5d	7.0d	6.5d	2.5d	4.0d
+10	8.3d	9.0d	8.3d	3.3d	31.0h
+11	13.0d	14.0d	13.0d	4.3d	5.5d
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?15	?557	?9,435	2.0	13	0.0	3	3
+1h	?52	?75,465	?1.07 L	3.0	24	0.0	4	4
+1d	?1,860	?4.10 cr	?4.33 cr	5.0	88	10.2	27	27
+7d	?5.85 cr	?12983.98 cr	?70005.44 cr	9.0	199	113.8	246	162
+30d	?32.69 cr	?76394.69 cr	?282926.35 cr	12.0	749	421.2	1298	684
+90d	?49.12 cr	?383434.62 cr	?626702.43 cr	12.0	940	526.4	4105	2051
+spend share: new business 1.5%; extra units 50.8%; upgrades 13.2%; managers 0.2%; property units 28.1%; property upgrades 0.0%; licence fees 0.1%; tax paid 5.2%; tap upgrades 0.9%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.8%; b7 2.8%; b8 7.5%; b9 17.7%; b10 17.6%; b11 3.8%; property 49.6%;
+tax-suspended checks (all seeds): 0
+
+### Hardcore (9 visits, 8 min) | BASELINE | opt
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	6m	8m	6m	0m	0m
+2	2.0h	2.3h	2.0h	0m	0m
+3	8.0h	8.5h	4.0h	16m	0m
+4	26.0h	27.0h	8.0h	2.1h	0m
+5	2.0d	2.1d	22.0h	6.0h	0m
+6	3.1d	3.3d	46.0h	10.0h	0m
+7	4.3d	4.6d	2.9d	22.0h	0m
+8	5.2d	5.5d	3.9d	28.1h	0m
+9	6.9d	7.4d	4.9d	46.0h	0m
+10	15.9d	16.7d	10.9d	2.3d	0m
+11	not reached	not reached	not reached	3.2d	0m
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?27	?1,157	?16,043	2.0	17	0.0	3	3
+1h	?54	?83,473	?1.10 L	2.0	27	0.0	4	4
+1d	?9,946	?4.45 cr	?12.46 cr	4.0	119	33.0	40	40
+7d	?15.18 cr	?64214.30 cr	?201884.98 cr	9.0	553	314.0	362	284
+30d	?32.95 cr	?195975.85 cr	?403135.16 cr	11.0	824	461.4	1783	1221
+90d	?50.63 cr	?438978.47 cr	?691304.65 cr	11.0	952	533.8	5565	3683
+spend share: new business 0.4%; extra units 52.1%; upgrades 12.8%; managers 0.2%; property units 28.7%; property upgrades 0.0%; licence fees 0.0%; tax paid 5.0%; tap upgrades 0.8%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.8%; b7 2.8%; b8 7.6%; b9 18.7%; b10 19.5%; b11 0.0%; property 50.3%;
+tax-suspended checks (all seeds): 0
+
+### Hardcore (9 visits, 8 min) | GATED | opt
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	5m	7m	5m	0m	3m
+2	2.0h	2.3h	2.0h	0m	7m
+3	8.0h	8.5h	4.0h	16m	4.0h
+4	26.0h	27.0h	8.0h	2.1h	10.0h
+5	2.0d	2.1d	22.0h	6.0h	30.0h
+6	3.2d	3.3d	46.0h	10.0h	2.1d
+7	4.3d	4.6d	2.9d	22.0h	2.3d
+8	5.2d	5.5d	3.9d	28.0h	2.3d
+9	6.9d	7.4d	4.9d	46.0h	2.9d
+10	15.9d	16.7d	10.9d	2.3d	2.1d
+11	not reached	not reached	not reached	3.2d	5.6d
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?26	?1,407	?15,717	2.0	17	0.0	3	3
+1h	?50	?80,864	?1.06 L	2.0	26	0.0	4	4
+1d	?9,795	?4.38 cr	?12.60 cr	4.0	119	32.2	40	40
+7d	?15.18 cr	?64570.38 cr	?202225.16 cr	9.0	554	314.8	363	285
+30d	?32.79 cr	?200078.52 cr	?408062.57 cr	11.0	823	462.0	1784	1222
+90d	?50.38 cr	?442399.38 cr	?694641.94 cr	11.0	953	533.4	5566	3684
+spend share: new business 0.2%; extra units 52.8%; upgrades 12.3%; managers 0.2%; property units 28.6%; property upgrades 0.0%; licence fees 0.0%; tax paid 5.0%; tap upgrades 0.8%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.8%; b7 2.8%; b8 7.6%; b9 18.6%; b10 19.2%; b11 0.0%; property 50.7%;
+tax-suspended checks (all seeds): 0
+
+### Hardcore (9 visits, 8 min) | BASELINE | push
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	2m	4m	2m	0m	0m
+2	10m	25m	10m	0m	0m
+3	2.1h	2.6h	2.1h	16m	0m
+4	8.1h	9.1h	8.1h	2.1h	0m
+5	22.0h	24.0h	22.0h	6.0h	0m
+6	46.0h	2.1d	46.0h	10.0h	0m
+7	2.9d	3.2d	2.9d	22.0h	0m
+8	4.0d	4.3d	4.0d	28.0h	0m
+9	5.5d	6.0d	5.5d	36.0h	0m
+10	6.9d	7.7d	6.9d	2.2d	0m
+11	10.9d	11.9d	10.9d	3.0d	0m
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?15	?178	?8,850	2.0	12	0.0	3	3
+1h	?55	?79,027	?1.12 L	3.0	24	0.0	4	4
+1d	?4,655	?1.67 cr	?2.99 cr	6.0	103	21.6	42	42
+7d	?8.16 cr	?189291.36 cr	?267455.66 cr	10.0	226	130.6	376	287
+30d	?32.25 cr	?201153.74 cr	?405239.02 cr	12.0	810	455.0	1852	1224
+90d	?52.77 cr	?401605.60 cr	?654743.13 cr	12.0	952	531.6	5755	3686
+spend share: new business 1.3%; extra units 51.4%; upgrades 12.9%; managers 1.0%; property units 27.4%; property upgrades 0.0%; licence fees 0.1%; tax paid 5.2%; tap upgrades 0.8%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.8%; b7 2.6%; b8 7.2%; b9 17.6%; b10 18.6%; b11 4.0%; property 48.9%;
+tax-suspended checks (all seeds): 0
+
+### Hardcore (9 visits, 8 min) | GATED | push
+biz	buy	open	afford	rep	gate
+0	0m	0m	0m	0m	0m
+1	4m	6m	4m	0m	3m
+2	11m	26m	11m	0m	6m
+3	2.1h	2.6h	2.1h	16m	26m
+4	8.1h	9.1h	8.1h	2.1h	4.0h
+5	22.0h	24.0h	22.0h	6.0h	14.0h
+6	46.0h	2.1d	46.0h	10.0h	24.0h
+7	2.9d	3.2d	2.9d	22.0h	28.0h
+8	4.0d	4.3d	4.0d	28.0h	30.0h
+9	5.5d	6.0d	5.5d	38.0h	2.9d
+10	6.9d	7.7d	6.9d	2.2d	24.0h
+11	10.9d	11.9d	10.9d	3.0d	4.4d
+snap	net/s	cash	worth	types	units	props	rep	hustles
+15m	?18	?490	?10,882	2.0	13	0.0	3	3
+1h	?55	?79,193	?1.12 L	3.0	24	0.0	4	4
+1d	?4,639	?1.66 cr	?2.96 cr	6.0	104	21.4	42	42
+7d	?8.01 cr	?188980.59 cr	?265766.21 cr	10.0	223	128.2	374	286
+30d	?32.36 cr	?201006.11 cr	?405348.86 cr	12.0	810	454.4	1851	1223
+90d	?52.42 cr	?634179.32 cr	?887192.32 cr	12.0	951	532.4	5753	3685
+spend share: new business 1.2%; extra units 50.9%; upgrades 12.9%; managers 1.0%; property units 27.8%; property upgrades 0.0%; licence fees 0.1%; tax paid 5.2%; tap upgrades 0.8%;
+income share by tier (90d): b0 0.0%; b1 0.0%; b2 0.0%; b3 0.0%; b4 0.0%; b5 0.2%; b6 0.8%; b7 2.6%; b8 7.2%; b9 17.6%; b10 18.9%; b11 3.9%; property 48.8%;
+tax-suspended checks (all seeds): 0
+

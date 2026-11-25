@@ -67,7 +67,12 @@ public class ProgressionSim {
     }
 
     // ---------------- economy (real classes) ----------------
-    double netBiz(int i) { return Simulation.Business.revenue(RATE[i], owned[i], up[i], 0, 0, mgr[i], 0) * (1 - .12); }
+    static double MSF = 1, SYN = 0, GROW = 1.16;
+    static final int[] MS_AT = {25, 50, 100, 200};
+    static final int[][] DEPS = {{}, {0}, {0, 1}, {0, 1, 2}, {}, {4}, {1, 3, 4}, {1, 4, 5}, {5}, {}, {5}, {4, 8}};
+    /** What-if only (analysis): income multiplier from unit milestones and from connected businesses. */
+    double whatIf(int i) { double m = 1; for (int s : MS_AT) if (owned[i] >= s) m *= MSF; int c = 0; for (int d : DEPS[i]) if (owned[d] > 0) c++; return m * (1 + SYN * c); }
+    double netBiz(int i) { return Simulation.Business.revenue(RATE[i], owned[i], up[i], 0, 0, mgr[i], 0) * (1 - .12) * whatIf(i); }
     double netProp(int j) { double g = Simulation.Property.rent(PRENT[j] * RM[j], prop[j], pup[j]); return g * (1 - MAINT); }
     double onlineRate() { double r = 0; for (int i = 0; i < N; i++) if (owned[i] > 0) r += netBiz(i); for (int j = 0; j < P; j++) r += netProp(j); return r; }
     double worth() { double w = cash; for (int i = 0; i < N; i++) w += Simulation.Business.saleValue(RES[i], owned[i], up[i]); for (int j = 0; j < P; j++) w += prop[j] * Simulation.Property.sale(PCOST[j], pup[j]); return w; }
@@ -76,7 +81,7 @@ public class ProgressionSim {
     int props() { int n = 0; for (int o : prop) n += o; return n; }
     int industries() { boolean[] s = new boolean[GameContent.INDUSTRIES.length]; int n = 0; for (int i = 0; i < N; i++) if (owned[i] > 0 && !s[GameContent.BUSINESS_INDUSTRY[i]]) { s[GameContent.BUSINESS_INDUSTRY[i]] = true; n++; } return n; }
     int rep() { return Construction.reputation(h.done, taxOnTime); }
-    double unitPrice(int j) { return Economy.price(COST[j], 1.16, owned[j]); }
+    double unitPrice(int j) { return Economy.price(COST[j], GROW, owned[j]); }
     double fee(int j) { return Math.ceil(COST[j] * .1); }
     boolean licOk(int j) { return Construction.licenceNeed(j) <= 0 || owned[j] > 0 || bld[j] > 0 || (licMask & (1 << j)) != 0 || rep() >= Construction.licenceNeed(j); }
     boolean building(int j) { return bld[j] > 0; }
@@ -214,12 +219,12 @@ public class ProgressionSim {
         List<Item> L = new ArrayList<>(); boolean propsOpen = worth() >= 1e5 || props() > 0;
         for (int i = 0; i < N; i++) {
             if (owned[i] > 0) {
-                Item u = new Item(); u.kind = 1; u.idx = i; u.cost = unitPrice(i); u.d = RATE[i] * (1 + .25 * up[i]) * (1 + .15 * mgr[i]) * .88 * taxKeep(i); L.add(u);
-                if (up[i] < Simulation.Business.MAX_LEVEL) { Item g = new Item(); g.kind = 2; g.idx = i; g.cost = Simulation.Business.upgradeCost(COST[i], up[i], owned[i]); g.d = RATE[i] * owned[i] * .25 * (1 + .15 * mgr[i]) * .88 * taxKeep(i); L.add(g); }
-                if (mgr[i] == 0) { Item m = new Item(); m.kind = 3; m.idx = i; m.cost = COST[i] * .8; m.d = RATE[i] * owned[i] * (1 + .25 * up[i]) * .15 * .88 * taxKeep(i); L.add(m); }
+                Item u = new Item(); u.kind = 1; u.idx = i; u.cost = unitPrice(i); u.d = RATE[i] * (1 + .25 * up[i]) * (1 + .15 * mgr[i]) * .88 * taxKeep(i) * whatIf(i); L.add(u);
+                if (up[i] < Simulation.Business.MAX_LEVEL) { Item g = new Item(); g.kind = 2; g.idx = i; g.cost = Simulation.Business.upgradeCost(COST[i], up[i], owned[i]); g.d = RATE[i] * owned[i] * .25 * (1 + .15 * mgr[i]) * .88 * taxKeep(i) * whatIf(i); L.add(g); }
+                if (mgr[i] == 0) { Item m = new Item(); m.kind = 3; m.idx = i; m.cost = COST[i] * .8; m.d = RATE[i] * owned[i] * (1 + .25 * up[i]) * .15 * .88 * taxKeep(i) * whatIf(i); L.add(m); }
             } else if (bld[i] == 0 && licOk(i) && gate(i)) {
                 Item n = new Item(); n.kind = 0; n.idx = i; n.cost = unitPrice(i) + (Construction.licenceNeed(i) > 0 && (licMask & (1 << i)) == 0 ? fee(i) : 0);
-                n.d = RATE[i] * .88 * taxKeep(i); n.delay = Construction.SECONDS[i]; L.add(n);
+                n.d = RATE[i] * .88 * taxKeep(i) * whatIf(i); n.delay = Construction.SECONDS[i]; L.add(n);
             }
         }
         if (TAP_SCALE > 0 && tapLevel < 200) { double share = pf.sessionMin * pf.hours.length / 1440.0; Item t = new Item(); t.kind = 6; t.idx = 0; t.cost = Economy.price(250, 1.8, tapLevel); t.d = 10 * pf.tapsPerMin * TAP_SCALE / 60.0 * share; L.add(t); }
@@ -334,7 +339,7 @@ public class ProgressionSim {
 
     public static void main(String[] args) {
         long days = args.length > 0 ? Long.parseLong(args[0]) : 90; int seeds = args.length > 1 ? Integer.parseInt(args[1]) : 5; if (args.length > 2) TAP_SCALE = Double.parseDouble(args[2]); if (args.length > 3) PROPS = !args[3].equals("noprop"); if (args.length > 4) PROP_GROWTH = Double.parseDouble(args[4]); if (args.length > 5) ADJ = args[5].equals("adj");
-        if (args.length > 6) { String o = args[6]; if (o.startsWith("B")) { double k = Double.parseDouble(o.substring(1)); for (int t = 0; t < 8; t++) RM[t] = 1 / Math.pow(k, t); } else if (o.startsWith("C")) MAINT = Double.parseDouble(o.substring(1)); }
+        if (args.length > 6) { String o = args[6]; if (o.startsWith("B")) { double k = Double.parseDouble(o.substring(1)); for (int t = 0; t < 8; t++) RM[t] = 1 / Math.pow(k, t); } else if (o.startsWith("C")) MAINT = Double.parseDouble(o.substring(1)); else if (o.startsWith("M")) MSF = Double.parseDouble(o.substring(1)); else if (o.startsWith("S")) SYN = Double.parseDouble(o.substring(1)); else if (o.startsWith("G")) GROW = Double.parseDouble(o.substring(1)); }
         StringBuilder out = new StringBuilder();
         for (Profile pf : PROFILES) for (int mode = 0; mode < 4; mode++) {
             boolean gated = (mode & 1) == 1, push = (mode & 2) == 2;
