@@ -51,6 +51,10 @@ final class Progress {
     static final int[] HUSTLES = {0, 1, 2, 0, 3, 0, 0, 0, 0, 0, 0, 0};
     static final int[][] NEED_TASKS = {{}, {}, {}, {}, {}, {T_FACTORY}, {T_SUPPLY1, T_SUPPLY2}, {T_TEXTILE1, T_TEXTILE2, T_TEXTILE3, T_RETAIL}, {T_INDUSTRIAL2}, {T_CORPORATE}, {}, {T_ADVANCED}};
 
+    /** Per-instance switch, defaults to the master flag. Tests turn it on for a throwaway instance to prove the gates work before they are ever activated. */
+    boolean enforce = GATES_ENFORCED;
+    static final int MISSION_XP = 50;
+
     // ---- persistent state ----
     int version = VERSION, migrated;
     /** Bit j set = business j's requirements were met once (never cleared). */
@@ -125,7 +129,7 @@ final class Progress {
     boolean gateCleared(int j, Facts f) { return (gateMask >> j & 1) != 0 || requirementsMet(j, f); }
 
     /** The only question the buy flow may ask. Today it always answers true. */
-    boolean canBuild(int j, Facts f) { return !GATES_ENFORCED || gateCleared(j, f); }
+    boolean canBuild(int j, Facts f) { return !enforce || gateCleared(j, f); }
 
     /** Latches every gate whose requirements are currently met. Call after state changes; it never clears a bit. */
     void refresh(Facts f) { for (int j = 0; j < BUSINESSES; j++) if (requirementsMet(j, f)) gateMask |= 1 << j; }
@@ -143,6 +147,7 @@ final class Progress {
         for (Task t : TASKS) if (t.forBusiness <= hi) taskDoneMask |= 1 << t.id;
         if (hi >= 5) { agreementMask |= 1; rentClaimed = 1; }
         if (hi >= 8) agreementMask |= 2;
+        claimMask |= taskDoneMask;   // grandfathered missions pay no reward
         migrated = 1;
     }
 
@@ -169,6 +174,13 @@ final class Progress {
         if (id < 0 || id > 62 || (claimMask >> id & 1) != 0) return false;
         claimMask |= 1L << id; return true;
     }
+
+    /** Pays a finished mission's reward once. The claim bit is set first, so a restart, restore or double tap cannot pay twice. Returns the XP to grant (0 when nothing is owed). */
+    int claimMissionReward(int id) {
+        if (id < 0 || id >= TASKS.length || !taskDone(id)) return 0;
+        return claim(id) ? MISSION_XP : 0;
+    }
+    boolean rewardClaimed(int id) { return id >= 0 && id < 63 && (claimMask >> id & 1) != 0; }
 
     // ---- mission tracking ----
     int activeTasks(long now) { int n = 0; for (Task t : TASKS) if (taskStart[t.id] > 0 && !taskDone(t.id) && now < taskStart[t.id] + t.minutes * MIN) n++; return n; }

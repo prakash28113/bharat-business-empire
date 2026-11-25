@@ -66,7 +66,12 @@ final class Simulation {
     static final class Property {
         /** Three upgrade tiers (was ten); each tier adds two thirds of the base rent. */
         static final int MAX_LEVEL=3;
-        static double rent(double base,int count,int level){return safe(base*count*(1+(2.0/3)*Math.max(0,Math.min(MAX_LEVEL,level))));}
+        static double rent(double base,double count,int level){return safe(base*count*(1+(2.0/3)*Math.max(0,Math.min(MAX_LEVEL,level))));}
+        /** B 1.10 (provisionally approved 25 Nov 2026, NOT ACTIVE): a unit of tier t bought after the switch earns 1/1.10^t of today's rent. Purchase prices are unchanged. */
+        static final double TIER_STEP=1.10;
+        static double unitFactor(int tier){return 1/Math.pow(TIER_STEP,Math.max(0,tier));}
+        /** Units that count in full: every legacy unit, plus new units at the tier factor. With the flag off this is just the unit count. */
+        static double effectiveCount(boolean on,int tier,int count,int legacy){if(count<=0)return 0;if(!on)return count;int l=Math.max(0,Math.min(count,legacy));return l+(count-l)*unitFactor(tier);}
         static int migrateLevel(int legacy){return Math.max(0,Math.min(MAX_LEVEL,(int)Math.ceil(legacy*3/10.0)));}
         static double maintenance(double gross){return gross*.08;}
         static double sale(double base,int level){return safe(base*(.8+.3*Math.max(0,Math.min(MAX_LEVEL,level))));}
@@ -87,7 +92,13 @@ final class Simulation {
     }
     double businessGross(int i,double base,int count){return Business.revenue(base,count,upgrades[i],staff[i],training[i],managers[i],automation[i]);}
     double businessCosts(int i,double base,int count){double gross=businessGross(i,base,count);return Business.expense(gross)+(count>0?Workforce.payroll(base,staff[i],training[i],managers[i]):0);}
-    double propertyNet(int i,double base,int count){double gross=Property.rent(base,count,propertyUpgrades[i]);return gross-Property.maintenance(gross);}
+    /** Configuration flag for the B 1.10 property rent adjustment. Off in the shipped game; only tests switch it. Not saved. */
+    boolean tierRent=false;
+    /** Units owned before the adjustment, per property. Follows the unit count while the flag is off, so nothing bought before activation is ever reduced. */
+    final int[] legacyUnits=new int[PROPERTIES];boolean legacyKnown;
+    void syncLegacy(int[] counts){for(int i=0;i<PROPERTIES&&i<counts.length;i++){int c=Math.max(0,counts[i]);legacyUnits[i]=(!legacyKnown||!tierRent)?c:Math.min(legacyUnits[i],c);}legacyKnown=true;}
+    double propertyGross(int i,double base,int count){return Property.rent(base,Property.effectiveCount(tierRent,i,count,legacyUnits[i]),propertyUpgrades[i]);}
+    double propertyNet(int i,double base,int count){double gross=propertyGross(i,base,count);return gross-Property.maintenance(gross);}
     boolean deposit(double amount,double cash){if(!Economy.canSpend(cash,amount)||savings>Economy.LIMIT-amount)return false;savings+=amount;return true;}
     boolean withdraw(double amount){if(!Economy.canSpend(savings,amount))return false;savings-=amount;return true;}
     int creditScore=Bank.SCORE_START,loanLate;
@@ -104,7 +115,7 @@ final class Simulation {
     void accrue(double seconds){seconds=clamp(seconds,0,28800);savings=safe(savings+Bank.savingsInterest(savings,seconds));if(debt>0){double onTime=Math.min(seconds,Math.max(0,loanSeconds)),late=seconds-onTime;double interest=Bank.loanInterest(debt,onTime);loanSeconds=Math.max(0,loanSeconds-seconds);if(loanSeconds<=0&&loanLate==0){loanLate=1;interest+=debt*Bank.LATE_FEE;creditScore=Math.max(Bank.SCORE_MIN,creditScore-Bank.SCORE_LATE);}if(loanLate==1)interest+=Bank.lateInterest(debt,late);debt=safe(debt+interest);interestPaid=safe(interestPaid+interest);}}
     void load(Map<String,String> map){
         for(int i=0;i<BUSINESSES;i++){upgrades[i]=integer(map,"bu"+i);staff[i]=integer(map,"w"+i);training[i]=integer(map,"t"+i);managers[i]=integer(map,"m"+i);automation[i]=integer(map,"a"+i);}
-        for(int i=0;i<PROPERTIES;i++)propertyUpgrades[i]=integer(map,"pu"+i);
+        for(int i=0;i<PROPERTIES;i++)propertyUpgrades[i]=integer(map,"pu"+i);legacyKnown=integer(map,"prLv")!=0;for(int i=0;i<PROPERTIES;i++)legacyUnits[i]=legacyKnown?Math.max(0,integer(map,"prL"+i)):0;
         // Simple-model migration: fold staff/training/automation into the upgrade level; ten property tiers become three.
         boolean simple=integer(map,"simpleModel")>=1;
         for(int i=0;i<BUSINESSES;i++){if(!simple&&(staff[i]>0||training[i]>0||automation[i]>0))upgrades[i]=Business.migrateLevel(upgrades[i],staff[i],training[i],managers[i],automation[i]);staff[i]=0;training[i]=0;automation[i]=0;}
@@ -117,7 +128,7 @@ final class Simulation {
     }
     void save(Map<String,Object> map){
         for(int i=0;i<BUSINESSES;i++){map.put("bu"+i,upgrades[i]);map.put("w"+i,staff[i]);map.put("t"+i,training[i]);map.put("m"+i,managers[i]);map.put("a"+i,automation[i]);}
-        for(int i=0;i<PROPERTIES;i++)map.put("pu"+i,propertyUpgrades[i]);
+        for(int i=0;i<PROPERTIES;i++)map.put("pu"+i,propertyUpgrades[i]);map.put("prLv",legacyKnown?1:0);for(int i=0;i<PROPERTIES;i++)map.put("prL"+i,legacyUnits[i]);
         map.put("simpleModel",1);
         for(int i=0;i<STOCKS;i++){map.put("basis"+i,Double.doubleToRawLongBits(basis[i]));map.put("watch"+i,watch[i]);}for(int i=0;i<Luxury.COUNT;i++)map.put("lux"+i,luxury[i]);
         String[] keys={"savings","debt","loanSeconds","dividends","realized","interestPaid","revenueEarned","expensesPaid"};double[] values={savings,debt,loanSeconds,dividends,realized,interestPaid,revenueEarned,expensesPaid};for(int i=0;i<keys.length;i++)map.put(keys[i],Double.doubleToRawLongBits(safe(values[i])));

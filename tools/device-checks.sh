@@ -39,6 +39,7 @@ run_test in.bharatempire.game.LifecycleSeedTest lifecycle-seed
 adb_cmd shell am force-stop "$package"
 run_test in.bharatempire.game.LifecycleVerifyTest lifecycle-after-force-stop
 run_test in.bharatempire.game.ProgressMigrationTest progress-install-over-old-save
+run_test in.bharatempire.game.ProgressWiringTest progress-wiring-and-property-grandfathering
 for sample in 1 2 3; do
   adb_cmd shell am force-stop "$package"
   adb_cmd shell am start -W -n "$component" | tee "qa-evidence/startup-$sample.txt"

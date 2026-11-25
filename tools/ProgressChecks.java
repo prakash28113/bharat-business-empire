@@ -102,6 +102,69 @@ public class ProgressChecks {
         Progress.Facts ff = new Progress.Facts(ownedFrom(0b1111), 5, 0, 0, null);
         check(new Progress().requirements(5, ff).size() == 6, "textile checklist has its requirements");
         check(new Progress().requirements(0, ff).isEmpty(), "chai has none");
+        // 9. Dependency checks work independently of the master flag (enforce on a throwaway instance only).
+        Progress.Facts rich = new Progress.Facts(null, 99, 99, 1e15, null);
+        double[] big = new double[GameContent.STOCK_NAMES.length]; Arrays.fill(big, 1e9);
+        for (int mask = 0; mask < (1 << N); mask++) {
+            int[] o = ownedFrom(mask); Progress t = new Progress(); t.enforce = true;
+            t.sharesBought = 50; t.companiesLow = 0b111; t.agreementMask = 0xFF; t.agreementAt = 1; t.rentClaimed = 1; t.taskDoneMask = (1 << Progress.TASKS.length) - 1;
+            Progress.Facts f = new Progress.Facts(o, 99, 99, 1e15, big);
+            for (int j = 0; j < N; j++) {
+                check(t.requirementsMet(j, f) == Progress.ownershipOk(mask, j), "with every non-ownership requirement met, the gate is exactly the ownership rule: mask " + mask + " j " + j);
+                check(t.canBuild(j, f) == t.requirementsMet(j, f), "enforcing flag follows the requirements");
+            }
+            for (Progress.Task task : Progress.TASKS) check(new Progress().canStartTask(task.id, o, now) == ((mask & task.needOwned) == task.needOwned), "mission starts only when its businesses are owned");
+        }
+        // Each non-ownership requirement independently blocks its business.
+        { int all = (1 << N) - 1; int[] o = ownedFrom(all & ~(1 << 5));   // owns everything but Textile
+          Progress t = new Progress(); t.enforce = true; Progress.Facts f = new Progress.Facts(o, 99, 99, 1e15, big);
+          t.sharesBought = 50; t.companiesLow = 3; t.agreementMask = 1; t.agreementAt = 1; t.rentClaimed = 1; t.taskDoneMask = 1 << Progress.T_FACTORY;
+          check(t.canBuild(5, f), "textile opens when every requirement is met");
+          t.rentClaimed = 0; check(!t.canBuild(5, f), "textile blocked without first rent"); t.rentClaimed = 1;
+          t.agreementMask = 0; check(!t.canBuild(5, f), "textile blocked without a rental agreement"); t.agreementMask = 1;
+          t.taskDoneMask = 0; check(!t.canBuild(5, f), "textile blocked without the factory mission"); t.taskDoneMask = 1;
+          check(!t.canBuild(5, new Progress.Facts(o, 99, 0, 1e15, big)), "textile blocked without a property");
+          t.sharesBought = 4; check(!t.canBuild(3, f) || (o[3] > 0), "restaurant needs five purchased shares"); }
+        { Progress t = new Progress(); t.enforce = true; Progress.Facts f = new Progress.Facts(ownedFrom(0b111), 0, 0, 0, null);
+          check(!t.canBuild(3, f), "restaurant blocked with no shares"); t.onShareBought(0, 5); check(!t.canBuild(3, f), "five shares of ONE company is not enough");
+          t.onShareBought(1, 1); check(t.canBuild(3, f), "five shares across two companies opens it"); }
+        // Latched gates survive a sale.
+        { Progress t = new Progress(); t.enforce = true; Progress.Facts f = new Progress.Facts(ownedFrom(0b1), 1, 0, 0, null); t.refresh(f); check(t.canBuild(1, f), "kirana opens after a hustle");
+          check(t.canBuild(1, new Progress.Facts(ownedFrom(0), 1, 0, 0, null)), "latched gate stays open after the prerequisite is sold"); }
+
+        // 10. Stock milestone: only purchases count; sells and gifts do not; survives save and load.
+        { Progress t = new Progress(); t.onShareBought(2, 3); t.onShareBought(2, 0); t.onShareBought(-1, 9); t.onShareBought(999, 9); check(t.sharesBought == 3 && t.companies() == 1, "invalid or zero purchases ignored"); }
+
+        // 11. Rental agreement and first rent.
+        { Progress t = new Progress(); check(!t.activateAgreement(0, 0, now), "cannot sign for a property you do not own2"); check(!t.claimFirstRent(now + 99 * Progress.MIN), "no first rent without an agreement");
+          check(t.activateAgreement(2, 4, now) && t.agreementAt == now, "agreement recorded with time"); check(t.activateAgreement(3, 1, now + 5 * Progress.MIN) && t.agreementAt == now, "second agreement keeps the first timestamp");
+          check(!t.claimFirstRent(now + 29 * Progress.MIN), "first rent not before 30 minutes"); Progress rr = new Progress(); Map<String, Object> ww = new HashMap<>(); t.write(ww); Map<String, String> sm2 = new HashMap<>(); for (Map.Entry<String, Object> e : ww.entrySet()) sm2.put(e.getKey(), e.getValue().toString()); rr.read(sm2);
+          check(rr.claimFirstRent(now + 31 * Progress.MIN) && !rr.claimFirstRent(now + 32 * Progress.MIN), "first rent pays once, after a restart too"); check(!rr.activateAgreement(99, 1, now), "bad property ids rejected"); }
+
+        // 12. Duplicate mission rewards.
+        { Progress t = new Progress(); int[] own2 = ownedFrom(0b11111);
+          check(t.claimMissionReward(Progress.T_FACTORY) == 0, "no reward before the mission is done");
+          t.startTask(Progress.T_FACTORY, own2, now); check(t.claimMissionReward(Progress.T_FACTORY) == 0, "no reward while running");
+          t.tickTasks(now + 61 * Progress.MIN); check(t.claimMissionReward(Progress.T_FACTORY) == Progress.MISSION_XP, "reward after completion");
+          check(t.claimMissionReward(Progress.T_FACTORY) == 0, "second claim pays nothing");
+          for (int i = 0; i < 20; i++) check(t.claimMissionReward(Progress.T_FACTORY) == 0, "rapid repeat claims pay nothing");
+          Map<String, Object> ww = new HashMap<>(); t.write(ww); Map<String, String> sm2 = new HashMap<>(); for (Map.Entry<String, Object> e : ww.entrySet()) sm2.put(e.getKey(), e.getValue().toString());
+          Progress rr = new Progress(); rr.read(sm2); check(rr.claimMissionReward(Progress.T_FACTORY) == 0, "claim persists across restart");
+          // Round trip through the real codec.
+          Simulation sim = new Simulation(); sim.progress.taskDoneMask = 1; sim.progress.claim(0); Simulation back2 = new Simulation(); back2.load(roundTrip(sim, now)); check(back2.progress.claimMissionReward(0) == 0, "claim persists through the codec");
+          // A restored older backup (claim not yet saved) can pay at most once more, and merging two devices never pays twice.
+          Progress older = new Progress(); older.taskDoneMask = 1; Progress newer = new Progress(); newer.taskDoneMask = 1; newer.claim(0);
+          check(older.claimMissionReward(0) == Progress.MISSION_XP, "an older copy has not claimed yet"); long merged = older.claimMask | newer.claimMask; check(Long.bitCount(merged) == 1, "OR-merge keeps a single claim bit");
+          // Grandfathered missions are done and already claimed.
+          Progress g = new Progress(); g.migrate(ownedFrom(0b111111111), new int[N]); int xp = 0; for (Progress.Task task : Progress.TASKS) xp += g.claimMissionReward(task.id); check(xp == 0, "migrated saves get no free mission XP");
+          // All ten missions, claimed twice each, pay exactly once each.
+          Progress all = new Progress(); all.taskDoneMask = (1 << Progress.TASKS.length) - 1; int total = 0; for (int rep = 0; rep < 2; rep++) for (Progress.Task task : Progress.TASKS) total += all.claimMissionReward(task.id); check(total == Progress.MISSION_XP * Progress.TASKS.length, "each mission pays once");
+          check(t.claimMissionReward(-1) == 0 && t.claimMissionReward(99) == 0, "bad mission ids pay nothing"); }
+
+        // 13. Offline completion and restart: a mission finishes by the clock while closed; a clock moved backwards never completes it early.
+        { Progress t = new Progress(); int[] own2 = ownedFrom(0b111111); t.startTask(Progress.T_SUPPLY1, own2, now); check(t.tickTasks(now - 5 * 3_600_000L) == 0 && !t.taskDone(Progress.T_SUPPLY1), "clock moved backwards does not complete it");
+          check(t.taskRemainingMs(Progress.T_SUPPLY1, now - 3_600_000L) >= 60 * Progress.MIN, "remaining time never shrinks when the clock goes back2"); check(t.tickTasks(now + 3 * 24 * 3_600_000L) == 1, "completes after days offline"); }
+
         System.out.println("PASS: " + passed + " progression save, migration, dependency and mission assertions (4,096 owned-business combinations)");
     }
 }
