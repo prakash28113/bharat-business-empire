@@ -1722,7 +1722,7 @@ public class MainActivity extends Activity {
     Progress.Facts progressFacts(){double[] hold=new double[shares.length];for(int i=0;i<shares.length;i++)hold[i]=shares[i]*prices[i];return new Progress.Facts(owned.clone(),simulation.hustle.done,totalProperties(),cash+assets(),hold);}
     void tickMissions(){if(simulation.progress.tickTasks(System.currentTimeMillis())>0)simulation.progress.refresh(progressFacts());}
     void startMission(int id){tickMissions();if(simulation.progress.startTask(id,owned,System.currentTimeMillis())){toast(Progress.TASKS[id].name+" started");save();showTab(4);}else toast("This mission cannot start yet");}
-    void claimMission(int id){int xp=simulation.progress.claimMissionReward(id);if(xp>0){earnXp(xp);toast("+"+xp+" XP");save();showTab(4);}}
+    void claimMission(int id){int xp=simulation.progress.claimMissionReward(id);if(xp>0){earnXp(xp);save();showTab(4);Progress.Task t=Progress.TASKS[id];celebrateArt("MISSION COMPLETE",t.name,"+"+xp+" XP",CityArt.SPRITES[t.forBusiness][0]);}}
     void signAgreement(int j){if(simulation.progress.activateAgreement(j,properties[j],System.currentTimeMillis())){simulation.progress.refresh(progressFacts());toast("Rental agreement signed");save();showTab(3);}}
     void collectFirstRent(){if(simulation.progress.claimFirstRent(System.currentTimeMillis())){simulation.progress.refresh(progressFacts());toast("First rent collected");save();showTab(3);}else toast("Your first rent is not ready yet");}
     /** Rental agreement card on an owned property: free, changes no rent, only records the milestone for the Empire roadmap. */
@@ -1735,34 +1735,50 @@ public class MainActivity extends Activity {
         if(!signed)c.addView(pillButton("Sign",SAFFRON,FigmaUi.ON_ACCENT,()->signAgreement(j)),new LinearLayout.LayoutParams(-2,dp(40)));
         else if(ready)c.addView(pillButton("Collect",SAFFRON,FigmaUi.ON_ACCENT,()->collectFirstRent()),new LinearLayout.LayoutParams(-2,dp(40)));
         c.setContentDescription("Rental agreement. "+sub);add(content,c,10);}
-    void missionRow(Progress.Task t,long now){Progress p=simulation.progress;LinearLayout r=card();r.setOrientation(LinearLayout.HORIZONTAL);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(dp(14),dp(12),dp(14),dp(12));
+    void missionRow(Progress.Task t,long now){Progress p=simulation.progress;final int id=t.id;LinearLayout r=card();r.setOrientation(LinearLayout.HORIZONTAL);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(dp(12),dp(12),dp(14),dp(12));
+        LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(54),dp(54));il.rightMargin=dp(12);r.addView(industryTile(t.forBusiness,54,26),il);
         LinearLayout col=vertical();r.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text(t.name,14,WHITE,true),FigmaUi.Style.TITLE_S),2);
-        String sub;int color=MUTED;TextView act=null;final int id=t.id;
-        if(p.taskDone(id)){if(p.rewardClaimed(id)){sub="Completed";color=GREEN;}else{sub="Completed · +"+Progress.MISSION_XP+" XP waiting";color=GREEN;act=pillButton("Claim",SAFFRON,FigmaUi.ON_ACCENT,()->claimMission(id));}}
-        else if(p.taskStart[id]>0){sub=FigmaUi.duration(p.taskRemainingMs(id,now)/1000+1)+" left";color=GOLD;}
-        else if(p.canStartTask(id,owned,now)){sub=t.minutes+" min · helps open "+NAMES[t.forBusiness];act=pillButton("Start",SAFFRON,FigmaUi.ON_ACCENT,()->startMission(id));}
-        else{StringBuilder need=new StringBuilder();for(int i=0;i<NAMES.length;i++)if((t.needOwned>>i&1)!=0&&owned[i]<=0)need.append(need.length()>0?", ":"").append(NAMES[i]);sub=need.length()>0?"Needs "+need:"Two missions are already running";}
-        add(col,FigmaUi.style(text(sub,12,color,false),FigmaUi.Style.BODY_S),0);if(act!=null)r.addView(act,new LinearLayout.LayoutParams(-2,dp(40)));
+        String sub;int color=MUTED;TextView act=null;double frac=-1;boolean done=p.taskDone(id),claimed=done&&p.rewardClaimed(id);
+        if(done){if(claimed){sub="Completed  ·  +"+Progress.MISSION_XP+" XP collected";color=GREEN;frac=1;}else{sub="Completed  ·  +"+Progress.MISSION_XP+" XP ready";color=GREEN;frac=1;act=pillButton("Claim",SAFFRON,FigmaUi.ON_ACCENT,()->claimMission(id));}}
+        else if(p.taskStart[id]>0){long left=p.taskRemainingMs(id,now);sub=FigmaUi.duration(left/1000+1)+" left";color=GOLD;frac=1-left/(double)(t.minutes*60000L);}
+        else if(p.canStartTask(id,owned,now)){sub=t.minutes+" min  ·  +"+Progress.MISSION_XP+" XP  ·  helps open "+NAMES[t.forBusiness];act=pillButton("Start",SAFFRON,FigmaUi.ON_ACCENT,()->startMission(id));frac=0;}
+        else{StringBuilder need=new StringBuilder();for(int i=0;i<NAMES.length;i++)if((t.needOwned>>i&1)!=0&&owned[i]<=0)need.append(need.length()>0?", ":"").append(NAMES[i]);sub=need.length()>0?"Open "+need+" first":"Two missions are already running";}
+        add(col,FigmaUi.style(text(sub,12,color,false),FigmaUi.Style.BODY_S),0);
+        if(frac>=0){LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-1,dp(6));pl.topMargin=dp(8);double fr=Math.max(0,Math.min(1,frac));col.addView(new FigmaUi.SegmentBar(this,new double[]{fr,1-fr},new int[]{done?GREEN:SAFFRON,PANEL2}),pl);}
+        if(act!=null){LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(-2,dp(40));al.leftMargin=dp(10);r.addView(act,al);}
         r.setContentDescription(t.name+". "+sub);add(content,r,8);}
-    void roadmapScreen(){tickMissions();long now=System.currentTimeMillis();Progress.Facts f=progressFacts();add(content,backTitle("Empire roadmap","Back to empire"),12);
-        LinearLayout intro=card();LinearLayout tagRow=new LinearLayout(this);tagRow.setGravity(Gravity.CENTER_VERTICAL);tagRow.addView(tagPill("PLANNING VIEW",GOLD,FigmaUi.PRIMARY_SOFT));add(intro,tagRow,8);
-        add(intro,FigmaUi.style(text("See how your businesses, properties and shares could connect.",16,WHITE,true),FigmaUi.Style.TITLE_S),6);
-        add(intro,FigmaUi.style(text("Only cash, a licence and build time decide what you can open today. The planned requirements below are informational and are not enforced, so nothing is blocked by them.",13,MUTED,false),FigmaUi.Style.BODY_S),0);add(content,intro,14);
-        sectionHeader("Missions","",null);
-        for(Progress.Task t:Progress.TASKS)missionRow(t,now);
-        sectionHeader("Businesses","",null);
-        for(int j=0;j<NAMES.length;j++){boolean have=owned[j]>0,bld=building(j);LinearLayout c=card();
-            LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(40),dp(40));il.rightMargin=dp(12);head.addView(industryTile(j,40,20),il);
-            LinearLayout hc=vertical();head.addView(hc,new LinearLayout.LayoutParams(0,-2,1));add(hc,FigmaUi.style(text(NAMES[j],15,WHITE,true),FigmaUi.Style.TITLE_S),0);
-            if(have||bld)head.addView(tagPill(have?"OWNED":"BUILDING",have?GREEN:GOLD,have?FigmaUi.GAIN_SOFT:FigmaUi.PRIMARY_SOFT));add(c,head,have?0:10);
-            if(!have){double price=Economy.price(COST[j],1.16,0);int need=Construction.licenceNeed(j),rep=licenceRep();
-                add(c,FigmaUi.style(text("REQUIRED TODAY",10,FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S),4);
-                line(c,(cash>=price?"✓ ":"○ ")+"Cash  ·  "+money(price),cash>=price?GREEN:MUTED);
-                if(need>0)line(c,(licensed(j)?"✓ Licence  ·  granted":"○ Licence  ·  "+need+" reputation (you have "+rep+"), one-time fee "+money(licenceFee(j))),licensed(j)?GREEN:MUTED);
-                line(c,"•  Build time  ·  "+FigmaUi.duration(Construction.seconds(j)),MUTED);
-                java.util.List<Progress.Req> reqs=simulation.progress.requirements(j,f);
-                if(!reqs.isEmpty()){add(c,FigmaUi.style(text("PLANNED, NOT ENFORCED",10,FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S),4);for(Progress.Req q:reqs)line(c,(q.met?"✓ ":"○ ")+q.label+(q.progress.isEmpty()||q.progress.equals("done")?"":"  ·  "+q.progress),q.met?GREEN:MUTED);}}
-            c.setContentDescription(NAMES[j]+(have?" owned":" requirements, planning view only"));add(content,c,10);}}
+    android.graphics.Bitmap roadArt(int j){try{android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();o.inSampleSize=2;return android.graphics.BitmapFactory.decodeResource(getResources(),CityArt.SPRITES[j][0],o);}catch(Throwable e){return null;}}
+    int[] roadmapPrev=null;
+    void roadmapScreen(){tickMissions();long now=System.currentTimeMillis();final Progress.Facts f=progressFacts();final boolean strict=simulation.progress.enforce;add(content,backTitle("Empire roadmap","Back to empire"),12);
+        int have=0;for(int j=0;j<NAMES.length;j++)if(owned[j]>0)have++;
+        LinearLayout intro=card();add(intro,FigmaUi.style(text("Your business empire",20,WHITE,true),FigmaUi.Style.TITLE_S),4);
+        add(intro,FigmaUi.style(text(have+" of "+NAMES.length+" businesses open  ·  tap any building for details",13,MUTED,false),FigmaUi.Style.BODY_S),8);
+        LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(8));double fr=have/(double)NAMES.length;intro.addView(new FigmaUi.SegmentBar(this,new double[]{fr,1-fr},new int[]{SAFFRON,PANEL2}),bl);
+        if(!strict)add(intro,FigmaUi.style(text("Gold lines show how one business feeds the next. Only cash, a licence and build time decide what you can open today.",12,MUTED,false),FigmaUi.Style.BODY_S),10);add(content,intro,12);
+        final RoadmapView rv=new RoadmapView(this);rv.ink=WHITE;rv.muted=MUTED;rv.gold=GOLD;rv.green=GREEN;rv.panel=PANEL;rv.line=0xff3b4064;rv.soft=0x22ffffff;
+        int[] now2=new int[NAMES.length];
+        for(int j=0;j<NAMES.length;j++){double price=Economy.price(COST[j],1.16,0);boolean owns=owned[j]>0;boolean ready=!owns&&cash>=price&&licensed(j)&&simulation.progress.canBuild(j,f);
+            rv.state[j]=owns?RoadmapView.OWNED:ready?RoadmapView.READY:RoadmapView.FUTURE;now2[j]=rv.state[j];rv.progress[j]=owns?1f:(float)Math.max(0,Math.min(1,cash/price));rv.label[j]=NAMES[j];
+            rv.note[j]=owns?"Owned  ·  "+owned[j]:ready?"Ready to open":building(j)?"Building…":!licensed(j)&&Construction.licenceNeed(j)>0?"Needs licence":money(price);rv.art[j]=roadArt(j);
+            if(roadmapPrev!=null&&roadmapPrev.length==now2.length&&roadmapPrev[j]!=now2[j]&&now2[j]!=RoadmapView.FUTURE)rv.burst[j]=true;}
+        roadmapPrev=now2;rv.describe();rv.listener=new RoadmapView.Listener(){public void onNode(int j){businessSheet(j,f);}};
+        LinearLayout treeCard=card();treeCard.setPadding(dp(4),dp(8),dp(4),dp(8));treeCard.addView(rv,new LinearLayout.LayoutParams(-1,-2));add(content,treeCard,10);
+        LinearLayout key=card();key.setOrientation(LinearLayout.HORIZONTAL);key.setGravity(Gravity.CENTER);key.addView(tagPill("OWNED",GREEN,FigmaUi.GAIN_SOFT));key.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));key.addView(tagPill("READY TO OPEN",GREEN,FigmaUi.GAIN_SOFT));key.addView(new View(this),new LinearLayout.LayoutParams(dp(8),1));key.addView(tagPill("COMING UP",MUTED,FigmaUi.PRIMARY_SOFT));add(content,key,10);
+        sectionHeader("Missions","+"+Progress.MISSION_XP+" XP each",null);
+        for(Progress.Task t:Progress.TASKS)missionRow(t,now);}
+    void businessSheet(int j,Progress.Facts f){final boolean strict=simulation.progress.enforce;boolean have=owned[j]>0;android.app.Dialog d=new android.app.Dialog(this,android.R.style.Theme_Translucent_NoTitleBar);android.widget.FrameLayout fl=new android.widget.FrameLayout(this);fl.setBackgroundColor(0xb30f1230);
+        LinearLayout c=vertical();c.setPadding(dp(18),dp(16),dp(18),dp(18));c.setBackground(shape(PANEL,26));android.widget.ImageView img=new android.widget.ImageView(this);img.setImageResource(CityArt.SPRITES[j][0]);img.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);c.addView(img,new LinearLayout.LayoutParams(-1,dp(150)));
+        TextView tt=gameText(NAMES[j],22,WHITE,true);tt.setGravity(Gravity.CENTER);add(c,tt,4);
+        if(have){TextView s=gameText("Open  ·  "+owned[j]+" owned",13,GREEN,true);s.setGravity(Gravity.CENTER);add(c,s,6);}
+        else{double price=Economy.price(COST[j],1.16,0);int need=Construction.licenceNeed(j),rep=licenceRep();
+            add(c,FigmaUi.style(text(strict?"REQUIRED TO OPEN":"TO OPEN TODAY",10,FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S),6);
+            line(c,(cash>=price?"✓ ":"○ ")+"Cash  ·  "+money(price),cash>=price?GREEN:MUTED);
+            if(need>0)line(c,(licensed(j)?"✓ Licence  ·  granted":"○ Licence  ·  "+need+" reputation (you have "+rep+"), one-time fee "+money(licenceFee(j))),licensed(j)?GREEN:MUTED);
+            line(c,"•  Build time  ·  "+FigmaUi.duration(Construction.seconds(j)),MUTED);
+            java.util.List<Progress.Req> reqs=simulation.progress.requirements(j,f);
+            if(!reqs.isEmpty()){add(c,FigmaUi.style(text(strict?"ALSO REQUIRED":"PLANNED FOR LATER, NOT REQUIRED YET",10,FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S),8);for(Progress.Req q:reqs)line(c,(q.met?"✓ ":"○ ")+q.label+(q.progress.isEmpty()||q.progress.equals("done")?"":"  ·  "+q.progress),q.met?GREEN:MUTED);}}
+        final int jj=j;LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);if(!have)row.addView(pillButton("Build",SAFFRON,FigmaUi.ON_ACCENT,()->{d.dismiss();startBuild(jj);showTab(4);}),new LinearLayout.LayoutParams(-2,dp(44)));row.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));row.addView(pillButton("Close",PANEL2,WHITE,d::dismiss),new LinearLayout.LayoutParams(-2,dp(44)));add(c,row,14);
+        android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(-1,-2);lp.gravity=Gravity.CENTER;lp.leftMargin=lp.rightMargin=dp(20);fl.addView(c,lp);fl.setOnClickListener(v->d.dismiss());c.setOnClickListener(v->{});d.setContentView(fl);d.show();}
 
     // ---- Shop ----
     String priceOf(String id){String p=Store.price(id);int i=Shop.index(id);return p!=null?p:i>=0?Shop.FALLBACK_PRICE[i]:"";}

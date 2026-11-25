@@ -659,8 +659,8 @@ public class GameDeviceTest {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.openEmpire(10);});
    UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());device.waitForIdle();
-   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("PLANNING VIEW")).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
-   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText(org.hamcrest.CoreMatchers.containsString("not enforced"))).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText(org.hamcrest.CoreMatchers.containsString("Your business empire"))).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
+   androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText(org.hamcrest.CoreMatchers.containsString("Only cash, a licence and build time"))).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
    screenshot("roadmap-top");
    int w=device.getDisplayWidth(),h=device.getDisplayHeight();device.swipe(w/2,h*3/4,w/2,h/4,20);device.waitForIdle();screenshot("roadmap-missions");
    for(int i=0;i<3;i++){device.swipe(w/2,h*3/4,w/2,h/4,20);}device.waitForIdle();screenshot("roadmap-businesses");
@@ -668,6 +668,15 @@ public class GameDeviceTest {
    androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("Rental agreement")).perform(androidx.test.espresso.action.ViewActions.scrollTo());device.waitForIdle();screenshot("property-rental-agreement");
    androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withText("Rental agreement")).check(androidx.test.espresso.assertion.ViewAssertions.matches(androidx.test.espresso.matcher.ViewMatchers.isDisplayed()));
    scenario.onActivity(app->{app.propertyDetail=-1;});
+  }
+ }
+ @Test public void headerNetIncomeTracksStateOnEveryScreen()throws Exception{
+  fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   // The ₹0 vs ₹82.8 difference seen in review screenshots was two different game states. This proves the header follows the state on every screen.
+   scenario.onActivity(app->{app.owned[0]=0;for(int i=0;i<app.properties.length;i++)app.properties[i]=0;app.openEmpire(10);app.tick.run();assertEquals("roadmap, empty empire","Net "+app.rate(app.income()),app.incomeView.getText().toString());assertEquals(0,app.income(),1e-9);});
+   scenario.onActivity(app->{app.properties[0]=1;app.simulation.syncLegacy(app.properties);app.tick.run();assertEquals("state changed while the roadmap is open","Net "+app.rate(app.income()),app.incomeView.getText().toString());assertTrue(app.income()>0);});
+   for(int tab=0;tab<5;tab++){final int t=tab;scenario.onActivity(app->{app.showTab(t);app.tick.run();assertEquals("tab "+t,"Net "+app.rate(app.income()),app.incomeView.getText().toString());});}
+   scenario.onActivity(app->{app.owned[0]=5;app.openEmpire(10);app.tick.run();assertEquals("roadmap after buying","Net "+app.rate(app.income()),app.incomeView.getText().toString());app.propertyDetail=0;app.propertyUpgradeView=false;app.showTab(3);app.tick.run();assertEquals("property screen","Net "+app.rate(app.income()),app.incomeView.getText().toString());app.propertyDetail=-1;});
   }
  }
  @Test public void askMunimAnswersFromTheGameState()throws Exception{
