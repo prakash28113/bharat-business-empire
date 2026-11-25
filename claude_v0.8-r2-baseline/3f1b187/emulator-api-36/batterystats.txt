@@ -1,0 +1,492 @@
+Statistics since last charge:
+  System starts: 1, currently on battery: false
+  Estimated battery capacity: 1000 mAh
+  Last learned battery capacity: 3000 mAh
+  Min learned battery capacity: 3000 mAh
+  Max learned battery capacity: 3000 mAh
+  Time on battery: 0ms (0.0%) realtime, 0ms (--%) uptime
+  Time on battery screen off: 0ms (--%) realtime, 0ms (--%) uptime
+  Time on battery screen doze: 0ms (--%)
+  Total run time: 11m 43s 122ms realtime, 11m 43s 122ms uptime
+  Discharge: 0 mAh
+  Screen off discharge: 0 mAh
+  Screen doze discharge: 0 mAh
+  Screen on discharge: 0 mAh
+  Device light doze discharge: 0 mAh
+  Device deep doze discharge: 0 mAh
+  Start clock time: 2026-11-25-19-55-06
+  Screen on: 0ms (--%) 0x, Interactive: 0ms (--%)
+  Screen brightnesses: (no activity)
+  Connectivity changes: 3
+
+  CONNECTIVITY POWER SUMMARY START
+  Logging duration for connectivity statistics: 0ms 
+  Cellular Statistics:
+     Cellular kernel active time: 0ms (--%)
+     Cellular Sleep time:  0ms (--%)
+     Cellular Idle time:   0ms (--%)
+     Cellular Rx time:     0ms (--%)
+     Cellular Tx time:     0ms (--%)
+     Active Cellular Radio Access Technology Breakdown:
+       (no activity)
+     Cellular data received: 0B
+     Cellular data sent: 0B
+     Cellular packets received: 0
+     Cellular packets sent: 0
+     Cellular Radio Access Technology: (no activity)
+     Cellular Rx signal strength (RSRP): (no activity)
+  Wifi Statistics:
+     Wifi kernel active time: 0ms (--%)
+     WiFi Scan time:  0ms (--%)
+     WiFi Sleep time:  0ms (--%)
+     WiFi Idle time:   0ms (--%)
+     WiFi Rx time:     0ms (--%)
+     WiFi Tx time:     0ms (--%)
+     Wifi data received: 0B
+     Wifi data sent: 0B
+     Wifi packets received: 0
+     Wifi packets sent: 0
+     Wifi states: (no activity)
+     Wifi supplicant states: (no activity)
+     Wifi Rx signal strength (RSSI): (no activity)
+  GPS Statistics:
+     GPS signal quality (Top 4 Average CN0):
+      poor (less than 20 dBHz): 0ms (--%) 
+      good (greater than 20 dBHz): 0ms (--%) 
+  CONNECTIVITY POWER SUMMARY END
+
+  Bluetooth total received: 0B, sent: 0B
+  Bluetooth scan time: 0ms 
+     Bluetooth Idle time:   0ms (--%)
+     Bluetooth Rx time:     0ms (--%)
+     Bluetooth Tx time:     0ms (--%)
+
+  Device battery use since last full charge
+    Amount discharged (lower bound): 0
+    Amount discharged (upper bound): 0
+    Amount discharged while screen on: 0
+    Amount discharged while screen off: 0
+    Amount discharged while screen doze: 0
+
+  Estimated power use (mAh):
+    Capacity: 1000, Computed drain: 0, actual drain: 0
+    Global
+    cpu: 0.0192 apps: 0.0191 duration: 11m 29s 623ms 
+    audio: 0.000831 apps: 0.000828 duration: 29s 922ms 
+    sensors: 2.50 apps: 2.50
+    GPU: 0.000833 apps: 0
+      (on battery, screen on)
+      cpu: 0.0192 apps: 0.0191 duration: 11m 29s 623ms 
+      audio: 0.000831 apps: 0.000828 duration: 29s 922ms 
+      sensors: 2.50 apps: 2.50
+      GPU: 0.000833 apps: 0
+  UID u0a146: 2.50 fg: 0.00890 (2s 460ms) bg: 0.153 (40s 921ms) fgs: 2.32 (10m 40s 212ms) cached: 0.0181 (5s 9ms)
+      cpu=0.000585 cpu:fg=0.00000200 cpu:bg=0.0000340 cpu:fgs=0.000545 cpu:cached=0.00000400 audio=0.000234 (4s 510ms) audio:fgs=0.000234 (4s 510ms) sensors=2.50 sensors:fg=0.00890 sensors:bg=0.153 sensors:fgs=2.32 sensors:cached=0.0181
+      (on battery, screen on) cpu=0.000585 cpu:fg=0.00000200 cpu:bg=0.0000340 cpu:fgs=0.000545 cpu:cached=0.00000400 audio=0.000234 (4s 510ms) audio:fgs=0.000234 (4s 510ms) sensors=2.50 sensors:fg=0.00890 sensors:bg=0.153 sensors:fgs=2.32 sensors:cached=0.0181
+  UID 1000: 0.00767 bg: 0.00767
+      cpu=0.00750 cpu:bg=0.00750 audio=0.000174 (3s 360ms) audio:bg=0.000174 (3s 360ms)
+      (on battery, screen on) cpu=0.00750 cpu:bg=0.00750 audio=0.000174 (3s 360ms) audio:bg=0.000174 (3s 360ms)
+  UID u0a216: 0.00622 fg: 0.00462 (8m 27s 564ms) bg: 0.000342 fgs: 0.00124 (2m 18s 785ms) cached: 0.0000180 (2s 224ms)
+      cpu=0.00580 cpu:fg=0.00427 cpu:bg=0.000342 cpu:fgs=0.00117 cpu:cached=0.0000180 audio=0.000420 (8s 137ms) audio:fg=0.000348 (6s 714ms) audio:bg=0 (14ms) audio:fgs=0.0000720 (1s 406ms) audio:cached=0 (3ms)
+      (on battery, screen on) cpu=0.00580 cpu:fg=0.00427 cpu:bg=0.000342 cpu:fgs=0.00117 cpu:cached=0.0000180 audio=0.000420 (8s 137ms) audio:fg=0.000348 (6s 714ms) audio:bg=0 (14ms) audio:fgs=0.0000720 (1s 406ms) audio:cached=0 (3ms)
+  UID u0a183: 0.00147 fg: 0.000597 (4m 40s 582ms) bg: 0.00000100 fgs: 0.000867 (6m 48s 386ms) cached: 0 (23ms)
+      cpu=0.00147 cpu:fg=0.000597 cpu:bg=0.00000100 cpu:fgs=0.000867
+      (on battery, screen on) cpu=0.00147 cpu:fg=0.000597 cpu:bg=0.00000100 cpu:fgs=0.000867
+  UID u0a181: 0.000981 bg: 0.000981
+      cpu=0.000981 cpu:bg=0.000981
+      (on battery, screen on) cpu=0.000981 cpu:bg=0.000981
+  UID 0: 0.000615 bg: 0.000615
+      cpu=0.000615 cpu:bg=0.000615
+      (on battery, screen on) cpu=0.000615 cpu:bg=0.000615
+  UID u0a145: 0.000406 bg: 0.0000290 (1s 485ms) fgs: 0.000377 (10m 36s 984ms) cached: 0 (1s 517ms)
+      cpu=0.000406 cpu:bg=0.0000290 cpu:fgs=0.000377
+      (on battery, screen on) cpu=0.000406 cpu:bg=0.0000290 cpu:fgs=0.000377
+  UID 1036: 0.000330 bg: 0.000330
+      cpu=0.000330 cpu:bg=0.000330
+      (on battery, screen on) cpu=0.000330 cpu:bg=0.000330
+  UID u0a153: 0.000239 bg: 0.000238 (11m 16s 965ms) fgs: 0 (986ms) cached: 0.00000100 (4s 598ms)
+      cpu=0.000239 cpu:bg=0.000238 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.000239 cpu:bg=0.000238 cpu:cached=0.00000100
+  UID u0a217: 0.000176 fg: 0.00000500 (20s 895ms) bg: 0.0000160 cached: 0.000155 (10m 3s 974ms)
+      cpu=0.000176 cpu:fg=0.00000500 cpu:bg=0.0000160 cpu:cached=0.000155
+      (on battery, screen on) cpu=0.000176 cpu:fg=0.00000500 cpu:bg=0.0000160 cpu:cached=0.000155
+  UID u0a147: 0.000153 bg: 0.00000900 (34s 528ms) fgs: 0.000143 (10m 40s 304ms) cached: 0.00000100 (5s 461ms)
+      cpu=0.000153 cpu:bg=0.00000900 cpu:fgs=0.000143 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.000153 cpu:bg=0.00000900 cpu:fgs=0.000143 cpu:cached=0.00000100
+  UID u0a144: 0.000132 bg: 0.00000100 fgs: 0.000130 (11m 14s 798ms) cached: 0.00000100 (6s 33ms)
+      cpu=0.000132 cpu:bg=0.00000100 cpu:fgs=0.000130 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.000132 cpu:bg=0.00000100 cpu:fgs=0.000130 cpu:cached=0.00000100
+  UID 1041: 0.0000950 bg: 0.0000950
+      cpu=0.0000950 cpu:bg=0.0000950
+      (on battery, screen on) cpu=0.0000950 cpu:bg=0.0000950
+  UID u0a135: 0.0000700 fg: 0.00000100 (12s 132ms) bg: 0.00000300 (6s 540ms) cached: 0.0000660 (10m 37s 594ms)
+      cpu=0.0000700 cpu:fg=0.00000100 cpu:bg=0.00000300 cpu:cached=0.0000660
+      (on battery, screen on) cpu=0.0000700 cpu:fg=0.00000100 cpu:bg=0.00000300 cpu:cached=0.0000660
+  UID u0a150: 0.0000600 bg: 0.00000500 (731ms) fgs: 0 (8s 959ms) cached: 0.0000550 (10m 14s 974ms)
+      cpu=0.0000600 cpu:bg=0.00000500 cpu:cached=0.0000550
+      (on battery, screen on) cpu=0.0000600 cpu:bg=0.00000500 cpu:cached=0.0000550
+  UID 1001: 0.0000560 fg: 0.0000560 (11m 29s 569ms) cached: 0 (117ms)
+      cpu=0.0000560 cpu:fg=0.0000560
+      (on battery, screen on) cpu=0.0000560 cpu:fg=0.0000560
+  UID 2000: 0.0000540 bg: 0.00000300 (120ms) cached: 0.0000510 (10m 48s 356ms)
+      cpu=0.0000540 cpu:bg=0.00000300 cpu:cached=0.0000510
+      (on battery, screen on) cpu=0.0000540 cpu:bg=0.00000300 cpu:cached=0.0000510
+  UID u0a142: 0.0000490 bg: 0.00000100 (3ms) fgs: 0.0000130 (3m 0s 805ms) cached: 0.0000350 (8m 13s 195ms)
+      cpu=0.0000490 cpu:bg=0.00000100 cpu:fgs=0.0000130 cpu:cached=0.0000350
+      (on battery, screen on) cpu=0.0000490 cpu:bg=0.00000100 cpu:fgs=0.0000130 cpu:cached=0.0000350
+  UID u0a141: 0.0000480 bg: 0.00000200 (33s 620ms) fgs: 0.0000460 (10m 47s 958ms)
+      cpu=0.0000480 cpu:bg=0.00000200 cpu:fgs=0.0000460
+      (on battery, screen on) cpu=0.0000480 cpu:bg=0.00000200 cpu:fgs=0.0000460
+  UID u0a136: 0.0000420 bg: 0.00001000 (2m 6s 180ms) fgs: 0 (11s 849ms) cached: 0.0000320 (8m 25s 973ms)
+      cpu=0.0000420 cpu:bg=0.00001000 cpu:cached=0.0000320
+      (on battery, screen on) cpu=0.0000420 cpu:bg=0.00001000 cpu:cached=0.0000320
+  UID 1046: 0.0000320 bg: 0.0000320
+      cpu=0.0000320 cpu:bg=0.0000320
+      (on battery, screen on) cpu=0.0000320 cpu:bg=0.0000320
+  UID 1066: 0.0000220 bg: 0.0000220
+      cpu=0.0000220 cpu:bg=0.0000220
+      (on battery, screen on) cpu=0.0000220 cpu:bg=0.0000220
+  UID u0a191: 0.0000220 fg: 0.0000220 (11m 18s 202ms) cached: 0 (2s 389ms)
+      cpu=0.0000220 cpu:fg=0.0000220
+      (on battery, screen on) cpu=0.0000220 cpu:fg=0.0000220
+  UID 1013: 0.0000190 bg: 0.0000190
+      cpu=0.0000190 cpu:bg=0.0000190
+      (on battery, screen on) cpu=0.0000190 cpu:bg=0.0000190
+  UID u0a186: 0.0000190 bg: 0 (18s 73ms) fgs: 0 (26s 827ms) cached: 0.0000190 (10m 21s 331ms)
+      cpu=0.0000190 cpu:cached=0.0000190
+      (on battery, screen on) cpu=0.0000190 cpu:cached=0.0000190
+  UID 1073: 0.0000150 fg: 0.0000150 (11m 29s 807ms)
+      cpu=0.0000150 cpu:fg=0.0000150
+      (on battery, screen on) cpu=0.0000150 cpu:fg=0.0000150
+  UID 1040: 0.0000140 bg: 0.0000140
+      cpu=0.0000140 cpu:bg=0.0000140
+      (on battery, screen on) cpu=0.0000140 cpu:bg=0.0000140
+  UID u0a137: 0.0000130 bg: 0.00000200 (8s 219ms) cached: 0.0000110 (9m 34s 399ms)
+      cpu=0.0000130 cpu:bg=0.00000200 cpu:cached=0.0000110
+      (on battery, screen on) cpu=0.0000130 cpu:bg=0.00000200 cpu:cached=0.0000110
+  UID u0a105: 0.0000100 bg: 0 (4s 304ms) fgs: 0 (33s 177ms) cached: 0.0000100 (10m 39s 819ms)
+      cpu=0.0000100 cpu:cached=0.0000100
+      (on battery, screen on) cpu=0.0000100 cpu:cached=0.0000100
+  UID 1069: 0.00000900 bg: 0.00000900
+      cpu=0.00000900 cpu:bg=0.00000900
+      (on battery, screen on) cpu=0.00000900 cpu:bg=0.00000900
+  UID u0a193: 0.00000900 fg: 0.00000100 (2m 9s 714ms) bg: 0 (405ms) fgs: 0 (901ms) cached: 0.00000800 (9m 1s 251ms)
+      cpu=0.00000900 cpu:fg=0.00000100 cpu:cached=0.00000800
+      (on battery, screen on) cpu=0.00000900 cpu:fg=0.00000100 cpu:cached=0.00000800
+  UID 1002: 0.00000800 fg: 0.00000800 (11m 29s 180ms) cached: 0 (523ms)
+      cpu=0.00000800 cpu:fg=0.00000800
+      (on battery, screen on) cpu=0.00000800 cpu:fg=0.00000800
+  UID u0a97: 0.00000600 bg: 0 (16s 446ms) fgs: 0.00000100 (2m 21s 487ms) cached: 0.00000500 (8m 39s 142ms)
+      cpu=0.00000600 cpu:fgs=0.00000100 cpu:cached=0.00000500
+      (on battery, screen on) cpu=0.00000600 cpu:fgs=0.00000100 cpu:cached=0.00000500
+  UID u0a161: 0.00000600 bg: 0.00000200 (4s 345ms) fgs: 0 (18s 224ms) cached: 0.00000400 (7m 26s 2ms)
+      cpu=0.00000600 cpu:bg=0.00000200 cpu:cached=0.00000400
+      (on battery, screen on) cpu=0.00000600 cpu:bg=0.00000200 cpu:cached=0.00000400
+  UID u0a164: 0.00000600 bg: 0.00000100 (8s 426ms) cached: 0.00000500 (9m 34s 279ms)
+      cpu=0.00000600 cpu:bg=0.00000100 cpu:cached=0.00000500
+      (on battery, screen on) cpu=0.00000600 cpu:bg=0.00000100 cpu:cached=0.00000500
+  UID u0a140: 0.00000400 bg: 0 (3s 377ms) fgs: 0 (12s 837ms) cached: 0.00000400 (10m 31s 605ms)
+      cpu=0.00000400 cpu:cached=0.00000400
+      (on battery, screen on) cpu=0.00000400 cpu:cached=0.00000400
+  UID 9999: 0.00000300 bg: 0.00000300
+      cpu=0.00000300 cpu:bg=0.00000300
+      (on battery, screen on) cpu=0.00000300 cpu:bg=0.00000300
+  UID u0a194: 0.00000300 fg: 0 (1s 93ms) bg: 0 (225ms) cached: 0.00000300 (10m 51s 686ms)
+      cpu=0.00000300 cpu:cached=0.00000300
+      (on battery, screen on) cpu=0.00000300 cpu:cached=0.00000300
+  UID 1010: 0.00000200 bg: 0.00000200
+      cpu=0.00000200 cpu:bg=0.00000200
+      (on battery, screen on) cpu=0.00000200 cpu:bg=0.00000200
+  UID 1017: 0.00000200 bg: 0.00000200
+      cpu=0.00000200 cpu:bg=0.00000200
+      (on battery, screen on) cpu=0.00000200 cpu:bg=0.00000200
+  UID u0a139: 0.00000200 bg: 0.00000200 (27s 344ms) cached: 0 (1m 11s 763ms)
+      cpu=0.00000200 cpu:bg=0.00000200
+      (on battery, screen on) cpu=0.00000200 cpu:bg=0.00000200
+  UID u0a167: 0.00000200 bg: 0 (396ms) fgs: 0 (1s 0ms) cached: 0.00000200 (9m 48s 977ms)
+      cpu=0.00000200 cpu:cached=0.00000200
+      (on battery, screen on) cpu=0.00000200 cpu:cached=0.00000200
+  UID 1047: 0.00000100 bg: 0.00000100
+      cpu=0.00000100 cpu:bg=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:bg=0.00000100
+  UID 1084: 0.00000100 bg: 0.00000100
+      cpu=0.00000100 cpu:bg=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:bg=0.00000100
+  UID 1086: 0.00000100 bg: 0.00000100
+      cpu=0.00000100 cpu:bg=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:bg=0.00000100
+  UID u0a99: 0.00000100 bg: 0 (112ms) cached: 0.00000100 (11m 3s 16ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a103: 0.00000100 bg: 0 (59ms) cached: 0.00000100 (11m 1s 50ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a109: 0.00000100 bg: 0 (650ms) cached: 0.00000100 (11m 13s 725ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a160: 0.00000100 bg: 0 (224ms) cached: 0.00000100 (10m 42s 307ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a163: 0.00000100 bg: 0 (9s 266ms) fgs: 0 (732ms) cached: 0.00000100 (10m 29s 753ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a182: 0.00000100 fg: 0 (913ms) bg: 0.00000100 cached: 0 (34s 582ms)
+      cpu=0.00000100 cpu:bg=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:bg=0.00000100
+  UID u0a190: 0.00000100 bg: 0 (135ms) cached: 0.00000100 (11m 5s 473ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a196: 0.00000100 fg: 0 (6s 892ms) bg: 0.00000100 (116ms) cached: 0 (21s 762ms)
+      cpu=0.00000100 cpu:bg=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:bg=0.00000100
+  UID u0a199: 0.00000100 bg: 0 (40s 740ms) fgs: 0 (59s 450ms) cached: 0.00000100 (8m 31s 814ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a202: 0.00000100 bg: 0 (9s 206ms) fgs: 0 (1s 28ms) cached: 0.00000100 (10m 30s 66ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a204: 0.00000100 bg: 0 (10s 931ms) fgs: 0 (1s 183ms) cached: 0.00000100 (11m 11s 277ms)
+      cpu=0.00000100 cpu:cached=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:cached=0.00000100
+  UID u0a209: 0.00000100 fg: 0 (230ms) bg: 0 (512ms) fgs: 0.00000100 (9m 44s 867ms) cached: 0 (18s 726ms)
+      cpu=0.00000100 cpu:fgs=0.00000100
+      (on battery, screen on) cpu=0.00000100 cpu:fgs=0.00000100
+
+  Resource Power Manager Stats
+
+  CPU scaling:  policy0: 1 2 policy1: 1 2
+
+  1000:
+    Wake lock UwbServiceCore:mUwbWakeLock realtime
+    Wake lock WiredAccessoryManager realtime
+    Wake lock *location*:GnssLocationProvider realtime
+    Wake lock *alarm* realtime
+    Wake lock time_detector realtime
+    Wake lock AudioMix realtime
+    Wake lock *job*r/android/com.android.server.notification.NotificationHistoryJobService realtime
+    Wake lock *location*:PsdsDownload realtime
+    Wake lock installer:packages realtime
+    Wake lock NetworkStats realtime
+    Wake lock *job*r/com.android.settings/.sim.receivers.SimSlotChangeService realtime
+    Wake lock *telephony-radio* realtime
+    Wake lock *job*r/@class com.android.server.healthconnect.migration.MigrationStateChangeJob@android/com.android.server.healthconnect.HealthConnectDailyService realtime
+    Wake lock *job*r/@SettingsProviderJobsNamespace@com.android.providers.settings/.WriteFallbackSettingsFilesJobService realtime
+    Wake lock *job*r/DownloadManager:com.android.providers.downloads realtime
+    Wake lock NtpTimeHelper realtime
+    Wake lock NotificationManagerService:post:android realtime
+    Wake lock NetworkTimeUpdateService realtime
+    Wake lock GnssVisibilityControl realtime
+    Wake lock SyncLoopWakeLock realtime
+    Wake lock *job*r/com.android.settings/.sim.PrimarySubscriptionListChangedService realtime
+    Job @class com.android.server.healthconnect.migration.MigrationStateChangeJob@android/com.android.server.healthconnect.HealthConnectDailyService: (not used)
+    Job DownloadManager:com.android.providers.downloads: (not used)
+    Job @SettingsProviderJobsNamespace@com.android.providers.settings/.WriteFallbackSettingsFilesJobService: (not used)
+    Job android/com.android.server.notification.NotificationHistoryJobService: (not used)
+    Job com.android.settings/.sim.receivers.SimSlotChangeService: (not used)
+    Job com.android.settings/.sim.PrimarySubscriptionListChangedService: (not used)
+    Sensor 0: (not used)
+    Apk com.android.location.fused:
+      (nothing executed)
+    Apk com.android.settings:
+      Service com.android.settings.SettingsDumpService:
+        Created for: 0ms uptime
+        Starts: 1, launches: 1
+    Apk com.android.emulator.multidisplay:
+      Service com.android.emulator.multidisplay.MultiDisplayService:
+        Created for: 0ms uptime
+        Starts: 1, launches: 1
+    Apk com.android.localtransport:
+      (nothing executed)
+    Apk com.android.keychain:
+      (nothing executed)
+    Apk com.android.server.telecom:
+      Service com.android.server.telecom.components.TelecomService:
+        Created for: 0ms uptime
+        Starts: 0, launches: 1
+    Apk com.android.providers.settings:
+      (nothing executed)
+    Apk android:
+      Service android.hardware.location.GeofenceHardwareService:
+        Created for: 0ms uptime
+        Starts: 0, launches: 1
+    Apk com.android.dynsystem:
+      (nothing executed)
+  u0a216:
+    Wake lock AudioMix realtime
+    Wake lock *vibrator* realtime
+    Wake lock *launch* realtime
+    Wake lock Icing realtime
+
+Per process state tracking available: true
+Total cpu time reads: 0
+Batching Duration (min): 11
+All UID cpu time reads since the later of device start or stats reset: 8
+UIDs removed since the later of device start or stats reset: 0
+Currently mapped isolated uids:
+  1037->1000 (ref count = 1)
+  99000->10147 (ref count = 1)
+
+BatteryStats constants:
+    track_cpu_active_cluster_time=true
+    kernel_uid_readers_throttle_time=1000
+    external_stats_collection_rate_limit_ms=600000
+    battery_level_collection_delay_ms=300000
+    procstate_change_collection_delay_ms=60000
+    max_history_size=4194304
+    max_history_buffer_kb=128
+    battery_charged_delay_ms=900000
+    battery_charging_enforce_level=90
+    per_uid_modem_power_model=modem_activity_info_rx_tx
+    phone_on_external_stats_collection=true
+    reset_while_plugged_in_minimum_duration_hours=47
+
+CPU power brackets; cluster/freq in MHz(avg current in mA):
+    0: 0/0(0.0), 0/0(0.0), 1/0(0.0), 1/0(0.0)
+
+On-battery energy consumer stats (microcoulombs) 
+    global usage:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0, CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 1000:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 1001:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 1002:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 1027:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 1068:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 1073:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 2000:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10096:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10097:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10098:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10099:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10103:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10104:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10105:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10109:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10110:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10115:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10129:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10130:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10131:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10132:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10135:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10136:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10137:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10139:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10140:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10141:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10142:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10143:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10144:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10145:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10146:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10147:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10150:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10153:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10154:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10160:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10161:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10163:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10164:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10167:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10181:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10182:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10183:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10185:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10186:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10190:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10191:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10193:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10194:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10196:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10199:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10202:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10204:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10209:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10214:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10215:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10216:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+    uid 10217:
+           SCREEN_ON : -1 (unsupported), SCREEN_DOZE : -1 (unsupported), SCREEN_OTHER : -1 (unsupported), CPU : -1 (unsupported), WIFI : -1 (unsupported), BLUETOOTH : -1 (unsupported), GNSS : -1 (unsupported), MOBILE_RADIO : 0 [unspecified: 0 fg: 0 bg: 0 fgs: 0 cached: 0], CAMERA : -1 (unsupported), PHONE : 0, CUSTOM_0(GPU) : 0
+
+CPU wakeup stats:
+  Config:
+    wakeup_stats_retention_ms=+3d0h0m0s0ms
+    wakeup_matching_window_ms=+1s0ms
+    waking_activity_retention_ms=+5m0s0ms
+  
+  Irq device map:
+    Loaded from xml resource: 0x117000d
+    Map:
+      rtc0: [Alarm]
+  
+  Recent waking activity:
+    Subsystem Alarm:
+      -1m0s98ms: 1000 [PER ], u0a146 [BFGS], 
+      -5m28s902ms: u0a146 [BFGS], 
+      -5m37s665ms: u0a146 [BFGS], 
+      -5m46s203ms: u0a146 [BFGS], 
+  
+  Current proc-state map (61):
+    1000:PER , 1001:PER , 1002:PER , 1027:NONE, 1037:NONE, 1068:PER , 1073:PER , 2000:CEM , u0a96:CEM , u0a97:CEM , u0a98:NONE, u0a99:CEM , u0a103:CEM , u0a104:CEM , u0a105:CEM , u0a109:CEM , u0a110:CEM , u0a115:CEM , u0a129:NONE, u0a130:CEM , u0a131:CEM , u0a132:NONE, u0a135:CEM , u0a136:CEM , u0a137:CEM , u0a139:NONE, u0a140:CEM , u0a141:BFGS, u0a142:CEM , u0a143:CEM , u0a144:BFGS, u0a145:BFGS, u0a146:BFGS, u0a147:BFGS, u0a150:CEM , u0a153:IMPB, u0a154:CEM , u0a160:CEM , u0a161:CEM , u0a163:CEM , u0a164:CEM , u0a167:CEM , u0a181:PER , u0a182:NONE, u0a183:TOP , u0a185:CEM , u0a186:CEM , u0a190:CEM , u0a191:PER , u0a193:CEM , u0a194:CEM , u0a196:NONE, u0a199:CEM , u0a202:CEM , u0a204:CEM , u0a209:BFGS, u0a214:CEM , u0a215:CEM , u0a216:NONE, u0a217:CRE , u0ai9000:CEM 
+  
+  Wakeup events:
+  Attribution stats:
+    Total: 0
+

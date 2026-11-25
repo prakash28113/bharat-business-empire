@@ -1,0 +1,1 @@
+42b18724902cae10846ac25fefacaa328d5ddf0c6655816de94c30f628371c50  app-production-debug.apk
