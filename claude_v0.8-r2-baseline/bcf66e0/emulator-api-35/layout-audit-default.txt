@@ -1,0 +1,103 @@
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+in.bharatempire.game.LayoutAuditTest:
+INSTRUMENTATION_STATUS: test=purchaseSheetOpensAndFirstPurchaseCelebrates
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=purchaseSheetOpensAndFirstPurchaseCelebrates
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=navNeverCoversContentAndAvatarIsIllustrated
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.RuntimeException: This method can not be called from the main application thread
+	at android.app.Instrumentation.validateNotAppThread(Instrumentation.java:2467)
+	at android.app.Instrumentation.waitForIdleSync(Instrumentation.java:446)
+	at in.bharatempire.game.LayoutAuditTest.audit(LayoutAuditTest.java:27)
+	at in.bharatempire.game.LayoutAuditTest.lambda$navNeverCoversContentAndAvatarIsIllustrated$0(LayoutAuditTest.java:42)
+	at in.bharatempire.game.LayoutAuditTest.$r8$lambda$06J_yuiy-ay7lK6GQMJgqWbd1eg(Unknown Source:0)
+	at in.bharatempire.game.LayoutAuditTest$$ExternalSyntheticLambda0.perform(D8$$SyntheticClass:0)
+	at androidx.test.core.app.ActivityScenario.lambda$onActivity$2$androidx-test-core-app-ActivityScenario(ActivityScenario.java:794)
+	at androidx.test.core.app.ActivityScenario$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2612)
+	at android.os.Handler.handleCallback(Handler.java:959)
+	at android.os.Handler.dispatchMessage(Handler.java:100)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.app.ActivityThread.main(ActivityThread.java:8705)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+INSTRUMENTATION_STATUS: stream=
+Error in navNeverCoversContentAndAvatarIsIllustrated(in.bharatempire.game.LayoutAuditTest):
+java.lang.RuntimeException: This method can not be called from the main application thread
+	at android.app.Instrumentation.validateNotAppThread(Instrumentation.java:2467)
+	at android.app.Instrumentation.waitForIdleSync(Instrumentation.java:446)
+	at in.bharatempire.game.LayoutAuditTest.audit(LayoutAuditTest.java:27)
+	at in.bharatempire.game.LayoutAuditTest.lambda$navNeverCoversContentAndAvatarIsIllustrated$0(LayoutAuditTest.java:42)
+	at in.bharatempire.game.LayoutAuditTest.$r8$lambda$06J_yuiy-ay7lK6GQMJgqWbd1eg(Unknown Source:0)
+	at in.bharatempire.game.LayoutAuditTest$$ExternalSyntheticLambda0.perform(D8$$SyntheticClass:0)
+	at androidx.test.core.app.ActivityScenario.lambda$onActivity$2$androidx-test-core-app-ActivityScenario(ActivityScenario.java:794)
+	at androidx.test.core.app.ActivityScenario$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2612)
+	at android.os.Handler.handleCallback(Handler.java:959)
+	at android.os.Handler.dispatchMessage(Handler.java:100)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.app.ActivityThread.main(ActivityThread.java:8705)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+INSTRUMENTATION_STATUS: test=navNeverCoversContentAndAvatarIsIllustrated
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 4.428
+There was 1 failure:
+1) navNeverCoversContentAndAvatarIsIllustrated(in.bharatempire.game.LayoutAuditTest)
+java.lang.RuntimeException: This method can not be called from the main application thread
+	at android.app.Instrumentation.validateNotAppThread(Instrumentation.java:2467)
+	at android.app.Instrumentation.waitForIdleSync(Instrumentation.java:446)
+	at in.bharatempire.game.LayoutAuditTest.audit(LayoutAuditTest.java:27)
+	at in.bharatempire.game.LayoutAuditTest.lambda$navNeverCoversContentAndAvatarIsIllustrated$0(LayoutAuditTest.java:42)
+	at in.bharatempire.game.LayoutAuditTest.$r8$lambda$06J_yuiy-ay7lK6GQMJgqWbd1eg(Unknown Source:0)
+	at in.bharatempire.game.LayoutAuditTest$$ExternalSyntheticLambda0.perform(D8$$SyntheticClass:0)
+	at androidx.test.core.app.ActivityScenario.lambda$onActivity$2$androidx-test-core-app-ActivityScenario(ActivityScenario.java:794)
+	at androidx.test.core.app.ActivityScenario$$ExternalSyntheticLambda2.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2612)
+	at android.os.Handler.handleCallback(Handler.java:959)
+	at android.os.Handler.dispatchMessage(Handler.java:100)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.app.ActivityThread.main(ActivityThread.java:8705)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
