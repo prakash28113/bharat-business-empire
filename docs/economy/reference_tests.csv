@@ -1,0 +1,9 @@
+test,passed
+duplicate reward replay credited once,True
+interrupted purchase leaves no partial state,True
+overspend rejected,True
+clock forward 30 days: offline credit capped at 8h x 30%,True
+clock backward: no negative credit,True
+int64 overflow rejected,True
+simulation is deterministic (same seed -> identical trajectory hash),True
+ledger conservation holds on every run (asserted in run()),True

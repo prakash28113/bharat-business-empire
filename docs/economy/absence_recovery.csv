@@ -1,0 +1,13 @@
+variant,absent_days,completion_day,delay_beyond_absence_days,days_to_recover_income,max_suspended_businesses,relief_granted_rs,penalties_paid_rs,finished
+normal (reserves tax),30,119,0,1,0,0,509302,True
+normal (reserves tax),60,149,0,1,0,0,530523,True
+normal (reserves tax),90,179,0,1,0,0,530523,True
+normal (reserves tax),180,269,0,1,0,0,530523,True
+reckless (spends tax reserve),30,117,-2,1,0,0,542998,True
+reckless (spends tax reserve),60,147,-2,1,0,0,565623,True
+reckless (spends tax reserve),90,178,-1,1,0,0,565623,True
+reckless (spends tax reserve),180,268,-1,1,0,0,565623,True
+never pays tax before leaving,30,,,,11,0,0,False
+never pays tax before leaving,60,,,,11,0,0,False
+never pays tax before leaving,90,,,,11,0,0,False
+never pays tax before leaving,180,,,,11,0,0,False

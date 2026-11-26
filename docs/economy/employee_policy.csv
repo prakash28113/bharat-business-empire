@@ -1,0 +1,4 @@
+policy,completion_day,employees
+hire+upgrade all (default),89,68
+"hire, never upgrade",96,68
+no employees,97,0

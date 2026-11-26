@@ -1,0 +1,49 @@
+rules,city,profile,completion_day,target_band,cash_at_end_rs,tax_paid_rs,penalty_paid_rs,relief_rs,employees,ad_cash_rs,mission_rs
+R1 recommended,Hyderabad,"slow: 1x25min, no ads, no missions",89,60-90,107667063,150985533,0,0,68,0,0
+R1 recommended,Hyderabad,casual: 1x25min + missions + ads,57,60-90,107948281,148794277,0,0,68,124581635,116736583
+R1 recommended,Hyderabad,"twice-daily 12+13min, no ads",88,60-90,22309207,153300293,0,0,68,0,0
+R1 recommended,Hyderabad,twice-daily + missions + ads,56,60-90,46826265,105583385,0,0,68,116589710,109488867
+R1 recommended,Hyderabad,active: 3x20min + all ads,50,60-90,27737837,150580727,0,0,68,105493908,102138905
+R1 recommended,Hyderabad,grinder: 6x15min + all ads,45,60-90,123936969,127377505,0,0,68,98736436,99606371
+R1 recommended,Mumbai,"slow: 1x25min, no ads, no missions",119,90-120,72002444,262501044,0,0,68,0,0
+R1 recommended,Mumbai,casual: 1x25min + missions + ads,75,90-120,147396589,192023122,0,0,68,184328403,175936094
+R1 recommended,Mumbai,"twice-daily 12+13min, no ads",119,90-120,47765263,221704634,0,0,68,0,0
+R1 recommended,Mumbai,twice-daily + missions + ads,75,90-120,49732866,192424051,0,0,68,177904213,168272666
+R1 recommended,Mumbai,active: 3x20min + all ads,66,90-120,29110007,205268493,0,0,68,155642431,151528593
+R1 recommended,Mumbai,grinder: 6x15min + all ads,60,90-120,43814606,193239949,0,0,68,140913226,136096953
+R1 recommended,Bangalore,"slow: 1x25min, no ads, no missions",149,120-150,53497222,374819538,0,0,68,0,0
+R1 recommended,Bangalore,casual: 1x25min + missions + ads,93,120-150,98497080,324077759,0,0,68,271514506,264438175
+R1 recommended,Bangalore,"twice-daily 12+13min, no ads",148,120-150,14553424,382765841,0,0,68,0,0
+R1 recommended,Bangalore,twice-daily + missions + ads,93,120-150,36980446,330261246,0,0,68,268324491,258773165
+R1 recommended,Bangalore,active: 3x20min + all ads,83,120-150,92085808,288823921,0,0,68,237661481,225442063
+R1 recommended,Bangalore,grinder: 6x15min + all ads,76,120-150,74263809,282382203,0,0,68,214378295,204308193
+R1 recommended,Delhi,"slow: 1x25min, no ads, no missions",178,150-180,44140370,549497160,0,0,68,0,0
+R1 recommended,Delhi,casual: 1x25min + missions + ads,112,150-180,105106094,520253470,0,0,68,409423708,353396336
+R1 recommended,Delhi,"twice-daily 12+13min, no ads",178,150-180,30802519,549365342,0,0,67,0,0
+R1 recommended,Delhi,twice-daily + missions + ads,112,150-180,85982071,436423520,0,0,68,399564073,348514148
+R1 recommended,Delhi,active: 3x20min + all ads,99,150-180,61673128,504152444,0,0,68,358329212,308194731
+R1 recommended,Delhi,grinder: 6x15min + all ads,91,150-180,118622629,426983479,0,0,68,322302800,281618594
+R0 as in blueprint,Hyderabad,"slow: 1x25min, no ads, no missions",89,60-90,107667063,150985533,0,0,68,0,0
+R0 as in blueprint,Hyderabad,casual: 1x25min + missions + ads,35,60-90,314704747,172884128,0,0,68,133142577,87090088
+R0 as in blueprint,Hyderabad,"twice-daily 12+13min, no ads",48,60-90,169003585,119419439,0,0,68,0,0
+R0 as in blueprint,Hyderabad,twice-daily + missions + ads,20,60-90,620738828,41061917,0,0,68,73718597,46488272
+R0 as in blueprint,Hyderabad,active: 3x20min + all ads,14,60-90,661562047,180610364,0,0,68,59960216,30576122
+R0 as in blueprint,Hyderabad,grinder: 6x15min + all ads,12,60-90,600312302,41297821,0,0,68,49185577,28088130
+R0 as in blueprint,Mumbai,"slow: 1x25min, no ads, no missions",119,90-120,72002444,262501044,0,0,68,0,0
+R0 as in blueprint,Mumbai,casual: 1x25min + missions + ads,41,90-120,332511033,146607196,0,0,68,186018073,139903968
+R0 as in blueprint,Mumbai,"twice-daily 12+13min, no ads",65,90-120,67942347,244470163,0,0,68,0,0
+R0 as in blueprint,Mumbai,twice-daily + missions + ads,24,90-120,568837091,160516122,0,0,68,103873382,63913983
+R0 as in blueprint,Mumbai,active: 3x20min + all ads,17,90-120,693613977,134993042,0,0,68,81297656,53483800
+R0 as in blueprint,Mumbai,grinder: 6x15min + all ads,15,90-120,334824002,227724894,0,0,68,67686738,48153466
+R0 as in blueprint,Bangalore,"slow: 1x25min, no ads, no missions",149,120-150,53497222,374819538,0,0,68,0,0
+R0 as in blueprint,Bangalore,casual: 1x25min + missions + ads,48,120-150,356515028,240688668,0,0,68,272731655,208075953
+R0 as in blueprint,Bangalore,"twice-daily 12+13min, no ads",80,120-150,132868489,347339768,0,0,68,0,0
+R0 as in blueprint,Bangalore,twice-daily + missions + ads,28,120-150,627934914,383040131,0,0,68,154532167,115538569
+R0 as in blueprint,Bangalore,active: 3x20min + all ads,21,120-150,765775401,124184123,0,0,68,114882293,74222436
+R0 as in blueprint,Bangalore,grinder: 6x15min + all ads,18,120-150,933612682,183695517,0,0,68,109153873,80102198
+R0 as in blueprint,Delhi,"slow: 1x25min, no ads, no missions",178,150-180,44140370,549497160,0,0,68,0,0
+R0 as in blueprint,Delhi,casual: 1x25min + missions + ads,58,150-180,573610155,505102854,0,0,68,422854846,251995428
+R0 as in blueprint,Delhi,"twice-daily 12+13min, no ads",97,150-180,110044610,492738760,0,0,68,0,0
+R0 as in blueprint,Delhi,twice-daily + missions + ads,32,150-180,799314755,373776508,0,0,68,224387815,147585203
+R0 as in blueprint,Delhi,active: 3x20min + all ads,24,150-180,292653972,397300315,0,0,68,160034655,108675575
+R0 as in blueprint,Delhi,grinder: 6x15min + all ads,22,150-180,294341924,515070017,0,0,68,147715177,94143405

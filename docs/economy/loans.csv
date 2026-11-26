@@ -1,0 +1,5 @@
+scenario,completion_day,borrowed_rs,repaid_rs,penalties_rs
+no loans,89,0,0,0
+greedy loans,83,275426293,162744089,0
+loans + absent 30 days from day 30,114,260088897,202983996,2515544
+loans + absent 90 days from day 30,173,276242658,168430186,3655860

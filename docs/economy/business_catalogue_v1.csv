@@ -1,0 +1,681 @@
+city,business_index,business,level,cost_INR,income_paise_per_min,construction_minutes,employee_slots,license_INR,unlock_previous_level
+Hyderabad,0,Chai Stall,1,1000,1392,2,1,150,0
+Hyderabad,0,Chai Stall,2,160,1726,0,1,150,0
+Hyderabad,0,Chai Stall,3,211,2141,0,1,150,0
+Hyderabad,0,Chai Stall,4,279,2655,0,2,150,0
+Hyderabad,0,Chai Stall,5,368,3292,2,2,150,0
+Hyderabad,0,Chai Stall,6,972,4082,0,2,150,0
+Hyderabad,0,Chai Stall,7,1282,5062,0,3,150,0
+Hyderabad,0,Chai Stall,8,1693,6277,0,3,150,0
+Hyderabad,0,Chai Stall,9,2234,7784,0,3,150,0
+Hyderabad,0,Chai Stall,10,2949,11100,2,4,150,0
+Hyderabad,1,Vegetable Shop,1,2000,2142,5,1,300,5
+Hyderabad,1,Vegetable Shop,2,640,2656,0,1,300,5
+Hyderabad,1,Vegetable Shop,3,845,3294,0,1,300,5
+Hyderabad,1,Vegetable Shop,4,1115,4085,0,2,300,5
+Hyderabad,1,Vegetable Shop,5,1472,5065,5,2,300,5
+Hyderabad,1,Vegetable Shop,6,1943,6281,0,2,300,5
+Hyderabad,1,Vegetable Shop,7,2565,7788,0,3,300,5
+Hyderabad,1,Vegetable Shop,8,3386,9658,0,3,300,5
+Hyderabad,1,Vegetable Shop,9,4469,11976,0,3,300,5
+Hyderabad,1,Vegetable Shop,10,5899,17078,5,4,300,5
+Hyderabad,2,Kirana Store,1,4000,3296,8,1,600,5
+Hyderabad,2,Kirana Store,2,1280,4087,0,1,600,5
+Hyderabad,2,Kirana Store,3,1690,5068,0,1,600,5
+Hyderabad,2,Kirana Store,4,2230,6284,0,2,600,5
+Hyderabad,2,Kirana Store,5,2944,7793,8,2,600,5
+Hyderabad,2,Kirana Store,6,3886,9663,0,2,600,5
+Hyderabad,2,Kirana Store,7,5130,11982,0,3,600,5
+Hyderabad,2,Kirana Store,8,6771,14858,0,3,600,5
+Hyderabad,2,Kirana Store,9,8938,18425,0,3,600,5
+Hyderabad,2,Kirana Store,10,11798,26274,8,4,600,5
+Hyderabad,3,Restaurant,1,8000,5071,11,1,1200,5
+Hyderabad,3,Restaurant,2,2560,6288,0,1,1200,5
+Hyderabad,3,Restaurant,3,3379,7797,0,1,1200,5
+Hyderabad,3,Restaurant,4,4461,9669,0,2,1200,5
+Hyderabad,3,Restaurant,5,5888,11989,11,2,1200,5
+Hyderabad,3,Restaurant,6,7772,14867,0,2,1200,5
+Hyderabad,3,Restaurant,7,10259,18435,0,3,1200,5
+Hyderabad,3,Restaurant,8,13542,22859,0,3,1200,5
+Hyderabad,3,Restaurant,9,17875,28346,0,3,1200,5
+Hyderabad,3,Restaurant,10,23596,40421,11,4,1200,5
+Hyderabad,4,Clothing Store,1,16000,7802,14,1,2400,5
+Hyderabad,4,Clothing Store,2,5120,9674,0,1,2400,5
+Hyderabad,4,Clothing Store,3,6758,11996,0,1,2400,5
+Hyderabad,4,Clothing Store,4,8921,14875,0,2,2400,5
+Hyderabad,4,Clothing Store,5,11776,18445,14,2,2400,5
+Hyderabad,4,Clothing Store,6,15544,22872,0,2,2400,5
+Hyderabad,4,Clothing Store,7,20518,28362,0,3,2400,5
+Hyderabad,4,Clothing Store,8,27084,35168,0,3,2400,5
+Hyderabad,4,Clothing Store,9,35751,43609,0,3,2400,5
+Hyderabad,4,Clothing Store,10,47191,62187,14,4,2400,5
+Hyderabad,5,Salon,1,32000,12003,17,1,4800,5
+Hyderabad,5,Salon,2,10240,14883,0,1,4800,5
+Hyderabad,5,Salon,3,13517,18456,0,1,4800,5
+Hyderabad,5,Salon,4,17842,22885,0,2,4800,5
+Hyderabad,5,Salon,5,23552,28377,17,2,4800,5
+Hyderabad,5,Salon,6,31088,35188,0,2,4800,5
+Hyderabad,5,Salon,7,41036,43633,0,3,4800,5
+Hyderabad,5,Salon,8,54168,54106,0,3,4800,5
+Hyderabad,5,Salon,9,71502,67091,0,3,4800,5
+Hyderabad,5,Salon,10,94382,95672,17,4,4800,5
+Hyderabad,6,Gym,1,64000,18466,20,1,9600,5
+Hyderabad,6,Gym,2,20480,22898,0,1,9600,5
+Hyderabad,6,Gym,3,27034,28393,0,1,9600,5
+Hyderabad,6,Gym,4,35684,35208,0,2,9600,5
+Hyderabad,6,Gym,5,47103,43658,20,2,9600,5
+Hyderabad,6,Gym,6,62176,54136,0,2,9600,5
+Hyderabad,6,Gym,7,82073,67129,0,3,9600,5
+Hyderabad,6,Gym,8,108336,83240,0,3,9600,5
+Hyderabad,6,Gym,9,143004,103217,0,3,9600,5
+Hyderabad,6,Gym,10,188765,147188,20,4,9600,5
+Hyderabad,7,Pharmacy,1,128000,28409,23,1,19200,5
+Hyderabad,7,Pharmacy,2,40960,35228,0,1,19200,5
+Hyderabad,7,Pharmacy,3,54067,43682,0,1,19200,5
+Hyderabad,7,Pharmacy,4,71369,54166,0,2,19200,5
+Hyderabad,7,Pharmacy,5,94207,67166,23,2,19200,5
+Hyderabad,7,Pharmacy,6,124353,83286,0,2,19200,5
+Hyderabad,7,Pharmacy,7,164146,103275,0,3,19200,5
+Hyderabad,7,Pharmacy,8,216672,128061,0,3,19200,5
+Hyderabad,7,Pharmacy,9,286008,158796,0,3,19200,5
+Hyderabad,7,Pharmacy,10,377530,226444,23,4,19200,5
+Hyderabad,8,Hotel,1,256000,43707,26,1,38400,5
+Hyderabad,8,Hotel,2,81920,54197,0,1,38400,5
+Hyderabad,8,Hotel,3,108134,67204,0,1,38400,5
+Hyderabad,8,Hotel,4,142737,83333,0,2,38400,5
+Hyderabad,8,Hotel,5,188413,103333,26,2,38400,5
+Hyderabad,8,Hotel,6,248706,128133,0,2,38400,5
+Hyderabad,8,Hotel,7,328291,158885,0,3,38400,5
+Hyderabad,8,Hotel,8,433345,197018,0,3,38400,5
+Hyderabad,8,Hotel,9,572015,244302,0,3,38400,5
+Hyderabad,8,Hotel,10,755060,348375,26,4,38400,5
+Hyderabad,9,Cinema,1,512000,67242,29,1,76800,5
+Hyderabad,9,Cinema,2,163840,83380,0,1,76800,5
+Hyderabad,9,Cinema,3,216269,103391,0,1,76800,5
+Hyderabad,9,Cinema,4,285475,128205,0,2,76800,5
+Hyderabad,9,Cinema,5,376827,158974,29,2,76800,5
+Hyderabad,9,Cinema,6,497411,197128,0,2,76800,5
+Hyderabad,9,Cinema,7,656583,244439,0,3,76800,5
+Hyderabad,9,Cinema,8,866689,303105,0,3,76800,5
+Hyderabad,9,Cinema,9,1144030,375850,0,3,76800,5
+Hyderabad,9,Cinema,10,1510120,535962,29,4,76800,5
+Hyderabad,10,Shopping Mall,1,1024000,103449,32,1,153600,5
+Hyderabad,10,Shopping Mall,2,327680,128277,0,1,153600,5
+Hyderabad,10,Shopping Mall,3,432538,159063,0,1,153600,5
+Hyderabad,10,Shopping Mall,4,570950,197239,0,2,153600,5
+Hyderabad,10,Shopping Mall,5,753654,244576,32,2,153600,5
+Hyderabad,10,Shopping Mall,6,994823,303274,0,2,153600,5
+Hyderabad,10,Shopping Mall,7,1313166,376060,0,3,153600,5
+Hyderabad,10,Shopping Mall,8,1733379,466315,0,3,153600,5
+Hyderabad,10,Shopping Mall,9,2288060,578231,0,3,153600,5
+Hyderabad,10,Shopping Mall,10,3020240,824557,32,4,153600,5
+Hyderabad,11,Hospital,1,2048000,159152,35,1,307200,5
+Hyderabad,11,Hospital,2,655360,197349,0,1,307200,5
+Hyderabad,11,Hospital,3,865075,244713,0,1,307200,5
+Hyderabad,11,Hospital,4,1141899,303444,0,2,307200,5
+Hyderabad,11,Hospital,5,1507307,376271,35,2,307200,5
+Hyderabad,11,Hospital,6,1989645,466576,0,2,307200,5
+Hyderabad,11,Hospital,7,2626332,578555,0,3,307200,5
+Hyderabad,11,Hospital,8,3466758,717408,0,3,307200,5
+Hyderabad,11,Hospital,9,4576120,889586,0,3,307200,5
+Hyderabad,11,Hospital,10,6040479,1268550,35,4,307200,5
+Hyderabad,12,Factory,1,4096000,244850,38,1,614400,5
+Hyderabad,12,Factory,2,1310720,303614,0,1,614400,5
+Hyderabad,12,Factory,3,1730150,376482,0,1,614400,5
+Hyderabad,12,Factory,4,2283799,466838,0,2,614400,5
+Hyderabad,12,Factory,5,3014614,578879,38,2,614400,5
+Hyderabad,12,Factory,6,3979291,717810,0,2,614400,5
+Hyderabad,12,Factory,7,5252664,890084,0,3,614400,5
+Hyderabad,12,Factory,8,6933516,1103705,0,3,614400,5
+Hyderabad,12,Factory,9,9152241,1368594,0,3,614400,5
+Hyderabad,12,Factory,10,12080958,1951616,38,4,614400,5
+Hyderabad,13,IT Company,1,8192000,376693,41,1,1228800,5
+Hyderabad,13,IT Company,2,2621440,467099,0,1,1228800,5
+Hyderabad,13,IT Company,3,3460301,579203,0,1,1228800,5
+Hyderabad,13,IT Company,4,4567597,718212,0,2,1228800,5
+Hyderabad,13,IT Company,5,6029228,890583,41,2,1228800,5
+Hyderabad,13,IT Company,6,7958581,1104323,0,2,1228800,5
+Hyderabad,13,IT Company,7,10505327,1369361,0,3,1228800,5
+Hyderabad,13,IT Company,8,13867032,1698008,0,3,1228800,5
+Hyderabad,13,IT Company,9,18304482,2105530,0,3,1228800,5
+Hyderabad,13,IT Company,10,24161916,3002486,41,4,1228800,5
+Hyderabad,14,Bank,1,16384000,579528,44,1,2457600,5
+Hyderabad,14,Bank,2,5242880,718615,0,1,2457600,5
+Hyderabad,14,Bank,3,6920602,891082,0,1,2457600,5
+Hyderabad,14,Bank,4,9135194,1104942,0,2,2457600,5
+Hyderabad,14,Bank,5,12058456,1370128,44,2,2457600,5
+Hyderabad,14,Bank,6,15917162,1698959,0,2,2457600,5
+Hyderabad,14,Bank,7,21010654,2106710,0,3,2457600,5
+Hyderabad,14,Bank,8,27734063,2612320,0,3,2457600,5
+Hyderabad,14,Bank,9,36608964,3239277,0,3,2457600,5
+Hyderabad,14,Bank,10,48323832,4619209,44,4,2457600,5
+Hyderabad,15,Pharma Lab,1,32768000,891582,47,1,4915200,5
+Hyderabad,15,Pharma Lab,2,10485760,1105561,0,1,4915200,5
+Hyderabad,15,Pharma Lab,3,13841203,1370896,0,1,4915200,5
+Hyderabad,15,Pharma Lab,4,18270388,1699911,0,2,4915200,5
+Hyderabad,15,Pharma Lab,5,24116912,2107890,47,2,4915200,5
+Hyderabad,15,Pharma Lab,6,31834324,2613784,0,2,4915200,5
+Hyderabad,15,Pharma Lab,7,42021308,3241092,0,3,4915200,5
+Hyderabad,15,Pharma Lab,8,55468127,4018954,0,3,4915200,5
+Hyderabad,15,Pharma Lab,9,73217928,4983503,0,3,4915200,5
+Hyderabad,15,Pharma Lab,10,96647664,7106476,47,4,4915200,5
+Hyderabad,16,EV Manufacturing,1,65536000,1371664,50,1,9830400,5
+Hyderabad,16,EV Manufacturing,2,20971520,1700864,0,1,9830400,5
+Hyderabad,16,EV Manufacturing,3,27682406,2109071,0,1,9830400,5
+Hyderabad,16,EV Manufacturing,4,36540776,2615248,0,2,9830400,5
+Hyderabad,16,EV Manufacturing,5,48233825,3242908,50,2,9830400,5
+Hyderabad,16,EV Manufacturing,6,63668649,4021206,0,2,9830400,5
+Hyderabad,16,EV Manufacturing,7,84042617,4986295,0,3,9830400,5
+Hyderabad,16,EV Manufacturing,8,110936254,6183006,0,3,9830400,5
+Hyderabad,16,EV Manufacturing,9,146435855,7666928,0,3,9830400,5
+Hyderabad,16,EV Manufacturing,10,193295329,10933040,50,4,9830400,5
+Mumbai,0,Vada Pav Stall,1,1500,1545,2,1,225,0
+Mumbai,0,Vada Pav Stall,2,240,1916,0,1,225,0
+Mumbai,0,Vada Pav Stall,3,317,2375,0,1,225,0
+Mumbai,0,Vada Pav Stall,4,418,2946,0,2,225,0
+Mumbai,0,Vada Pav Stall,5,552,3653,2,2,225,0
+Mumbai,0,Vada Pav Stall,6,1457,4530,0,2,225,0
+Mumbai,0,Vada Pav Stall,7,1924,5617,0,3,225,0
+Mumbai,0,Vada Pav Stall,8,2539,6965,0,3,225,0
+Mumbai,0,Vada Pav Stall,9,3352,8637,0,3,225,0
+Mumbai,0,Vada Pav Stall,10,4424,12316,2,4,225,0
+Mumbai,1,Pav Bhaji Shop,1,3000,2377,5,1,450,5
+Mumbai,1,Pav Bhaji Shop,2,960,2947,0,1,450,5
+Mumbai,1,Pav Bhaji Shop,3,1267,3655,0,1,450,5
+Mumbai,1,Pav Bhaji Shop,4,1673,4532,0,2,450,5
+Mumbai,1,Pav Bhaji Shop,5,2208,5620,5,2,450,5
+Mumbai,1,Pav Bhaji Shop,6,2915,6969,0,2,450,5
+Mumbai,1,Pav Bhaji Shop,7,3847,8642,0,3,450,5
+Mumbai,1,Pav Bhaji Shop,8,5078,10716,0,3,450,5
+Mumbai,1,Pav Bhaji Shop,9,6703,13288,0,3,450,5
+Mumbai,1,Pav Bhaji Shop,10,8848,18948,5,4,450,5
+Mumbai,2,Fish Market,1,6000,3657,8,1,900,5
+Mumbai,2,Fish Market,2,1920,4535,0,1,900,5
+Mumbai,2,Fish Market,3,2534,5623,0,1,900,5
+Mumbai,2,Fish Market,4,3345,6973,0,2,900,5
+Mumbai,2,Fish Market,5,4416,8646,8,2,900,5
+Mumbai,2,Fish Market,6,5829,10722,0,2,900,5
+Mumbai,2,Fish Market,7,7694,13295,0,3,900,5
+Mumbai,2,Fish Market,8,10157,16486,0,3,900,5
+Mumbai,2,Fish Market,9,13407,20443,0,3,900,5
+Mumbai,2,Fish Market,10,17697,29151,8,4,900,5
+Mumbai,3,Laundry Service,1,12000,5626,11,1,1800,5
+Mumbai,3,Laundry Service,2,3840,6977,0,1,1800,5
+Mumbai,3,Laundry Service,3,5069,8651,0,1,1800,5
+Mumbai,3,Laundry Service,4,6691,10728,0,2,1800,5
+Mumbai,3,Laundry Service,5,8832,13302,11,2,1800,5
+Mumbai,3,Laundry Service,6,11658,16495,0,2,1800,5
+Mumbai,3,Laundry Service,7,15389,20454,0,3,1800,5
+Mumbai,3,Laundry Service,8,20313,25363,0,3,1800,5
+Mumbai,3,Laundry Service,9,26813,31450,0,3,1800,5
+Mumbai,3,Laundry Service,10,35393,44849,11,4,1800,5
+Mumbai,4,Tailoring Shop,1,24000,8656,14,1,3600,5
+Mumbai,4,Tailoring Shop,2,7680,10734,0,1,3600,5
+Mumbai,4,Tailoring Shop,3,10138,13310,0,1,3600,5
+Mumbai,4,Tailoring Shop,4,13382,16504,0,2,3600,5
+Mumbai,4,Tailoring Shop,5,17664,20466,14,2,3600,5
+Mumbai,4,Tailoring Shop,6,23316,25377,0,2,3600,5
+Mumbai,4,Tailoring Shop,7,30777,31468,0,3,3600,5
+Mumbai,4,Tailoring Shop,8,40626,39021,0,3,3600,5
+Mumbai,4,Tailoring Shop,9,53626,48386,0,3,3600,5
+Mumbai,4,Tailoring Shop,10,70787,68998,14,4,3600,5
+Mumbai,5,Street Fashion Outlet,1,48000,13317,17,1,7200,5
+Mumbai,5,Street Fashion Outlet,2,15360,16514,0,1,7200,5
+Mumbai,5,Street Fashion Outlet,3,20275,20477,0,1,7200,5
+Mumbai,5,Street Fashion Outlet,4,26763,25392,0,2,7200,5
+Mumbai,5,Street Fashion Outlet,5,35328,31486,17,2,7200,5
+Mumbai,5,Street Fashion Outlet,6,46632,39042,0,2,7200,5
+Mumbai,5,Street Fashion Outlet,7,61555,48413,0,3,7200,5
+Mumbai,5,Street Fashion Outlet,8,81252,60032,0,3,7200,5
+Mumbai,5,Street Fashion Outlet,9,107253,74440,0,3,7200,5
+Mumbai,5,Street Fashion Outlet,10,141574,106151,17,4,7200,5
+Mumbai,6,Jewellery Shop,1,96000,20488,20,1,14400,5
+Mumbai,6,Jewellery Shop,2,30720,25406,0,1,14400,5
+Mumbai,6,Jewellery Shop,3,40550,31503,0,1,14400,5
+Mumbai,6,Jewellery Shop,4,53527,39064,0,2,14400,5
+Mumbai,6,Jewellery Shop,5,70655,48440,20,2,14400,5
+Mumbai,6,Jewellery Shop,6,93265,60066,0,2,14400,5
+Mumbai,6,Jewellery Shop,7,123109,74481,0,3,14400,5
+Mumbai,6,Jewellery Shop,8,162504,92357,0,3,14400,5
+Mumbai,6,Jewellery Shop,9,214506,114523,0,3,14400,5
+Mumbai,6,Jewellery Shop,10,283147,163310,20,4,14400,5
+Mumbai,7,Seafood Restaurant,1,192000,31521,23,1,28800,5
+Mumbai,7,Seafood Restaurant,2,61440,39086,0,1,28800,5
+Mumbai,7,Seafood Restaurant,3,81101,48467,0,1,28800,5
+Mumbai,7,Seafood Restaurant,4,107053,60099,0,2,28800,5
+Mumbai,7,Seafood Restaurant,5,141310,74523,23,2,28800,5
+Mumbai,7,Seafood Restaurant,6,186529,92409,0,2,28800,5
+Mumbai,7,Seafood Restaurant,7,246219,114587,0,3,28800,5
+Mumbai,7,Seafood Restaurant,8,325009,142088,0,3,28800,5
+Mumbai,7,Seafood Restaurant,9,429011,176189,0,3,28800,5
+Mumbai,7,Seafood Restaurant,10,566295,251246,23,4,28800,5
+Mumbai,8,Travel Agency,1,384000,48494,26,1,57600,5
+Mumbai,8,Travel Agency,2,122880,60133,0,1,57600,5
+Mumbai,8,Travel Agency,3,162202,74565,0,1,57600,5
+Mumbai,8,Travel Agency,4,214106,92461,0,2,57600,5
+Mumbai,8,Travel Agency,5,282620,114651,26,2,57600,5
+Mumbai,8,Travel Agency,6,373058,142168,0,2,57600,5
+Mumbai,8,Travel Agency,7,492437,176288,0,3,57600,5
+Mumbai,8,Travel Agency,8,650017,218597,0,3,57600,5
+Mumbai,8,Travel Agency,9,858023,271061,0,3,57600,5
+Mumbai,8,Travel Agency,10,1132590,386533,26,4,57600,5
+Mumbai,9,Event Management Company,1,768000,74607,29,1,115200,5
+Mumbai,9,Event Management Company,2,245760,92512,0,1,115200,5
+Mumbai,9,Event Management Company,3,324403,114716,0,1,115200,5
+Mumbai,9,Event Management Company,4,428212,142247,0,2,115200,5
+Mumbai,9,Event Management Company,5,565240,176387,29,2,115200,5
+Mumbai,9,Event Management Company,6,746117,218720,0,2,115200,5
+Mumbai,9,Event Management Company,7,984874,271213,0,3,115200,5
+Mumbai,9,Event Management Company,8,1300034,336304,0,3,115200,5
+Mumbai,9,Event Management Company,9,1716045,417017,0,3,115200,5
+Mumbai,9,Event Management Company,10,2265180,594666,29,4,115200,5
+Mumbai,10,Advertising Agency,1,1536000,114780,32,1,230400,5
+Mumbai,10,Advertising Agency,2,491520,142327,0,1,230400,5
+Mumbai,10,Advertising Agency,3,648806,176486,0,1,230400,5
+Mumbai,10,Advertising Agency,4,856424,218842,0,2,230400,5
+Mumbai,10,Advertising Agency,5,1130480,271365,32,2,230400,5
+Mumbai,10,Advertising Agency,6,1492234,336492,0,2,230400,5
+Mumbai,10,Advertising Agency,7,1969749,417251,0,3,230400,5
+Mumbai,10,Advertising Agency,8,2600068,517391,0,3,230400,5
+Mumbai,10,Advertising Agency,9,3432090,641565,0,3,230400,5
+Mumbai,10,Advertising Agency,10,4530359,914871,32,4,230400,5
+Mumbai,11,Film Production Studio,1,3072000,176585,35,1,460800,5
+Mumbai,11,Film Production Studio,2,983040,218965,0,1,460800,5
+Mumbai,11,Film Production Studio,3,1297613,271517,0,1,460800,5
+Mumbai,11,Film Production Studio,4,1712849,336681,0,2,460800,5
+Mumbai,11,Film Production Studio,5,2260961,417484,35,2,460800,5
+Mumbai,11,Film Production Studio,6,2984468,517681,0,2,460800,5
+Mumbai,11,Film Production Studio,7,3939498,641924,0,3,460800,5
+Mumbai,11,Film Production Studio,8,5200137,795986,0,3,460800,5
+Mumbai,11,Film Production Studio,9,6864181,987023,0,3,460800,5
+Mumbai,11,Film Production Studio,10,9060719,1407495,35,4,460800,5
+Mumbai,12,Diamond Processing Centre,1,6144000,271669,38,1,921600,5
+Mumbai,12,Diamond Processing Centre,2,1966080,336869,0,1,921600,5
+Mumbai,12,Diamond Processing Centre,3,2595226,417718,0,1,921600,5
+Mumbai,12,Diamond Processing Centre,4,3425698,517971,0,2,921600,5
+Mumbai,12,Diamond Processing Centre,5,4521921,642284,38,2,921600,5
+Mumbai,12,Diamond Processing Centre,6,5968936,796432,0,2,921600,5
+Mumbai,12,Diamond Processing Centre,7,7878995,987576,0,3,921600,5
+Mumbai,12,Diamond Processing Centre,8,10400274,1224594,0,3,921600,5
+Mumbai,12,Diamond Processing Centre,9,13728361,1518497,0,3,921600,5
+Mumbai,12,Diamond Processing Centre,10,18121437,2165377,38,4,921600,5
+Mumbai,13,Shipping Company,1,12288000,417952,41,1,1843200,5
+Mumbai,13,Shipping Company,2,3932160,518261,0,1,1843200,5
+Mumbai,13,Shipping Company,3,5190451,642644,0,1,1843200,5
+Mumbai,13,Shipping Company,4,6851396,796878,0,2,1843200,5
+Mumbai,13,Shipping Company,5,9043842,988129,41,2,1843200,5
+Mumbai,13,Shipping Company,6,11937872,1225280,0,2,1843200,5
+Mumbai,13,Shipping Company,7,15757991,1519348,0,3,1843200,5
+Mumbai,13,Shipping Company,8,20800548,1883991,0,3,1843200,5
+Mumbai,13,Shipping Company,9,27456723,2336149,0,3,1843200,5
+Mumbai,13,Shipping Company,10,36242874,3331349,41,4,1843200,5
+Mumbai,14,Insurance Company,1,24576000,643004,44,1,3686400,5
+Mumbai,14,Insurance Company,2,7864320,797325,0,1,3686400,5
+Mumbai,14,Insurance Company,3,10380902,988683,0,1,3686400,5
+Mumbai,14,Insurance Company,4,13702791,1225967,0,2,3686400,5
+Mumbai,14,Insurance Company,5,18087684,1520199,44,2,3686400,5
+Mumbai,14,Insurance Company,6,23875743,1885047,0,2,3686400,5
+Mumbai,14,Insurance Company,7,31515981,2337458,0,3,3686400,5
+Mumbai,14,Insurance Company,8,41601095,2898449,0,3,3686400,5
+Mumbai,14,Insurance Company,9,54913446,3594076,0,3,3686400,5
+Mumbai,14,Insurance Company,10,72485748,5125153,44,4,3686400,5
+Mumbai,15,Stock Brokerage Firm,1,49152000,989237,47,1,7372800,5
+Mumbai,15,Stock Brokerage Firm,2,15728640,1226654,0,1,7372800,5
+Mumbai,15,Stock Brokerage Firm,3,20761805,1521051,0,1,7372800,5
+Mumbai,15,Stock Brokerage Firm,4,27405582,1886103,0,2,7372800,5
+Mumbai,15,Stock Brokerage Firm,5,36175369,2338768,47,2,7372800,5
+Mumbai,15,Stock Brokerage Firm,6,47751487,2900073,0,2,7372800,5
+Mumbai,15,Stock Brokerage Firm,7,63031962,3596090,0,3,7372800,5
+Mumbai,15,Stock Brokerage Firm,8,83202190,4459152,0,3,7372800,5
+Mumbai,15,Stock Brokerage Firm,9,109826891,5529348,0,3,7372800,5
+Mumbai,15,Stock Brokerage Firm,10,144971496,7884851,47,4,7372800,5
+Mumbai,16,Container Port,1,98304000,1521903,50,1,14745600,5
+Mumbai,16,Container Port,2,31457280,1887160,0,1,14745600,5
+Mumbai,16,Container Port,3,41523610,2340079,0,1,14745600,5
+Mumbai,16,Container Port,4,54811165,2901697,0,2,14745600,5
+Mumbai,16,Container Port,5,72350737,3598105,50,2,14745600,5
+Mumbai,16,Container Port,6,95502973,4461650,0,2,14745600,5
+Mumbai,16,Container Port,7,126063925,5532447,0,3,14745600,5
+Mumbai,16,Container Port,8,166404381,6860234,0,3,14745600,5
+Mumbai,16,Container Port,9,219653783,8506690,0,3,14745600,5
+Mumbai,16,Container Port,10,289942993,12130540,50,4,14745600,5
+Bangalore,0,Filter Coffee Stall,1,2250,1843,2,1,338,0
+Bangalore,0,Filter Coffee Stall,2,360,2285,0,1,338,0
+Bangalore,0,Filter Coffee Stall,3,475,2834,0,1,338,0
+Bangalore,0,Filter Coffee Stall,4,628,3514,0,2,338,0
+Bangalore,0,Filter Coffee Stall,5,828,4358,2,2,338,0
+Bangalore,0,Filter Coffee Stall,6,2186,5404,0,2,338,0
+Bangalore,0,Filter Coffee Stall,7,2885,6701,0,3,338,0
+Bangalore,0,Filter Coffee Stall,8,3809,8309,0,3,338,0
+Bangalore,0,Filter Coffee Stall,9,5027,10304,0,3,338,0
+Bangalore,0,Filter Coffee Stall,10,6636,14694,2,4,338,0
+Bangalore,1,Dosa Corner,1,4500,2836,5,1,675,5
+Bangalore,1,Dosa Corner,2,1440,3516,0,1,675,5
+Bangalore,1,Dosa Corner,3,1901,4360,0,1,675,5
+Bangalore,1,Dosa Corner,4,2509,5407,0,2,675,5
+Bangalore,1,Dosa Corner,5,3312,6705,5,2,675,5
+Bangalore,1,Dosa Corner,6,4372,8314,0,2,675,5
+Bangalore,1,Dosa Corner,7,5771,10310,0,3,675,5
+Bangalore,1,Dosa Corner,8,7617,12784,0,3,675,5
+Bangalore,1,Dosa Corner,9,10055,15852,0,3,675,5
+Bangalore,1,Dosa Corner,10,13273,22606,5,4,675,5
+Bangalore,2,Organic Food Store,1,9000,4363,8,1,1350,5
+Bangalore,2,Organic Food Store,2,2880,5410,0,1,1350,5
+Bangalore,2,Organic Food Store,3,3802,6709,0,1,1350,5
+Bangalore,2,Organic Food Store,4,5018,8319,0,2,1350,5
+Bangalore,2,Organic Food Store,5,6624,10315,8,2,1350,5
+Bangalore,2,Organic Food Store,6,8744,12791,0,2,1350,5
+Bangalore,2,Organic Food Store,7,11541,15861,0,3,1350,5
+Bangalore,2,Organic Food Store,8,15235,19668,0,3,1350,5
+Bangalore,2,Organic Food Store,9,20110,24389,0,3,1350,5
+Bangalore,2,Organic Food Store,10,26545,34778,8,4,1350,5
+Bangalore,3,Bookshop,1,18000,6712,11,1,2700,5
+Bangalore,3,Bookshop,2,5760,8323,0,1,2700,5
+Bangalore,3,Bookshop,3,7603,10321,0,1,2700,5
+Bangalore,3,Bookshop,4,10036,12798,0,2,2700,5
+Bangalore,3,Bookshop,5,13248,15870,11,2,2700,5
+Bangalore,3,Bookshop,6,17487,19679,0,2,2700,5
+Bangalore,3,Bookshop,7,23083,24402,0,3,2700,5
+Bangalore,3,Bookshop,8,30470,30259,0,3,2700,5
+Bangalore,3,Bookshop,9,40220,37521,0,3,2700,5
+Bangalore,3,Bookshop,10,53090,53505,11,4,2700,5
+Bangalore,4,Computer Repair Centre,1,36000,10327,14,1,5400,5
+Bangalore,4,Computer Repair Centre,2,11520,12806,0,1,5400,5
+Bangalore,4,Computer Repair Centre,3,15206,15879,0,1,5400,5
+Bangalore,4,Computer Repair Centre,4,20072,19690,0,2,5400,5
+Bangalore,4,Computer Repair Centre,5,26496,24416,14,2,5400,5
+Bangalore,4,Computer Repair Centre,6,34974,30276,0,2,5400,5
+Bangalore,4,Computer Repair Centre,7,46166,37542,0,3,5400,5
+Bangalore,4,Computer Repair Centre,8,60939,46552,0,3,5400,5
+Bangalore,4,Computer Repair Centre,9,80440,57725,0,3,5400,5
+Bangalore,4,Computer Repair Centre,10,106180,82316,14,4,5400,5
+Bangalore,5,Pet Care Centre,1,72000,15888,17,1,10800,5
+Bangalore,5,Pet Care Centre,2,23040,19701,0,1,10800,5
+Bangalore,5,Pet Care Centre,3,30413,24430,0,1,10800,5
+Bangalore,5,Pet Care Centre,4,40145,30293,0,2,10800,5
+Bangalore,5,Pet Care Centre,5,52991,37563,17,2,10800,5
+Bangalore,5,Pet Care Centre,6,69948,46578,0,2,10800,5
+Bangalore,5,Pet Care Centre,7,92332,57757,0,3,10800,5
+Bangalore,5,Pet Care Centre,8,121878,71619,0,3,10800,5
+Bangalore,5,Pet Care Centre,9,160879,88808,0,3,10800,5
+Bangalore,5,Pet Care Centre,10,212361,126641,17,4,10800,5
+Bangalore,6,Gaming Cafe,1,144000,24443,20,1,21600,5
+Bangalore,6,Gaming Cafe,2,46080,30310,0,1,21600,5
+Bangalore,6,Gaming Cafe,3,60826,37584,0,1,21600,5
+Bangalore,6,Gaming Cafe,4,80290,46605,0,2,21600,5
+Bangalore,6,Gaming Cafe,5,105983,57790,20,2,21600,5
+Bangalore,6,Gaming Cafe,6,139897,71659,0,2,21600,5
+Bangalore,6,Gaming Cafe,7,184664,88858,0,3,21600,5
+Bangalore,6,Gaming Cafe,8,243756,110184,0,3,21600,5
+Bangalore,6,Gaming Cafe,9,321758,136628,0,3,21600,5
+Bangalore,6,Gaming Cafe,10,424721,194832,20,4,21600,5
+Bangalore,7,Co-working Space,1,288000,37605,23,1,43200,5
+Bangalore,7,Co-working Space,2,92160,46631,0,1,43200,5
+Bangalore,7,Co-working Space,3,121651,57822,0,1,43200,5
+Bangalore,7,Co-working Space,4,160580,71700,0,2,43200,5
+Bangalore,7,Co-working Space,5,211965,88908,23,2,43200,5
+Bangalore,7,Co-working Space,6,279794,110246,0,2,43200,5
+Bangalore,7,Co-working Space,7,369328,136705,0,3,43200,5
+Bangalore,7,Co-working Space,8,487513,169514,0,3,43200,5
+Bangalore,7,Co-working Space,9,643517,210197,0,3,43200,5
+Bangalore,7,Co-working Space,10,849442,299742,23,4,43200,5
+Bangalore,8,Cloud Kitchen,1,576000,57855,26,1,86400,5
+Bangalore,8,Cloud Kitchen,2,184320,71740,0,1,86400,5
+Bangalore,8,Cloud Kitchen,3,243302,88957,0,1,86400,5
+Bangalore,8,Cloud Kitchen,4,321159,110307,0,2,86400,5
+Bangalore,8,Cloud Kitchen,5,423930,136781,26,2,86400,5
+Bangalore,8,Cloud Kitchen,6,559588,169609,0,2,86400,5
+Bangalore,8,Cloud Kitchen,7,738656,210315,0,3,86400,5
+Bangalore,8,Cloud Kitchen,8,975026,260791,0,3,86400,5
+Bangalore,8,Cloud Kitchen,9,1287034,323381,0,3,86400,5
+Bangalore,8,Cloud Kitchen,10,1698885,461141,26,4,86400,5
+Bangalore,9,Digital Marketing Agency,1,1152000,89007,29,1,172800,5
+Bangalore,9,Digital Marketing Agency,2,368640,110369,0,1,172800,5
+Bangalore,9,Digital Marketing Agency,3,486605,136858,0,1,172800,5
+Bangalore,9,Digital Marketing Agency,4,642318,169704,0,2,172800,5
+Bangalore,9,Digital Marketing Agency,5,847860,210433,29,2,172800,5
+Bangalore,9,Digital Marketing Agency,6,1119175,260937,0,2,172800,5
+Bangalore,9,Digital Marketing Agency,7,1477312,323562,0,3,172800,5
+Bangalore,9,Digital Marketing Agency,8,1950051,401217,0,3,172800,5
+Bangalore,9,Digital Marketing Agency,9,2574068,497509,0,3,172800,5
+Bangalore,9,Digital Marketing Agency,10,3397769,709448,29,4,172800,5
+Bangalore,10,Online Education Company,1,2304000,136935,32,1,345600,5
+Bangalore,10,Online Education Company,2,737280,169799,0,1,345600,5
+Bangalore,10,Online Education Company,3,973210,210551,0,1,345600,5
+Bangalore,10,Online Education Company,4,1284637,261083,0,2,345600,5
+Bangalore,10,Online Education Company,5,1695720,323743,32,2,345600,5
+Bangalore,10,Online Education Company,6,2238351,401442,0,2,345600,5
+Bangalore,10,Online Education Company,7,2954623,497788,0,3,345600,5
+Bangalore,10,Online Education Company,8,3900103,617257,0,3,345600,5
+Bangalore,10,Online Education Company,9,5148136,765399,0,3,345600,5
+Bangalore,10,Online Education Company,10,6795539,1091459,32,4,345600,5
+Bangalore,11,Biotechnology Research Centre,1,4608000,210669,35,1,691200,5
+Bangalore,11,Biotechnology Research Centre,2,1474560,261230,0,1,691200,5
+Bangalore,11,Biotechnology Research Centre,3,1946419,323925,0,1,691200,5
+Bangalore,11,Biotechnology Research Centre,4,2569273,401667,0,2,691200,5
+Bangalore,11,Biotechnology Research Centre,5,3391441,498067,35,2,691200,5
+Bangalore,11,Biotechnology Research Centre,6,4476702,617603,0,2,691200,5
+Bangalore,11,Biotechnology Research Centre,7,5909246,765828,0,3,691200,5
+Bangalore,11,Biotechnology Research Centre,8,7800205,949627,0,3,691200,5
+Bangalore,11,Biotechnology Research Centre,9,10296271,1177537,0,3,691200,5
+Bangalore,11,Biotechnology Research Centre,10,13591078,1679168,35,4,691200,5
+Bangalore,12,Robotics Company,1,9216000,324106,38,1,1382400,5
+Bangalore,12,Robotics Company,2,2949120,401892,0,1,1382400,5
+Bangalore,12,Robotics Company,3,3892838,498346,0,1,1382400,5
+Bangalore,12,Robotics Company,4,5138547,617949,0,2,1382400,5
+Bangalore,12,Robotics Company,5,6782882,766257,38,2,1382400,5
+Bangalore,12,Robotics Company,6,8953404,950159,0,2,1382400,5
+Bangalore,12,Robotics Company,7,11818493,1178197,0,3,1382400,5
+Bangalore,12,Robotics Company,8,15600411,1460964,0,3,1382400,5
+Bangalore,12,Robotics Company,9,20592542,1811596,0,3,1382400,5
+Bangalore,12,Robotics Company,10,27182156,2583336,38,4,1382400,5
+Bangalore,13,Cybersecurity Company,1,18432000,498625,41,1,2764800,5
+Bangalore,13,Cybersecurity Company,2,5898240,618295,0,1,2764800,5
+Bangalore,13,Cybersecurity Company,3,7785677,766686,0,1,2764800,5
+Bangalore,13,Cybersecurity Company,4,10277093,950691,0,2,2764800,5
+Bangalore,13,Cybersecurity Company,5,13565763,1178857,41,2,2764800,5
+Bangalore,13,Cybersecurity Company,6,17906807,1461783,0,2,2764800,5
+Bangalore,13,Cybersecurity Company,7,23636986,1812611,0,3,2764800,5
+Bangalore,13,Cybersecurity Company,8,31200821,2247638,0,3,2764800,5
+Bangalore,13,Cybersecurity Company,9,41185084,2787071,0,3,2764800,5
+Bangalore,13,Cybersecurity Company,10,54364311,3974364,41,4,2764800,5
+Bangalore,14,AI Research Company,1,36864000,767116,44,1,5529600,5
+Bangalore,14,AI Research Company,2,11796480,951224,0,1,5529600,5
+Bangalore,14,AI Research Company,3,15571354,1179518,0,1,5529600,5
+Bangalore,14,AI Research Company,4,20554187,1462602,0,2,5529600,5
+Bangalore,14,AI Research Company,5,27131527,1813627,44,2,5529600,5
+Bangalore,14,AI Research Company,6,35813615,2248897,0,2,5529600,5
+Bangalore,14,AI Research Company,7,47273972,2788633,0,3,5529600,5
+Bangalore,14,AI Research Company,8,62401643,3457905,0,3,5529600,5
+Bangalore,14,AI Research Company,9,82370168,4287802,0,3,5529600,5
+Bangalore,14,AI Research Company,10,108728622,6114406,44,4,5529600,5
+Bangalore,15,Cloud Data Centre,1,73728000,1180179,47,1,11059200,5
+Bangalore,15,Cloud Data Centre,2,23592960,1463422,0,1,11059200,5
+Bangalore,15,Cloud Data Centre,3,31142707,1814643,0,1,11059200,5
+Bangalore,15,Cloud Data Centre,4,41108374,2250157,0,2,11059200,5
+Bangalore,15,Cloud Data Centre,5,54263053,2790195,47,2,11059200,5
+Bangalore,15,Cloud Data Centre,6,71627230,3459842,0,2,11059200,5
+Bangalore,15,Cloud Data Centre,7,94547944,4290205,0,3,11059200,5
+Bangalore,15,Cloud Data Centre,8,124803286,5319854,0,3,11059200,5
+Bangalore,15,Cloud Data Centre,9,164740337,6596619,0,3,11059200,5
+Bangalore,15,Cloud Data Centre,10,217457245,9406779,47,4,11059200,5
+Bangalore,16,Semiconductor Manufacturing Plant,1,147456000,1815660,50,1,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,2,47185920,2251418,0,1,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,3,62285414,2791759,0,1,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,4,82216747,3461781,0,2,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,5,108526106,4292608,50,2,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,6,143254460,5322835,0,2,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,7,189095887,6600315,0,3,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,8,249606571,8184391,0,3,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,9,329480674,10148645,0,3,22118400,5
+Bangalore,16,Semiconductor Manufacturing Plant,10,434914489,14471967,50,4,22118400,5
+Delhi,0,Chole Bhature Stall,1,3375,2281,2,1,506,0
+Delhi,0,Chole Bhature Stall,2,540,2828,0,1,506,0
+Delhi,0,Chole Bhature Stall,3,713,3507,0,1,506,0
+Delhi,0,Chole Bhature Stall,4,941,4349,0,2,506,0
+Delhi,0,Chole Bhature Stall,5,1242,5392,2,2,506,0
+Delhi,0,Chole Bhature Stall,6,3279,6687,0,2,506,0
+Delhi,0,Chole Bhature Stall,7,4328,8292,0,3,506,0
+Delhi,0,Chole Bhature Stall,8,5713,10282,0,3,506,0
+Delhi,0,Chole Bhature Stall,9,7541,12750,0,3,506,0
+Delhi,0,Chole Bhature Stall,10,9954,18181,2,4,506,0
+Delhi,1,Paratha Shop,1,6750,3509,5,1,1013,5
+Delhi,1,Paratha Shop,2,2160,4351,0,1,1013,5
+Delhi,1,Paratha Shop,3,2851,5395,0,1,1013,5
+Delhi,1,Paratha Shop,4,3764,6690,0,2,1013,5
+Delhi,1,Paratha Shop,5,4968,8296,5,2,1013,5
+Delhi,1,Paratha Shop,6,6558,10288,0,2,1013,5
+Delhi,1,Paratha Shop,7,8656,12757,0,3,1013,5
+Delhi,1,Paratha Shop,8,11426,15818,0,3,1013,5
+Delhi,1,Paratha Shop,9,15082,19615,0,3,1013,5
+Delhi,1,Paratha Shop,10,19909,27971,5,4,1013,5
+Delhi,2,Sweet Shop,1,13500,5398,8,1,2025,5
+Delhi,2,Sweet Shop,2,4320,6694,0,1,2025,5
+Delhi,2,Sweet Shop,3,5702,8301,0,1,2025,5
+Delhi,2,Sweet Shop,4,7527,10293,0,2,2025,5
+Delhi,2,Sweet Shop,5,9936,12764,8,2,2025,5
+Delhi,2,Sweet Shop,6,13115,15827,0,2,2025,5
+Delhi,2,Sweet Shop,7,17312,19626,0,3,2025,5
+Delhi,2,Sweet Shop,8,22852,24336,0,3,2025,5
+Delhi,2,Sweet Shop,9,30165,30177,0,3,2025,5
+Delhi,2,Sweet Shop,10,39818,43033,8,4,2025,5
+Delhi,3,Stationery Shop,1,27000,8306,11,1,4050,5
+Delhi,3,Stationery Shop,2,8640,10299,0,1,4050,5
+Delhi,3,Stationery Shop,3,11405,12771,0,1,4050,5
+Delhi,3,Stationery Shop,4,15054,15836,0,2,4050,5
+Delhi,3,Stationery Shop,5,19872,19637,11,2,4050,5
+Delhi,3,Stationery Shop,6,26231,24350,0,2,4050,5
+Delhi,3,Stationery Shop,7,34624,30194,0,3,4050,5
+Delhi,3,Stationery Shop,8,45704,37441,0,3,4050,5
+Delhi,3,Stationery Shop,9,60330,46427,0,3,4050,5
+Delhi,3,Stationery Shop,10,79635,66205,11,4,4050,5
+Delhi,4,Spice Shop,1,54000,12778,14,1,8100,5
+Delhi,4,Spice Shop,2,17280,15845,0,1,8100,5
+Delhi,4,Spice Shop,3,22810,19648,0,1,8100,5
+Delhi,4,Spice Shop,4,30109,24364,0,2,8100,5
+Delhi,4,Spice Shop,5,39743,30211,14,2,8100,5
+Delhi,4,Spice Shop,6,52461,37462,0,2,8100,5
+Delhi,4,Spice Shop,7,69249,46453,0,3,8100,5
+Delhi,4,Spice Shop,8,91409,57601,0,3,8100,5
+Delhi,4,Spice Shop,9,120659,71426,0,3,8100,5
+Delhi,4,Spice Shop,10,159270,101854,14,4,8100,5
+Delhi,5,Furniture Store,1,108000,19659,17,1,16200,5
+Delhi,5,Furniture Store,2,34560,24377,0,1,16200,5
+Delhi,5,Furniture Store,3,45619,30228,0,1,16200,5
+Delhi,5,Furniture Store,4,60217,37483,0,2,16200,5
+Delhi,5,Furniture Store,5,79487,46479,17,2,16200,5
+Delhi,5,Furniture Store,6,104923,57634,0,2,16200,5
+Delhi,5,Furniture Store,7,138498,71466,0,3,16200,5
+Delhi,5,Furniture Store,8,182817,88618,0,3,16200,5
+Delhi,5,Furniture Store,9,241319,109886,0,3,16200,5
+Delhi,5,Furniture Store,10,318541,156698,17,4,16200,5
+Delhi,6,Handicrafts Showroom,1,216000,30245,20,1,32400,5
+Delhi,6,Handicrafts Showroom,2,69120,37504,0,1,32400,5
+Delhi,6,Handicrafts Showroom,3,91238,46505,0,1,32400,5
+Delhi,6,Handicrafts Showroom,4,120435,57666,0,2,32400,5
+Delhi,6,Handicrafts Showroom,5,158974,71506,20,2,32400,5
+Delhi,6,Handicrafts Showroom,6,209845,88667,0,2,32400,5
+Delhi,6,Handicrafts Showroom,7,276996,109948,0,3,32400,5
+Delhi,6,Handicrafts Showroom,8,365635,136335,0,3,32400,5
+Delhi,6,Handicrafts Showroom,9,482638,169056,0,3,32400,5
+Delhi,6,Handicrafts Showroom,10,637082,241074,20,4,32400,5
+Delhi,7,Wedding Hall,1,432000,46531,23,1,64800,5
+Delhi,7,Wedding Hall,2,138240,57698,0,1,64800,5
+Delhi,7,Wedding Hall,3,182477,71546,0,1,64800,5
+Delhi,7,Wedding Hall,4,240869,88717,0,2,64800,5
+Delhi,7,Wedding Hall,5,317948,110009,23,2,64800,5
+Delhi,7,Wedding Hall,6,419691,136412,0,2,64800,5
+Delhi,7,Wedding Hall,7,553992,169151,0,3,64800,5
+Delhi,7,Wedding Hall,8,731269,209747,0,3,64800,5
+Delhi,7,Wedding Hall,9,965275,260086,0,3,64800,5
+Delhi,7,Wedding Hall,10,1274164,370883,23,4,64800,5
+Delhi,8,Wholesale Market,1,864000,71586,26,1,129600,5
+Delhi,8,Wholesale Market,2,276480,88767,0,1,129600,5
+Delhi,8,Wholesale Market,3,364954,110071,0,1,129600,5
+Delhi,8,Wholesale Market,4,481739,136488,0,2,129600,5
+Delhi,8,Wholesale Market,5,635895,169246,26,2,129600,5
+Delhi,8,Wholesale Market,6,839382,209865,0,2,129600,5
+Delhi,8,Wholesale Market,7,1107984,260232,0,3,129600,5
+Delhi,8,Wholesale Market,8,1462539,322688,0,3,129600,5
+Delhi,8,Wholesale Market,9,1930551,400133,0,3,129600,5
+Delhi,8,Wholesale Market,10,2548327,570590,26,4,129600,5
+Delhi,9,Automobile Service Centre,1,1728000,110133,29,1,259200,5
+Delhi,9,Automobile Service Centre,2,552960,136565,0,1,259200,5
+Delhi,9,Automobile Service Centre,3,729907,169340,0,1,259200,5
+Delhi,9,Automobile Service Centre,4,963478,209982,0,2,259200,5
+Delhi,9,Automobile Service Centre,5,1271790,260378,29,2,259200,5
+Delhi,9,Automobile Service Centre,6,1678763,322869,0,2,259200,5
+Delhi,9,Automobile Service Centre,7,2215967,400357,0,3,259200,5
+Delhi,9,Automobile Service Centre,8,2925077,496443,0,3,259200,5
+Delhi,9,Automobile Service Centre,9,3861102,615590,0,3,259200,5
+Delhi,9,Automobile Service Centre,10,5096654,877831,29,4,259200,5
+Delhi,10,Printing and Publishing House,1,3456000,169435,32,1,518400,5
+Delhi,10,Printing and Publishing House,2,1105920,210100,0,1,518400,5
+Delhi,10,Printing and Publishing House,3,1459814,260524,0,1,518400,5
+Delhi,10,Printing and Publishing House,4,1926955,323050,0,2,518400,5
+Delhi,10,Printing and Publishing House,5,2543581,400582,32,2,518400,5
+Delhi,10,Printing and Publishing House,6,3357526,496722,0,2,518400,5
+Delhi,10,Printing and Publishing House,7,4431935,615935,0,3,518400,5
+Delhi,10,Printing and Publishing House,8,5850154,763759,0,3,518400,5
+Delhi,10,Printing and Publishing House,9,7722203,947062,0,3,518400,5
+Delhi,10,Printing and Publishing House,10,10193308,1350510,32,4,518400,5
+Delhi,11,Textile Manufacturing Company,1,6912000,260670,35,1,1036800,5
+Delhi,11,Textile Manufacturing Company,2,2211840,323231,0,1,1036800,5
+Delhi,11,Textile Manufacturing Company,3,2919629,400806,0,1,1036800,5
+Delhi,11,Textile Manufacturing Company,4,3853910,497000,0,2,1036800,5
+Delhi,11,Textile Manufacturing Company,5,5087161,616280,35,2,1036800,5
+Delhi,11,Textile Manufacturing Company,6,6715053,764187,0,2,1036800,5
+Delhi,11,Textile Manufacturing Company,7,8863870,947592,0,3,1036800,5
+Delhi,11,Textile Manufacturing Company,8,11700308,1175015,0,3,1036800,5
+Delhi,11,Textile Manufacturing Company,9,15444407,1457018,0,3,1036800,5
+Delhi,11,Textile Manufacturing Company,10,20386617,2077708,35,4,1036800,5
+Delhi,12,Logistics and Warehousing Company,1,13824000,401031,38,1,2073600,5
+Delhi,12,Logistics and Warehousing Company,2,4423680,497278,0,1,2073600,5
+Delhi,12,Logistics and Warehousing Company,3,5839258,616625,0,1,2073600,5
+Delhi,12,Logistics and Warehousing Company,4,7707820,764615,0,2,2073600,5
+Delhi,12,Logistics and Warehousing Company,5,10174322,948123,38,2,2073600,5
+Delhi,12,Logistics and Warehousing Company,6,13430106,1175673,0,2,2073600,5
+Delhi,12,Logistics and Warehousing Company,7,17727739,1457835,0,3,2073600,5
+Delhi,12,Logistics and Warehousing Company,8,23400616,1807715,0,3,2073600,5
+Delhi,12,Logistics and Warehousing Company,9,30888813,2241567,0,3,2073600,5
+Delhi,12,Logistics and Warehousing Company,10,40773233,3196474,38,4,2073600,5
+Delhi,13,Construction Company,1,27648000,616971,41,1,4147200,5
+Delhi,13,Construction Company,2,8847360,765044,0,1,4147200,5
+Delhi,13,Construction Company,3,11678515,948654,0,1,4147200,5
+Delhi,13,Construction Company,4,15415640,1176332,0,2,4147200,5
+Delhi,13,Construction Company,5,20348645,1458651,41,2,4147200,5
+Delhi,13,Construction Company,6,26860211,1808728,0,2,4147200,5
+Delhi,13,Construction Company,7,35455479,2242823,0,3,4147200,5
+Delhi,13,Construction Company,8,46801232,2781100,0,3,4147200,5
+Delhi,13,Construction Company,9,61777626,3448564,0,3,4147200,5
+Delhi,13,Construction Company,10,81546467,4917653,41,4,4147200,5
+Delhi,14,Solar Energy Company,1,55296000,949186,44,1,8294400,5
+Delhi,14,Solar Energy Company,2,17694720,1176991,0,1,8294400,5
+Delhi,14,Solar Energy Company,3,23357030,1459469,0,1,8294400,5
+Delhi,14,Solar Energy Company,4,30831280,1809741,0,2,8294400,5
+Delhi,14,Solar Energy Company,5,40697290,2244079,44,2,8294400,5
+Delhi,14,Solar Energy Company,6,53720422,2782658,0,2,8294400,5
+Delhi,14,Solar Energy Company,7,70910958,3450497,0,3,8294400,5
+Delhi,14,Solar Energy Company,8,93602464,4278616,0,3,8294400,5
+Delhi,14,Solar Energy Company,9,123555253,5305484,0,3,8294400,5
+Delhi,14,Solar Energy Company,10,163092934,7565620,44,4,8294400,5
+Delhi,15,International Export Company,1,110592000,1460286,47,1,16588800,5
+Delhi,15,International Export Company,2,35389440,1810755,0,1,16588800,5
+Delhi,15,International Export Company,3,46714061,2245337,0,1,16588800,5
+Delhi,15,International Export Company,4,61662560,2784218,0,2,16588800,5
+Delhi,15,International Export Company,5,81394580,3452430,47,2,16588800,5
+Delhi,15,International Export Company,6,107440845,4281013,0,2,16588800,5
+Delhi,15,International Export Company,7,141821915,5308457,0,3,16588800,5
+Delhi,15,International Export Company,8,187204928,6582486,0,3,16588800,5
+Delhi,15,International Export Company,9,247110505,8162283,0,3,16588800,5
+Delhi,15,International Export Company,10,326185867,11639416,47,4,16588800,5
+Delhi,16,Airline Company,1,221184000,2246595,50,1,33177600,5
+Delhi,16,Airline Company,2,70778880,2785778,0,1,33177600,5
+Delhi,16,Airline Company,3,93428122,3454364,0,1,33177600,5
+Delhi,16,Airline Company,4,123325121,4283412,0,2,33177600,5
+Delhi,16,Airline Company,5,162789159,5311431,50,2,33177600,5
+Delhi,16,Airline Company,6,214881690,6586175,0,2,33177600,5
+Delhi,16,Airline Company,7,283643831,8166857,0,3,33177600,5
+Delhi,16,Airline Company,8,374409857,10126902,0,3,33177600,5
+Delhi,16,Airline Company,9,494221011,12557359,0,3,33177600,5
+Delhi,16,Airline Company,10,652371734,17906794,50,4,33177600,5

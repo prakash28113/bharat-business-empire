@@ -1,0 +1,4 @@
+profile,city_complete_day,full_collection_day,days_for_collection
+"slow: 1x25min, no ads, no missions",89,151,62
+casual: 1x25min + missions + ads,57,96,39
+active: 3x20min + all ads,50,84,34
