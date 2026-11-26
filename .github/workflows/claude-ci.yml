@@ -189,7 +189,10 @@ jobs:
           find "$dir" -name '*.apk' -delete   # APKs live in the 7-day Actions artifact, never in Git history
           cd "$dir"
           for f in $(find . -name '*.png'); do
-            if command -v convert >/dev/null; then convert "$f" -resize 540x -quality 70 "${f%.png}.jpg" && rm -f "$f"; else rm -f "$f"; fi
+            if command -v convert >/dev/null; then convert "$f" -resize 540x -quality 70 "${f%.png}.jpg" && rm -f "$f"
+            elif command -v ffmpeg >/dev/null; then ffmpeg -loglevel error -y -i "$f" -vf scale=540:-1 -q:v 6 "${f%.png}.jpg" && rm -f "$f"
+            elif python3 -c "import PIL" 2>/dev/null; then python3 -c "import sys;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((540,1200));i.save(sys.argv[1][:-4]+'.jpg',quality=70)" "$f" && rm -f "$f"
+            elif [ "$(stat -c %s "$f")" -gt 150000 ]; then rm -f "$f"; fi
           done
           for f in $(find . -name logcat.txt); do
             grep -aE 'GateJourney|QA_|AndroidRuntime|FATAL|ANR in|Perf|MILESTONE' "$f" | head -c 300000 > "${f%.txt}-filtered.txt" || true; rm -f "$f"
