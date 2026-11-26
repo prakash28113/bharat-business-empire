@@ -1781,7 +1781,7 @@ public class MainActivity extends Activity {
         int[] now2=new int[NAMES.length];
         for(int j=0;j<NAMES.length;j++){double price=Economy.price(COST[j],1.16,0);boolean owns=owned[j]>0;boolean ready=!owns&&cash>=price&&licensed(j)&&simulation.progress.canBuild(j,f);
             rv.state[j]=owns?RoadmapView.OWNED:ready?RoadmapView.READY:RoadmapView.FUTURE;now2[j]=rv.state[j];rv.progress[j]=owns?1f:(float)Math.max(0,Math.min(1,cash/price));rv.label[j]=NAMES[j];
-            rv.note[j]=owns?"Owned  ·  "+owned[j]:ready?"Ready to open":building(j)?"Building…":!licensed(j)&&Construction.licenceNeed(j)>0?"Needs licence":money(price);rv.art[j]=roadArt(j);
+            rv.note[j]=owns?"Owned  ·  "+owned[j]:ready?"Ready to open":building(j)?"Building…":(cash>=price&&licensed(j))?"One step to go":!licensed(j)&&Construction.licenceNeed(j)>0?"Needs licence":money(price);rv.art[j]=roadArt(j);
             if(roadmapPrev!=null&&roadmapPrev.length==now2.length&&roadmapPrev[j]!=now2[j]&&now2[j]!=RoadmapView.FUTURE)rv.burst[j]=true;}
         roadmapPrev=now2;rv.describe();rv.listener=new RoadmapView.Listener(){public void onNode(int j){businessSheet(j,f);}};
         LinearLayout treeCard=card();treeCard.setPadding(dp(4),dp(8),dp(4),dp(8));treeCard.addView(rv,new LinearLayout.LayoutParams(-1,-2));add(content,treeCard,10);
@@ -1789,6 +1789,8 @@ public class MainActivity extends Activity {
         gateTestCard();
         sectionHeader("Missions","+"+Progress.MISSION_XP+" XP each",null);
         for(Progress.Task t:Progress.TASKS)missionRow(t,now);}
+    /** Where the player should go to do a requirement: Home (hustles), Business, Market (shares), Property, or the Empire tab (missions). */
+    int nextStepTab(String label){String s=label.toLowerCase();if(s.contains("share")||s.contains("compan")||s.contains("hold "))return 2;if(s.contains("hustle"))return 0;if(s.contains("propert")||s.contains("agreement")||s.contains("rent"))return 3;if(s.startsWith("own "))return 1;return 4;}
     void businessSheet(int j,Progress.Facts f){final boolean strict=simulation.progress.enforce;boolean have=owned[j]>0;android.app.Dialog d=new android.app.Dialog(this,android.R.style.Theme_Translucent_NoTitleBar);android.widget.FrameLayout fl=new android.widget.FrameLayout(this);fl.setBackgroundColor(0xb30f1230);
         LinearLayout c=vertical();c.setPadding(dp(18),dp(16),dp(18),dp(18));c.setBackground(shape(PANEL,26));android.widget.ImageView img=new android.widget.ImageView(this);img.setImageResource(CityArt.SPRITES[j][0]);img.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);c.addView(img,new LinearLayout.LayoutParams(-1,dp(150)));
         TextView tt=gameText(NAMES[j],22,WHITE,true);tt.setGravity(Gravity.CENTER);add(c,tt,4);
@@ -1800,6 +1802,7 @@ public class MainActivity extends Activity {
             line(c,"•  Build time  ·  "+FigmaUi.duration(Construction.seconds(j)),MUTED);
             java.util.List<Progress.Req> reqs=simulation.progress.requirements(j,f);
             if(!reqs.isEmpty()){add(c,FigmaUi.style(text(strict?"ALSO REQUIRED":"PLANNED FOR LATER, NOT REQUIRED YET",10,FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S),8);for(Progress.Req q:reqs)line(c,(q.met?"✓ ":"○ ")+q.label+(q.progress.isEmpty()||q.progress.equals("done")?"":"  ·  "+q.progress),q.met?GREEN:MUTED);}}
+        if(!have&&strict){for(Progress.Req q:simulation.progress.requirements(j,f))if(!q.met){final int dest=nextStepTab(q.label);final String lbl=q.label;add(c,pillButton("Next step: "+lbl+"  ›",SAFFRON,FigmaUi.ON_ACCENT,()->{d.dismiss();showTab(dest);}),10);break;}}
         final int jj=j;LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER);if(!have)row.addView(pillButton("Build",SAFFRON,FigmaUi.ON_ACCENT,()->{d.dismiss();startBuild(jj);showTab(4);}),new LinearLayout.LayoutParams(-2,dp(44)));row.addView(new View(this),new LinearLayout.LayoutParams(dp(10),1));row.addView(pillButton("Close",PANEL2,WHITE,d::dismiss),new LinearLayout.LayoutParams(-2,dp(44)));add(c,row,14);
         android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(-1,-2);lp.gravity=Gravity.CENTER;lp.leftMargin=lp.rightMargin=dp(20);fl.addView(c,lp);fl.setOnClickListener(v->d.dismiss());c.setOnClickListener(v->{});d.setContentView(fl);d.show();}
 

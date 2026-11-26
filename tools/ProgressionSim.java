@@ -127,6 +127,17 @@ public class ProgressionSim {
     }
     Task task(String n) { for (Task t : tasks) if (t.name.startsWith(n)) return t; throw new IllegalStateException(n); }
     int tasksDone(String prefix) { int c = 0; for (Task t : tasks) if (t.name.startsWith(prefix) && t.done) c++; return c; }
+    /** Casual-player model (analysis only): objectives for business j are ignored until j is affordable but locked, plus a notice delay in days. LAZY<0 means eager (default). */
+    static double LAZY = -1;
+    /** A casual player starts caring about business j once they hold 20% of its price (the roadmap shows the price), then needs LAZY days to act. */
+    long tCare[] = new long[N];
+    boolean noticed(int j) { if (LAZY < 0) return true; if (tCare[j] == 0 && cash >= .2 * unitPrice(j)) tCare[j] = now - startAt + 1; return tCare[j] > 0 && now - startAt >= tCare[j] + (long) (LAZY * DAY); }
+    static int forBiz(String n) {
+        if (n.startsWith("rental agreement 1") || n.startsWith("first rent") || n.startsWith("industrial mission 1")) return 5;
+        if (n.startsWith("rental agreement 2") || n.startsWith("industrial mission 2")) return 8;
+        if (n.startsWith("supply")) return 6; if (n.startsWith("textile") || n.startsWith("retail")) return 7;
+        if (n.startsWith("corporate")) return 9; if (n.startsWith("advanced")) return 11; return 5;
+    }
     boolean gate(int j) {
         if (!gated) return true;
         switch (j) {
@@ -158,13 +169,13 @@ public class ProgressionSim {
     void runTasks() {
         if (!gated) return;
         // stock holdings are plain purchases (cash) made as soon as they matter
-        if (!stockHeld && types() >= 2 && cash >= 700) { cash -= 300; sharesBought = 5; stockCompanies = 2; stockHeld = true; spent[0] += 0; }
-        if (!pharmaHeld && owned[5] > 0 && cash >= 2e5) { cash -= 1e5; pharmaHeld = true; }
-        if (!motorsHeld && owned[4] > 0 && owned[8] > 0 && cash >= 2e5) { cash -= 1e5; motorsHeld = true; }
-        if (!PROPS && props() < 2 && types() >= 4) { double c0 = Economy.price(PCOST[0], PROP_GROWTH, prop[0]); if (cash >= c0 * 2) { cash -= c0; prop[0]++; spent[4] += c0; } }
+        if (!stockHeld && types() >= 2 && cash >= 700 && noticed(3)) { cash -= 300; sharesBought = 5; stockCompanies = 2; stockHeld = true; spent[0] += 0; }
+        if (!pharmaHeld && owned[5] > 0 && cash >= 2e5 && noticed(10)) { cash -= 1e5; pharmaHeld = true; }
+        if (!motorsHeld && owned[4] > 0 && owned[8] > 0 && cash >= 2e5 && noticed(11)) { cash -= 1e5; motorsHeld = true; }
+        if (!PROPS && props() < 2 && types() >= 4 && noticed(props() < 1 ? 5 : 8)) { double c0 = Economy.price(PCOST[0], PROP_GROWTH, prop[0]); if (cash >= c0 * 2) { cash -= c0; prop[0]++; spent[4] += c0; } }
         int active = 0;
         for (Task t : tasks) { if (t.started && !t.done) { if (now >= t.end) t.done = true; else active++; } }
-        for (Task t : tasks) if (!t.started && t.canStart.getAsBoolean() && (t.minutes == 0 || active < 2)) {
+        for (Task t : tasks) if (!t.started && t.canStart.getAsBoolean() && noticed(forBiz(t.name)) && (t.minutes == 0 || active < 2)) {
             t.started = true; t.end = now + (long) (t.minutes * MIN); if (t.minutes == 0) t.done = true; else active++;
         }
     }
@@ -339,7 +350,7 @@ public class ProgressionSim {
 
     public static void main(String[] args) {
         long days = args.length > 0 ? Long.parseLong(args[0]) : 90; int seeds = args.length > 1 ? Integer.parseInt(args[1]) : 5; if (args.length > 2) TAP_SCALE = Double.parseDouble(args[2]); if (args.length > 3) PROPS = !args[3].equals("noprop"); if (args.length > 4) PROP_GROWTH = Double.parseDouble(args[4]); if (args.length > 5) ADJ = args[5].equals("adj");
-        if (args.length > 6) { String o = args[6]; if (o.startsWith("B")) { double k = Double.parseDouble(o.substring(1)); for (int t = 0; t < 8; t++) RM[t] = 1 / Math.pow(k, t); } else if (o.startsWith("C")) MAINT = Double.parseDouble(o.substring(1)); else if (o.startsWith("M")) MSF = Double.parseDouble(o.substring(1)); else if (o.startsWith("S")) SYN = Double.parseDouble(o.substring(1)); else if (o.startsWith("G")) GROW = Double.parseDouble(o.substring(1)); }
+        if (args.length > 6) { String o = args[6]; if (o.startsWith("B")) { double k = Double.parseDouble(o.substring(1)); for (int t = 0; t < 8; t++) RM[t] = 1 / Math.pow(k, t); } else if (o.startsWith("C")) MAINT = Double.parseDouble(o.substring(1)); else if (o.startsWith("L")) LAZY = Double.parseDouble(o.substring(1)); else if (o.startsWith("M")) MSF = Double.parseDouble(o.substring(1)); else if (o.startsWith("S")) SYN = Double.parseDouble(o.substring(1)); else if (o.startsWith("G")) GROW = Double.parseDouble(o.substring(1)); }
         StringBuilder out = new StringBuilder();
         for (Profile pf : PROFILES) for (int mode = 0; mode < 4; mode++) {
             boolean gated = (mode & 1) == 1, push = (mode & 2) == 2;
