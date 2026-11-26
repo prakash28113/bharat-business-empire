@@ -1,0 +1,87 @@
+package in.bharatempire.game;
+
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import java.io.File;
+import java.io.RandomAccessFile;
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static org.junit.Assert.*;
+
+/** Phase C QA depth: offline earnings on their own, mission rewards across restart and an interrupted write, the celebration with animations ON, and the QA-only milestone prototype against offline earnings. */
+@RunWith(AndroidJUnit4.class) public class QaDepthTest {
+ void freshSave(android.content.Context context)throws Exception{
+  for(String name:new String[]{"empire_v2.save","empire_v2.previous"})new android.util.AtomicFile(new File(context.getFilesDir(),name)).delete();
+  assertTrue(context.getSharedPreferences("empire_save_v1",0).edit().clear().commit());
+  java.util.Map<String,Object> clean=new java.util.HashMap<>();clean.put("cash",Double.doubleToRawLongBits(1000));clean.put("xp",Double.doubleToRawLongBits(0));clean.put("saved",System.currentTimeMillis());
+  assertTrue(new SaveStore(context).save(clean,System.currentTimeMillis()));}
+ android.content.Context ctx(){return InstrumentationRegistry.getInstrumentation().getTargetContext();}
+
+ @Test public void offlineEarningsMatchTheRatesAndTheEightHourCap()throws Exception{
+  CityView.animations=false;freshSave(ctx());
+  try(ActivityScenario<MainActivity> s=ActivityScenario.launch(MainActivity.class)){
+   s.onActivity(app->{
+    java.util.Arrays.fill(app.owned,0);java.util.Arrays.fill(app.properties,0);app.owned[0]=10;app.simulation.managers[0]=0;app.simulation.milestones=false;
+    double[] r=app.offlineRates();double perSec=r[0]+r[1];assertTrue("business earns offline",perSec>0);
+    double c0=app.cash;app.advance(5*3600,true);double got=app.cash-c0;assertEquals("5 hours offline",perSec*5*3600,got,perSec*5*3600*.03);
+    c0=app.cash;app.advance(24*3600,true);got=app.cash-c0;assertEquals("24 hours offline is capped",perSec*app.offlineCap(),got,perSec*app.offlineCap()*.03);
+    assertEquals("cap is 8 hours",8*3600,app.offlineCap(),1);
+    app.simulation.managers[0]=1;double[] m=app.offlineRates();assertTrue("a manager raises offline earnings",m[0]>r[0]);assertEquals("manager efficiency 80% vs 60% (and +15% revenue)",r[0]*(0.8/0.6)*1.15,m[0],r[0]*.01);
+   });
+  }
+ }
+
+ @Test public void milestonePrototypeCannotBeExploitedOffline()throws Exception{
+  CityView.animations=false;freshSave(ctx());
+  try(ActivityScenario<MainActivity> s=ActivityScenario.launch(MainActivity.class)){
+   s.onActivity(app->{
+    java.util.Arrays.fill(app.owned,0);java.util.Arrays.fill(app.properties,0);app.owned[0]=30;app.simulation.milestones=false;double off=app.offlineRates()[0];
+    app.simulation.milestones=true;double on=app.offlineRates()[0];assertEquals("milestones only scale the rate",off*2,on,off*1e-6);
+    double c0=app.cash;app.advance(100*3600,true);assertEquals("still capped at 8 hours with milestones",on*app.offlineCap(),app.cash-c0,on*app.offlineCap()*.03);
+    app.owned[0]=24;double below=app.offlineRates()[0];assertTrue("selling back under the milestone loses it (no gain)",below<on/2*1.01);
+    app.simulation.milestones=false;
+   });
+  }
+ }
+
+ @Test public void missionRewardSurvivesRestartAndAnInterruptedWrite()throws Exception{
+  CityView.animations=false;android.content.Context c=ctx();freshSave(c);final double[] xpAfter={0};
+  try(ActivityScenario<MainActivity> s=ActivityScenario.launch(MainActivity.class)){
+   s.onActivity(app->{app.owned[0]=1;app.owned[1]=1;Progress p=app.simulation.progress;long now=System.currentTimeMillis();
+    int id=Progress.T_FACTORY;app.owned[4]=1;assertTrue(p.startTask(id,app.owned,now-3*3600_000L));p.tickTasks(now);assertTrue(p.taskDone(id));
+    app.save();double before=app.xp;app.claimMission(id);xpAfter[0]=app.xp;assertEquals("+50 XP",before+Progress.MISSION_XP,app.xp,1e-6);
+    app.claimMission(id);assertEquals("second claim pays nothing",xpAfter[0],app.xp,1e-6);app.save();});
+  }
+  // normal restart
+  try(ActivityScenario<MainActivity> s=ActivityScenario.launch(MainActivity.class)){
+   s.onActivity(app->{assertEquals("XP kept after restart",xpAfter[0],app.xp,1e-6);assertTrue(app.simulation.progress.rewardClaimed(Progress.T_FACTORY));app.claimMission(Progress.T_FACTORY);assertEquals("no repeat after restart",xpAfter[0],app.xp,1e-6);});
+  }
+  // interrupted write: cut the newest save file in half, as if power died mid-write
+  File f=new File(c.getFilesDir(),"empire_v2.save");
+  if(f.exists()&&f.length()>64){try(RandomAccessFile raf=new RandomAccessFile(f,"rw")){raf.setLength(f.length()/2);}}
+  try(ActivityScenario<MainActivity> s=ActivityScenario.launch(MainActivity.class)){
+   s.onActivity(app->{boolean claimed=app.simulation.progress.rewardClaimed(Progress.T_FACTORY);
+    // Either the whole claim survived or none of it did. A claim bit without XP, or XP without a claim bit, would be a bug.
+    if(claimed)assertEquals("claimed means paid",xpAfter[0],app.xp,1e-6);else assertTrue("not claimed means not paid twice: "+app.xp,app.xp<=xpAfter[0]-Progress.MISSION_XP+1e-6);
+    app.claimMission(Progress.T_FACTORY);assertTrue("never more than one payout",app.xp<=xpAfter[0]+1e-6);});
+  }
+ }
+
+ @Test public void celebrationShowsWithAnimationsEnabled()throws Exception{
+  shell("settings put global animator_duration_scale 1");CityView.animations=true;android.content.Context c=ctx();freshSave(c);
+  try(ActivityScenario<MainActivity> s=ActivityScenario.launch(MainActivity.class)){
+   s.onActivity(app->{app.owned[0]=1;app.owned[1]=1;app.owned[4]=1;Progress p=app.simulation.progress;long now=System.currentTimeMillis();assertTrue(p.startTask(Progress.T_FACTORY,app.owned,now-3*3600_000L));p.tickTasks(now);app.claimMission(Progress.T_FACTORY);});
+   onView(withText("MISSION COMPLETE")).inRoot(isDialog()).check(matches(isDisplayed()));
+   onView(withText("+50 XP")).inRoot(isDialog()).check(matches(isDisplayed()));
+   Thread.sleep(1500);
+   onView(withText("MISSION COMPLETE")).inRoot(isDialog()).check(matches(isDisplayed()));
+  }finally{CityView.animations=false;shell("settings put global animator_duration_scale 0");}
+ }
+ void shell(String cmd)throws Exception{try(java.io.InputStream in=new android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(cmd))){while(in.read()>=0){}}}
+}

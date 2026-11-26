@@ -165,6 +165,11 @@ public class ProgressChecks {
         { Progress t = new Progress(); int[] own2 = ownedFrom(0b111111); t.startTask(Progress.T_SUPPLY1, own2, now); check(t.tickTasks(now - 5 * 3_600_000L) == 0 && !t.taskDone(Progress.T_SUPPLY1), "clock moved backwards does not complete it");
           check(t.taskRemainingMs(Progress.T_SUPPLY1, now - 3_600_000L) >= 60 * Progress.MIN, "remaining time never shrinks when the clock goes back2"); check(t.tickTasks(now + 3 * 24 * 3_600_000L) == 1, "completes after days offline"); }
 
+        // 14. Milestone prototype (QA only): off by default, derived from unit count, never saved, so buying/reloading/offline cannot exploit it.
+        { Simulation m = new Simulation(); check(!m.milestones, "milestones are off by default"); double base = m.businessGross(0, 100, 30); m.milestones = true;
+          check(Math.abs(m.businessGross(0, 100, 30) - base * 2) < 1e-6 * base, "30 units earn x2 (25 reached)"); check(Simulation.milestoneFactor(24) == 1 && Simulation.milestoneFactor(25) == 2 && Simulation.milestoneFactor(50) == 4 && Simulation.milestoneFactor(100) == 8 && Simulation.milestoneFactor(200) == 16 && Simulation.milestoneFactor(1000000) == 16, "milestone steps 25/50/100/200, capped at x16");
+          java.util.Map<String, Object> sv = new java.util.HashMap<>(); m.save(sv); boolean leak = false; for (String k : sv.keySet()) if (k.toLowerCase().contains("milestone")) leak = true; check(!leak, "the prototype flag is never written to a save"); m.milestones = false; check(m.businessGross(0, 100, 30) == base, "turning it off restores the original income exactly"); }
+
         System.out.println("PASS: " + passed + " progression save, migration, dependency and mission assertions (4,096 owned-business combinations)");
     }
 }

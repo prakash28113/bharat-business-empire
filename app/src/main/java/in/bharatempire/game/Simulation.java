@@ -90,7 +90,10 @@ final class Simulation {
         /** Saves written before v1.0 had five cities (Mumbai, Pune, Bengaluru, Delhi, Across Bharat). */
         static final int[] OLD_CITY={0,1,3,5,7};
     }
-    double businessGross(int i,double base,int count){return Business.revenue(base,count,upgrades[i],staff[i],training[i],managers[i],automation[i]);}
+    /** PROTOTYPE, QA builds only, never saved, off for players: each unit-count milestone (25, 50, 100, 200 units) doubles that business's income. Derived from the current count, so reloads and offline earnings cannot exploit it. */
+    boolean milestones=false;
+    static double milestoneFactor(int count){double m=1;for(int s:new int[]{25,50,100,200})if(count>=s)m*=2;return m;}
+    double businessGross(int i,double base,int count){return Business.revenue(base,count,upgrades[i],staff[i],training[i],managers[i],automation[i])*(milestones?milestoneFactor(count):1);}
     double businessCosts(int i,double base,int count){double gross=businessGross(i,base,count);return Business.expense(gross)+(count>0?Workforce.payroll(base,staff[i],training[i],managers[i]):0);}
     /** Configuration flag for the B 1.10 property rent adjustment. Off in the shipped game; only tests switch it. Not saved. */
     boolean tierRent=false;

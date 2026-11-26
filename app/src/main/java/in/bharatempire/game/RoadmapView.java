@@ -154,13 +154,15 @@ final class RoadmapView extends View {
         }
         // labels
         p.setStyle(Paint.Style.FILL); p.setTextAlign(Paint.Align.CENTER); p.setFakeBoldText(true);
-        p.setTextSize(12.5f * d); halo(c, ellipsize(label[j], p, getWidth() * .3f), x, y + s * .56f + 17 * d, st == FUTURE ? muted : ink);
-        p.setFakeBoldText(false); p.setTextSize(10.5f * d); halo(c, ellipsize(note[j], p, getWidth() * .3f), x, y + s * .56f + 31 * d, st == FUTURE ? muted : green);
+        p.setTextSize(12.5f * d); halo(c, ellipsize(label[j], p, getWidth() * .4f), x, y + s * .56f + 17 * d, st == FUTURE ? muted : ink);
+        p.setFakeBoldText(false); p.setTextSize(10.5f * d); halo(c, ellipsize(note[j], p, getWidth() * .4f), x, y + s * .56f + 31 * d, st == FUTURE ? muted : green);
     }
 
     private void halo(Canvas c, String s, float x, float y, int color) {
+        float base = p.getTextSize(), maxW = getWidth() * .32f; while (p.measureText(s) > maxW && p.getTextSize() > 9 * d) p.setTextSize(p.getTextSize() - d * .5f);
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5 * d); p.setStrokeJoin(Paint.Join.ROUND); p.setColor(panel); c.drawText(s, x, y, p);
         p.setStyle(Paint.Style.FILL); p.setColor(color); c.drawText(s, x, y, p);
+        p.setTextSize(base);
     }
 
     private static String ellipsize(String s, Paint p, float max) {
