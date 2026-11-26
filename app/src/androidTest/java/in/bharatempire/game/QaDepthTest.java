@@ -87,7 +87,7 @@ import static org.junit.Assert.*;
  /** Measures frame pacing while scrolling the roadmap and the business list with animations ON, plus memory after visiting every tab. Emulators render in software, so these are relative numbers, not a phone's real FPS. */
  void report(String line){android.util.Log.i("QA_PERF",line);android.os.Bundle b=new android.os.Bundle();b.putString("stream","QA_PERF "+line+"\n");InstrumentationRegistry.getInstrumentation().sendStatus(0,b);}
  @Test public void scrollFramePacingAndMemory()throws Exception{
-  org.junit.Assume.assumeTrue("software-rendered emulators on other API levels go offline under sustained redraw; measured on API 35 only",android.os.Build.VERSION.SDK_INT==35);
+  org.junit.Assume.assumeTrue("sustained-redraw measurement takes the software-rendered emulator offline about one run in three; run it only with -e perf true, and measure on a physical phone",Boolean.parseBoolean(InstrumentationRegistry.getArguments().getString("perf","false")));
   CityView.animations=true;shell("settings put global animator_duration_scale 1");freshSave(ctx());
   try(ActivityScenario<MainActivity> s=ActivityScenario.launch(MainActivity.class)){
    s.onActivity(app->{java.util.Arrays.fill(app.owned,1);app.owned[11]=0;app.cash=1e12;});
