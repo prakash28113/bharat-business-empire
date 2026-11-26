@@ -41,6 +41,15 @@ run_test in.bharatempire.game.LifecycleVerifyTest lifecycle-after-force-stop
 run_test in.bharatempire.game.ProgressMigrationTest progress-install-over-old-save
 run_test in.bharatempire.game.ProgressWiringTest progress-wiring-and-property-grandfathering
 run_test in.bharatempire.game.QaDepthTest qa-depth-offline-missions-celebration
+run_test in.bharatempire.game.LayoutAuditTest layout-audit-default
+adb_cmd shell settings put system font_scale 1.6
+run_test in.bharatempire.game.LayoutAuditTest layout-audit-font-1.6
+adb_cmd shell settings put system font_scale 1.0
+adb_cmd shell wm size 720x1280
+adb_cmd shell wm density 320
+run_test in.bharatempire.game.LayoutAuditTest layout-audit-narrow-720x1280
+adb_cmd shell wm size reset
+adb_cmd shell wm density reset
 for sample in 1 2 3; do
   adb_cmd shell am force-stop "$package"
   adb_cmd shell am start -W -n "$component" | tee "qa-evidence/startup-$sample.txt"
