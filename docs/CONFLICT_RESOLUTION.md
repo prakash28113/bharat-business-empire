@@ -1,3 +1,5 @@
+> **Phase 1 corrections apply:** recovery (restructure, not relief/grant), property tiers (not income-linked), markets v2 and the full R0/R1 table are in `docs/economy/PHASE1_CORRECTIONS_REPORT.md` and `docs/economy/R0_VS_R1.md`. Where they differ, those files win. Prestige never resets progress; XP removed; saves are versioned (minSdk 29).
+
 # Conflict resolution (Phase 0)
 
 Rule used: the revised instructions override the blueprint. Where neither settles it, the item is listed as open. Nothing was invented to fill a gap.

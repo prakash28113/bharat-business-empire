@@ -46,3 +46,18 @@ Status legend: **Approved** = stated by the owner in the revision prompt or earl
 | P6 | In-app account deletion plus web deletion link if sign-in exists | Required by Play policy |
 | P7 | Vertical slice is a hard gate before full redevelopment | Approved (revision) |
 | P8 | v1 scope: all systems in Hyderabad vs core loop first | **Open** |
+
+## Phase 1 corrections and Phase 2 (IDs prefixed PC- are mine, Proposed; no original decision IDs invented)
+| # | Decision | Status | Source |
+|---|---|---|---|
+| PC-1 | Recovery = restructure (penalty forgiven, 50% garnish of that business's income, 14-day cooldown, no free cash) | Proposed | Owner asked for 1–3 day free recovery, rejected ~44-day |
+| PC-2 | Real estate tiers, not income-linked, validated after tax | Proposed | Owner instruction |
+| PC-3 | Keep casual completion targets 60–90 / 90–120 / 120–150 / 150–180 days | Approved | Owner instruction |
+| PC-4 | ₹4,000 start accepted | Approved | Owner instruction |
+| PC-5 | R1 preferred for ads/offline, pending owner sign-off on the R0 vs R1 table | **Open** | `docs/economy/R0_VS_R1.md` |
+| PC-6 | Tax 8% of income credited per 7-day cycle; 72 h grace; 1%/day simple penalty; 25% cap; suspension kept | Proposed | Owner instruction |
+| PC-7 | minSdk 29; XP and compulsory prestige reset removed; prestige never resets progress | Approved | Owner instruction |
+| PC-8 | Clean save break only after confirming no public players depend on old saves; keep legacy fixtures; versioned saves | **Open** (needs owner confirmation) | Owner instruction |
+| PC-9 | Crypto/stock position caps; price from active-time counter, not device clock | Proposed | markets v2 |
+| PC-10 | Engine: Godot 4 recommended only conditionally; final choice after Android export evidence | **Open** | `docs/technical/PHASE2_FEASIBILITY.md` |
+| PC-11 | Hyderabad visual direction (Figma page R1 · 01) | **Awaiting approval** | owner |

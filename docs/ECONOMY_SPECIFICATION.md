@@ -1,3 +1,5 @@
+> **Phase 1 corrections apply:** recovery (restructure, not relief/grant), property tiers (not income-linked), markets v2 and the full R0/R1 table are in `docs/economy/PHASE1_CORRECTIONS_REPORT.md` and `docs/economy/R0_VS_R1.md`. Where they differ, those files win. Prestige never resets progress; XP removed; saves are versioned (minSdk 29).
+
 # Economy specification v1 (Phase 1 candidate)
 
 Status: **candidate, not approved, not proven balanced.** Every number is a tuned parameter in `tools/economy_sim/params.py`. Change a parameter, rerun `cd tools && python3 -m economy_sim.scenarios` (about 7 s), and all CSVs in `docs/economy/` regenerate deterministically.

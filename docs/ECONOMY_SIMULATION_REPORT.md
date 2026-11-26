@@ -1,3 +1,5 @@
+> **Phase 1 corrections apply:** recovery (restructure, not relief/grant), property tiers (not income-linked), markets v2 and the full R0/R1 table are in `docs/economy/PHASE1_CORRECTIONS_REPORT.md` and `docs/economy/R0_VS_R1.md`. Where they differ, those files win. Prestige never resets progress; XP removed; saves are versioned (minSdk 29).
+
 # Economy simulation report (Phase 1)
 
 **Verdict: the economy is NOT yet shown to be balanced.** The simulator works and is reproducible, but the targets I tuned to are my own choices, ad-assisted players beat them by large margins under the blueprint rules, and the result is highly sensitive to a few parameters. Do not describe this as balanced.
