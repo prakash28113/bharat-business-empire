@@ -23,6 +23,12 @@ public class MunimChecks {
         topic("new phone how to keep progress", "cloud save"); topic("remove ads", "Remove Ads"); topic("no notification coming", "notifications");
         topic("hello", "Namaste"); topic("thank you", "pleasure"); topic("who are you", "Munim-ji"); topic("Diwali", "Festivals");
         topic("what is the empty plot", "swipe"); topic("people walking out of houses", "houses"); topic("hyderabad unlock", "city");
+        // Release-readiness audit: Munim-ji must never claim a feature that is not built and tested.
+        String[] featureQs = {"cloud save", "google play games sign in", "backup to google drive", "leaderboard", "play with friends", "multiplayer", "sync across devices", "restore my progress on new phone", "login with google", "online ranking"};
+        for (String q : featureQs) { String x = a(q, new MunimBrain.Facts()).text.toLowerCase(java.util.Locale.US);
+            for (String banned : new String[]{"signed in to google", "synced to", "backed up to", "leaderboard", "play games", "friends can", "multiplayer is", "restore from the cloud", "cloud save is on", "cloud save is enabled"})
+                ok(!x.contains(banned), "Munim must not claim a missing feature (" + banned + ") for: " + q); }
+        ok(a("new phone how to keep progress", new MunimBrain.Facts()).text.toLowerCase(java.util.Locale.US).contains("not available"), "save answer says cloud save is not available");
         // Fallback never blank and offers help.
         MunimBrain.Answer f = a("qwertyuiop zxcv", new MunimBrain.Facts()); ok(f.topic.isEmpty() && f.suggestions.length >= 2, "fallback offers suggestions");
         ok(a("", new MunimBrain.Facts()).text.length() > 5, "empty question"); ok(a(null, new MunimBrain.Facts()).text.length() > 5, "null question");
