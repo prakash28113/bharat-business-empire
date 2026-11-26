@@ -152,6 +152,7 @@ jobs:
         with:
           name: results-api-${{ matrix.api }}
           path: results/
+          retention-days: 7
   publish:
     needs: [build, emulator]
     if: always()
@@ -184,6 +185,16 @@ jobs:
           if git fetch -q --depth 1 origin ci-results; then git checkout -q -b ci-results FETCH_HEAD; else git checkout -q --orphan ci-results; fi
           rm -rf "$dir" && mkdir -p "$dir"
           cp -R ../collected/. "$dir"/ 2>/dev/null || true
+          # Keep Git history small: full-size screenshots and raw logs stay in the 7-day Actions artifact only.
+          cd "$dir"
+          for f in $(find . -name '*.png'); do
+            if command -v convert >/dev/null; then convert "$f" -resize 540x -quality 70 "${f%.png}.jpg" && rm -f "$f"; else rm -f "$f"; fi
+          done
+          for f in $(find . -name logcat.txt); do
+            grep -aE 'GateJourney|QA_|AndroidRuntime|FATAL|ANR in|Perf|MILESTONE' "$f" | head -c 300000 > "${f%.txt}-filtered.txt" || true; rm -f "$f"
+          done
+          for f in $(find . -name device-checks.log); do tail -n 400 "$f" > "$f.tail" && mv "$f.tail" "$f"; done
+          cd "$OLDPWD"
           cp ../summary.txt "$dir"/
           git add -A
           git commit -q -m "CI evidence ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
