@@ -789,50 +789,6 @@
    "relief_granted_rs": 0,
    "penalties_paid_rs": 565623,
    "finished": true
-  },
-  {
-   "variant": "never pays tax before leaving",
-   "absent_days": 30,
-   "completion_day": null,
-   "delay_beyond_absence_days": null,
-   "days_to_recover_income": null,
-   "max_suspended_businesses": 11,
-   "relief_granted_rs": 0,
-   "penalties_paid_rs": 0,
-   "finished": false
-  },
-  {
-   "variant": "never pays tax before leaving",
-   "absent_days": 60,
-   "completion_day": null,
-   "delay_beyond_absence_days": null,
-   "days_to_recover_income": null,
-   "max_suspended_businesses": 11,
-   "relief_granted_rs": 0,
-   "penalties_paid_rs": 0,
-   "finished": false
-  },
-  {
-   "variant": "never pays tax before leaving",
-   "absent_days": 90,
-   "completion_day": null,
-   "delay_beyond_absence_days": null,
-   "days_to_recover_income": null,
-   "max_suspended_businesses": 11,
-   "relief_granted_rs": 0,
-   "penalties_paid_rs": 0,
-   "finished": false
-  },
-  {
-   "variant": "never pays tax before leaving",
-   "absent_days": 180,
-   "completion_day": null,
-   "delay_beyond_absence_days": null,
-   "days_to_recover_income": null,
-   "max_suspended_businesses": 11,
-   "relief_granted_rs": 0,
-   "penalties_paid_rs": 0,
-   "finished": false
   }
  ],
  "first_session_purchases": 18,
@@ -841,112 +797,6 @@
   "2": 33,
   "3": 42
  },
- "trap": [
-  {
-   "scenario": "plays daily but ignores tax for 14 days",
-   "max_suspended": 12,
-   "completion_day": 95,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 293403,
-   "relief_rs": 0
-  },
-  {
-   "scenario": "plays daily but ignores tax for 30 days",
-   "max_suspended": 13,
-   "completion_day": 112,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 1155478,
-   "relief_rs": 0
-  },
-  {
-   "scenario": "plays daily but ignores tax for 60 days",
-   "max_suspended": 13,
-   "completion_day": 142,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 1405721,
-   "relief_rs": 0
-  },
-  {
-   "scenario": "plays daily but ignores tax for 90 days",
-   "max_suspended": 13,
-   "completion_day": 172,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 1405721,
-   "relief_rs": 0
-  },
-  {
-   "scenario": "plays daily but ignores tax for 180 days",
-   "max_suspended": 13,
-   "completion_day": 262,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 1405721,
-   "relief_rs": 0
-  },
-  {
-   "scenario": "TRAPPED (all suspended, cash 0) then away 30 days, relief=all",
-   "max_suspended": 15,
-   "completion_day": null,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 3894330,
-   "relief_rs": 19471652
-  },
-  {
-   "scenario": "TRAPPED (all suspended, cash 0) then away 60 days, relief=all",
-   "max_suspended": 15,
-   "completion_day": null,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 3894330,
-   "relief_rs": 19471652
-  },
-  {
-   "scenario": "TRAPPED (all suspended, cash 0) then away 90 days, relief=all",
-   "max_suspended": 15,
-   "completion_day": null,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 3894330,
-   "relief_rs": 19471652
-  },
-  {
-   "scenario": "TRAPPED (all suspended, cash 0) then away 180 days, relief=all",
-   "max_suspended": 15,
-   "completion_day": null,
-   "days_to_regain_income": 1,
-   "penalties_paid_rs": 3894330,
-   "relief_rs": 19471652
-  },
-  {
-   "scenario": "TRAPPED (all suspended, cash 0) then away 30 days, relief=cheapest",
-   "max_suspended": 15,
-   "completion_day": null,
-   "days_to_regain_income": 44,
-   "penalties_paid_rs": 3894330,
-   "relief_rs": 49007
-  },
-  {
-   "scenario": "TRAPPED (all suspended, cash 0) then away 60 days, relief=cheapest",
-   "max_suspended": 15,
-   "completion_day": null,
-   "days_to_regain_income": 44,
-   "penalties_paid_rs": 3894330,
-   "relief_rs": 49007
-  },
-  {
-   "scenario": "TRAPPED (all suspended, cash 0) then away 90 days, relief=cheapest",
-   "max_suspended": 15,
-   "completion_day": null,
-   "days_to_regain_income": 44,
-   "penalties_paid_rs": 3894330,
-   "relief_rs": 49007
-  },
-  {
-   "scenario": "TRAPPED (all suspended, cash 0) then away 180 days, relief=cheapest",
-   "max_suspended": 15,
-   "completion_day": null,
-   "days_to_regain_income": 45,
-   "penalties_paid_rs": 3894330,
-   "relief_rs": 49007
-  }
- ],
  "employees": [
   {
    "policy": "hire+upgrade all (default)",
@@ -1152,7 +1002,6 @@
    "twice_daily_days": 48
   }
  ],
- "markets_n": 56,
  "tests": [
   [
    "duplicate reward replay credited once",

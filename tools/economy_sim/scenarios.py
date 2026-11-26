@@ -29,7 +29,7 @@ def csvw(name, rows, fields=None):
 
 def conservation(c: City, start_cash):
     L = c.L
-    exp = start_cash + L["income"] + L["mission"] + L["ad"] + L["iap"] + L["relief"] + L["loan_in"] - L["spent"] - L["tax_paid"] - L["penalty_paid"] - L["loan_out"] - c.lux_spent
+    exp = start_cash + L["income"] + L["mission"] + L["ad"] + L["iap"] + L["relief"] + L["loan_in"] + L["rent"] - L["prop_tax"] - L["spent"] - L["tax_paid"] - L["penalty_paid"] - L["loan_out"] - c.lux_spent
     return exp == c.cash
 
 def run(p, city, prof, seed=1, lux=None):
@@ -80,7 +80,7 @@ def main():
     # 4. absence / recovery (Hyderabad, slow profile, leaves on day 25)
     base = run(P1, 0, PROFILES["slow: 1x25min, no ads, no missions"], 1).done_day
     ab = []
-    for variant, kw in (("normal (reserves tax)", {}), ("reckless (spends tax reserve)", dict(careful_reserve=False)), ("never pays tax before leaving", dict(pays_tax=False))):
+    for variant, kw in (("normal (reserves tax)", {}), ("reckless (spends tax reserve)", dict(careful_reserve=False))):
         for days in (30, 60, 90, 180):
             prof = replace(PROFILES["slow: 1x25min, no ads, no missions"], absent_from_day=25, absent_days=days, **kw)
             if not kw.get("pays_tax", True):
@@ -104,33 +104,7 @@ def main():
     for x in c.plog: perday[x[0] // DAY + 1] = perday.get(x[0] // DAY + 1, 0) + 1
     csvw("purchases_first_3_days.csv", [dict(day=d, purchases=n) for d, n in sorted(perday.items())])
     summary["first_session_purchases"] = len(tl); summary["purchases_per_day"] = perday
-    # 4c. tax default while playing, then returning to pay; and a hand-built "trapped" state (all suspended, cash 0)
-    trap = []
-    for days in (14, 30, 60, 90, 180):
-        prof = replace(PROFILES["slow: 1x25min, no ads, no missions"], ignore_tax_from=20, ignore_tax_days=days)
-        c = City(P1, 0, prof, 1); c.run()
-        rate_before = c.log[18][2]
-        rec = next((i + 1 - (20 + days) for i, l in enumerate(c.log) if i >= 20 + days and l[2] >= rate_before), None)
-        trap.append(dict(scenario=f"plays daily but ignores tax for {days} days", max_suspended=max(l[5] for l in c.log), completion_day=c.done_day,
-                         days_to_regain_income=rec, penalties_paid_rs=c.L["penalty_paid"] // PAISE, relief_rs=c.L["relief"] // PAISE))
-    for scope in ("all", "cheapest"):
-        for absent in (30, 60, 90, 180):
-            pp = replace(P1, relief_scope=scope)
-            c = City(pp, 0, replace(PROFILES["slow: 1x25min, no ads, no missions"], max_days=900), 1)
-            c.run(until_day=40)
-            rb = c.total_rate()
-            for b in range(c.n):
-                if c.lvl[b]:
-                    pr = c.rate(b) * 174 * 7 * P1.tax_bp // 10000
-                    c.bills.append(dict(b=b, issued=c.t - 40 * DAY, principal=max(pr, 1), paid=False, waived=False)); c.susp[b] = True
-            c.cash = 0; n_susp = sum(c.susp)
-            c.prof = replace(c.prof, absent_from_day=40, absent_days=absent)
-            c.run(until_day=40 + absent + 60)
-            idx = 40 + absent
-            rec = next((i + 1 - idx for i, l in enumerate(c.log) if i >= idx and l[5] == 0 and l[2] >= rb * 0.95), None)
-            trap.append(dict(scenario=f"TRAPPED (all suspended, cash 0) then away {absent} days, relief={scope}", max_suspended=n_susp, completion_day=None,
-                             days_to_regain_income=rec, penalties_paid_rs=c.L["penalty_paid"] // PAISE, relief_rs=c.L["relief"] // PAISE))
-    csvw("tax_default_recovery.csv", trap); summary["trap"] = trap
+    # 4c. superseded: see scenarios2.py (recovery_matrix.csv, default_exploit_test.csv)
     # 5. employees: policy comparison and payback validation
     emp = []
     for name, kw in (("hire+upgrade all (default)", {}), ("hire, never upgrade", dict(upgrade_employees=False)), ("no employees", dict(hire_employees=False, upgrade_employees=False))):
@@ -209,7 +183,7 @@ def main():
                          twice_daily_days=run(p, 0, PROFILES["twice-daily 12+13min, no ads"], 1).done_day))
     csvw("sensitivity.csv", sens); summary["sensitivity"] = sens
     # 11. markets
-    mk = markets.simulate(180, 200); csvw("markets_monte_carlo.csv", mk); summary["markets_n"] = len(mk)
+    # superseded by markets2.py (markets_v2.csv)
     # 12. transaction-layer reference tests (duplicate rewards, interrupted transactions, clock manipulation, extreme values)
     tests = []
     L = Ledger(0); L.apply("reward-1", 1000, "daily"); L.apply("reward-1", 1000, "daily-duplicate")

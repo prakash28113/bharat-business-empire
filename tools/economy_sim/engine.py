@@ -26,6 +26,11 @@ class Profile:
     absent_days: int = 0                  # ...for this many days
     ignore_tax_from: Optional[int] = None # play normally but do not pay tax from this day...
     ignore_tax_days: int = 0              # ...for this many days
+    property: bool = False                # buys/improves property when it is the best ratio
+    random_buy: float = 0.0               # probability a purchase is a random affordable option (inexperienced / poor decisions)
+    skip_tax_prob: float = 0.0            # probability the player forgets to pay on a given session
+    deliberate_default: bool = False      # never pays; asks for restructuring only once suspended (exploit test)
+    reserve_frac: float = 1.0             # fraction of the next bills kept in reserve (0 reckless, 2 very conservative)
     max_days: int = 400
     start_cash_rs: Optional[int] = None
 
@@ -47,10 +52,15 @@ class City:
         self.loans = []                              # dicts: principal, interest, left, per, next_due, missed, slot, biz
         self.boost_until = -1
         self.relief_last = -10**9
+        self.restr_last = -10**9
+        self.n_susp = 0
+        self.arr = [0] * self.n                       # restructured tax principal still owed per business
+        self.props = []                               # dicts: tier, level, last
+        self.prop_value = 0
         self.t = 0
         self.last_end = 0
         # ledger totals (paise) for conservation checks
-        self.L = dict(income=0, spent=0, tax_paid=0, penalty_paid=0, relief=0, mission=0, ad=0, iap=0, loan_in=0, loan_out=0, waived=0)
+        self.L = dict(income=0, spent=0, tax_paid=0, penalty_paid=0, relief=0, mission=0, ad=0, iap=0, loan_in=0, loan_out=0, waived=0, rent=0, prop_tax=0, prop_spent=0)
         self.log = []                                # daily rows
         self.done_day = None
         self.first_day_buys = 0; self.first_hour_buys = 0; self.first_session_buys = 0
@@ -78,7 +88,7 @@ class City:
     def suspend_time(self, bill): return bill["issued"] + self.p.grace_min + self.p.suspend_after_grace_min
     def net_worth(self):
         """cash + capitalised business investment (level costs) - unpaid tax (incl. penalty) - loans. Luxuries, employees and licences excluded."""
-        return self.cash + self.invested - sum(self.owing(x, self.t) for x in self.bills if not x["paid"]) - sum(ln["left"] for ln in self.loans)
+        return self.cash + self.invested + self.prop_value - sum(self.owing(x, self.t) for x in self.bills if not x["paid"]) - sum(self.arr) - sum(ln["left"] for ln in self.loans)
 
     # ---------- time advance ----------
     def _next_event(self, t0, t1):
@@ -99,7 +109,7 @@ class City:
         if kind == "done":
             nl, _ = self.pend[b]; self.lvl[b] = nl; self.pend[b] = None
             if nl == 10 and all(l == 10 for l in self.lvl) and self.done_day is None: self.done_day = t // DAY + 1
-        elif kind == "susp": self.susp[b] = True
+        elif kind == "susp": self.susp[b] = True; self.n_susp += 1
         elif kind == "week":
             for i in range(self.n):
                 pr = self.taxable[i] * self.p.tax_bp // 10000
@@ -117,7 +127,11 @@ class City:
                     r = self.rate(b)
                     if r:
                         c = r * dur * factor_bp * mult // 10000
-                        self.cash += c; self.taxable[b] += c; self.L["income"] += c
+                        g = 0
+                        if self.arr[b] > 0:
+                            g = min(self.arr[b], c * self.p.restructure_garnish_bp // 10000)
+                            self.arr[b] -= g; self.L["tax_paid"] += g
+                        self.cash += c - g; self.taxable[b] += c; self.L["income"] += c
             t0 = ev
             if kind:
                 if kind[0] == "done": self._event("done", kind[1], t0)
@@ -127,13 +141,29 @@ class City:
             else: break
         self.t = t1
 
+
+    # ---------- property ----------
+    def prop_price(self, tier): return round_half_up(self.p.prop_price_rs * (self.p.prop_tier_ratio ** tier) * (self.p.city_cost_factor ** self.cityi)) * PAISE
+    def prop_unlocked(self, tier): return self.lvl[min(3 * tier + 2, self.n - 1)] >= 1
+    def prop_rent_day(self, pr):
+        base = self.prop_price(pr["tier"]) * self.p.prop_yield_bp_day // 10000
+        return base * (10000 + pr["level"] * self.p.prop_improve_yield_bp) // 10000
+    def collect_rent(self, now):
+        for pr in self.props:
+            m = min(now - pr["last"], self.p.prop_collect_cap_min)
+            if m > 0:
+                gross = self.prop_rent_day(pr) * m // DAY
+                tax = gross * self.p.prop_tax_bp_of_rent // 10000
+                self.cash += gross - tax; self.L["rent"] += gross; self.L["prop_tax"] += tax
+            pr["last"] = now
+
     # ---------- purchases ----------
     def _reserve(self):
         if not self.prof.careful_reserve: return 0
         r = sum(self.owing(x, self.t) for x in self.bills if not x["paid"])
         r += sum(self.taxable) * self.p.tax_bp // 10000
         r += sum(ln["per"] for ln in self.loans if ln["left"] > 0)
-        return r
+        return int(r * self.prof.reserve_frac)
 
     def _options(self):
         opts = []; p = self.p
@@ -162,6 +192,21 @@ class City:
                         if lv < p.emp_max_level:
                             cost = cb["emp_up"][lv - 1]; gain = cb["inc"][self.lvl[b] - 1] * p.emp_income_bp_per_level // 10000
                             opts.append((gain / cost, "emp", b, k, cost, 0)); break   # one per business: lowest-index upgradeable
+        if self.prof.property:
+            eff = self.p.ref_eff_min_day
+            for t in range(self.p.prop_tiers):
+                if not self.prop_unlocked(t): continue
+                price = self.prop_price(t)
+                owned = [pr for pr in self.props if pr["tier"] == t]
+                net = lambda pr: self.prop_rent_day(pr) * (10000 - self.p.prop_tax_bp_of_rent) // 10000
+                if len(owned) < self.p.prop_slots_per_tier:
+                    base = dict(tier=t, level=0)
+                    opts.append((net(base) / eff / price, "prop", t, 0, price, 0))
+                for k, pr in enumerate(owned):
+                    if pr["level"] < self.p.prop_improve_levels:
+                        c = price * self.p.prop_improve_cost_bp // 10000
+                        gain = (price * self.p.prop_yield_bp_day // 10000) * self.p.prop_improve_yield_bp // 10000 * (10000 - self.p.prop_tax_bp_of_rent) // 10000
+                        opts.append((gain / eff / c, "pimp", t, k, c, 0))
         return opts
 
     def decide(self, now, counters=None):
@@ -172,16 +217,23 @@ class City:
             if self.prof.human_like and any(o[1] == "lvl" and self.lvl[o[2]] == 0 for o in allopts):
                 opts = [o for o in opts if o[1] == "lvl"]          # a new building is available: save for it instead of buying staff
             if not opts: break
-            if self.prof.human_like:
+            if self.prof.random_buy and self.rng.random() < self.prof.random_buy:
+                pick = self.rng.choice(opts)                        # inexperienced / poor decision: any affordable option
+            elif self.prof.human_like:
                 new = [o for o in opts if o[1] == "lvl" and self.lvl[o[2]] == 0]
-                lv = [o for o in opts if o[1] == "lvl"]
-                pool = new if new else (lv if lv else opts)       # new building first, then level-ups, then staff
+                lv = [o for o in opts if o[1] in ("lvl", "prop", "pimp")]
+                pool = new if new else (lv if lv else opts)       # new building first, then level-ups/property, then staff
                 pick = max(pool, key=lambda o: (-o[2] if new else o[0], -o[2]))
             else:
                 pick = max(opts, key=lambda o: (o[0], -o[2]))
             _, kind, b, x, cost, fee = pick
             self.cash -= cost; self.L["spent"] += cost; bought += 1
             if now < 3 * DAY: self.plog.append((now, kind, b))
+            if kind in ("prop", "pimp"):
+                self.L["prop_spent"] += cost; self.prop_value += cost
+                if kind == "prop": self.props.append(dict(tier=b, level=0, last=now))
+                else: [pr for pr in self.props if pr["tier"] == b][x]["level"] += 1
+                continue
             if kind == "lvl":
                 self.invested += cost - fee
                 if fee: self.licensed.add(b)
@@ -202,6 +254,20 @@ class City:
     def pay_taxes(self, now):
         if not self.prof.pays_tax: return
         pr = self.prof
+        if pr.skip_tax_prob and self.rng.random() < pr.skip_tax_prob: return
+        if pr.deliberate_default:
+            # exploit probe: never pays voluntarily; uses whatever recovery the rules offer once suspended
+            sb = [x for x in self.bills if not x["paid"] and self.susp[x["b"]]]
+            if self.p.recovery_mode == "grant" and sb and now - self.relief_last >= self.p.relief_cooldown_min:
+                need = sum(self.owing(x, now) for x in sb) if self.p.relief_scope == "all" else min(self.owing(x, now) for x in sb)
+                g = need; self.cash += g; self.L["relief"] += g; self.relief_last = now
+                for x in sorted(sb, key=lambda x: self.owing(x, now)):
+                    o = self.owing(x, now)
+                    if self.cash >= o:
+                        self.cash -= o; x["paid"] = True; self.L["tax_paid"] += x["principal"]; self.L["penalty_paid"] += o - x["principal"]
+                for b in range(self.n):
+                    if self.susp[b] and not any((not x["paid"]) and x["b"] == b and now >= self.suspend_time(x) for x in self.bills): self.susp[b] = False
+            self._restructure(now); return
         if pr.ignore_tax_from is not None and pr.ignore_tax_from <= now // DAY < pr.ignore_tax_from + pr.ignore_tax_days: return
         if self.prof.tax_ad_waiver:
             n = 0
@@ -212,7 +278,7 @@ class City:
         open_bills = sorted((x for x in self.bills if not x["paid"]), key=lambda x: self.owing(x, now))
         # free recovery (relief): if any business is suspended and cash cannot reopen the cheapest, grant the shortfall (cooldown)
         susp_bills = [x for x in open_bills if self.susp[x["b"]]]
-        if susp_bills and now - self.relief_last >= self.p.relief_cooldown_min:
+        if self.p.recovery_mode == "grant" and susp_bills and now - self.relief_last >= self.p.relief_cooldown_min:
             need = sum(self.owing(x, now) for x in susp_bills) if self.p.relief_scope == "all" else min(self.owing(x, now) for x in susp_bills)
             if self.cash < need:
                 g = need - self.cash; self.cash += g; self.L["relief"] += g; self.relief_last = now
@@ -220,8 +286,22 @@ class City:
             o = self.owing(x, now)
             if self.cash >= o:
                 self.cash -= o; x["paid"] = True; self.L["tax_paid"] += x["principal"]; self.L["penalty_paid"] += o - x["principal"]
+        if self.p.recovery_mode == "restructure": self._restructure(now)
         for b in range(self.n):
             if self.susp[b] and not any((not x["paid"]) and x["b"] == b and now >= self.suspend_time(x) for x in self.bills): self.susp[b] = False
+
+    def _restructure(self, now):
+        """Recovery arrangement (free): for suspended businesses whose bill cannot be paid now, forgive the penalty, move the principal to an
+        arrangement repaid from 50% of that business's own income, and reopen it. No cash is created. Cooldown applies to the account."""
+        if self.p.recovery_mode != "restructure" or now - self.restr_last < self.p.restructure_cooldown_min: return
+        todo = [x for x in self.bills if not x["paid"] and self.susp[x["b"]]]
+        if not todo: return
+        for x in todo:
+            pen = self.owing(x, now) - x["principal"]
+            if pen > 0: self.L["waived"] += pen
+            self.arr[x["b"]] += x["principal"]; x["paid"] = True; x["restructured"] = True
+        for b in {x["b"] for x in todo}: self.susp[b] = False
+        self.restr_last = now
 
     def loan_limit(self):
         """Total principal <= loan_limit_eff_days x conservative daily income net of tax (174 effective minutes/day)."""
@@ -282,6 +362,7 @@ class City:
                     self.t = t
                     first_session_of_day = si == 0
                     self.pay_taxes(t)
+                    self.collect_rent(t)
                     if first_session_of_day:
                         if prof.missions:
                             pm = self.rng.randint(p.mission_min_lo, p.mission_min_hi)

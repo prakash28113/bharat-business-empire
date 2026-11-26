@@ -1,0 +1,5 @@
+city,completion_without_property,completion_with_property,rent_share_of_gross_income_pct,property_spend_pct_of_all_spend,net_worth_day60_without_rs,net_worth_day60_with_rs,rent_tax_withheld_rs
+Hyderabad,81,85,6.4,7.2,697294728,670642867,21465744
+Mumbai,108,112,9.2,7.2,485563306,445642291,45589680
+Bangalore,136,139,9.8,7.2,378173389,369638123,72599037
+Delhi,165,166,11.0,7.2,310920556,317457914,121138537

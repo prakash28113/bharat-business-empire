@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
+    paths-ignore: ['prototypes/**', 'docs/**', 'tools/economy_sim/**', '.github/workflows/godot-feasibility.yml']
 concurrency:
   group: claude-ci-${{ github.ref }}
   cancel-in-progress: true

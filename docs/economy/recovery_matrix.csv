@@ -1,0 +1,49 @@
+state,absent_days,recovery_mode,active_days_to_regain_income,finished,completion_day,delay_vs_pure_absence_days,free_cash_granted_rs,penalties_forgiven_rs,penalties_paid_rs,suspended_at_end
+paid up before leaving,30,none,1,True,119,0,0,0,509302,0
+paid up before leaving,30,grant-all,1,True,119,0,0,0,509302,0
+paid up before leaving,30,grant-cheapest,1,True,119,0,0,0,509302,0
+paid up before leaving,30,restructure,1,True,119,0,0,0,509302,0
+paid up before leaving,60,none,1,True,149,0,0,0,530523,0
+paid up before leaving,60,grant-all,1,True,149,0,0,0,530523,0
+paid up before leaving,60,grant-cheapest,1,True,149,0,0,0,530523,0
+paid up before leaving,60,restructure,1,True,149,0,0,0,530523,0
+paid up before leaving,90,none,1,True,179,0,0,0,530523,0
+paid up before leaving,90,grant-all,1,True,179,0,0,0,530523,0
+paid up before leaving,90,grant-cheapest,1,True,179,0,0,0,530523,0
+paid up before leaving,90,restructure,1,True,179,0,0,0,530523,0
+paid up before leaving,180,none,1,True,269,0,0,0,530523,0
+paid up before leaving,180,grant-all,1,True,269,0,0,0,530523,0
+paid up before leaving,180,grant-cheapest,1,True,269,0,0,0,530523,0
+paid up before leaving,180,restructure,1,True,269,0,0,0,530523,0
+"ignored tax for 10 days, then left",30,none,1,True,119,0,0,0,1002551,0
+"ignored tax for 10 days, then left",30,grant-all,1,True,119,0,0,0,1002551,0
+"ignored tax for 10 days, then left",30,grant-cheapest,1,True,119,0,0,0,1002551,0
+"ignored tax for 10 days, then left",30,restructure,1,True,119,0,0,0,1002551,0
+"ignored tax for 10 days, then left",60,none,1,True,149,0,0,0,1023772,0
+"ignored tax for 10 days, then left",60,grant-all,1,True,149,0,0,0,1023772,0
+"ignored tax for 10 days, then left",60,grant-cheapest,1,True,149,0,0,0,1023772,0
+"ignored tax for 10 days, then left",60,restructure,1,True,149,0,0,0,1023772,0
+"ignored tax for 10 days, then left",90,none,1,True,179,0,0,0,1023772,0
+"ignored tax for 10 days, then left",90,grant-all,1,True,179,0,0,0,1023772,0
+"ignored tax for 10 days, then left",90,grant-cheapest,1,True,179,0,0,0,1023772,0
+"ignored tax for 10 days, then left",90,restructure,1,True,179,0,0,0,1023772,0
+"ignored tax for 10 days, then left",180,none,1,True,269,0,0,0,1023772,0
+"ignored tax for 10 days, then left",180,grant-all,1,True,269,0,0,0,1023772,0
+"ignored tax for 10 days, then left",180,grant-cheapest,1,True,269,0,0,0,1023772,0
+"ignored tax for 10 days, then left",180,restructure,1,True,269,0,0,0,1023772,0
+"trapped (all suspended, cash 0) then left",30,none,,False,,,0,0,0,12
+"trapped (all suspended, cash 0) then left",30,grant-all,2,True,121,2,5820071,0,1155017,0
+"trapped (all suspended, cash 0) then left",30,grant-cheapest,56,True,175,56,51235,0,1166210,0
+"trapped (all suspended, cash 0) then left",30,restructure,2,True,122,3,0,1155017,0,0
+"trapped (all suspended, cash 0) then left",60,none,,False,,,0,0,0,12
+"trapped (all suspended, cash 0) then left",60,grant-all,2,True,151,2,5831317,0,1166263,0
+"trapped (all suspended, cash 0) then left",60,grant-cheapest,56,True,205,56,51288,0,1166263,0
+"trapped (all suspended, cash 0) then left",60,restructure,2,True,152,3,0,1166263,0,0
+"trapped (all suspended, cash 0) then left",90,none,,False,,,0,0,0,12
+"trapped (all suspended, cash 0) then left",90,grant-all,2,True,181,2,5831317,0,1166263,0
+"trapped (all suspended, cash 0) then left",90,grant-cheapest,56,True,235,56,51288,0,1166263,0
+"trapped (all suspended, cash 0) then left",90,restructure,2,True,182,3,0,1166263,0,0
+"trapped (all suspended, cash 0) then left",180,none,,False,,,0,0,0,12
+"trapped (all suspended, cash 0) then left",180,grant-all,2,True,271,2,5831317,0,1166263,0
+"trapped (all suspended, cash 0) then left",180,grant-cheapest,56,True,325,56,51288,0,1166263,0
+"trapped (all suspended, cash 0) then left",180,restructure,2,True,272,3,0,1166263,0,0

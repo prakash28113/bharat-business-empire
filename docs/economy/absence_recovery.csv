@@ -7,7 +7,3 @@ reckless (spends tax reserve),30,117,-2,1,0,0,542998,True
 reckless (spends tax reserve),60,147,-2,1,0,0,565623,True
 reckless (spends tax reserve),90,178,-1,1,0,0,565623,True
 reckless (spends tax reserve),180,268,-1,1,0,0,565623,True
-never pays tax before leaving,30,,,,11,0,0,False
-never pays tax before leaving,60,,,,11,0,0,False
-never pays tax before leaving,90,,,,11,0,0,False
-never pays tax before leaving,180,,,,11,0,0,False

@@ -70,7 +70,20 @@ class Params:
     penalty_cap_bp: int = 2500           # max 25% of original
     suspend_after_grace_min: int = 72 * HOUR   # CANDIDATE: suspension starts 72 h after grace ends (owner to confirm)
     relief_cooldown_min: int = 14 * DAY  # free relief at most once per 14 days
-    relief_scope: str = "all"             # 'all' = shortfall for every suspended business at once; 'cheapest' = only the cheapest business
+    relief_scope: str = "all"             # legacy grant modes: 'all' / 'cheapest' (Phase 1, rejected: 44 days or exploitable)
+    recovery_mode: str = "restructure"    # 'none' | 'grant' (legacy relief_scope) | 'restructure' (penalties forgiven, principal repaid from the reopened business's own income)
+    restructure_garnish_bp: int = 5000    # share of a reopened business's income diverted to repay its restructured principal
+    restructure_cooldown_min: int = 14 * DAY
+    # --- property (tiers; rent is a fixed yield on price, NOT linked to total income) ---
+    prop_tiers: int = 5
+    prop_price_rs: float = 8000.0         # tier-0 price, x 8^tier, x city_cost_factor^city
+    prop_tier_ratio: float = 8.0
+    prop_slots_per_tier: int = 2
+    prop_yield_bp_day: int = 400          # gross rent per day as bp of price (4%; ~3.4% after 15% rent tax; base payback ~29 days)
+    prop_improve_levels: int = 3
+    prop_improve_cost_bp: int = 3500      # each improvement costs 35% of price
+    prop_improve_yield_bp: int = 2500     # each improvement raises rent 25% of base
+    prop_collect_cap_min: int = 3 * DAY   # rent stored up to 3 days (helps infrequent players, bounded)
     # --- loans (candidate) ---
     loan_slots: int = 3
     loan_interest_bp: Tuple[int, ...] = (500, 800, 1200)
@@ -84,6 +97,7 @@ class Params:
     ad_cash_cap_bp: int = 1000           # capped at 10% of the next unlock cost
     # --- property (anchored to the reference economy; see calibrate) ---
     prop_tax_bp_of_rent: int = 1500      # 15% of rent income
+    prop_unlock_business: int = 3         # tier t unlocks when business index 3t+3-? is open (see engine)
     # --- reference effective minutes in a "casual day" for conservative estimates ---
     ref_eff_min_day: int = 174
 
