@@ -21,28 +21,29 @@ import static org.junit.Assert.*;
   java.util.Map<String,Object> s=new java.util.HashMap<>();s.put("cash",Double.doubleToRawLongBits(1000));s.put("xp",Double.doubleToRawLongBits(0));s.put("saved",System.currentTimeMillis());
   assertTrue(new SaveStore(ctx()).save(s,System.currentTimeMillis()));}
  final java.util.List<String> problems=new java.util.ArrayList<>();
- void audit(MainActivity app,String where){
-  int[] tabs={0,1,2,4};
-  for(int t:tabs){
-   app.showTab(t);InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-   app.scroll.fullScroll(android.view.View.FOCUS_DOWN);InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-   int[] a=new int[2],b=new int[2];android.view.View last=app.content.getChildAt(app.content.getChildCount()-1);
-   if(last==null){problems.add(where+" tab "+t+": empty");continue;}
-   last.getLocationOnScreen(a);app.nav.getLocationOnScreen(b);int bottom=a[1]+last.getHeight();
-   float dp=app.getResources().getDisplayMetrics().density;
-   report(where+" tab="+t+" scrollH_dp="+Math.round(app.scroll.getHeight()/dp)+" lastBottom="+bottom+" navTop="+b[1]);
-   if(bottom>b[1]+3)problems.add(where+" tab "+t+": last content bottom "+bottom+" is under nav top "+b[1]);
-   if(app.scroll.getHeight()<150*dp)problems.add(where+" tab "+t+": scroll area only "+Math.round(app.scroll.getHeight()/dp)+"dp");}
-  app.showTab(3);InstrumentationRegistry.getInstrumentation().waitForIdleSync();
-  CharSequence av=app.avatarView==null?"":app.avatarView.getText();
-  if(av.length()>0)problems.add(where+": header shows initials \""+av+"\" instead of the illustrated avatar");}
+ void idle(){InstrumentationRegistry.getInstrumentation().waitForIdleSync();}
+ void audit(ActivityScenario<MainActivity> sc,String where)throws Exception{
+  int[] tabs={0,1,2,4,3};
+  for(int t:tabs){final int tab=t;
+   sc.onActivity(app->app.showTab(tab));idle();
+   sc.onActivity(app->app.scroll.fullScroll(android.view.View.FOCUS_DOWN));idle();Thread.sleep(300);
+   sc.onActivity(app->{
+    int[] a=new int[2],b=new int[2];android.view.View last=app.content.getChildAt(app.content.getChildCount()-1);
+    if(last==null){problems.add(where+" tab "+tab+": empty");return;}
+    last.getLocationOnScreen(a);app.nav.getLocationOnScreen(b);int bottom=a[1]+last.getHeight();
+    float dp=app.getResources().getDisplayMetrics().density;
+    report(where+" tab="+tab+" scrollH_dp="+Math.round(app.scroll.getHeight()/dp)+" lastBottom="+bottom+" navTop="+b[1]);
+    if(bottom>b[1]+3)problems.add(where+" tab "+tab+": last content bottom "+bottom+" is under nav top "+b[1]);
+    if(app.scroll.getHeight()<150*dp)problems.add(where+" tab "+tab+": scroll area only "+Math.round(app.scroll.getHeight()/dp)+"dp");});}
+  sc.onActivity(app->{CharSequence av=app.avatarView==null?"":app.avatarView.getText();
+   if(av.length()>0)problems.add(where+": header shows initials \""+av+"\" instead of the illustrated avatar");});}
  @Test public void navNeverCoversContentAndAvatarIsIllustrated()throws Exception{
   freshSave();
   try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
-   sc.onActivity(app->audit(app,"portrait"));
+   audit(sc,"portrait");
    sc.onActivity(app->app.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
    InstrumentationRegistry.getInstrumentation().waitForIdleSync();Thread.sleep(1500);
-   sc.onActivity(app->audit(app,"landscape"));
+   audit(sc,"landscape");
    sc.onActivity(app->app.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));}
   for(String p:problems)report("PROBLEM "+p);
   assertTrue(problems.toString(),problems.isEmpty());}
