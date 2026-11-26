@@ -33,7 +33,7 @@ import static org.junit.Assert.*;
     last.getLocationOnScreen(a);app.nav.getLocationOnScreen(b);int bottom=a[1]+last.getHeight();
     float dp=app.getResources().getDisplayMetrics().density;
     report(where+" tab="+tab+" scrollH_dp="+Math.round(app.scroll.getHeight()/dp)+" lastBottom="+bottom+" navTop="+b[1]);
-    if(bottom>b[1]+3)problems.add(where+" tab "+tab+": last content bottom "+bottom+" is under nav top "+b[1]);
+    boolean navShown=app.nav.getVisibility()==android.view.View.VISIBLE&&app.nav.getHeight()>0&&b[1]>0;if(navShown&&bottom>b[1]+3)problems.add(where+" tab "+tab+": last content bottom "+bottom+" is under nav top "+b[1]);
     if(app.scroll.getHeight()<150*dp)problems.add(where+" tab "+tab+": scroll area only "+Math.round(app.scroll.getHeight()/dp)+"dp");});}
   sc.onActivity(app->{CharSequence av=app.avatarView==null?"":app.avatarView.getText();
    if(av.length()>0)problems.add(where+": header shows initials \""+av+"\" instead of the illustrated avatar");});}
