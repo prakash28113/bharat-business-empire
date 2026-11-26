@@ -1,0 +1,181 @@
+name: Godot 4 feasibility (Android export, emulator, tests)
+# Feasibility prototype only (prototypes/godot-feasibility). Runs on pushes to the revamp branch that touch the prototype.
+# Free GitHub-hosted runners, built-in GITHUB_TOKEN only, no secrets, debug keystore only. Evidence goes to the orphan branch `godot-results`.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/gully-tycoon-revamp']
+    paths: ['prototypes/godot-feasibility/**', '.github/workflows/godot-feasibility.yml']
+concurrency:
+  group: godot-feasibility-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  GODOT_VERSION: '4.4.1'
+  PROJ: prototypes/godot-feasibility
+jobs:
+  headless:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Godot (headless editor binary)
+        run: |
+          mkdir -p "$HOME/godot" && cd "$HOME/godot"
+          curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q g.zip && mv Godot_v*_linux.x86_64 godot && chmod +x godot
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          godot --version
+      - name: Import, run unit tests, export and load a city pack
+        run: |
+          mkdir -p results/headless && cd "$PROJ"
+          godot --headless --path . --import > ../../results/headless/import.log 2>&1 || true
+          set -o pipefail
+          godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee ../../results/headless/tests.log
+          mkdir -p build && godot --headless --path . --export-pack "CityPack Mumbai" build/city_mumbai.pck > ../../results/headless/pack-export.log 2>&1
+          rm -rf /tmp/proj2 && mkdir /tmp/proj2 && tar cf - --exclude=city_packs --exclude=build --exclude=.godot . | (cd /tmp/proj2 && tar xf -)
+          godot --headless --path /tmp/proj2 --import > /dev/null 2>&1 || true
+          godot --headless --path /tmp/proj2 --script res://tests/pack_test.gd -- "$PWD/build/city_mumbai.pck" 2>&1 | tee ../../results/headless/pack-test.log
+          grep -q "PACKTEST PASS" ../../results/headless/pack-test.log
+      - name: Render under software GL (Xvfb) and capture frame + bench
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libasound2t64 > /dev/null || true
+          cd "$PROJ"
+          xvfb-run -a -s "-screen 0 1080x1920x24" godot --path . --rendering-driver opengl3 --resolution 540x960 -- --bench --frames=240 --shot="$GITHUB_WORKSPACE/results/headless/world.png" 2>&1 | grep -E "BENCH|ERROR" | tee ../../results/headless/bench.log || true
+      - uses: actions/upload-artifact@v4
+        with: { name: results-headless, path: results }
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.1 cmdline-tools;latest ndk;28.1.13356709 cmake;3.10.2.4988404'
+      - name: Install Godot, Android export templates and the Android build template
+        run: |
+          mkdir -p "$HOME/godot" && cd "$HOME/godot"
+          curl -fsSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q g.zip && mv Godot_v*_linux.x86_64 godot && chmod +x godot
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+          curl -fsSL -o t.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          T="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"; mkdir -p "$T"
+          unzip -q -j -o t.tpz 'templates/android_*' 'templates/version.txt' -d "$T"
+          ls -la "$T"
+          # Gradle build template: unpack the source into the project and mark its version (what the editor's "Install Android Build Template" does)
+          cd "$GITHUB_WORKSPACE/$PROJ" && mkdir -p android/build && unzip -q -o "$T/android_source.zip" -d android/build && echo "${GODOT_VERSION}.stable" > android/.build_version
+          # debug keystore (throwaway, standard Android debug credentials) and editor settings
+          keytool -genkey -v -keystore "$HOME/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOT
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          export/android/shutdown_adb_on_exit = true
+          EOT
+      - name: Export debug APK (Gradle build, minSdk 29, targetSdk 35, arm64-v8a + x86_64)
+        run: |
+          set -o pipefail
+          mkdir -p results/android "$PROJ/build" && cd "$PROJ"
+          godot --headless --path . --import > ../../results/android/import.log 2>&1 || true
+          godot --headless --path . --export-debug "Android debug" build/feasibility-debug.apk 2>&1 | tee ../../results/android/export.log
+          ls -la build
+          "$ANDROID_HOME/build-tools/35.0.1/aapt2" dump badging build/feasibility-debug.apk | grep -E "^(package|sdkVersion|targetSdkVersion|native-code|launchable-activity)" | tee ../../results/android/badging.txt
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose build/feasibility-debug.apk | tee ../../results/android/apksigner.txt
+          ls -l build/feasibility-debug.apk | awk '{print "apk_bytes="$5}' | tee ../../results/android/apk-size.txt
+          grep -q "sdkVersion:'29'" ../../results/android/badging.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: results-android, path: results }
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: prototypes/godot-feasibility/build/feasibility-debug.apk }
+
+  emulator:
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 35]
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk }
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            mkdir -p out
+            adb install -r apk/feasibility-debug.apk > out/install.txt 2>&1; cat out/install.txt
+            adb logcat -c
+            adb shell am start -W -n com.gullytycoon.feasibility/com.godot.game.GodotApp --es command_line_params "-- --selftest" > out/start-selftest.txt 2>&1 || true
+            sleep 45
+            adb logcat -d -s godot:V GodotApp:V AndroidRuntime:E DEBUG:F > out/logcat-selftest.txt || true
+            adb shell am force-stop com.gullytycoon.feasibility
+            adb logcat -c
+            adb shell am start -W -n com.gullytycoon.feasibility/com.godot.game.GodotApp --es command_line_params "-- --bench --frames=600" > out/start-bench.txt 2>&1 || true
+            sleep 25
+            adb exec-out screencap -p > out/screen.png || true
+            sleep 40
+            adb logcat -d -s godot:V AndroidRuntime:E DEBUG:F > out/logcat-bench.txt || true
+            adb shell dumpsys gfxinfo com.gullytycoon.feasibility > out/gfxinfo.txt 2>&1 || true
+            adb shell getprop ro.build.version.release > out/android-version.txt
+            adb shell getprop ro.build.version.sdk >> out/android-version.txt
+            grep -E "SUMMARY|SELFTEST_DONE|FAIL" out/logcat-selftest.txt | tee out/selftest-summary.txt
+            grep -E "BENCH" out/logcat-bench.txt | tee out/bench-summary.txt
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p results/emulator-api-${{ matrix.api }}
+          cp -R out/. results/emulator-api-${{ matrix.api }}/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-emulator-${{ matrix.api }}
+          path: results
+
+  evidence:
+    needs: [headless, android, emulator]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'results-*'
+          path: collected
+          merge-multiple: true
+      - name: Commit evidence to godot-results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir="${GITHUB_SHA::7}"
+          printf 'sha=%s\nrun=%s/%s/actions/runs/%s\nheadless=%s\nandroid=%s\nemulator=%s\n' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "${{ needs.headless.result }}" "${{ needs.android.result }}" "${{ needs.emulator.result }}" > summary.txt
+          git init -q out && cd out
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin godot-results; then git checkout -q -b godot-results FETCH_HEAD; else git checkout -q --orphan godot-results; fi
+          rm -rf "$dir" && mkdir -p "$dir" && cp -R ../collected/. "$dir"/ && cp ../summary.txt "$dir"/
+          find "$dir" -name '*.apk' -delete
+          for f in $(find "$dir" -name '*.png'); do ffmpeg -loglevel error -y -i "$f" -vf scale=540:-1 -q:v 6 "${f%.png}.jpg" 2>/dev/null && rm -f "$f" || true; done
+          for f in $(find "$dir" -name 'logcat-*.txt'); do head -c 200000 "$f" > "$f.t" && mv "$f.t" "$f"; done
+          git add -A && git commit -q -m "Godot feasibility evidence ${GITHUB_SHA::7}"
+          for i in 1 2 3; do git push -q origin godot-results && break; git fetch -q --depth 1 origin godot-results && git rebase -q FETCH_HEAD; done
