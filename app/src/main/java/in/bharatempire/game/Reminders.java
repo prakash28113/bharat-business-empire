@@ -10,7 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 
-/** Optional reminder (Settings → Reminders): one notification when the offline tijori is full. No server, no tracking. */
+/** Optional reminders (Settings → Reminders): full tijori, tax bill due, shop about to close, festival start. No server, no tracking. What to say and when is decided by {@link ReminderPlan}. */
 public final class Reminders extends BroadcastReceiver {
     static final String CHANNEL = "reminders";
     static final int ID = 7;
@@ -18,27 +18,43 @@ public final class Reminders extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
+        int kind = intent == null ? ReminderPlan.TIJORI : intent.getIntExtra("k", ReminderPlan.TIJORI);
+        String title = intent == null ? null : intent.getStringExtra("t"), text = intent == null ? null : intent.getStringExtra("x");
+        if (title == null) title = "Your tijori is full, Seth!";
+        if (text == null) text = "Your shops earned all they can while you were away. Come and collect.";
         if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_DEFAULT));
         Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, CHANNEL) : new Notification.Builder(context);
-        b.setSmallIcon(R.drawable.ic_stat_chai).setContentTitle("Your tijori is full, Seth!").setContentText("Your shops earned all they can while you were away. Come and collect.").setAutoCancel(true).setContentIntent(pi);
-        try { nm.notify(ID, b.build()); } catch (SecurityException ignored) { }
+        b.setSmallIcon(R.drawable.ic_stat_chai).setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setAutoCancel(true).setContentIntent(pi);
+        try { nm.notify(ID + kind, b.build()); } catch (SecurityException ignored) { }
     }
 
-    static PendingIntent intent(Context c) { return PendingIntent.getBroadcast(c, 1, new Intent(c, Reminders.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT); }
+    static PendingIntent intent(Context c, int kind, String title, String text) {
+        Intent i = new Intent(c, Reminders.class);
+        if (title != null) i.putExtra("k", kind).putExtra("t", title).putExtra("x", text);
+        return PendingIntent.getBroadcast(c, 1 + kind, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
 
-    static void schedule(Context c, long delayMs) {
+    /** Replaces every pending reminder with the planned ones. Wake-up alarms, so they are not held back until the phone is next used. */
+    static void scheduleAll(Context c, java.util.List<ReminderPlan.Item> items) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
-        long at = System.currentTimeMillis() + Math.max(60_000L, delayMs);
-        if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC, at, intent(c)); else am.set(AlarmManager.RTC, at, intent(c));
+        cancel(c);
+        for (ReminderPlan.Item it : items) {
+            try {
+                if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, it.at, intent(c, it.kind, it.title, it.text));
+                else am.set(AlarmManager.RTC_WAKEUP, it.at, intent(c, it.kind, it.title, it.text));
+            } catch (RuntimeException ignored) { }
+        }
     }
 
     static void cancel(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(intent(c));
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null) nm.cancel(ID);
+        for (int k = 0; k < ReminderPlan.KINDS; k++) {
+            if (am != null) am.cancel(intent(c, k, null, null));
+            if (nm != null) nm.cancel(ID + k);
+        }
     }
 }
