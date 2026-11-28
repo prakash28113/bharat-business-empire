@@ -24,7 +24,7 @@ Figma `R1 · 01 Hyderabad visual direction`: 2:1 isometric, golden-hour light up
 | Free 1–3 day recovery | PC-1 | restructure mode | simulated, passes |
 | No default-for-wealth | PC-1 | default_exploit_test.csv | passes |
 | Real estate not income-linked | PC-2 | property_tiers.csv | simulated |
-| Crypto fix, no clock exploit | PC-9 | markets_v2.csv | simulated; caps proposed |
+| Crypto fix, no clock exploit | PC-9 | markets_v2.csv | simulated; no caps (not shown necessary) |
 | minSdk 29, no XP, no prestige reset | PC-7 | Godot export_presets, spec | android untested |
 | Save break after confirming no public players | PC-8 | none | **open** |
 | Godot feasibility | PC-10 | prototypes/godot-feasibility | headless only |
@@ -33,7 +33,7 @@ Figma `R1 · 01 Hyderabad visual direction`: 2:1 isometric, golden-hour light up
 ## 6. Multi-perspective review
 - **Game design:** Strong visual progression loop (cart → shop → café, construction and upgrade states). Weak: prestige without reset needs a new long-term goal definition. Open.
 - **Casual player:** No-ad players finish; recovery is gentle (1–3 days). Risk: 8% tax plus penalties may feel punishing without clear UI; tax must be shown as one simple weekly bill.
-- **Financial:** Defaulting loses 65–97% net worth; property positive after tax; crypto skew needs caps. Day counts ±15% sensitivity; no real data.
+- **Financial:** Defaulting loses 65–97% net worth; property positive after tax; crypto skew is noted; no position cap unless an exploit is demonstrated. Day counts ±15% sensitivity; no real data.
 - **Engineering:** Godot logic and save layer tested headless. Android export, device performance and plugin compatibility unproven; CI blocked by GitHub billing.
 - **Artwork:** Direction is coherent and original; scale of the full catalogue is large. Munna is a sketch, not a rig. Needs your approval before expansion.
 - **Security:** Offline game: leaderboard integrity is best-effort; no server validation possible on Firebase Spark; Workers Free option designed, untested. No credentials were handled.

@@ -58,6 +58,6 @@ Status legend: **Approved** = stated by the owner in the revision prompt or earl
 | PC-6 | Tax 8% of income credited per 7-day cycle; 72 h grace; 1%/day simple penalty; 25% cap; suspension kept | Proposed | Owner instruction |
 | PC-7 | minSdk 29; XP and compulsory prestige reset removed; prestige never resets progress | Approved | Owner instruction |
 | PC-8 | Clean save break only after confirming no public players depend on old saves; keep legacy fixtures; versioned saves | **Open** (needs owner confirmation) | Owner instruction |
-| PC-9 | Crypto/stock position caps; price from active-time counter, not device clock | Proposed | markets v2 |
+| PC-9 | Prices from a monotonic active-time counter, not the device clock. Position caps are NOT proposed (owner, 28 Nov 2026: only if a real exploit is demonstrated) | Proposed | markets v2 |
 | PC-10 | Engine: Godot 4 recommended only conditionally; final choice after Android export evidence | **Open** | `docs/technical/PHASE2_FEASIBILITY.md` |
 | PC-11 | Hyderabad visual direction (Figma page R1 · 01) | **Awaiting approval** | owner |

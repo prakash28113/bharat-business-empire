@@ -36,7 +36,7 @@ Pays every bill ₹57.1 cr (baseline). Never pays, restructures when suspended: 
 Tier price = ₹8,000 × 8^tier × 1.5^city, 400 bp/day gross rent, 15% rent tax withheld, 2 slots per tier, 3 improvements (+35% cost, +25% base rent each). After tax, property adds 6–11% of gross income and uses 7.2% of spend, but delays completion slightly (Hyderabad 81→85 days). It is a passive-income and late-game alternative, not an accelerator, so it is not an exploit. Caveat: slows pure-speed players; value is optional passive income.
 
 ## Crypto and stocks (fictional markets)
-Structural 87% loser rate fixed: crypto now uses a jump process with median-flat drift calibration; loss probability about 47% at 180 days, daily volatility high, rare rallies. Random-walk stocks 1.2/2.5/5%/day. Strategies tested over 400 seeds: hold, DCA, dip-buy, momentum, stop-loss, trend, yolo, foresight24. Mean-reversion exploit: trend-following loses heavily on mean-reverting series (−11%), dip-buying earns nothing; only perfect foresight (impossible) wins. Crypto mean is skewed (+168% mean vs flat median): **recommend position caps**. Prices must come from a monotonic active-time counter, never the device clock (clock-change exploit).
+Structural 87% loser rate fixed: crypto now uses a jump process with median-flat drift calibration; loss probability about 47% at 180 days, daily volatility high, rare rallies. Random-walk stocks 1.2/2.5/5%/day. Strategies tested over 400 seeds: hold, DCA, dip-buy, momentum, stop-loss, trend, yolo, foresight24. Mean-reversion exploit: trend-following loses heavily on mean-reverting series (−11%), dip-buying earns nothing; only perfect foresight (impossible) wins. Crypto mean is skewed (+168% mean vs flat median) because of rare rallies. **No position caps are proposed:** none of the eight strategies tested found a repeatable edge (only impossible perfect foresight wins), so a cap is not shown to be necessary. Revisit only if testing demonstrates a real exploit. Prices must come from a monotonic active-time counter, never the device clock (clock-change exploit).
 Files: `markets_v2.csv`, `charts/markets_mid_stock.png`.
 
 ## Sensitivity
@@ -44,4 +44,4 @@ Sensitivity is high: ±10% on payback scales shifts completion by 8–15 days. T
 
 ## Honest pass/fail
 Pass: no-ad players finish in band; recovery 1–3 days without free cash; deliberate default unprofitable; property not income-linked and positive after tax; crypto no longer structurally losing.
-Not passed / open: Bangalore and Delhi casual below band; no real-player validation; seed variance unrealistically low; crypto skew needs caps.
+Not passed / open: Bangalore and Delhi casual below band; no real-player validation; seed variance unrealistically low; crypto skew is noted, no cap proposed (not shown to be needed).
