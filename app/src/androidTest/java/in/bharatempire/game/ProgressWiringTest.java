@@ -54,7 +54,7 @@ import java.io.*;
   android.content.Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();freshSave(context);
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{
-    assertFalse("B 1.10 is disabled in the shipped game",app.simulation.tierRent);
+    assertTrue("B 1.10 is active in the shipped game (owner approved 28 Nov 2026)",app.simulation.tierRent);app.simulation.tierRent=false;
     for(int i=0;i<app.properties.length;i++)app.properties[i]=3+i;app.simulation.syncLegacy(app.properties);app.cash=1e15;
     double base=app.income();double price=app.propertyPrice(3);double[] off0=app.offlineRates();
     app.simulation.tierRent=true;assertEquals("switching it on changes nothing for owned units",base,app.income(),Math.abs(base)*1e-9);
@@ -67,7 +67,7 @@ import java.io.*;
    java.util.Map<String,String> disk=new SaveStore(context).load(java.util.Collections.emptyMap(),System.currentTimeMillis());
    assertEquals("legacy record is written to the save","6",disk.get("prL3"));assertEquals("1",disk.get("prLv"));
    scenario.recreate();
-   scenario.onActivity(app->{assertFalse("flag is not saved, it is configuration",app.simulation.tierRent);assertEquals(7,app.properties[3]);});}
+   scenario.onActivity(app->{assertTrue("flag is not saved, it is configuration (on by default)",app.simulation.tierRent);assertEquals(7,app.properties[3]);});}
  }
 
  /** Gate test: with gates ON, a brand-new player can reach every business from Chai Stall to EV Manufacturing without a dead end. Counts how often a business is locked while cash is no problem. */

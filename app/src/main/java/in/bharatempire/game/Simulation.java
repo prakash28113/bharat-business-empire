@@ -95,8 +95,9 @@ final class Simulation {
     static double milestoneFactor(int count){double m=1;for(int s:new int[]{25,50,100,200})if(count>=s)m*=2;return m;}
     double businessGross(int i,double base,int count){return Business.revenue(base,count,upgrades[i],staff[i],training[i],managers[i],automation[i])*(milestones?milestoneFactor(count):1);}
     double businessCosts(int i,double base,int count){double gross=businessGross(i,base,count);return Business.expense(gross)+(count>0?Workforce.payroll(base,staff[i],training[i],managers[i]):0);}
-    /** Configuration flag for the B 1.10 property rent adjustment. Off in the shipped game; only tests switch it. Not saved. */
-    boolean tierRent=false;
+    /** B 1.10 property rent adjustment, approved by the owner on 28 Nov 2026 (new units of tier t earn 1/1.10^t of the old rent; units owned before activation are grandfathered). Configuration, not saved. Set false to switch it off. */
+    static final boolean TIER_RENT_ACTIVE=true;
+    boolean tierRent=TIER_RENT_ACTIVE;
     /** Units owned before the adjustment, per property. Follows the unit count while the flag is off, so nothing bought before activation is ever reduced. */
     final int[] legacyUnits=new int[PROPERTIES];boolean legacyKnown;
     void syncLegacy(int[] counts){for(int i=0;i<PROPERTIES&&i<counts.length;i++){int c=Math.max(0,counts[i]);legacyUnits[i]=(!legacyKnown||!tierRent)?c:Math.min(legacyUnits[i],c);}legacyKnown=true;}

@@ -12,12 +12,12 @@ public class PropertyTierChecks {
 
     public static void main(String[] a) throws Exception {
         long now = 1_700_000_000_000L; Random rnd = new Random(1102);
-        check(!new Simulation().tierRent, "flag is off by default");
+        check(Simulation.TIER_RENT_ACTIVE && new Simulation().tierRent, "B 1.10 is on by default (owner approved 28 Nov 2026)");
         check(Simulation.Property.TIER_STEP == 1.10, "step is 1.10");
 
         // 1. Flag OFF: identical to the original formulas for random portfolios, whatever the legacy array holds.
         for (int n = 0; n < 5000; n++) {
-            Simulation s = new Simulation(); int[] cnt = new int[P];
+            Simulation s = new Simulation(); s.tierRent = false; int[] cnt = new int[P];
             for (int i = 0; i < P; i++) { cnt[i] = rnd.nextInt(400); s.propertyUpgrades[i] = rnd.nextInt(4); s.legacyUnits[i] = rnd.nextInt(500); }
             for (int i = 0; i < P; i++) {
                 double g = Simulation.Property.rent(BASE[i], cnt[i], s.propertyUpgrades[i]);
@@ -26,7 +26,7 @@ public class PropertyTierChecks {
             }
         }
         // 2. Prices, business income, tax, stock and offline efficiency do not depend on the flag.
-        Simulation on = new Simulation(), off = new Simulation(); on.tierRent = true;
+        Simulation on = new Simulation(), off = new Simulation(); on.tierRent = true; off.tierRent = false;
         for (int i = 0; i < Simulation.BUSINESSES; i++) { on.upgrades[i] = off.upgrades[i] = i % 5; on.managers[i] = off.managers[i] = i % 2;
             check(on.businessGross(i, GameContent.BUSINESS_RATE[i], 7) == off.businessGross(i, GameContent.BUSINESS_RATE[i], 7), "business gross independent of flag");
             check(on.businessCosts(i, GameContent.BUSINESS_RATE[i], 7) == off.businessCosts(i, GameContent.BUSINESS_RATE[i], 7), "business costs independent of flag"); }
@@ -37,7 +37,7 @@ public class PropertyTierChecks {
 
         // 3. Grandfathering: switching the flag on does not change income of units already owned.
         for (int n = 0; n < 3000; n++) {
-            Simulation s = new Simulation(); int[] cnt = new int[P]; for (int i = 0; i < P; i++) { cnt[i] = rnd.nextInt(300); s.propertyUpgrades[i] = rnd.nextInt(4); }
+            Simulation s = new Simulation(); s.tierRent = false; int[] cnt = new int[P]; for (int i = 0; i < P; i++) { cnt[i] = rnd.nextInt(300); s.propertyUpgrades[i] = rnd.nextInt(4); }
             s.syncLegacy(cnt);
             double[] before = new double[P]; for (int i = 0; i < P; i++) before[i] = s.propertyNet(i, BASE[i], cnt[i]);
             s.tierRent = true;
@@ -56,7 +56,7 @@ public class PropertyTierChecks {
             for (int i = 0; i < P; i++) if (cnt[i] > 1) { cnt[i] -= 1; s.syncLegacy(cnt); check(s.legacyUnits[i] == cnt[i], "legacy never exceeds owned"); }
         }
         // Units bought while the flag is OFF are legacy once it is switched on.
-        { Simulation s = new Simulation(); int[] c = new int[P]; c[3] = 10; s.syncLegacy(c); c[3] = 25; s.syncLegacy(c); s.tierRent = true;
+        { Simulation s = new Simulation(); s.tierRent = false; int[] c = new int[P]; c[3] = 10; s.syncLegacy(c); c[3] = 25; s.syncLegacy(c); s.tierRent = true;
           check(s.legacyUnits[3] == 25 && near(s.propertyGross(3, BASE[3], 25), Simulation.Property.rent(BASE[3], 25, 0)), "everything bought before activation is grandfathered"); }
 
         // 4. Save: legacy counts round-trip through the real codec; an old save (no keys) is grandfathered on first sync.
@@ -66,7 +66,7 @@ public class PropertyTierChecks {
         { byte[] fx = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("app/src/androidTest/assets/v071-migration.save"));
           Map<String, String> old = SaveCodec.decode(fx, now); Simulation s = new Simulation(); s.load(old); check(!s.legacyKnown, "old save has no legacy record");
           int[] c = new int[P]; for (int i = 0; i < P; i++) c[i] = Integer.parseInt(old.get("r" + i)); s.tierRent = true; s.syncLegacy(c);
-          Simulation base = new Simulation(); base.load(old);
+          Simulation base = new Simulation(); base.tierRent = false; base.load(old);
           for (int i = 0; i < P; i++) check(near(s.propertyNet(i, BASE[i], c[i]), base.propertyNet(i, BASE[i], c[i])), "old save keeps its exact rent after activation"); }
         { Map<String, Object> bad = new HashMap<>(); bad.put("prLv", 9); bad.put("prL0", -4); bad.put("prL1", "x"); Simulation s = new Simulation(); s.load(SaveCodec.normalize(bad, now));
           check(s.legacyUnits[0] == 0 && s.legacyUnits[1] == 0, "damaged legacy keys clamp to zero"); }
