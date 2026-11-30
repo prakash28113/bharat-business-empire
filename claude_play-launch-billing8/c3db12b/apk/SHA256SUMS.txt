@@ -1,0 +1,2 @@
+7a9036e3c8d14d10f4acefaa82d242811d7ce83005a45078a8f5c3ff533f618c  app-production-debug.apk
+9a2225cd9ec91265b2295b2d7f2b1b1588ba863f4ed1231fe6a5a95b7fdc9cca  app-qa-debug.apk
