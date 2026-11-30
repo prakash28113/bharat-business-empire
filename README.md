@@ -37,7 +37,7 @@ Original v0.7 preference keys and the first ten business indexes are preserved. 
 
 ## Device QA
 
-Only `qaDebug`, application ID `in.bharatempire.game.qa`, is used for disposable fixtures. The production application ID remains `in.bharatempire.game`.
+Only `qaDebug`, application ID `in.gullytycoon.game.qa`, is used for disposable fixtures. The production application ID is `in.gullytycoon.game` (matches the Play Console app; the Java package names stay `in.bharatempire.game`).
 
 CI builds and verifies APKs once, then uses the same artifacts for direct AndroidJUnitRunner instrumentation. `tools/device-checks.sh` checks gameplay, responsive layouts, large fonts, persistence, interrupted writes, force-stop recovery and startup samples. It captures screenshots and failure evidence before emulator shutdown. Small JPEG previews in logs are for inspection; full PNG screenshots remain in the emulator artifacts.
 

@@ -106,7 +106,7 @@ jobs:
         run: |
           mkdir -p game/qa-evidence
           timeout --kill-after=5s 15s adb logcat -d > game/qa-evidence/final-logcat.txt || true
-          timeout --kill-after=5s 15s adb pull /sdcard/Android/data/in.bharatempire.game.qa/files/qa-screenshots game/qa-evidence/ || true
+          timeout --kill-after=5s 15s adb pull /sdcard/Android/data/in.gullytycoon.game.qa/files/qa-screenshots game/qa-evidence/ || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
