@@ -14,9 +14,11 @@ final class MunimBrain {
 
     /** A snapshot of the player's game, taken when the question is asked. */
     static final class Facts {
-        double cash, savings, debt, nextCost;
+        double cash, savings, debt, nextCost, worth;
         int level = 1, typesOwned, totalTypes = 12, taxDue, taxOverdue, taxClosed, managers, creditScore = 650;
         boolean canAffordNext, boostActive, tutorialDone = true;
+        /** How much of the game is open: 0 shops, 1 +market, 2 +properties and bank, 3 +luxury, 4 +listing. Default 9 = everything. */
+        int stage = 9;
         String city = "your city", nextName = "";
     }
 
@@ -81,6 +83,31 @@ final class MunimBrain {
         new Topic("notify", "notification", "notifications", "reminder", "alert", "remind me", "not getting", "no notification"),
         new Topic("people", "people", "customers", "residents", "walk", "crowd", "houses", "citizens", "who are they", "log"),
         new Topic("who", "who are you", "who is munim", "munim", "your name", "are you a bot", "are you ai", "what can you do", "kaun ho", "nuvvu evaru", "can you help"),
+        new Topic("level", "level", "xp", "experience", "level up", "levels"),
+        new Topic("licence2", "licence needed", "license needed", "locked business", "cannot build", "cant build", "why cant i build", "reputation needed", "business locked"),
+        new Topic("networth", "net worth", "networth", "assets", "wealth", "how rich", "total value"),
+        new Topic("payback", "payback", "pays back", "roi", "which first", "what to buy first", "best business", "which business", "best investment"),
+        new Topic("manager2", "manager", "hire manager", "managers"),
+        new Topic("hurdle", "repair", "audit", "power cut", "event", "setback", "lost money", "why did i lose", "money gone", "loss", "problem in game"),
+        new Topic("slow", "slow", "stuck", "not growing", "boring", "too long", "income low", "low income", "waiting", "grind", "so slow"),
+        new Topic("sell", "sell business", "sell shop", "sell", "refund", "undo"),
+        new Topic("settings", "settings", "sound", "music", "dark mode", "theme", "vibration", "haptic", "volume", "mute"),
+        new Topic("language", "hindi", "telugu", "tamil", "language", "bhasha", "marathi", "bengali"),
+        new Topic("free", "free", "pay to win", "do i have to pay", "paid", "price", "cost of game", "money required"),
+        new Topic("contact", "bug", "crash", "support", "contact", "feedback", "report", "developer", "not working", "error", "hang", "freeze", "lag"),
+        new Topic("privacy", "privacy", "my data", "permission", "permissions", "safe to play", "tracking"),
+        new Topic("goal", "goal", "ending", "end of game", "win", "finish the game", "objective", "purpose", "what is the aim", "aim of game"),
+        new Topic("unlock", "unlock", "locked", "why locked", "how to unlock", "lock", "not open", "opens when"),
+        new Topic("bubbles", "coin bubble", "bubbles", "collect coins", "tap shops", "coins above", "tijori"),
+        new Topic("traffic", "traffic", "vehicles", "road", "roads", "bus", "auto", "rickshaw"),
+        new Topic("gold", "gold", "crypto", "bitcoin", "forex", "silver", "bonds", "fd", "mutual funds"),
+        new Topic("multiplayer", "friends", "online", "multiplayer", "leaderboard", "rank", "compare", "share my city"),
+        new Topic("rate", "rate the game", "review", "rating", "play store"),
+        new Topic("playtime", "how long", "how many hours", "time to finish", "how many days"),
+        new Topic("cheat", "cheat", "hack", "unlimited money", "mod", "free money"),
+        new Topic("newgame", "new game", "reset game", "start fresh", "delete progress", "erase"),
+        new Topic("sharesbuy", "buy low", "sell high", "which share", "which stock", "best stock", "profit in shares", "stock tips", "dividend"),
+        new Topic("window", "daily reward", "streak", "login bonus", "come back", "tomorrow"),
         new Topic("hello", "hello", "hi", "hey", "namaste", "namaskar", "good morning", "good evening", "vanakkam", "hii", "hiii"),
         new Topic("thanks", "thanks", "thank you", "thx", "dhanyavad", "shukriya", "great", "nice", "super", "bagundi"),
     };
@@ -105,11 +132,28 @@ final class MunimBrain {
         if (best == null) {   // typo tolerance
             for (Topic t : TOPICS) { int score = fuzzy(q, t); if (score > bestScore) { bestScore = score; best = t; } }
         }
-        if (best == null) return fallback(q, ses);
+        if (best == null) return fallback(q, f, m, ses);
         ses.fallbacks = 0;
+        Answer lockA = locked(best.id, f, m); if (lockA != null) { ses.last = ""; return lockA.with("", pick("next")); }
         if (best.id.equals(ses.last) && TIPS.containsKey(best.id)) return deeper(best.id, f, m, ses);
         ses.last = best.id; ses.lastDepth = 0;
         return answer(best.id, f, m).with(best.id, pick(best.id));
+    }
+
+
+    /** Features still closed for this player: explain when they open instead of describing them. */
+    private static Answer locked(String id, Facts f, Money m) {
+        int need; String what, how;
+        switch (id) {
+            case "shares": case "sharesbuy": need = 1; what = "The Market"; how = "own 2 different kinds of business"; break;
+            case "property": need = 2; what = "Properties"; how = "reach ₹1 lakh net worth"; break;
+            case "bank": need = 2; what = "The Bank"; how = "reach ₹1 lakh net worth"; break;
+            case "luxury": need = 3; what = "Luxury"; how = "reach ₹10 lakh net worth"; break;
+            case "prestige": need = 4; what = "The Bharat Exchange listing"; how = "reach ₹1 crore net worth"; break;
+            default: return null;
+        }
+        if (f.stage >= need) return null;
+        return new Answer(what + " is not open yet, Seth. It opens when you " + how + (f.worth > 0 ? " (you are at " + m.of(f.worth) + ")" : "") + ". Grow your shops first — I will explain it the moment it opens.", "tab:1", "Open Business");
     }
 
     private static boolean isFollowUp(String q) {
@@ -185,11 +229,18 @@ final class MunimBrain {
         "Hmm, I cannot answer that yet. I am an accountant, not a magician! Ask me about money, taxes or growing your empire.",
         "Still not clear to me, Seth. Short questions work best — for example \"how do taxes work\" or \"kya karu\"."
     };
-    private static Answer fallback() { return fallback("", new Session()); }
-    private static Answer fallback(String q, Session ses) {
-        String text = MISS[ses.fallbacks % MISS.length]; ses.fallbacks++;
+    private static Answer fallback() { return fallback("", new Facts(), v -> String.valueOf(Math.round(v)), new Session()); }
+    private static final String[] LEAD = {
+        "I do not have a ready answer for that exact question, Seth, but here is what I would do right now: ",
+        "Let me answer as your accountant, Seth: ",
+        "Not my usual topic, but I never leave you without advice. Right now: ",
+        "Put differently, Seth, the best use of this moment is: "
+    };
+    private static Answer fallback(String q, Facts f, Money m, Session ses) {
+        String lead = LEAD[ses.fallbacks % LEAD.length]; ses.fallbacks++;
         int n = ses.fallbacks;
-        return new Answer(text, null, null).with("", CHIPS[(n * 2) % CHIPS.length], CHIPS[(n * 2 + 1) % CHIPS.length], CHIPS[(n * 2 + 3) % CHIPS.length]);
+        Answer nx = next(f, m);
+        return new Answer(lead + nx.text, nx.action, nx.actionLabel).with("", CHIPS[(n * 2) % CHIPS.length], CHIPS[(n * 2 + 1) % CHIPS.length], CHIPS[(n * 2 + 3) % CHIPS.length]);
     }
 
     private static String pct(double v) { return String.format(Locale.US, "%.0f%%", v * 100); }
@@ -214,12 +265,37 @@ final class MunimBrain {
             case "offline": return new Answer("While you are away your shops keep earning — 60% of the normal rate, or 80% if the shop has a manager — for up to 8 hours. Open the app to collect. Taxes keep building up in the meantime, so check them when you return.", null, null);
             case "boost": return new Answer("A boost doubles your income for 30 minutes per video, stacking up to 4 hours, up to " + Boost.PER_DAY + " times a day. Use it when you will play for a while, or before you go away.", "tab:0", "Go Home");
             case "missions": return new Answer("Missions refresh daily and pay cash; awards (milestones) pay once. Log in every day to keep your streak — a longer streak pays a bigger daily reward. Claim them from the Empire tab.", "empire:3", "Open Missions");
-            case "cities": return new Answer("You unlock new cities as you grow — you are in " + f.city + " now. Each city has its own look and its own mix of houses, shops and parks.", null, null);
+            case "cities": return new Answer("New cities are coming in a later update, Seth. For now you grow your empire in one city, and once Properties open you will find homes and flats across Pune, Hyderabad, Bengaluru, Delhi and Mumbai.", null, null);
             case "festival": return new Answer("Festivals like Diwali, Holi and Wedding Season give a bonus to some businesses for a limited time (you will see a banner on Home). Build before the festival and collect while it lasts.", null, null);
             case "hustle": return new Answer("Hustles are quick side jobs on Home — tap and earn. They are how you get your first rupees. Once you own a few shops, hustles matter less, but they still pay a festival bonus.", "tab:0", "Go Home");
             case "save": return new Answer("Your progress saves automatically on this phone, and cloud save is not available yet, so uninstalling the game or changing phones can lose your empire.", "empire:5", "Open Settings");
             case "premium": return new Answer("The Shop has Remove Ads and other upgrades. Ads in this game are optional boosts — you choose to watch them. Nothing is ever required to pay.", "empire:8", "Open Shop");
             case "notify": return new Answer("Reminders tell you when your shops have earned a lot, a tax bill is due, or a festival starts. If you are not getting them, allow notifications for this app in your phone Settings and turn reminders on in the game Settings.", "empire:5", "Open Settings");
+            case "level": return new Answer("You gain XP from hustles, buying, missions and upgrades. Each level opens bigger businesses — the Business tab shows the level a locked business needs. You are level " + f.level + ".", "tab:1", "Open Business");
+            case "licence2": return new Answer("Bigger businesses need two things: enough level and a licence, which comes from reputation. Pay taxes on time, finish missions and hustles, and buy luxury later to raise it. The Licences card in Empire shows exactly what the next one needs.", "empire:9", "Open Licences");
+            case "networth": return new Answer("Net worth is your cash plus everything you own: shops, properties, shares, savings and luxury. It decides what opens next — Properties and the Bank at ₹1 lakh, Luxury at ₹10 lakh, the Exchange listing at ₹1 crore." + (f.worth > 0 ? " You are at " + m.of(f.worth) + "." : ""), null, null);
+            case "payback": return new Answer("Always look at \"Pays back in\" on the business page and buy the shortest one first. Cheap upgrades on a business you already own usually beat a brand-new expensive shop early on." + (!f.nextName.isEmpty() ? " Your next new business is " + f.nextName + "." : ""), "tab:1", "Open Business");
+            case "manager2": return new Answer("A manager runs the shop while you are away: offline earnings rise from 60% to 80%. Buy one for the businesses that earn the most, once you can spare the money." + (f.managers > 0 ? " You already have " + f.managers + "." : ""), "tab:1", "Open Business");
+            case "hurdle": return new Answer("Money can leave too: taxes, late fees, loan interest, luxury sell-back loss and shops closed for unpaid tax. Keep a cash reserve, pay bills on time and do not borrow for luxury. Most losses in this game are avoidable.", "empire:6", "Open Taxes");
+            case "slow": return new Answer("Growth feels slow when money sits idle. Spend on the shortest payback first, collect the coin bubbles, use a boost while you play, and keep taxes paid. Come back a few times a day — offline earnings add up to 8 hours each time.", "tab:1", "Open Business");
+            case "sell": return new Answer("You can sell a business, property or luxury item, but you lose part of its value — luxury returns 70%. Selling is rarely better than upgrading, so only do it if you need cash for tax.", null, null);
+            case "settings": return new Answer("Sound, music, vibration, reminders, theme and your company name are in Settings (the gear on the Empire tab).", "empire:5", "Open Settings");
+            case "language": return new Answer("The game is in English for now, but I understand Hindi, Telugu and Tamil spellings when you type. Hindi and Telugu screens are planned for a later update.", null, null);
+            case "free": return new Answer("The game is free and you can play it fully without paying. Ads are optional boosts. The Shop has Remove Ads, packs and the Seth Pass for people who want to support the game — nothing is required.", "empire:8", "Open Shop");
+            case "contact": return new Answer("Sorry you hit a problem, Seth. Close and reopen the app first — your progress is saved automatically. If it keeps happening, write to us through the Play Store listing or the email in Settings > About, and tell us your phone model and what you tapped.", "empire:5", "Open Settings");
+            case "privacy": return new Answer("The game works offline and keeps your progress on this phone. I never send your questions anywhere. Ads and purchases use Google services as the Play Store requires — the privacy policy in Settings explains it.", "empire:5", "Open Settings");
+            case "goal": return new Answer("Build every business, grow to a huge net worth, and then list on the Bharat Exchange to restart with permanent Founder Shares. Each restart makes you faster. There is no final end — the aim is the biggest empire in India.", null, null);
+            case "unlock": return new Answer("Things open as you grow: the Market with 2 kinds of business, Properties and the Bank at ₹1 lakh net worth, Luxury at ₹10 lakh and the Exchange listing at ₹1 crore. Bigger businesses need level and a licence. " + (f.stage < 9 ? "Keep growing — the next one will open soon." : ""), null, null);
+            case "bubbles": return new Answer("The coins floating above your shops are their earnings so far. Tap them to collect — they also fill up while you are away (the tijori), so open the app regularly.", "tab:0", "Go Home");
+            case "traffic": return new Answer("The cars, autos and buses on the roads, and the people on the pavements, are the life of your city. They are for show and for fun — your income comes from your businesses.", null, null);
+            case "gold": return new Answer("Gold, crypto and fixed deposits are not in this game. You can invest in shares in the Market, buy Properties for rent and keep savings in the Bank — those are the money tools here.", null, null);
+            case "multiplayer": return new Answer("The game is single-player and works offline. There are no friend lists or rankings yet — they may come in a later update.", null, null);
+            case "rate": return new Answer("If you enjoy the game, a rating on the Play Store helps us a lot. Thank you, Seth!", null, null);
+            case "playtime": return new Answer("The first businesses open in minutes, the bigger ones take days of short visits, and each Exchange listing starts a faster second round. Short visits a few times a day work best.", null, null);
+            case "cheat": return new Answer("No shortcuts in my books, Seth — the game keeps honest accounts. The fastest legal way is the shortest payback, boosts while you play, and taxes always paid.", null, null);
+            case "newgame": return new Answer("Starting again is in Settings. It erases your progress, so think twice — if you only want a faster second round, list on the Bharat Exchange instead and keep your Founder Shares.", "empire:5", "Open Settings");
+            case "sharesbuy": return new Answer("Buy a company after a dip and sell some after a long rise; spread across several companies; never put your tax money in shares. Prices follow a fixed schedule, so the candles and the Bharat 50 index show the trend.", "tab:2", "Open Market");
+            case "window": return new Answer("Come back every day: the daily reward grows with your login streak, and missions refresh daily. Missing a day resets the streak.", "empire:3", "Open Missions");
             case "people": return new Answer("The residents you see walk out of their houses, visit your open shops, buy something and go home. Busy shops earn well — and a shop closed for unpaid tax loses all its customers!", null, null);
             default: return fallback();
         }

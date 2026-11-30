@@ -29,6 +29,17 @@ public class MunimChecks {
             for (String banned : new String[]{"signed in to google", "synced to", "backed up to", "leaderboard", "play games", "friends can", "multiplayer is", "restore from the cloud", "cloud save is on", "cloud save is enabled"})
                 ok(!x.contains(banned), "Munim must not claim a missing feature (" + banned + ") for: " + q); }
         ok(a("new phone how to keep progress", new MunimBrain.Facts()).text.toLowerCase(java.util.Locale.US).contains("not available"), "save answer says cloud save is not available");
+        // v14: every question gets a useful reply; closed features say when they open.
+        topic("what is net worth", "cash plus"); topic("which business should I buy first", "Pays back"); topic("is the game free", "free");
+        topic("game crash ho gaya", "Close and reopen"); topic("how do I unlock things", "₹1 lakh"); topic("can I play with friends", "single-player");
+        topic("gold or bitcoin", "not in this game"); topic("why is my income so slow", "shortest payback"); topic("how long to finish", "short visits");
+        topic("is there a cheat", "honest accounts"); topic("language hindi", "English");
+        MunimBrain.Facts early = new MunimBrain.Facts(); early.stage = 0; early.worth = 5000;
+        ok(a("how does the bank work", early).text.contains("not open yet"), "bank locked early");
+        ok(a("should i buy luxury", early).text.contains("₹10 lakh"), "luxury locked early");
+        ok(a("how to invest in shares", early).text.contains("2 different"), "market locked early");
+        ok(!a("how does the bank work", new MunimBrain.Facts()).text.contains("not open yet"), "bank open late");
+        ok(a("blah blah quantum physics", new MunimBrain.Facts()).text.length() > 40, "unknown question still gets advice");
         // Fallback never blank and offers help.
         MunimBrain.Answer f = a("qwertyuiop zxcv", new MunimBrain.Facts()); ok(f.topic.isEmpty() && f.suggestions.length >= 2, "fallback offers suggestions");
         ok(a("", new MunimBrain.Facts()).text.length() > 5, "empty question"); ok(a(null, new MunimBrain.Facts()).text.length() > 5, "null question");
