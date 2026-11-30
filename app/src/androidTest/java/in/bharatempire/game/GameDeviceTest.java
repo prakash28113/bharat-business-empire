@@ -401,6 +401,8 @@ public class GameDeviceTest {
  @Test public void cityCrowdGrowsWithEmpireAndStaff()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{for(int j=0;j<app.owned.length;j++){app.owned[j]=0;app.simulation.upgrades[j]=0;}app.owned[0]=30;app.owned[1]=12;app.owned[2]=3;app.owned[3]=1;app.showTab(0);
+    for(int p=0;p<CityView.PLOTS;p++){float[] q=CityView.PAD_QUADS[p],sd=CityView.SIDE_QUADS[p],rd=CityView.ROAD_QUADS[p];float qx=(q[0]+q[2]+q[4]+q[6])/4,qy=(q[1]+q[3]+q[5]+q[7])/4;assertEquals("Pad "+p+" quad is centred on its plot",CityView.MAP_PLOTS[p][0],qx,.012f);assertEquals("Pad "+p+" quad is centred on its plot",CityView.MAP_PLOTS[p][1],qy,.012f);assertEquals("Pavement loop "+p+" has four corners",8,sd.length);assertTrue("Lane loop "+p+" lies outside the pavement loop",rd[0]<sd[0]*1.0f+1f&&rd[1]<sd[1]-.004f&&rd[5]>sd[5]+.004f);}
+    assertEquals("Every pedestrian sprite has bounds",CityArt.PEOPLE.length,CityArt.PEOPLE_BOX.length);
     CityView c=app.cityView;assertTrue("Painted map: residents stroll the pavements round the pads",c.walkerCount()>=4);int before=c.customers(1);c.setStaff(new int[]{0,6,0,0,0,0,0,0,0,0,0,0});assertTrue("Upgrades make a shop busier",c.customers(1)>before);assertEquals(3,c.customers(1));
     c.markClosed(1);assertEquals("Closed shop has no crowd",0,c.customers(1));CityView.lowPower=true;try{assertTrue("Low power trims the crowd",c.customers(0)<=1);}finally{CityView.lowPower=false;}
     app.showTab(0);});

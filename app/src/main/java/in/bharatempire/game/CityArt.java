@@ -56,6 +56,8 @@ final class CityArt {
     static final int[] HOMES = {R.drawable.city_home0, R.drawable.city_home1, R.drawable.city_home2};
     static final int MALL = R.drawable.city_mall;
     static final int[] PEOPLE = {R.drawable.city_person0, R.drawable.city_person1, R.drawable.city_person2, R.drawable.city_person3, R.drawable.city_person4, R.drawable.city_person5, R.drawable.city_person6};
+    /** Visible bounds {xMin, xMax, yMin, yMax} (fractions of the bitmap) of each pedestrian: the sprites have uneven transparent margins, so drawing uses these to put the feet on the ground point and make every person the same height. */
+    static final float[][] PEOPLE_BOX = {{0.010f,1.000f,0.011f,1.000f}, {0.384f,1.000f,0.006f,1.000f}, {0.350f,1.000f,0.006f,1.000f}, {0.393f,0.994f,0.011f,1.000f}, {0.360f,1.000f,0.106f,0.994f}, {0.329f,1.000f,0.100f,0.994f}, {0.406f,0.993f,0.161f,0.994f}};
     /** 0 = not built, else 1..4. */
     static int stage(int owned) {
         int s = 0;

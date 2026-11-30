@@ -51,27 +51,71 @@ final class CityView extends View {
     static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = 1.114f, WORLD_W = 2.6f, TWU = .355f;
     /** Painted ground map (3024x1296): plot pad centres as fractions of the map, nearest the middle first. */
     static final float MAP_RATIO = 1296f / 3024f;
-    /** Corners (fractions of the map) of each painted pad, in MAP_PLOTS order: walkers use them to stroll along the real pavements. */
+    /** Corners (fractions of the map) of each painted pad's grass, in MAP_PLOTS order (counter-clockwise on screen), measured from the map. */
     static final float[][] PAD_QUADS = {
-        {0.5380f,0.4583f,0.5625f,0.4267f,0.6815f,0.5177f,0.6071f,0.6019f},
-        {0.5403f,0.2755f,0.5797f,0.3287f,0.5549f,0.4606f,0.4487f,0.3866f},
-        {0.2345f,0.5332f,0.3373f,0.5039f,0.3843f,0.6543f,0.2937f,0.6883f},
-        {0.6465f,0.3804f,0.6759f,0.2963f,0.7688f,0.3426f,0.7589f,0.4738f},
-        {0.2272f,0.3233f,0.3403f,0.2531f,0.3839f,0.3557f,0.2705f,0.4614f},
-        {0.6415f,0.6042f,0.6971f,0.5517f,0.7847f,0.6867f,0.7636f,0.7323f},
-        {0.1729f,0.3603f,0.2897f,0.4537f,0.2470f,0.5455f,0.1465f,0.5039f},
-        {0.7305f,0.4823f,0.8075f,0.4406f,0.8727f,0.4900f,0.7907f,0.6235f},
-        {0.3409f,0.6867f,0.3952f,0.6373f,0.4861f,0.7708f,0.4464f,0.8225f},
-        {0.5271f,0.1806f,0.6071f,0.1582f,0.6779f,0.2963f,0.5698f,0.3410f},
-        {0.1597f,0.4784f,0.1875f,0.5394f,0.1710f,0.6582f,0.0615f,0.5687f},
-        {0.8125f,0.4012f,0.9120f,0.3164f,0.9517f,0.3642f,0.8707f,0.4946f},
-        {0.8168f,0.1991f,0.8634f,0.2554f,0.7460f,0.3812f,0.7209f,0.3426f},
-        {0.0612f,0.3302f,0.1819f,0.2431f,0.2252f,0.2917f,0.1035f,0.4213f},
-        {0.1366f,0.6443f,0.2603f,0.7554f,0.2216f,0.8310f,0.1214f,0.7747f},
-        {0.8538f,0.5841f,0.9692f,0.6505f,0.9180f,0.7631f,0.8300f,0.6713f},
-        {0.2569f,0.1397f,0.2917f,0.2230f,0.1710f,0.3233f,0.1538f,0.2955f},
-        {0.7361f,0.7222f,0.7464f,0.6960f,0.8684f,0.7207f,0.8032f,0.8727f},
-        {0.4841f,0.7708f,0.5744f,0.9113f,0.4970f,0.9583f,0.4388f,0.8627f},
+        {0.6146f,0.4303f,0.5486f,0.5216f,0.6137f,0.6040f,0.6797f,0.5126f},
+        {0.5124f,0.2875f,0.4464f,0.3788f,0.5115f,0.4612f,0.5775f,0.3698f},
+        {0.3110f,0.5152f,0.2450f,0.6065f,0.3101f,0.6889f,0.3761f,0.5975f},
+        {0.7065f,0.3030f,0.6405f,0.3943f,0.7056f,0.4767f,0.7716f,0.3853f},
+        {0.3166f,0.2659f,0.2506f,0.3572f,0.3157f,0.4396f,0.3817f,0.3482f},
+        {0.7174f,0.5599f,0.6514f,0.6512f,0.7165f,0.7336f,0.7825f,0.6422f},
+        {0.2237f,0.3724f,0.1577f,0.4637f,0.2228f,0.5461f,0.2888f,0.4547f},
+        {0.8074f,0.4527f,0.7414f,0.5440f,0.8065f,0.6264f,0.8725f,0.5350f},
+        {0.4172f,0.6494f,0.3512f,0.7407f,0.4163f,0.8231f,0.4823f,0.7317f},
+        {0.6033f,0.1687f,0.5373f,0.2600f,0.6024f,0.3424f,0.6684f,0.2510f},
+        {0.1209f,0.4874f,0.0549f,0.5787f,0.1200f,0.6611f,0.1860f,0.5697f},
+        {0.8891f,0.3277f,0.8231f,0.4190f,0.8882f,0.5014f,0.9542f,0.4100f},
+        {0.7955f,0.2027f,0.7295f,0.2940f,0.7946f,0.3764f,0.8606f,0.2850f},
+        {0.1381f,0.2513f,0.0721f,0.3426f,0.1372f,0.4250f,0.2032f,0.3336f},
+        {0.1933f,0.6502f,0.1273f,0.7415f,0.1924f,0.8239f,0.2584f,0.7325f},
+        {0.9072f,0.5892f,0.8412f,0.6805f,0.9063f,0.7629f,0.9723f,0.6715f},
+        {0.2283f,0.1510f,0.1623f,0.2423f,0.2274f,0.3247f,0.2934f,0.2333f},
+        {0.8094f,0.7011f,0.7434f,0.7924f,0.8085f,0.8748f,0.8745f,0.7834f},
+        {0.5071f,0.7806f,0.4411f,0.8719f,0.5062f,0.9543f,0.5722f,0.8629f},
+    };
+    /** Pavement loop around each pad (corners counter-clockwise on screen, map fractions): pedestrians walk along its edges. Measured from the painted map. */
+    static final float[][] SIDE_QUADS = {
+        {0.6115f,0.4053f,0.5296f,0.5187f,0.6168f,0.6290f,0.6987f,0.5156f},
+        {0.5093f,0.2625f,0.4274f,0.3759f,0.5146f,0.4862f,0.5965f,0.3728f},
+        {0.3079f,0.4902f,0.2260f,0.6036f,0.3132f,0.7139f,0.3951f,0.6005f},
+        {0.7034f,0.2780f,0.6215f,0.3914f,0.7087f,0.5017f,0.7906f,0.3883f},
+        {0.3135f,0.2409f,0.2316f,0.3543f,0.3188f,0.4646f,0.4007f,0.3512f},
+        {0.7143f,0.5349f,0.6324f,0.6483f,0.7196f,0.7586f,0.8015f,0.6452f},
+        {0.2206f,0.3474f,0.1387f,0.4608f,0.2259f,0.5711f,0.3078f,0.4577f},
+        {0.8043f,0.4277f,0.7224f,0.5411f,0.8096f,0.6514f,0.8915f,0.5380f},
+        {0.4141f,0.6244f,0.3322f,0.7378f,0.4194f,0.8481f,0.5013f,0.7347f},
+        {0.6002f,0.1437f,0.5183f,0.2571f,0.6055f,0.3674f,0.6874f,0.2540f},
+        {0.1178f,0.4624f,0.0359f,0.5758f,0.1231f,0.6861f,0.2050f,0.5727f},
+        {0.8860f,0.3027f,0.8041f,0.4161f,0.8913f,0.5264f,0.9732f,0.4130f},
+        {0.7924f,0.1777f,0.7105f,0.2911f,0.7977f,0.4014f,0.8796f,0.2880f},
+        {0.1350f,0.2263f,0.0531f,0.3397f,0.1403f,0.4500f,0.2222f,0.3366f},
+        {0.1902f,0.6252f,0.1083f,0.7386f,0.1955f,0.8489f,0.2774f,0.7355f},
+        {0.9041f,0.5642f,0.8222f,0.6776f,0.9094f,0.7879f,0.9913f,0.6745f},
+        {0.2252f,0.1260f,0.1433f,0.2394f,0.2305f,0.3497f,0.3124f,0.2363f},
+        {0.8063f,0.6761f,0.7244f,0.7895f,0.8116f,0.8998f,0.8935f,0.7864f},
+        {0.5040f,0.7556f,0.4221f,0.8690f,0.5093f,0.9793f,0.5912f,0.8659f},
+    };
+    /** Keep-left traffic lane around each pad (corners counter-clockwise on screen, map fractions), on the painted asphalt. Measured from the painted map. */
+    static final float[][] ROAD_QUADS = {
+        {0.6051f,0.3956f,0.5221f,0.5106f,0.6232f,0.6386f,0.7063f,0.5236f},
+        {0.5029f,0.2528f,0.4199f,0.3678f,0.5210f,0.4958f,0.6041f,0.3808f},
+        {0.3015f,0.4805f,0.2185f,0.5955f,0.3196f,0.7235f,0.4027f,0.6085f},
+        {0.6970f,0.2683f,0.6140f,0.3833f,0.7151f,0.5113f,0.7982f,0.3963f},
+        {0.3071f,0.2312f,0.2241f,0.3462f,0.3252f,0.4742f,0.4083f,0.3592f},
+        {0.7079f,0.5252f,0.6249f,0.6402f,0.7260f,0.7682f,0.8091f,0.6532f},
+        {0.2142f,0.3377f,0.1312f,0.4527f,0.2323f,0.5807f,0.3154f,0.4657f},
+        {0.7979f,0.4180f,0.7149f,0.5330f,0.8160f,0.6610f,0.8991f,0.5460f},
+        {0.4077f,0.6147f,0.3247f,0.7297f,0.4258f,0.8577f,0.5089f,0.7427f},
+        {0.5938f,0.1340f,0.5108f,0.2490f,0.6119f,0.3770f,0.6950f,0.2620f},
+        {0.1114f,0.4527f,0.0284f,0.5677f,0.1295f,0.6957f,0.2126f,0.5807f},
+        {0.8796f,0.2930f,0.7966f,0.4080f,0.8977f,0.5360f,0.9808f,0.4210f},
+        {0.7860f,0.1680f,0.7030f,0.2830f,0.8041f,0.4110f,0.8872f,0.2960f},
+        {0.1286f,0.2166f,0.0456f,0.3316f,0.1467f,0.4596f,0.2298f,0.3446f},
+        {0.1838f,0.6155f,0.1008f,0.7305f,0.2019f,0.8585f,0.2850f,0.7435f},
+        {0.8977f,0.5545f,0.8147f,0.6695f,0.9158f,0.7975f,0.9989f,0.6825f},
+        {0.2188f,0.1163f,0.1358f,0.2313f,0.2369f,0.3593f,0.3200f,0.2443f},
+        {0.7999f,0.6664f,0.7169f,0.7814f,0.8180f,0.9094f,0.9011f,0.7944f},
+        {0.4976f,0.7459f,0.4146f,0.8609f,0.5157f,0.9889f,0.5988f,0.8739f},
     };
     static final float[][] MAP_PLOTS = {
             {0.6098f, 0.5116f},
@@ -645,9 +689,12 @@ final class CityView extends View {
             if (b == null) return;
             // Sprites are painted on their own isometric plinth in the map's art style: the plinth is ~94% of the pad, so a business sits on its
             // plot like the map's own buildings. Very tall towers are capped so they never dwarf the monuments.
-            float ar = b.getHeight() / (float) b.getWidth(), dw = tw * .94f, dh = dw * ar;
-            if (dh > tw * 2.0f) { dh = tw * 2.0f; dw = dh / ar; }
-            float bottom = my + dw * .26f;
+            // Measured against the map: the painted block's centre sits a little right of and below the plot marker, and its diamond is slightly
+            // taller than a perfect 2:1 one, so the plinth is stretched 10% in height and its front corner placed on the block's front corner.
+            float ar = b.getHeight() / (float) b.getWidth() * PLINTH_STRETCH, dw = tw * .96f, dh = dw * ar;
+            if (dh > tw * 2.2f) { dh = tw * 2.2f; dw = dh / ar; }
+            mx += tw * .031f;
+            float bottom = my + tw * (.017f + .272f);
             lotRect[j].set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
             if (night) {
                 paint.setColorFilter(null);
@@ -826,10 +873,10 @@ final class CityView extends View {
     }
 
     private float[] paintedWalker(float[] w, float t) {
-        float[] q = PAD_QUADS[(int) w[1]];
-        float mx = (q[0] + q[2] + q[4] + q[6]) / 4, my = (q[1] + q[3] + q[5] + q[7]) / 4;
+        // The pavement loop was measured from the painted map, so walkers stay on the beige strip beside each pad.
+        float[] q = SIDE_QUADS[(int) w[1]];
         int e = (int) w[6], f = (e + 1) % 4;
-        float ax = mx + (q[e * 2] - mx) * 1.18f, ay = my + (q[e * 2 + 1] - my) * 1.18f, bx = mx + (q[f * 2] - mx) * 1.18f, by = my + (q[f * 2 + 1] - my) * 1.18f;
+        float ax = q[e * 2], ay = q[e * 2 + 1], bx = q[f * 2], by = q[f * 2 + 1];
         float len = .76f, cyc = 2 * len, d = (w[2] + t * w[3]) % cyc; boolean back = d > len; float s = .12f + (back ? cyc - d : d);
         float x = (ax + (bx - ax) * s) * ww, y = (ay + (by - ay) * s) * ww * MAP_RATIO;
         float a = 2 * (y - y0) / th, b = 2 * (x - cx) / tw;
@@ -918,7 +965,7 @@ final class CityView extends View {
 
     /** A small chai cup with steam in a waiting customer's hand; lifted for a sip every few seconds. */
     private void drawChai(Canvas canvas, float u, float v, boolean mirror, float t) {
-        float x = sx(u, v), y = sy(u, v), dh = tw * .23f;
+        float x = sx(u, v), y = sy(u, v), dh = tw * PERSON_H;
         float sip = (t % 5f) < .9f ? dh * .16f : 0;
         float cx2 = x + (mirror ? 1 : -1) * dh * .14f, cy2 = y - dh * .5f - sip, r = dh * .055f;
         paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null);
@@ -930,7 +977,7 @@ final class CityView extends View {
 
     /** What a customer carries away: a bag from shops, a parcel from food and delivery, a briefcase from offices, a medicine bag from the clinic. */
     private void drawProp(Canvas canvas, int j, float u, float v, boolean mirror) {
-        float x = sx(u, v), y = sy(u, v), dh = tw * .23f, r = dh * .09f;
+        float x = sx(u, v), y = sy(u, v), dh = tw * PERSON_H, r = dh * .09f;
         float cx2 = x + (mirror ? 1 : -1) * dh * .17f, cy2 = y - dh * .32f;
         paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null);
         int kind = (j == 2 || j == 3 || j == 4) ? 1 : (j == 6 || j == 8 || j == 9 || j == 11) ? 2 : j == 10 ? 3 : 0;
@@ -942,18 +989,22 @@ final class CityView extends View {
     }
 
     private void drawPerson(Canvas canvas, int sprite, float u, float v, boolean mirror, float phase, boolean walking) {
-        Bitmap b = bitmap(CityArt.PEOPLE[Math.max(0, sprite) % CityArt.PEOPLE.length]);
+        int si = Math.max(0, sprite) % CityArt.PEOPLE.length;
+        Bitmap b = bitmap(CityArt.PEOPLE[si]);
         if (b == null) return;
         float x = sx(u, v), y = sy(u, v);
         if (y < skyH * .6f || y > getHeight() + th) return;
-        float dh = tw * .23f, dw = dh * b.getWidth() / b.getHeight();
-        float bob = walking ? (float) Math.abs(Math.sin(phase)) * -1.6f * density : (float) Math.sin(phase) * .8f * density;
+        // Draw by the visible figure, not the bitmap: every person is PERSON_H tall, centred on the point and with the feet exactly on it.
+        float[] box = CityArt.PEOPLE_BOX[si];
+        float dh = tw * PERSON_H, bh = dh / Math.max(.2f, box[3] - box[2]), bw = bh * b.getWidth() / b.getHeight(), dw = bw * (box[1] - box[0]);
+        float step = walking ? (float) Math.abs(Math.sin(phase)) * -.035f * dh : (float) Math.sin(phase) * .012f * dh;
         canvas.save();
         if (mirror) canvas.scale(-1, 1, x, y);
-        if (walking) canvas.rotate((float) Math.sin(phase) * 3f, x, y);
-        paint.setStyle(Paint.Style.FILL); paint.setColor(0x33000000);
-        rect.set(x - dw * .32f, y - dh * .05f, x + dw * .32f, y + dh * .05f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
-        rect.set(x - dw / 2, y - dh + bob, x + dw / 2, y + bob);
+        if (walking) canvas.rotate((float) Math.sin(phase) * 2f, x, y);
+        paint.setStyle(Paint.Style.FILL); paint.setColor(0x44000000);
+        rect.set(x - dw * .5f, y - dh * .045f, x + dw * .5f, y + dh * .045f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
+        float cxFrac = (box[0] + box[1]) / 2f;
+        rect.set(x - cxFrac * bw, y - box[3] * bh + step, x + (1 - cxFrac) * bw, y + (1 - box[3]) * bh + step);
         paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
         paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
@@ -965,6 +1016,12 @@ final class CityView extends View {
     int walkerCount() { ensureWalkers(); return walkers.size(); }
 
     /** Vehicles: {axis (0 = drives along v, 1 = along u), road offset from the town centre, length (iso units), speed, art (0 auto, 1 bus)}. */
+    /** Sprite widths as a fraction of the tile: an auto is about a quarter of a plot wide and a bus about a third, so vehicles never rival buildings. */
+    static final float VEHICLE_AUTO_W = .115f, VEHICLE_BUS_W = .17f;
+    /** Pedestrian height as a fraction of the tile (a person is a fraction of a shop's height). */
+    static final float PERSON_H = .105f;
+    /** Painted blocks are drawn ~10% taller than a 2:1 diamond; building sprites are stretched to match so their plinth fills the block. */
+    static final float PLINTH_STRETCH = 1.10f;
     static final int VEHICLES = 5;
     private static final float[][] VEH = {{0, -1, .32f, .55f, 0}, {1, 0, .5f, .38f, 1}, {0, 2, .32f, .47f, 0}, {1, -2, .32f, .5f, 0}, {0, 1, .5f, .34f, 1}};
     private final float[] vpos = new float[VEHICLES], vu = new float[VEHICLES], vv = new float[VEHICLES], vlo = new float[VEHICLES], vhi = new float[VEHICLES];
@@ -974,7 +1031,8 @@ final class CityView extends View {
     private static float roadStart(int i) { return i * S - ROAD; }
     float vehicleAlpha(int k) { if (painted()) return 1; return vehicleAlphaRoad(k); }
     private final boolean[] vmir = new boolean[VEHICLES];
-    private static final int[] VEH_PAD = {0, 3, 7, 11, 15};
+    /** Pads whose lane loops carry traffic: no two are neighbours, so loops never share a road or a junction and vehicles can never overlap. */
+    private static final int[] VEH_PAD = {0, 17, 13, 2, 11};
     private float vehicleAlphaRoad(int k) { return Math.max(0, Math.min(1, Math.min((vpos[k] - vlo[k]) / .6f, (vhi[k] - vpos[k]) / .6f))); }
 
     /** Advances traffic: a vehicle waits before a crossing while another is inside it (or about to enter with priority). */
@@ -1007,16 +1065,15 @@ final class CityView extends View {
         return d;
     }
 
-    /** Painted map: each vehicle loops round one pad's block along the road centreline (the pad quad pushed ~38% out, where the map's lanes run). */
+    /** Painted map: each vehicle loops round one pad's block in the left-hand lane measured from the map. */
     private float[] paintedVehicles(float dt) {
         float[] d = new float[VEHICLES];
         float mh = ww * MAP_RATIO;
         for (int k = 0; k < VEHICLES; k++) {
             if (animations) vpos[k] = (vpos[k] + VEH[k][3] * .3f * dt + (vpos[k] == 0 ? k * .9f : 0)) % 4f;
-            float[] q = PAD_QUADS[VEH_PAD[k] % PLOTS];
-            float mx = (q[0] + q[2] + q[4] + q[6]) / 4, my = (q[1] + q[3] + q[5] + q[7]) / 4;
+            float[] q = ROAD_QUADS[VEH_PAD[k] % PLOTS];
             int e = (int) vpos[k] % 4, f = (e + 1) % 4; float s = vpos[k] - (int) vpos[k];
-            float ax = mx + (q[e * 2] - mx) * 1.38f, ay = my + (q[e * 2 + 1] - my) * 1.38f, bx = mx + (q[f * 2] - mx) * 1.38f, by = my + (q[f * 2 + 1] - my) * 1.38f;
+            float ax = q[e * 2], ay = q[e * 2 + 1], bx = q[f * 2], by = q[f * 2 + 1];
             float x = (ax + (bx - ax) * s) * ww, y = (ay + (by - ay) * s) * mh;
             float a = 2 * (y - y0) / th, b = 2 * (x - cx) / tw;
             vu[k] = (a + b) / 2; vv[k] = (a - b) / 2; vmir[k] = bx - ax > 0;
@@ -1030,15 +1087,16 @@ final class CityView extends View {
         Bitmap b = bitmap(bus ? CityArt.BUS : CityArt.AUTO);
         if (b == null) return;
         float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]);
-        float dw = tw * (bus ? .36f : .27f), dh = dw * b.getHeight() / b.getWidth();
-        float bob = animations ? (float) Math.sin(t * 9 + k) * density * .4f : 0;
+        float dw = tw * (bus ? VEHICLE_BUS_W : VEHICLE_AUTO_W), dh = dw * b.getHeight() / b.getWidth();
+        float bob = animations ? (float) Math.sin(t * 9 + k) * dh * .008f : 0;
         int alpha = Math.round(255 * vehicleAlpha(k));
+        // Wheels touch the lane point; the contact shadow sits right under them so the vehicle never hovers.
         paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null); paint.setColor(0xff000000); paint.setAlpha(alpha * 0x55 / 255);
-        rect.set(x - dw * .5f, y - dh * .26f, x + dw * .5f, y + dh * .08f); canvas.drawOval(rect, paint);
-        paint.setAlpha(alpha * 0x40 / 255); rect.set(x - dw * .36f, y - dh * .17f, x + dw * .36f, y + dh * .04f); canvas.drawOval(rect, paint);
+        rect.set(x - dw * .46f, y - dh * .10f, x + dw * .46f, y + dh * .07f); canvas.drawOval(rect, paint);
+        paint.setAlpha(alpha * 0x40 / 255); rect.set(x - dw * .34f, y - dh * .05f, x + dw * .34f, y + dh * .045f); canvas.drawOval(rect, paint);
         canvas.save();
         if (painted() ? vmir[k] : VEH[k][0] == 1) canvas.scale(-1, 1, x, y);   // heading right on screen = mirrored sprite
-        rect.set(x - dw / 2, y - dh * .9f + bob, x + dw / 2, y + dh * .1f + bob);
+        rect.set(x - dw / 2, y - dh * .96f + bob, x + dw / 2, y + dh * .04f + bob);
         paint.setColorFilter(night ? new LightingColorFilter(painted() ? 0xffa8a8a8 : 0xffb4b6d6, painted() ? 0 : 0x00140c20) : null);
         paint.setAlpha(alpha); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null); paint.setAlpha(255);
