@@ -5,7 +5,7 @@ name: Claude build, emulator QA and evidence
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/**']
+    branches: ['claude/**', 'fix/play-launch-billing8']
     paths-ignore: ['prototypes/**', 'docs/**', 'tools/economy_sim/**', '.github/workflows/godot-feasibility.yml']
 concurrency:
   group: claude-ci-${{ github.ref }}
