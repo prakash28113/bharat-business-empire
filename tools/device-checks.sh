@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-package=in.bharatempire.game.qa
+package=in.gullytycoon.game.qa
 component="$package/in.bharatempire.game.MainActivity"
 runner="$package.test/androidx.test.runner.AndroidJUnitRunner"
 python3 tools/check-crashes.py --self-test
