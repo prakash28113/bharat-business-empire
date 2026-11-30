@@ -689,11 +689,10 @@ final class CityView extends View {
             if (b == null) return;
             // Sprites are painted on their own isometric plinth in the map's art style: the plinth is ~94% of the pad, so a business sits on its
             // plot like the map's own buildings. Very tall towers are capped so they never dwarf the monuments.
-            // Measured against the map: the painted block's centre sits a little right of and below the plot marker, and its diamond is slightly
-            // taller than a perfect 2:1 one, so the plinth is stretched 10% in height and its front corner placed on the block's front corner.
+            // Measured against the map: the painted block's diamond is slightly taller than a perfect 2:1 one and its front corner sits a little
+            // below the plot marker's, so the plinth is stretched 10% in height and its front corner placed on the block's front corner.
             float ar = b.getHeight() / (float) b.getWidth() * PLINTH_STRETCH, dw = tw * .96f, dh = dw * ar;
             if (dh > tw * 2.2f) { dh = tw * 2.2f; dw = dh / ar; }
-            mx += tw * .031f;
             float bottom = my + tw * (.017f + .272f);
             lotRect[j].set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
             if (night) {
