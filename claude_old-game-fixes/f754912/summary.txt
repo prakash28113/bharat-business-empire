@@ -1,0 +1,5 @@
+branch=claude/old-game-fixes
+sha=f754912671dcbe05c8994df997c6a69dca065aea
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/46337669538
+build=success
+emulator=success
