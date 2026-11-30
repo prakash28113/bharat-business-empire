@@ -82,7 +82,7 @@ final class Store {
             if (list.isEmpty()) continue;
             client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (result, found) -> {
                 if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || found == null) return;
-                synchronized (details) { for (ProductDetails d : found) details.put(d.getProductId(), d); }
+                synchronized (details) { for (ProductDetails d : found.getProductDetailsList()) details.put(d.getProductId(), d); }
             });
         }
     }
