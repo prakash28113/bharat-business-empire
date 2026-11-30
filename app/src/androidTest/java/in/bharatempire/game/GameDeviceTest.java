@@ -270,11 +270,11 @@ public class GameDeviceTest {
     app.lastSaved=now;app.recordClock(now);assertTrue("Clock pushed forward 1 h within one boot is capped by real elapsed time",app.guardedAway(now+3600000)<5);});
   }
  }
- @Test public void citiesAreChaptersWithOneTimeBonus()throws Exception {
+ @Test public void citiesStayHiddenAndNoBonusIsOffered()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.cash=1e12;app.checkChapter();assertEquals("City progress is kept silently",Simulation.Progression.CITIES.length-1,app.simulation.city);app.showTab(0);assertNull("No city unlock card is shown",find(app.root,"COLLECT CITY BONUS"));assertNull(find(app.root,"Chapter 2: Pune"));assertEquals("Everything is open at this wealth",4,app.revealStage());});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("chapter-card");
-   scenario.recreate();scenario.onActivity(app->assertEquals("Claim persists",1,app.simulation.chapterClaimed));
+   scenario.recreate();scenario.onActivity(app->{assertEquals("No claim was made",0,app.simulation.chapterClaimed);assertEquals("Reveal stays open after restart",4,app.revealStage());});
   }
  }
  @Test public void rewardedBoostDoublesIncomeWithDailyLimit()throws Exception {
