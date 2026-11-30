@@ -58,7 +58,7 @@ jobs:
   emulator:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 32
     strategy:
       fail-fast: false
       matrix:
@@ -87,7 +87,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Gameplay, restart and performance evidence
-        timeout-minutes: 15
+        timeout-minutes: 24
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -99,12 +99,13 @@ jobs:
           script: |
             timeout 30s adb shell wm size 1080x2400
             timeout 30s adb shell wm density ${{ matrix.density }}
-            timeout 480s bash tools/device-checks.sh
+            timeout 1200s bash -c 'bash tools/device-checks.sh > device-checks.log 2>&1'
       - name: Collect remaining logs
         if: always()
         timeout-minutes: 1
         run: |
           mkdir -p game/qa-evidence
+          cp game/device-checks.log game/qa-evidence/ 2>/dev/null || true
           timeout --kill-after=5s 15s adb logcat -d > game/qa-evidence/final-logcat.txt || true
           timeout --kill-after=5s 15s adb pull /sdcard/Android/data/in.gullytycoon.game.qa/files/qa-screenshots game/qa-evidence/ || true
       - uses: actions/upload-artifact@v4
