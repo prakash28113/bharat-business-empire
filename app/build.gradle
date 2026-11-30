@@ -44,7 +44,7 @@ android {
 dependencies {
     productionImplementation 'com.google.android.gms:play-services-ads:24.4.0'
     productionImplementation 'com.google.android.ump:user-messaging-platform:3.1.0'
-    productionImplementation 'com.android.billingclient:billing:7.1.1'
+    productionImplementation 'com.android.billingclient:billing:8.0.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test:rules:1.6.1'
