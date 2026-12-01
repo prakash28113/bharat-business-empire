@@ -34,7 +34,7 @@ final class CityArt {
         {"EV Garage","Assembly Workshop","EV Factory","Gigafactory"}
     };
     static final int TREE_NEEM = R.drawable.city_tree_neem, TREE_PINK = R.drawable.city_tree_pink, LAMP = R.drawable.city_lamp, BENCH = R.drawable.city_bench,
-            AUTO = R.drawable.city_auto, BUS = R.drawable.city_bus, PLANTS = R.drawable.city_plants, MARIGOLD = R.drawable.city_marigold,
+            AUTO = R.drawable.city_auto, BUS = R.drawable.city_bus, AUTO_REAR = R.drawable.city_auto_rear, BUS_REAR = R.drawable.city_bus_rear, PLANTS = R.drawable.city_plants, MARIGOLD = R.drawable.city_marigold,
             MUNIM = R.drawable.city_munim, MUNIM_CHEER = R.drawable.munim_cheer, SKY_DAY = R.drawable.city_skyday, SKY_NIGHT = R.drawable.city_skynight, MAP_MUMBAI = R.drawable.city_map_mumbai;
 
     /** Property art in GameContent.PROPERTY_NAMES order (Pune studio … Mumbai sea-view tower). */
