@@ -92,6 +92,20 @@ public class ReminderChecks {
         // other time zone does not break
         TimeZone la = TimeZone.getTimeZone("America/Los_Angeles");
         check(!ReminderPlan.plan(now, 8 * Tax.HOUR, own, names, b, la).isEmpty(), "works in another time zone");
+        // comeback, daily gift, loan due
+        List<ReminderPlan.Item> q = ReminderPlan.plan(now, 8 * Tax.HOUR, own, names, new Tax.Book(N), ist, new long[]{now + 20 * Tax.HOUR});
+        ReminderPlan.Item cb = find(q, ReminderPlan.COMEBACK), dg = find(q, ReminderPlan.DAILY), ln = find(q, ReminderPlan.LOAN_DUE);
+        check(cb != null && cb.at >= now + 3 * Tax.HOUR && cb.at < find(q, ReminderPlan.TIJORI).at, "comeback nudge comes after 3 h and before the tijori reminder");
+        Calendar cc = Calendar.getInstance(ist); cc.setTimeInMillis(cb.at);
+        check(cc.get(Calendar.HOUR_OF_DAY) >= 8 && cc.get(Calendar.HOUR_OF_DAY) < 22, "comeback not in quiet hours");
+        Calendar dc = Calendar.getInstance(ist); dc.setTimeInMillis(dg.at);
+        check(dg != null && dg.at > now + Tax.HOUR && dc.get(Calendar.HOUR_OF_DAY) == 9 && dc.get(Calendar.DAY_OF_MONTH) == 11, "daily gift at 09:00 the next morning");
+        check(ln != null && ln.at > now && ln.at < now + 20 * Tax.HOUR, "loan reminder before the due time");
+        check(find(ReminderPlan.plan(now, 8 * Tax.HOUR, own, names, new Tax.Book(N), ist), ReminderPlan.LOAN_DUE) == null, "no loan reminder without loans");
+        check(find(ReminderPlan.plan(now, 8 * Tax.HOUR, own, names, new Tax.Book(N), ist, new long[]{now - Tax.HOUR}), ReminderPlan.LOAN_DUE) == null, "no reminder for a loan already due");
+        long evening = at(ist, 2026, 6, 10, 20).getTimeInMillis();
+        ReminderPlan.Item cbn = find(ReminderPlan.plan(evening, 8 * Tax.HOUR, own, names, new Tax.Book(N), ist), ReminderPlan.COMEBACK);
+        if (cbn != null) { Calendar nc = Calendar.getInstance(ist); nc.setTimeInMillis(cbn.at); check(nc.get(Calendar.HOUR_OF_DAY) >= 8 && nc.get(Calendar.HOUR_OF_DAY) < 22, "evening comeback moved out of quiet hours"); }
         System.out.println("ReminderChecks PASS: " + pass);
     }
 }

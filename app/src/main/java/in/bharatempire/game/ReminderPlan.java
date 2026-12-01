@@ -12,9 +12,10 @@ import java.util.TimeZone;
  * It never changes the game; it only decides what to say and when.
  */
 final class ReminderPlan {
-    static final int TIJORI = 0, TAX_DUE = 1, TAX_CLOSE = 2, FESTIVAL = 3, KINDS = 4;
+    static final int TIJORI = 0, TAX_DUE = 1, TAX_CLOSE = 2, FESTIVAL = 3, COMEBACK = 4, DAILY = 5, LOAN_DUE = 6, KINDS = 7;
     static final long MIN = 60_000L, HOUR = 3_600_000L, WARN = 12 * HOUR, LEAD_MIN = 10 * MIN, HORIZON = 4 * 24 * HOUR, FESTIVAL_LOOKAHEAD_DAYS = 14;
-    static final int QUIET_FROM = 22, QUIET_TO = 8, FESTIVAL_HOUR = 10;
+    static final int QUIET_FROM = 22, QUIET_TO = 8, FESTIVAL_HOUR = 10, DAILY_HOUR = 9;
+    static final long COMEBACK_AFTER = 3 * HOUR;
     private ReminderPlan() {}
 
     static final class Item {
@@ -44,6 +45,11 @@ final class ReminderPlan {
      * @param owned businesses owned per type (index = business id)
      */
     static List<Item> plan(long now, long tijoriDelayMs, int[] owned, String[] names, Tax.Book book, TimeZone tz) {
+        return plan(now, tijoriDelayMs, owned, names, book, tz, null);
+    }
+
+    /** @param loanDueAt when each open, not yet late loan falls due (epoch ms), or null */
+    static List<Item> plan(long now, long tijoriDelayMs, int[] owned, String[] names, Tax.Book book, TimeZone tz, long[] loanDueAt) {
         List<Item> out = new ArrayList<>();
         boolean any = false;
         for (int n : owned) if (n > 0) any = true;
@@ -51,6 +57,27 @@ final class ReminderPlan {
 
         long tAt = now + Math.max(MIN, tijoriDelayMs);
         out.add(new Item(TIJORI, outOfQuiet(tAt, Long.MAX_VALUE, tz), "Your tijori is full, Seth!", "Your shops earned all they can while you were away. Come and collect."));
+
+        // A gentle comeback nudge a few hours after the player leaves (earlier than the tijori), outside quiet hours.
+        long cAt = outOfQuiet(now + COMEBACK_AFTER, Long.MAX_VALUE, tz);
+        if (cAt < tAt - 30 * MIN) out.add(new Item(COMEBACK, cAt, "Your shops are busy, Seth", "Money is piling up in your tijori. Come and collect it."));
+
+        // The daily gift: next 09:00 local, at least an hour from now.
+        Calendar d = Calendar.getInstance(tz);
+        d.setTimeInMillis(now + HOUR);
+        if (d.get(Calendar.HOUR_OF_DAY) >= DAILY_HOUR) d.add(Calendar.DAY_OF_MONTH, 1);
+        d.set(Calendar.HOUR_OF_DAY, DAILY_HOUR); d.set(Calendar.MINUTE, 0); d.set(Calendar.SECOND, 0); d.set(Calendar.MILLISECOND, 0);
+        out.add(new Item(DAILY, d.getTimeInMillis(), "Your daily gift is waiting", "Open the game and claim today's gift, Seth."));
+
+        // Loans: warn a few hours before the earliest due loan.
+        if (loanDueAt != null) {
+            long best = Long.MAX_VALUE;
+            for (long due : loanDueAt) if (due > now + LEAD_MIN && due < best) best = due;
+            if (best != Long.MAX_VALUE && best - now <= HORIZON) {
+                long at = outOfQuiet(Math.max(best - 3 * HOUR, now + LEAD_MIN), best - HOUR, tz);
+                out.add(new Item(LOAN_DUE, at, "A loan is due soon", "Repay it in " + hours(best - at) + " to avoid the late fee."));
+            }
+        }
 
         long dueAt = Long.MAX_VALUE, dueDeadline = 0, closeAt = Long.MAX_VALUE, closeDeadline = 0;
         String dueName = "", closeName = "";
