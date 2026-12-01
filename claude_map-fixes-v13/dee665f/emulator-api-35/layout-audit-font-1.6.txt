@@ -59,7 +59,7 @@ INSTRUMENTATION_STATUS: test=navNeverCoversContentAndAvatarIsIllustrated
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 12.958
+Time: 13.268
 
 OK (2 tests)
 
