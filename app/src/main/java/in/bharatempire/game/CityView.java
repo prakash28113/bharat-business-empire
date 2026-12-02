@@ -687,31 +687,6 @@ final class CityView extends View {
         return gradeFilter;
     }
     private final RectF isoDst = new RectF();
-    private final android.util.SparseArray<Bitmap> isoCache = new android.util.SparseArray<>();
-    private Bitmap isoBitmap(int j, int stage) {
-        int key = j * 8 + stage;
-        Bitmap b = isoCache.get(key);
-        if (b != null) return b;
-        b = Bitmap.createBitmap(IsoArt.W, IsoArt.H, Bitmap.Config.ARGB_8888);
-        final Canvas c = new Canvas(b);
-        final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        final Path pa = new Path();
-        IsoArt.draw(new IsoArt.Sink() {
-            @Override public void poly(int argb, float[] xy) {
-                pa.reset(); pa.moveTo(xy[0], xy[1]);
-                for (int i = 2; i < xy.length; i += 2) pa.lineTo(xy[i], xy[i + 1]);
-                pa.close(); fill.setStyle(Paint.Style.FILL); fill.setColor(argb); c.drawPath(pa, fill);
-            }
-            @Override public void line(int argb, float w, float x1, float y1, float x2, float y2) {
-                fill.setStyle(Paint.Style.STROKE); fill.setStrokeCap(Paint.Cap.ROUND); fill.setStrokeWidth(w); fill.setColor(argb); c.drawLine(x1, y1, x2, y2, fill);
-            }
-            @Override public void oval(int argb, float cx, float cy, float rx, float ry) {
-                fill.setStyle(Paint.Style.FILL); fill.setColor(argb); c.drawOval(new RectF(cx - rx, cy - ry, cx + rx, cy + ry), fill);
-            }
-        }, j, stage);
-        isoCache.put(key, b);
-        return b;
-    }
 
     private void drawLot(Canvas canvas, int j, long now) {
         if (!occupied(j)) return;
@@ -719,14 +694,14 @@ final class CityView extends View {
         float bx = sx(u0 + 1, v0 + 1), by = sy(u0 + 1, v0 + 1), mx = sx(u0 + .5f, v0 + .5f), my = sy(u0 + .5f, v0 + .5f);
         int stage = CityArt.stage(owned[j]);
         if (stage > 0) {
-            Bitmap b = isoBitmap(j, stage);
-            // Buildings are drawn in code on the map's own 2:1 grid (IsoArt): no painted plinth, so they stand on the plot's grass at the map's angles.
-            // The footprint diamond is scaled to ~82% of the plot; the diamond centre sits on the plot centre.
-            float k = tw * .82f / (IsoArt.W * IsoArt.FP), dw = IsoArt.W * k, dh = IsoArt.H * k;
-            float cyb = IsoArt.H - IsoArt.W * .27f, ccy = my + tw * .017f;
-            isoDst.set(mx - dw / 2, ccy - cyb * k, mx + dw / 2, ccy - cyb * k + dh);
-            lotRect[j].set(mx - tw * .46f, ccy - tw * .78f, mx + tw * .46f, ccy + tw * .26f);   // tap target and chip anchor: the visible building
-            float bottom = ccy + tw * .2f;
+            Bitmap b = bitmap(CityArt.genSprite(j, stage));
+            if (b == null) return;
+            // Painted buildings with no plinth: the base of the art stands on the plot (front corner just inside the plot's front corner),
+            // and every sprite shares one scale (the widest building ~90% of the plot) so sizes stay consistent across businesses and stages.
+            float k = tw * .90f / ART_WIDE * CityArt.genScale(j, stage), dw = b.getWidth() * k, dh = b.getHeight() * k;
+            float bottom = my + tw * .25f;
+            isoDst.set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
+            lotRect[j].set(isoDst);
             if (night) {
                 paint.setColorFilter(null);
                 paint.setShader(new RadialGradient(mx, my, tw * .7f, 0x66ffb347, 0x00ffb347, Shader.TileMode.CLAMP));
@@ -1053,6 +1028,8 @@ final class CityView extends View {
     static final float PERSON_H = .105f;
     /** Painted blocks are drawn ~10% taller than a 2:1 diamond; building sprites are stretched to match so their plinth fills the block. */
     static final float PLINTH_STRETCH = 1.10f;
+    /** Width in art pixels of the widest painted building: scales every sprite to the plot. */
+    static final float ART_WIDE = 376f;
     static final int VEHICLES = 5;
     private static final float[][] VEH = {{0, -1, .32f, .55f, 0}, {1, 0, .5f, .38f, 1}, {0, 2, .32f, .47f, 0}, {1, -2, .32f, .5f, 0}, {0, 1, .5f, .34f, 1}};
     private final float[] vpos = new float[VEHICLES], vu = new float[VEHICLES], vv = new float[VEHICLES], vlo = new float[VEHICLES], vhi = new float[VEHICLES];
