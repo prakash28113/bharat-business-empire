@@ -1,0 +1,49 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 792119 Realtime: 792119
+
+** MEMINFO in pid 6193 [in.gullytycoon.game.qa] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    12253    12120        0        0    16232    26376    19620     1979
+  Dalvik Heap     4922     4632        0        0    12392     6028     3046     2982
+ Dalvik Other     6388     2200        0        0    11172                           
+        Stack      764      764        0        0      772                           
+       Ashmem      113       80        0        0      772                           
+    Other dev       18        0       16        0      348                           
+     .so mmap     3394      172        4        0    40704                           
+    .jar mmap     2782        0       16        0    42420                           
+    .apk mmap      143        0        0        0     1516                           
+    .dex mmap       24        0        0        0      892                           
+    .oat mmap       56        0        0        0     1784                           
+    .art mmap     8592     7864        0        0    29368                           
+   Other mmap     2515        4      264        0     6156                           
+      Unknown     1242     1228        0        0     2092                           
+        TOTAL    43206    29064      300        0   166620    32404    22666     4961
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    12496                          41760
+         Native Heap:    12120                          16232
+                Code:      696                          96160
+               Stack:      764                            772
+            Graphics:        0                              0
+       Private Other:     3288
+              System:    13842
+             Unknown:                                   11696
+ 
+           TOTAL PSS:    43206            TOTAL RSS:   166620      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:       59         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:        9        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       58
+       Parcel memory:        6         Parcel count:       26
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
