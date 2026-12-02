@@ -125,13 +125,10 @@ public class GameDeviceTest {
   fixture();UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.owned[0]=2;app.properties[0]=1;app.save();});device.waitForIdle();scenario.onActivity(app->{app.businessActions(0);assertEquals("Actions open the detail screen",0,app.detailBusiness);click(app,"Upgrade · ");assertEquals("Upgrade callback completed",1,app.simulation.upgrades[0]);app.banking();});device.waitForIdle();
-   scenario.onActivity(app->{assertEquals(7,app.empireView);assertNotNull("Bank balance card",find(app.root,"BHARAT BANK"));assertNotNull("Statement on bank screen",find(app.root,"Financial statement"));assertNotNull(find(app.root,"Recent transactions"));});screenshot("bank-screen");
-   scenario.onActivity(app->app.bankSheet(MainActivity.BANK_DEPOSIT));
-   chooseDialogItem("Deposit ₹1,000","deposit savings");
-   scenario.onActivity(app->assertNotNull("Deposit appears in recent transactions",find(app.root,"Deposit to savings")));screenshot("bank-after-deposit");
-   scenario.onActivity(app->{assertTrue("Deposit callback completed",app.simulation.savings>=1000);assertTrue("Deposit is immediately durable",Simulation.bits(new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()),"savings")>=1000);app.propertyActions(0);});
+   scenario.onActivity(app->{assertEquals(7,app.empireView);assertNotNull("Bank balance card",find(app.root,"BHARAT BANK"));assertNotNull("Statement on bank screen",find(app.root,"Financial statement"));assertNotNull(find(app.root,"Your loans"));});screenshot("bank-screen");
+   scenario.onActivity(app->{assertTrue("Every change to the balance is recorded",app.playerPrefs().getString("ledger","").contains("|"));assertNotNull("Ledger list on the bank screen",find(app.root,"Transactions"));app.propertyActions(0);});screenshot("bank-ledger");
    chooseDialogItem("Upgrade •","upgrade property");
-   scenario.recreate();scenario.onActivity(app->{assertEquals(1,app.simulation.upgrades[0]);assertTrue(app.simulation.savings>=1000);assertEquals(1,app.simulation.propertyUpgrades[0]);});
+   scenario.recreate();scenario.onActivity(app->{assertEquals(1,app.simulation.upgrades[0]);assertEquals(1,app.simulation.propertyUpgrades[0]);});
   }
  }
  @Test public void sustainedNavigationProbe()throws Exception {
@@ -524,8 +521,7 @@ public class GameDeviceTest {
    scenario.onActivity(app->{assertEquals(1,app.simulation.upgrades[0]);assertEquals(1,app.simulation.managers[0]);assertEquals("No payroll in the simple model",Simulation.Business.expense(app.simulation.businessGross(0,.5,2)),app.simulation.businessCosts(0,.5,2),1e-9);app.bankSheet(MainActivity.BANK_BORROW);});
    chooseDialogItem("Borrow ₹5,000","borrow loan");screenshot("bank-active-loan");
    scenario.onActivity(app->assertTrue("Loan immediately durable",Simulation.bits(new SaveStore(context).load(Collections.emptyMap(),System.currentTimeMillis()),"debt")>=5000));
-   scenario.recreate();scenario.onActivity(app->{assertTrue(app.simulation.debt>=5000);assertEquals(1,app.simulation.managers[0]);app.bankSheet(MainActivity.BANK_WITHDRAW);});
-   chooseDialogItem("Withdraw ₹1,000","withdraw savings");scenario.onActivity(app->{assertTrue(app.simulation.savings<1);app.bankSheet(MainActivity.BANK_REPAY);});
+   scenario.recreate();scenario.onActivity(app->{assertEquals("Old savings moved into the balance",0,app.simulation.savings,0);assertTrue("Loan is in the ledger",app.playerPrefs().getString("ledger","").contains("Loan 1 received"));assertTrue(app.simulation.debt>=5000);assertEquals(1,app.simulation.managers[0]);app.bankSheet(MainActivity.BANK_REPAY);});
    chooseDialogItem("Repay ₹1,000","partial loan repayment");scenario.onActivity(app->{assertTrue(app.simulation.debt>0&&app.simulation.debt<4100);app.bankSheet(MainActivity.BANK_REPAY);});
    chooseDialogItem("Full ","full balance chip");chooseDialogItem("Repay ₹","full loan repayment");
    scenario.recreate();scenario.onActivity(app->{assertEquals(0,app.simulation.debt,0);assertEquals(0,app.simulation.loanSeconds,0);assertEquals(1,app.simulation.upgrades[0]);app.showTab(4);});screenshot("loan-settled-empire");
@@ -554,7 +550,7 @@ public class GameDeviceTest {
  }
  @Test public void overdueLoanCostsFeeScoreAndHalfOfIncome()throws Exception{
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.owned[0]=20;app.simulation.creditScore=650;assertTrue(app.simulation.borrow(1000,1e6,1));app.simulation.loanSeconds=1;double cash0=app.cash;app.advance(5,false);
+   scenario.onActivity(app->{app.owned[0]=20;app.simulation.creditScore=650;assertTrue(app.simulation.borrow(1000,1e6,1));app.simulation.loanTime[0]=1;app.simulation.syncLoans();double cash0=app.cash;app.advance(5,false);
     assertEquals("Late flag",1,app.simulation.loanLate);assertEquals("Score −60",590,app.simulation.creditScore);assertTrue("Late fee charged (5% of ₹1,000)",app.simulation.interestPaid>=50);
     double debt=app.simulation.debt;app.advance(60,false);assertTrue("Bank takes income toward the loan",app.simulation.debt<debt+debt*.06*60/86400);app.showTab(0);assertNotNull("Overdue loan button on the city",findDescStarts(app.root,"Loan overdue: "));app.banking();assertNotNull(find(app.root,"CREDIT SCORE"));assertNotNull(find(app.root,"OVERDUE"));});
    screenshot("bank-overdue-loan");

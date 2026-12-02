@@ -43,8 +43,8 @@ public class SimulationChecks {
    near(cash+bank.savings,total);check(cash>=0&&bank.savings>=0);
   }
   check(!bank.deposit(-1,cash));check(!bank.deposit(Double.NaN,cash));check(!bank.withdraw(Double.POSITIVE_INFINITY));
-  check(!bank.borrow(5000,0,1));check(bank.borrow(5000,20000,3));check(!bank.borrow(5000,20000,3));
-  cash+=5000;near(bank.debt,5000);bank.accrue(100);check(bank.debt>5000);check(bank.loanSeconds<86400);double due=bank.debt;double paid=bank.repay(1000,200);near(paid,200);near(bank.debt,due-200);paid=bank.repay(bank.debt,1e6);near(bank.debt,0);near(bank.loanSeconds,0);
+  check(!bank.borrow(5000,0,1));check(bank.borrow(5000,20000,3));check(bank.borrow(5000,20000,3));check(!bank.borrow(5000,20000,3));near(bank.loanCount(),2);
+  cash+=10000;near(bank.debt,10000);bank.accrue(100);check(bank.debt>5000);check(bank.loanSeconds<86400);double due=bank.debt;double paid=bank.repay(1000,200);near(paid,200);near(bank.debt,due-200);paid=bank.repay(bank.debt,1e6);near(bank.debt,0);near(bank.loanSeconds,0);
   bank.savings=10000;bank.staff[0]=3;bank.training[0]=2;bank.upgrades[0]=4;bank.managers[0]=1;bank.automation[0]=2;bank.propertyUpgrades[0]=3;bank.watch[7]=1;bank.basis[7]=1500;bank.city=2;bank.prestige=1;
   Map<String,Object> state=new HashMap<>();bank.save(state);state.put("cash",Double.doubleToRawLongBits(cash));state.put("b0",2);state.put("s7",4);
   Map<String,String> restored=SaveCodec.decode(SaveCodec.encode(state,1000),1000);Simulation next=new Simulation();next.load(restored);

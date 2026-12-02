@@ -62,6 +62,24 @@ public class HustleChecks {
         ok(s.garnish(-5) == 0, "Nothing taken from losses");
         s.repay(s.debt, 1e9); ok(s.debt == 0 && s.loanLate == 0 && s.creditScore == 620, "Clearing a late loan gives no bonus");
         Map<String, Object> m = new HashMap<>(); s.save(m); Simulation t = new Simulation(); t.load(SaveCodec.normalize(m, now)); ok(t.creditScore == 620 && t.loanLate == 0, "Score saved");
+        // Three loans (2 Dec 2026): each has its own amount, due time and overdue flag.
+        Simulation ln = new Simulation(); ln.creditScore = 650;
+        ok(ln.borrow(1000, 1e6, 1) && ln.borrow(2000, 1e6, 1) && ln.borrow(3000, 1e6, 1), "Three loans fit");
+        ok(!ln.borrow(100, 1e6, 1) && ln.loanCount() == 3, "A fourth loan is refused");
+        ok(Math.abs(ln.debt - 6000) < 1e-9, "Debt is the sum of the loans");
+        ln.loanTime[1] = 1; ln.accrue(10);
+        ok(ln.loanOver[1] == 1 && ln.loanOver[0] == 0 && ln.loanOver[2] == 0 && ln.loanLate == 1, "Only the loan that ran out of time is overdue");
+        double overdue = ln.loanAmt[1], first = ln.repay(overdue, 1e9);
+        ok(Math.abs(first - overdue) < 1e-6 && ln.loanAmt[1] == 0 && ln.loanCount() == 2 && ln.loanLate == 0, "Overdue loan is paid first");
+        double a0 = ln.loanAmt[0]; double got = ln.repayLoan(0, 400, 1e9);
+        ok(Math.abs(got - 400) < 1e-9 && Math.abs(ln.loanAmt[0] - (a0 - 400)) < 1e-6, "One loan can be part-paid on its own");
+        ok(ln.repayLoan(1, 50, 1e9) == 0, "An empty slot takes nothing");
+        Map<String, Object> lst = new HashMap<>(); ln.save(lst); Simulation lr = new Simulation(); lr.load(SaveCodec.normalize(lst, now));
+        ok(lr.loanCount() == 2 && Math.abs(lr.debt - ln.debt) < 1e-6 && Math.abs(lr.loanTime[2] - ln.loanTime[2]) < 1e-6, "Three-loan state saves and loads");
+        Map<String, Object> oldSave = new HashMap<>(); oldSave.put("debt", Double.doubleToRawLongBits(750)); oldSave.put("loanSeconds", Double.doubleToRawLongBits(5000)); oldSave.put("loanLate", 0);
+        Simulation os = new Simulation(); os.load(SaveCodec.normalize(oldSave, now));
+        ok(os.loanCount() == 1 && Math.abs(os.loanAmt[0] - 750) < 1e-9 && os.loanTime[0] == 5000 && Math.abs(os.debt - 750) < 1e-9, "A save with one old loan becomes loan 1");
+        Simulation sv = new Simulation(); sv.savings = 321; ok(sv.takeSavings() == 321 && sv.savings == 0, "Old savings can be moved into the balance");
         System.out.println("HustleChecks PASS: " + pass);
     }
 }

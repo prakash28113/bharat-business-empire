@@ -201,6 +201,10 @@ final class CityView extends View {
     /** Camera: 1 = whole city; up to MAX_ZOOM with panning. */
     static final float MAX_ZOOM = 2.4f;
     float zoom = 1, panX, panY;
+    /** Full-screen mode: the view is as tall as the screen, so the painted town is scaled up to fill it (and panned sideways). */
+    boolean fill;
+    float minZoom() { return fill && getWidth() > 0 ? Math.max(1f, getHeight() / (getWidth() * ASPECT)) : 1f; }
+    void setFill(boolean on) { if (fill == on) return; fill = on; requestLayout(); zoom = minZoom(); panY = 0; invalidate(); }
     private android.view.ScaleGestureDetector scaler;
     private float downX, downY, lastX, lastY; private boolean dragging, scaling;
 
@@ -226,22 +230,24 @@ final class CityView extends View {
 
     /** Sets the zoom keeping the screen point (fx, fy) fixed, then clamps the pan to the town edges. */
     void zoomAround(float z, float fx, float fy) {
-        float nz = Math.max(1, Math.min(MAX_ZOOM, z));
+        float mz = minZoom(), nz = Math.max(mz, Math.min(MAX_ZOOM * mz, z));
         float wx = (fx - panX) / zoom, wy = (fy - panY) / zoom;
         zoom = nz; panX = fx - wx * zoom; panY = fy - wy * zoom;
         clampPan(); invalidate();
     }
     void zoomBy(float factor) {
-        final float target = Math.max(1, Math.min(MAX_ZOOM, zoom * factor)), cx0 = getWidth() / 2f, cy0 = getHeight() * .55f;
+        final float target = Math.max(minZoom(), Math.min(MAX_ZOOM * minZoom(), zoom * factor)), cx0 = getWidth() / 2f, cy0 = getHeight() * .55f;
         if (!animations) { zoomAround(target, cx0, cy0); return; }
         final float from = zoom;
         android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1); a.setDuration(260);
         a.addUpdateListener(v -> zoomAround(from + (target - from) * (float) v.getAnimatedValue(), cx0, cy0)); a.start();
     }
-    void resetZoom() { zoom = 1; panX = -(ww - getWidth()) / 2f; panY = 0; clampPan(); invalidate(); }
+    void resetZoom() { zoom = minZoom(); panX = -(ww - getWidth()) / 2f; panY = 0; clampPan(); invalidate(); }
     private void clampPan() {
         float w = getWidth(), h = getHeight(), wide = ww > 0 ? ww : w;
-        panX = Math.min(0, Math.max(w - wide * zoom, panX)); panY = Math.min(0, Math.max(h - h * zoom, panY));
+        if (zoom < minZoom()) zoom = minZoom();
+        float content = w * ASPECT * zoom;   // painted town height at this zoom (equals the view height when not full-screen)
+        panX = Math.min(0, Math.max(w - wide * zoom, panX)); panY = Math.min(0, Math.max(h - content, panY));
     }
     /** Brings a world x into the middle 60% of the view (instant). */
     void revealX(float wx) {
@@ -382,6 +388,7 @@ final class CityView extends View {
 
     @Override protected void onMeasure(int widthSpec, int heightSpec) {
         int w = MeasureSpec.getSize(widthSpec);
+        if (fill && MeasureSpec.getMode(heightSpec) == MeasureSpec.EXACTLY) { setMeasuredDimension(w, MeasureSpec.getSize(heightSpec)); return; }
         setMeasuredDimension(w, Math.round(w * ASPECT));
     }
 

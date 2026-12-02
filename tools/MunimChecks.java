@@ -12,7 +12,7 @@ public class MunimChecks {
     }
     public static void main(String... args) {
         topic("How do taxes work?", "72 hours"); topic("tax kaise bharna hai", "72 hours"); topic("my shop got closed because of tax", "closes");
-        topic("how does the bank work", "Savings earn 1% a day"); topic("loan lena hai", "3% a day"); topic("udhaar", "3% a day");
+        topic("how does the bank work", "bank balance"); topic("loan lena hai", "3% a day"); topic("udhaar", "3% a day");
         topic("How do I invest in shares?", "Bharat 50"); topic("stock market kaise", "Bharat 50"); topic("should I trade", "Bharat 50");
         topic("Should I buy properties?", "rent"); topic("real estate", "rent");
         topic("what is luxury for", "reputation"); topic("buy a supercar", "reputation");
@@ -50,7 +50,7 @@ public class MunimChecks {
         MunimBrain.Answer n = a("what should I do next", t); ok(n.text.contains("2 shops") && "empire:6".equals(n.action), "closed shops come first: " + n.text);
         t = new MunimBrain.Facts(); t.typesOwned = 2; t.canAffordNext = true; t.nextName = "Dhaba"; t.nextCost = 50000;
         n = a("kya karu", t); ok(n.text.contains("Dhaba") && n.text.contains("₹50000"), "build advice: " + n.text);
-        t = new MunimBrain.Facts(); t.savings = 1234; t.debt = 777;
+        t = new MunimBrain.Facts(); t.cash = 1234; t.debt = 777;
         n = a("bank", t); ok(n.text.contains("₹1234") && n.text.contains("₹777"), "bank facts: " + n.text);
         t = new MunimBrain.Facts(); n = a("what should I do next", t); ok(n.text.contains("Hustles"), "new player: " + n.text);
         n = a("taxes", new MunimBrain.Facts()); ok("empire:6".equals(n.action), "tax action");
