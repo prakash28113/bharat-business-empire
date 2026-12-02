@@ -686,22 +686,47 @@ final class CityView extends View {
         }
         return gradeFilter;
     }
+    private final RectF isoDst = new RectF();
+    private final android.util.SparseArray<Bitmap> isoCache = new android.util.SparseArray<>();
+    private Bitmap isoBitmap(int j, int stage) {
+        int key = j * 8 + stage;
+        Bitmap b = isoCache.get(key);
+        if (b != null) return b;
+        b = Bitmap.createBitmap(IsoArt.W, IsoArt.H, Bitmap.Config.ARGB_8888);
+        final Canvas c = new Canvas(b);
+        final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Path pa = new Path();
+        IsoArt.draw(new IsoArt.Sink() {
+            @Override public void poly(int argb, float[] xy) {
+                pa.reset(); pa.moveTo(xy[0], xy[1]);
+                for (int i = 2; i < xy.length; i += 2) pa.lineTo(xy[i], xy[i + 1]);
+                pa.close(); fill.setStyle(Paint.Style.FILL); fill.setColor(argb); c.drawPath(pa, fill);
+            }
+            @Override public void line(int argb, float w, float x1, float y1, float x2, float y2) {
+                fill.setStyle(Paint.Style.STROKE); fill.setStrokeCap(Paint.Cap.ROUND); fill.setStrokeWidth(w); fill.setColor(argb); c.drawLine(x1, y1, x2, y2, fill);
+            }
+            @Override public void oval(int argb, float cx, float cy, float rx, float ry) {
+                fill.setStyle(Paint.Style.FILL); fill.setColor(argb); c.drawOval(new RectF(cx - rx, cy - ry, cx + rx, cy + ry), fill);
+            }
+        }, j, stage);
+        isoCache.put(key, b);
+        return b;
+    }
+
     private void drawLot(Canvas canvas, int j, long now) {
         if (!occupied(j)) return;
         float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
         float bx = sx(u0 + 1, v0 + 1), by = sy(u0 + 1, v0 + 1), mx = sx(u0 + .5f, v0 + .5f), my = sy(u0 + .5f, v0 + .5f);
         int stage = CityArt.stage(owned[j]);
         if (stage > 0) {
-            Bitmap b = bitmap(CityArt.SPRITES[j][stage - 1]);
-            if (b == null) return;
-            // Sprites are painted on their own isometric plinth in the map's art style: the plinth is ~94% of the pad, so a business sits on its
-            // plot like the map's own buildings. Very tall towers are capped so they never dwarf the monuments.
-            // Measured against the map: the painted block's diamond is slightly taller than a perfect 2:1 one and its front corner sits a little
-            // below the plot marker's, so the plinth is stretched 10% in height and its front corner placed on the block's front corner.
-            float ar = b.getHeight() / (float) b.getWidth() * PLINTH_STRETCH, dw = tw * .96f, dh = dw * ar;
-            if (dh > tw * 2.2f) { dh = tw * 2.2f; dw = dh / ar; }
-            float bottom = my + tw * (.017f + .272f);
-            lotRect[j].set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
+            Bitmap b = isoBitmap(j, stage);
+            // Buildings are drawn in code on the map's own 2:1 grid (IsoArt): no painted plinth, so they stand on the plot's grass at the map's angles.
+            // The footprint diamond is scaled to ~82% of the plot; the diamond centre sits on the plot centre.
+            float k = tw * .82f / (IsoArt.W * IsoArt.FP), dw = IsoArt.W * k, dh = IsoArt.H * k;
+            float cyb = IsoArt.H - IsoArt.W * .27f, ccy = my + tw * .017f;
+            isoDst.set(mx - dw / 2, ccy - cyb * k, mx + dw / 2, ccy - cyb * k + dh);
+            lotRect[j].set(mx - tw * .46f, ccy - tw * .78f, mx + tw * .46f, ccy + tw * .26f);   // tap target and chip anchor: the visible building
+            float bottom = ccy + tw * .2f;
             if (night) {
                 paint.setColorFilter(null);
                 paint.setShader(new RadialGradient(mx, my, tw * .7f, 0x66ffb347, 0x00ffb347, Shader.TileMode.CLAMP));
@@ -716,9 +741,9 @@ final class CityView extends View {
             canvas.scale(s, s, mx, bottom);
             float shut = shutter(j, now);
             if (shut > 0) {
-                int layer = canvas.saveLayer(lotRect[j], null);
+                int layer = canvas.saveLayer(isoDst, null);
                 paint.setColorFilter(closed[j] ? greyFilter() : null);
-                paint.setAlpha(255); canvas.drawBitmap(b, null, lotRect[j], paint);
+                paint.setAlpha(255); canvas.drawBitmap(b, null, isoDst, paint);
                 paint.setColorFilter(null);
                 paint.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
                 float top = lotRect[j].bottom - lotRect[j].height() * .62f * shut;
@@ -730,7 +755,7 @@ final class CityView extends View {
                 canvas.restoreToCount(layer);
             } else {
                 paint.setColorFilter(night ? new LightingColorFilter(0xffa8a8a8, 0x00000000) : null);   // night: the same neutral dim as the map
-                paint.setAlpha(255); canvas.drawBitmap(b, null, lotRect[j], paint);
+                paint.setAlpha(255); canvas.drawBitmap(b, null, isoDst, paint);
             }
             canvas.restore();
             paint.setColorFilter(null);
