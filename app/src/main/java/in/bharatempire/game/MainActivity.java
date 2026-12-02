@@ -499,6 +499,7 @@ public class MainActivity extends Activity {
         final android.view.ViewGroup decor=(android.view.ViewGroup)getWindow().getDecorView();int[] a=new int[2],m=new int[2],dl=new int[2];anchor.getLocationInWindow(a);moneyView.getLocationInWindow(m);decor.getLocationInWindow(dl);
         final float sx=a[0]-dl[0]+anchor.getWidth()/2f,sy=a[1]-dl[1]+anchor.getHeight()/2f,tx=m[0]-dl[0]+dp(14),ty=m[1]-dl[1]+moneyView.getHeight()/2f;final int size=dp(18);
         for(int i=0;i<n;i++){
+            final float jx=(i-(n-1)/2f)*dp(8),jy=-(i%2)*dp(6);
             final View coin=new View(this);GradientDrawable g=new GradientDrawable();g.setShape(GradientDrawable.OVAL);g.setColor(0xfff7c948);g.setStroke(dp(2),0xffe0950a);coin.setBackground(g);coin.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             decor.addView(coin,new android.widget.FrameLayout.LayoutParams(size,size));coin.setX(sx-size/2f+jx);coin.setY(sy-size/2f+jy);coin.setScaleX(.4f);coin.setScaleY(.4f);
             final float jx=(float)((Math.random()-.5)*dp(60)),jy=-dp(20+(int)(Math.random()*30));final boolean last=i==n-1;
