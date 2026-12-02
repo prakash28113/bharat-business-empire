@@ -33,6 +33,9 @@ import static org.junit.Assert.*;
     last.getLocationOnScreen(a);app.nav.getLocationOnScreen(b);int bottom=a[1]+last.getHeight();
     float dp=app.getResources().getDisplayMetrics().density;
     report(where+" tab="+tab+" scrollH_dp="+Math.round(app.scroll.getHeight()/dp)+" lastBottom="+bottom+" navTop="+b[1]);
+    StringBuilder kids=new StringBuilder();for(int i=0;i<app.root.getChildCount();i++){android.view.View c=app.root.getChildAt(i);kids.append(c.getClass().getSimpleName()).append(':').append(c.getVisibility()==android.view.View.VISIBLE?"":"hidden:").append(c.getHeight()).append(' ');}
+    boolean ime=false;if(android.os.Build.VERSION.SDK_INT>=30){android.view.WindowInsets wi=app.root.getRootWindowInsets();ime=wi!=null&&wi.isVisible(android.view.WindowInsets.Type.ime());}
+    report(where+" tab="+tab+" rootH="+app.root.getHeight()+" scrollTop="+app.scroll.getTop()+" scrollY="+app.scroll.getScrollY()+" contentH="+app.content.getHeight()+" ime="+ime+" focus="+(app.getCurrentFocus()==null?"none":app.getCurrentFocus().getClass().getSimpleName())+" kids="+kids);
     boolean navShown=app.nav.getVisibility()==android.view.View.VISIBLE&&app.nav.getHeight()>0&&b[1]>0;if(navShown&&bottom>b[1]+3)problems.add(where+" tab "+tab+": last content bottom "+bottom+" is under nav top "+b[1]);
     if(app.scroll.getHeight()<150*dp)problems.add(where+" tab "+tab+": scroll area only "+Math.round(app.scroll.getHeight()/dp)+"dp");});}
   sc.onActivity(app->{CharSequence av=app.avatarView==null?"":app.avatarView.getText();
