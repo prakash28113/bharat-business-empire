@@ -530,7 +530,7 @@ public class GameDeviceTest {
 
  @Test public void missionsBentoShowsProgressAndClaimsOnce()throws Exception{
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.owned[0]=5;app.simulation.missionMask=0;app.simulation.missionDay=app.utcDay();app.openEmpire(3);});
+   scenario.onActivity(app->{app.owned[0]=5;app.cash=500;app.ledgerMark=app.cash;app.simulation.missionMask=0;app.simulation.missionDay=app.utcDay();app.openEmpire(3);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("missions-bento");
    scenario.onActivity(app->{assertNotNull("Hero shows today's progress",find(app.root,"0 of 3 missions done"));assertNotNull("Milestones header",find(app.root,"Milestones"));assertNotNull("Crorepati goal tile",find(app.root,"Crorepati"));
     double before=app.cash,mr=app.missionReward();click(app,"CLAIM ₹");assertEquals(1,app.simulation.missionMask&1);assertEquals(before+mr,app.cash,1);assertTrue(mr>=200);});
