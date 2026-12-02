@@ -1,0 +1,88 @@
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+in.bharatempire.game.LayoutAuditTest:
+INSTRUMENTATION_STATUS: test=purchaseSheetOpensAndFirstPurchaseCelebrates
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=purchaseSheetOpensAndFirstPurchaseCelebrates
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=navNeverCoversContentAndAvatarIsIllustrated
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=0 scrollH_dp=842 lastBottom=2194 navTop=0
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=1 scrollH_dp=387 lastBottom=1948 navTop=1285
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=2 scrollH_dp=387 lastBottom=1173 navTop=1285
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=4 scrollH_dp=387 lastBottom=1163 navTop=1285
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=3 scrollH_dp=387 lastBottom=1168 navTop=1285
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=0 scrollH_dp=387 lastBottom=1047 navTop=0
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=1 scrollH_dp=324 lastBottom=849 navTop=914
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=2 scrollH_dp=324 lastBottom=849 navTop=914
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=4 scrollH_dp=324 lastBottom=839 navTop=914
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=3 scrollH_dp=324 lastBottom=844 navTop=914
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT PROBLEM portrait tab 1: last content bottom 1948 is under nav top 1285
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: [portrait tab 1: last content bottom 1948 is under nav top 1285]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at in.bharatempire.game.LayoutAuditTest.navNeverCoversContentAndAvatarIsIllustrated(LayoutAuditTest.java:49)
+
+INSTRUMENTATION_STATUS: stream=
+Error in navNeverCoversContentAndAvatarIsIllustrated(in.bharatempire.game.LayoutAuditTest):
+java.lang.AssertionError: [portrait tab 1: last content bottom 1948 is under nav top 1285]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at in.bharatempire.game.LayoutAuditTest.navNeverCoversContentAndAvatarIsIllustrated(LayoutAuditTest.java:49)
+
+INSTRUMENTATION_STATUS: test=navNeverCoversContentAndAvatarIsIllustrated
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 13.892
+There was 1 failure:
+1) navNeverCoversContentAndAvatarIsIllustrated(in.bharatempire.game.LayoutAuditTest)
+java.lang.AssertionError: [portrait tab 1: last content bottom 1948 is under nav top 1285]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at in.bharatempire.game.LayoutAuditTest.navNeverCoversContentAndAvatarIsIllustrated(LayoutAuditTest.java:49)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
