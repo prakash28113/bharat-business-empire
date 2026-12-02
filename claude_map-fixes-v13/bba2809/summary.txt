@@ -1,0 +1,5 @@
+branch=claude/map-fixes-v13
+sha=bba2809c50df893336d25566c42359d1dad6cae3
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/46814166231
+build=cancelled
+emulator=cancelled
