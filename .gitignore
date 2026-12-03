@@ -6,3 +6,4 @@ local.properties
 .idea/
 *.iml
 javac.*.args
+app/google-services.json
