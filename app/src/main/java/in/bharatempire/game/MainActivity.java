@@ -1817,29 +1817,28 @@ public class MainActivity extends Activity {
     /** Chai Stall → Kirana: one clear action per phase; the same card shows on the map and (after Skip) below it. */
     View firstSessionCard(boolean overMap){final long now=System.currentTimeMillis();final double chaiP=chaiPrice(),kP=kiranaPrice();
         final int ink=overMap?0xff1e2240:WHITE,soft=overMap?0xff4b4f6b:MUTED;
-        LinearLayout card=new LinearLayout(this);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(8),dp(8),dp(10),dp(10));GradientDrawable bg=shape(overMap?G_CREAM:PANEL,18);bg.setStroke(dp(2),G_SAFFRON);card.setBackground(bg);card.setElevation(dp(6));
-        android.widget.ImageView mu=new android.widget.ImageView(this);mu.setImageResource(CityArt.MUNIM);mu.setAdjustViewBounds(true);mu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);card.addView(mu,new LinearLayout.LayoutParams(dp(34),dp(58)));
+        LinearLayout card=new LinearLayout(this);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(8),dp(6),dp(10),dp(10));GradientDrawable bg=shape(overMap?G_CREAM:PANEL,18);bg.setStroke(dp(2),G_SAFFRON);card.setBackground(bg);card.setElevation(dp(6));
+        android.widget.ImageView mu=new android.widget.ImageView(this);mu.setImageResource(CityArt.MUNIM);mu.setAdjustViewBounds(true);mu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);card.addView(mu,new LinearLayout.LayoutParams(dp(30),dp(50)));
         LinearLayout col=vertical();LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,1);cl.leftMargin=dp(8);card.addView(col,cl);
         int phase=owned[0]==0&&!building(0)?0:owned[0]==0?1:2;
-        LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);col.addView(head);
-        head.addView(gameText("STEP "+(phase+1)+" OF 3",11,G_SAFFRON,true),new LinearLayout.LayoutParams(0,-2,1));
-        if(overMap){TextView skip=FigmaUi.style(text("Skip",13,soft,true),FigmaUi.Style.LABEL_M);skip.setGravity(Gravity.CENTER);skip.setMinWidth(dp(48));skip.setMinHeight(dp(36));skip.setContentDescription("Skip the tutorial");skip.setOnClickListener(v->{playerPrefs().edit().putInt("tutStep",99).apply();showTab(0);});head.addView(skip);}
         String title,line=null;
         if(phase==0){title="Build your Chai Stall";line="Tap the glowing plot or the button.";}
         else if(phase==1){title="Your Chai Stall is opening";line="Opens in "+FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[0],simulation.buildUntil[0],now)/1000+1))+". It will earn on its own.";}
-        else{title="Chai Stall earns "+money(Math.max(0,businessNet(0))*60)+" a minute";line="Next goal: Kirana Shop";}
-        TextView tt=gameText(title,16,ink,true);tt.setMaxLines(2);col.addView(tt);
-        final TextView sv=FigmaUi.style(text(line==null?"":line,13,soft,false),FigmaUi.Style.BODY_S);sv.setTextColor(soft);col.addView(sv);
-        String desc=title+". "+(line==null?"":line);
-        if(phase==0){TextView go=gameButton("Build Chai Stall • "+money(chaiP),cash>=chaiP,()->buyUnits(0,1,chaiP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(6);col.addView(go,gl);if(overMap)pulse(go);}
+        else{title="Chai Stall earns "+money(Math.max(0,businessNet(0))*60)+" a minute";line=null;}
+        LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);col.addView(head);
+        TextView tt=gameText(title,16,ink,true);tt.setMaxLines(2);head.addView(tt,new LinearLayout.LayoutParams(0,-2,1));
+        if(overMap){TextView skip=FigmaUi.style(text("Skip",13,soft,true),FigmaUi.Style.LABEL_M);skip.setGravity(Gravity.CENTER);skip.setMinWidth(dp(48));skip.setMinHeight(dp(36));skip.setContentDescription("Skip the tutorial");skip.setOnClickListener(v->{playerPrefs().edit().putInt("tutStep",99).apply();showTab(0);});head.addView(skip);}
+        final TextView sv=FigmaUi.style(text(line==null?"":line,13,soft,false),FigmaUi.Style.BODY_S);sv.setTextColor(soft);if(line!=null)col.addView(sv);
+        String desc="Step "+(phase+1)+" of 3. "+title+". "+(line==null?"":line);
+        if(phase==0){TextView go=gameButton("Build Chai Stall • "+money(chaiP),cash>=chaiP,()->buyUnits(0,1,chaiP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(4);col.addView(go,gl);if(overMap)pulse(go);}
         if(phase==2){
-            if(cash>=kP){sv.setText("Next goal: Kirana Shop");TextView go=gameButton("Open Kirana • "+money(kP),true,()->buyUnits(1,1,kP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(6);col.addView(go,gl);if(overMap)pulse(go);desc+=" Open Kirana "+money(kP);}
+            if(cash>=kP){TextView go=gameButton("Open Kirana • "+money(kP),true,()->buyUnits(1,1,kP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(6);col.addView(go,gl);if(overMap)pulse(go);desc+=" Open Kirana "+money(kP);}
             else{final TextView gap=gameText(money(kP-cash)+" more to open Kirana",15,G_SAFFRON,true);gap.setContentDescription("Short by "+money(kP-cash)+" to open Kirana");LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-2,-2);gp.topMargin=dp(2);col.addView(gap,gp);desc+=" "+money(kP-cash)+" more to open Kirana.";
                 final Hustle h=freshHustles(now);int ready=-1,run=-1,offer=-1;for(int k=0;k<Hustle.MAX_SLOTS;k++){if(h.ready(k,now)){if(ready<0)ready=k;}else if(h.active(k)){if(run<0)run=k;}else if(h.hasOffer(k)&&offer<0&&!taxSuspended(h.biz[k]))offer=k;}
                 final int kr=ready,ko=offer;final boolean running=run>=0;
                 if(kr>=0){TextView b=gameButton("Collect "+money(h.collectValue(kr,now)),true,()->collectHustle(kr));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(6);col.addView(b,bp);}
-                else if(ko>=0){TextView hl=FigmaUi.style(text("Quick hustle: "+Hustle.JOBS[h.biz[ko]][h.job[ko]]+" · "+h.minutes[ko]+" min",12,soft,false),FigmaUi.Style.BODY_S);hl.setTextColor(soft);col.addView(hl);TextView b=gameButton("Start hustle • pays "+money(h.payout[ko]*(1+h.reputationBonus())),cash>=h.cost[ko],()->startHustle(ko));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(6);col.addView(b,bp);}
-                else if(running){TextView hl=FigmaUi.style(text("A hustle is running. Collect it when it is ready.",12,soft,false),FigmaUi.Style.BODY_S);hl.setTextColor(soft);col.addView(hl);}
+                else if(ko>=0){TextView b=gameButton("Start hustle • pays "+money(h.payout[ko]*(1+h.reputationBonus())),cash>=h.cost[ko],()->startHustle(ko));b.setContentDescription("Start a "+h.minutes[ko]+" minute hustle: "+Hustle.JOBS[h.biz[ko]][h.job[ko]]+", pays "+money(h.payout[ko]*(1+h.reputationBonus())));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(6);col.addView(b,bp);}
+                else if(running){TextView hl=FigmaUi.style(text("Hustle running. Collect it when ready.",12,soft,false),FigmaUi.Style.BODY_S);hl.setTextColor(soft);col.addView(hl);}
                 final String sig=kr+","+ko+","+running;
                 liveTickers.add(()->{if(cash>=kP){handler.post(()->{if(preKirana())showTab(0);});return;}gap.setText(money(kP-cash)+" more to open Kirana");long tn=System.currentTimeMillis();Hustle hh=simulation.hustle;int r2=-1,o2=-1;boolean ru=false;for(int k=0;k<Hustle.MAX_SLOTS;k++){if(hh.ready(k,tn)){if(r2<0)r2=k;}else if(hh.active(k))ru=true;else if(hh.hasOffer(k)&&o2<0&&!taxSuspended(hh.biz[k]))o2=k;}if(!(r2+","+o2+","+ru).equals(sig))handler.post(()->{if(preKirana())showTab(0);});});}
         }

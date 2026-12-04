@@ -31,8 +31,9 @@ public class FirstSessionTest extends FirstSessionBase {
    shot("after-3-kirana-shortfall");
    assertTrue("Hustle helper present (start, collect or running)",has("Start hustle")||has("Collect")||has("A hustle is running"));
    // Harness seeding below this line: the amount must follow cash.
-   sc.onActivity(app->{app.cash=3400;});Thread.sleep(2500);
-   assertNotNull("Amount updates with cash",device.wait(Until.findObject(By.textContains("₹100 more to open Kirana")),6000));
+   sc.onActivity(app->{app.cash=3000;});Thread.sleep(3000);
+   UiObject2 moved=device.wait(Until.findObject(By.textContains("more to open Kirana")),6000);assertNotNull(moved);
+   String t2=moved.getText();System.out.println("QA_UPDATED '"+t2+"'");int n2=Integer.parseInt(t2.replaceAll("[^0-9]","").isEmpty()?"0":t2.replaceAll("[^0-9]",""));assertTrue("Amount follows cash: "+t2,n2>=480&&n2<=500);
    sc.onActivity(app->{app.cash=4000;});
    assertNotNull("Affordable replaces shortfall",device.wait(Until.findObject(By.textStartsWith("Open Kirana • ₹3,500")),8000));
    shot("after-4-kirana-affordable-seeded-cash");
