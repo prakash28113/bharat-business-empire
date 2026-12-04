@@ -193,6 +193,8 @@ final class CityView extends View {
     private float ww;
     private boolean panInit, canBuildAny;
     int highlightPlot = -1;
+    /** First session: only the plot the next building will stand on glows. */
+    boolean focusFirst = false;
     private final int[] openShops = new int[LOTS];
     private int openCount;
     private static final int RESIDENTS = 8;
@@ -599,7 +601,7 @@ final class CityView extends View {
         long age = now - plotBounce[p];
         float pop = age >= 0 && age < BOUNCE_MS ? 1 + .06f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
         if (painted()) {   // the painted pad already shows the outline and the plus; glow it when something can be built
-            if (canBuildAny) {   // outline of the exact footprint diamond, so the preview matches where the building will stand
+            if (canBuildAny && (!focusFirst || p == freePlot())) {   // outline of the exact footprint diamond, so the preview matches where the building will stand
                 float in = .07f;
                 quad(u0 + in, v0 + in, u0 + 1 - in, v0 + in, u0 + 1 - in, v0 + 1 - in, u0 + in, v0 + 1 - in);
                 canvas.save(); canvas.scale(pop, pop, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f));
