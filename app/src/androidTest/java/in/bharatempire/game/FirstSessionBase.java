@@ -20,7 +20,7 @@ abstract class FirstSessionBase {
  UiObject2 text(String prefix,long ms){return device.wait(Until.findObject(By.textStartsWith(prefix)),ms);}
  boolean tap(String prefix,long ms){UiObject2 o=text(prefix,ms);
   if(o==null&&ms>=3000){try{new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().textStartsWith(prefix));}catch(Exception ignored){}o=text(prefix,1500);if(o!=null)System.out.println("QA_NOTE needed a scroll to reach "+prefix);}
-  if(o==null){try{shot("tapfail-"+prefix.replaceAll("[^A-Za-z]",""));}catch(Exception ignored){}return false;}
+  if(o==null){if(ms<3000)return false;try{shot("tapfail-"+prefix.replaceAll("[^A-Za-z]",""));}catch(Exception ignored){}return false;}
   o.click();InstrumentationRegistry.getInstrumentation().waitForIdleSync();return true;}
  boolean has(String prefix){return device.hasObject(By.textStartsWith(prefix));}
  void dismissSystemDialogs(){for(String t:new String[]{"Wait","Close app","OK"}){UiObject2 d=device.findObject(By.textContains("isn't respond"));if(d!=null){UiObject2 b=device.findObject(By.text("Wait"));if(b!=null)b.click();}}}

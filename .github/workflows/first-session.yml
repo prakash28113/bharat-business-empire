@@ -69,7 +69,8 @@ jobs:
             timeout 6600s adb shell am instrument -w -r -e class in.bharatempire.game.${{ matrix.mode == 'before' && 'FirstSessionBeforeTest' || matrix.mode == 'measure' && 'FirstSessionTimeTest' || 'FirstSessionTest' }} in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt || true
             mkdir -p shots
             adb pull /sdcard/Android/data/in.gullytycoon.game.qa/files/qa-screenshots shots/ || true
-            adb logcat -d | grep -a 'QA_\|AndroidRuntime\|FATAL\|ActivityManager.*Gully\|gullytycoon' | tail -150 > qa-log.txt || true
+            adb logcat -d | grep -a 'QA_' | grep -av AppsFilter > qa-log.txt || true
+            adb logcat -d | grep -a 'AndroidRuntime\|FATAL' | tail -60 > crash.txt || true
       - name: Publish evidence
         if: always()
         env:
@@ -79,7 +80,7 @@ jobs:
           sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
           mkdir -p out/shots
           find shots -name '*.png' | sort | while read f; do convert "$f" -resize 540x -quality 85 "out/shots/$(basename "${f%.png}").jpg"; done
-          cp result.txt qa-log.txt out/ 2>/dev/null || true
+          cp result.txt qa-log.txt crash.txt out/ 2>/dev/null || true
           echo "sha ${{ github.sha }} mode ${{ matrix.mode }}" > out/info.txt
           cd out && git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
