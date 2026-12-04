@@ -18,7 +18,7 @@ public class ScreenTourTest {
  @Before public void setUp()throws Exception{MainActivity.introOn=false;context=InstrumentationRegistry.getInstrumentation().getTargetContext();assertTrue(context.getPackageName().endsWith(".qa"));device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
   for(String name:new String[]{"empire_v2.save","empire_v2.previous"})new android.util.AtomicFile(new File(context.getFilesDir(),name)).delete();
   assertTrue(context.getSharedPreferences("empire_save_v1",0).edit().clear().commit());
-  android.content.SharedPreferences.Editor pe=context.getSharedPreferences("bbe_profile",0).edit();for(String id:Shop.IDS)pe.remove("ent_"+id);pe.remove("premium").remove("licences").remove("packTokens").putLong("firstSeen",1).putBoolean("homeStats",true).remove("company");assertTrue(pe.commit());
+  android.content.SharedPreferences.Editor pe=context.getSharedPreferences("bbe_profile",0).edit();for(String id:Shop.IDS)pe.remove("ent_"+id);pe.remove("premium").remove("licences").remove("packTokens").putLong("firstSeen",1).putBoolean("homeStats",true).remove("company").putBoolean("tip_bank",true).putBoolean("tip_luxury",true).putBoolean("tip_market",true).putBoolean("tip_property",true).putBoolean("tip_tax",true);assertTrue(pe.commit());
   Construction.timeScale=0;Construction.licencesOn=false;Store.available=true;Store.ownedNow.clear();Ads.available=true;}
  void shot(String name){try{InstrumentationRegistry.getInstrumentation().waitForIdleSync();device.waitForIdle();Thread.sleep(500);File f=new File(context.getExternalFilesDir(null),"qa-screenshots");f.mkdirs();device.takeScreenshot(new File(f,String.format(Locale.US,"%03d-%s.png",n++,name)));}catch(Throwable t){System.out.println("QA_FAILURE tour "+name+" "+t);}}
  /** Top of the screen plus up to three scroll pages. */
@@ -44,7 +44,7 @@ public class ScreenTourTest {
    for(int j=0;j<4;j++){final int p=j;run(sc,"property-"+p,a->a.openProperty(p));}
    run(sc,"property-actions",a->a.propertyActions(0));dismiss();
    for(int v:new int[]{1,3,4,5,6,7,8,9,10}){final int view=v;run(sc,"empire-view-"+view,a->a.openEmpire(view));}
-   for(int k=0;k<6;k++){final int cat=k;run(sc,"luxury-category-"+cat,a->{a.luxuryCategory=cat;a.luxuryFilter=0;a.openEmpire(2);});}
+   for(int k=0;k<4;k++){final int cat=k;run(sc,"luxury-category-"+cat,a->{a.luxuryCategory=cat;a.luxuryFilter=0;a.openEmpire(2);});}
    run(sc,"bank-borrow",a->{a.openEmpire(7);a.bankSheet(MainActivity.BANK_BORROW);});dismiss();
    run(sc,"bank-repay",a->a.bankSheet(MainActivity.BANK_REPAY));dismiss();
    run(sc,"hq-sheet",a->a.hqSheet(2,3,5e8));dismiss();
