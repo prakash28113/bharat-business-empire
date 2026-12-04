@@ -17,8 +17,8 @@ public class FirstSessionTimeTest extends FirstSessionBase {
    while(System.currentTimeMillis()-t0<cap*60_000L){
     dismissSystemDialogs();
     if(tap("Open Kirana • ",300)){opened=true;break;}
-    if(tap("Collect ₹",300)){collected++;continue;}
-    if(tap("Start hustle",300)){started++;continue;}
+    if(has("Collect ₹")){final double[] c0={0};sc.onActivity(app->c0[0]=app.cash);UiObject2 o=device.findObject(By.textStartsWith("Collect ₹"));String label=o==null?"?":o.getText();if(tap("Collect ₹",300)){collected++;final double[] c1={0};sc.onActivity(app->c1[0]=app.cash);System.out.println("QA_COLLECT '"+label+"' cashBefore="+c0[0]+" cashAfter="+c1[0]+" min="+((System.currentTimeMillis()-t0)/60000.0));}continue;}
+    if(has("Start hustle")){UiObject2 o=device.findObject(By.textStartsWith("Start hustle"));String label=o==null?"?":o.getText();if(tap("Start hustle",300)){started++;System.out.println("QA_START '"+label+"' min="+((System.currentTimeMillis()-t0)/60000.0));}continue;}
     if(!shotShort&&has("more to open Kirana")){shot("time-shortfall-start");shotShort=true;}
     long now=System.currentTimeMillis();
     if(now-lastLog>120_000){lastLog=now;final double[] c={0};sc.onActivity(app->c[0]=app.cash);System.out.println("QA_PROGRESS min="+((now-t0)/60000.0)+" cash="+c[0]+" started="+started+" collected="+collected);}
