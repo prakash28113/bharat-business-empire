@@ -1,0 +1,5 @@
+branch=claude/listing-clarity
+sha=d5ddae7e4022c1dca80d7623ec2e17c808350701
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/47340168446
+build=success
+emulator=failure
