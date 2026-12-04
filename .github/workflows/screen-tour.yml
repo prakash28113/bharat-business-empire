@@ -1,0 +1,66 @@
+name: Screen tour screenshots
+# Builds the QA variant, opens every screen of a mid-game save on an emulator and commits
+# 810px JPG screenshots to the `screen-tour-shots` branch (the agent cannot read Actions artifacts).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/screen-tour']
+permissions:
+  contents: write
+jobs:
+  tour:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build QA apks
+        run: gradle --no-daemon --stacktrace :app:assembleQaDebug :app:assembleQaDebugAndroidTest 2>&1 | tail -60
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the tour
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb shell settings put global hide_error_dialogs 1 || true
+            adb shell input keyevent 82 || true
+            sleep 15
+            adb shell wm size 1080x2400
+            adb shell wm density 420
+            adb install -r app/build/outputs/apk/qa/debug/app-qa-debug.apk
+            adb install -r app/build/outputs/apk/androidTest/qa/debug/app-qa-debug-androidTest.apk
+            timeout 1200s adb shell am instrument -w -r -e class in.bharatempire.game.ScreenTourTest in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee tour.txt || true
+            mkdir -p tour-shots
+            adb pull /sdcard/Android/data/in.gullytycoon.game.qa/files/qa-screenshots tour-shots/ || true
+            adb logcat -d | grep -a 'QA_FAILURE' > tour-failures.txt || true
+      - name: Publish shots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+          mkdir -p out/shots
+          find tour-shots -name '*.png' | sort | while read f; do convert "$f" -resize 810x -quality 82 "out/shots/$(basename "${f%.png}").jpg"; done
+          cp tour.txt tour-failures.txt out/ 2>/dev/null || true
+          cd out && git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git checkout -q --orphan screen-tour-shots && git add -A && git commit -q -m "Screen tour ${GITHUB_SHA::7}"
+          git push -q -f origin screen-tour-shots
