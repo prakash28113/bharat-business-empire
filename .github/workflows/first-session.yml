@@ -60,8 +60,7 @@ jobs:
             adb shell wm density 320
             adb install -r app/build/outputs/apk/qa/debug/app-qa-debug.apk
             adb install -r app/build/outputs/apk/androidTest/qa/debug/app-qa-debug-androidTest.apk
-            CLS=FirstSessionTest; [ "${{ matrix.mode }}" = before ] && CLS=FirstSessionBeforeTest; [ "${{ matrix.mode }}" = measure ] && CLS=FirstSessionTimeTest
-            timeout 6600s adb shell am instrument -w -r -e class in.bharatempire.game.$CLS in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt || true
+            timeout 6600s adb shell am instrument -w -r -e class in.bharatempire.game.${{ matrix.mode == 'before' && 'FirstSessionBeforeTest' || matrix.mode == 'measure' && 'FirstSessionTimeTest' || 'FirstSessionTest' }} in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt || true
             mkdir -p shots
             adb pull /sdcard/Android/data/in.gullytycoon.game.qa/files/qa-screenshots shots/ || true
             adb logcat -d | grep -a 'QA_' > qa-log.txt || true
