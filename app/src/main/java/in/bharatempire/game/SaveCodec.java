@@ -44,9 +44,12 @@ final class SaveCodec {
         putInt(out,input,"pgAg",0,(1<<Simulation.PROPERTIES)-1,0);out.put("pgAgAt",Long.toString(longValue(input.get("pgAgAt"),0,0,Long.MAX_VALUE)));putInt(out,input,"pgRent",0,1,0);
         putInt(out,input,"pgTd",0,(1<<Progress.TASKS.length)-1,0);out.put("pgClaim",Long.toString(longValue(input.get("pgClaim"),0,0,Long.MAX_VALUE)));
         for(int i=0;i<Progress.TASKS.length;i++)out.put("pgTs"+i,Long.toString(longValue(input.get("pgTs"+i),0,0,Long.MAX_VALUE)));
+        // Cloud revision stamp (set only on an upload) and the Play purchase tokens already granted. The tokens live in the same atomic save as the rewards they paid for.
+        out.put("rev",Long.toString(longValue(input.get("rev"),0,0,Long.MAX_VALUE)));out.put("packTokens",cleanTokens(input.get("packTokens")));
         for(int i=0;i<32;i++)putBits(out,"h"+i,Economy.stock(bits(input,"h"+i,base[0]),base[0]));
         return out;
     }
+    static String cleanTokens(Object v){if(!(v instanceof String))return "";StringBuilder b=new StringBuilder();for(char c:((String)v).toCharArray())if(c=='|'||c=='-'||c=='_'||c=='.'||c=='='||Character.isLetterOrDigit(c)&&c<128)b.append(c);String s=b.toString();if(s.length()>8000){s=s.substring(s.length()-8000);int k=s.indexOf('|');s=k<0?"":s.substring(k);}return s;}
     private static void putInt(Map<String,String> out,Map<String,?> in,String key,int min,int max,int fallback){out.put(key,Long.toString(longValue(in.get(key),fallback,min,max)));}
     private static long longValue(Object value,long fallback,long min,long max){
         try {if(!(value instanceof Number)&&!(value instanceof String))return fallback;

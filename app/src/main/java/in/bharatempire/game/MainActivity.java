@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
         cash=Double.longBitsToDouble(Long.parseLong(state.get("cash")));xp=Double.longBitsToDouble(Long.parseLong(state.get("xp")));
         tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));
         simulation.load(state);for(int i=0;i<history.length;i++)history[i]=Simulation.bits(state,"h"+i);
-        lastSaved=Long.parseLong(state.get("saved"));lastMarket=Long.parseLong(state.get("market"));
+        lastSaved=Long.parseLong(state.get("saved"));lastMarket=Long.parseLong(state.get("market"));packTokens=state.get("packTokens")==null?"":state.get("packTokens");
         for(int i=0;i<owned.length;i++)owned[i]=Integer.parseInt(state.get("b"+i));
         for(int i=0;i<properties.length;i++)properties[i]=Integer.parseInt(state.get("r"+i));
         for(int i=0;i<shares.length;i++){shares[i]=Integer.parseInt(state.get("s"+i));prices[i]=Double.longBitsToDouble(Long.parseLong(state.get("p"+i)));}
@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
     }
     void sanitize(){cash=Economy.balance(cash,1000);xp=Economy.balance(xp,0);tapLevel=Economy.count(tapLevel,200);tapValue=10+tapLevel*10;for(int i=0;i<owned.length;i++)owned[i]=Economy.count(owned[i],1000000);for(int i=0;i<properties.length;i++)properties[i]=Economy.count(properties[i],1000000);for(int i=0;i<shares.length;i++){shares[i]=Economy.count(shares[i],1000000);prices[i]=Economy.stock(prices[i],BASE[i]);}}
     java.util.Map<String,Object> snapshot(){simulation.syncLegacy(properties);java.util.Map<String,Object> state=new java.util.HashMap<>();
-        state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("saved",lastSaved);state.put("market",lastMarket);
+        state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("saved",lastSaved);state.put("market",lastMarket);state.put("packTokens",packTokens);
         for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);for(int i=0;i<history.length;i++)state.put("h"+i,Double.doubleToRawLongBits(history[i]));return state;
     }
     void save(){if(cloudRestoring)return;sanitize();if(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();recordClock(lastSaved);saveFailureShown=false;cloudUpload(false);}else if(!saveFailureShown){saveFailureShown=true;toast("Progress could not be saved. Check free storage.");}}
@@ -263,12 +263,12 @@ public class MainActivity extends Activity {
                     java.util.Map<String,String> local=SaveCodec.normalize(snapshot(),now);
                     java.util.Map<String,String> cloud=bytes==null?null:SaveCodec.decode(bytes,now);
                     cloudBusy=false;
-                    switch(CloudMerge.decide(local,cloud)){
+                    switch(CloudMerge.decide(local,cloud,cloudSyncedRev())){
                         case UPLOAD:
                             cloudReconciled=true;
                             if(cloud!=null){rewardMask=CloudMerge.mergedRewardMask(local,cloud);save();}
                             cloudLastUpload=0;cloudUpload(true);if(manual)toast("Cloud save updated");break;
-                        case SAME:cloudReconciled=true;if(manual)toast("Cloud save is up to date");break;
+                        case SAME:cloudReconciled=true;if(cloud!=null&&CloudMerge.rev(cloud)!=0)setCloudSyncedRev(CloudMerge.rev(cloud));if(manual)toast("Cloud save is up to date");break;
                         default:cloudAskRestore(local,cloud);
                     }
                 }catch(java.io.IOException|RuntimeException e){
@@ -283,7 +283,7 @@ public class MainActivity extends Activity {
         if(isFinishing()||isDestroyed())return;
         java.text.DateFormat d=cloudDate();
         new android.app.AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Use your cloud save?")
-            .setMessage("Cloud save:\n"+CloudMerge.summary(cloud,d)+"\n\nThis phone:\n"+CloudMerge.summary(local,d)+"\n\nThe cloud save is further along. \"Use cloud save\" replaces this phone's progress. \"Keep this phone\" replaces the cloud save.")
+            .setMessage("Cloud save:\n"+CloudMerge.summary(cloud,d)+"\n\nThis phone:\n"+CloudMerge.summary(local,d)+"\n\n"+(CloudMerge.compare(local,cloud)<0?"The cloud save is further along.":"The cloud save was saved from another phone and differs from this one.")+" \"Use cloud save\" replaces this phone's progress. \"Keep this phone\" replaces the cloud save.")
             .setCancelable(false)
             .setPositiveButton("Use cloud save",(dialog,which)->cloudRestore(local,cloud))
             .setNegativeButton("Keep this phone",(dialog,which)->{cloudReconciled=true;cloudLastUpload=0;cloudUpload(true);})
@@ -291,7 +291,7 @@ public class MainActivity extends Activity {
     }
     void cloudRestore(java.util.Map<String,String> local,java.util.Map<String,String> cloud){
         long now=System.currentTimeMillis();
-        if(!saveStore.save(CloudMerge.restored(local,cloud),now)){toast("Could not restore the cloud save");return;}
+        if(!saveStore.save(CloudMerge.restored(local,cloud),now)){toast("Could not restore the cloud save");return;}setCloudSyncedRev(CloudMerge.rev(cloud));
         // The new save is on disk; stop this screen writing its old state over it, then reload from disk.
         cloudRestoring=true;recreate();
     }
@@ -301,12 +301,14 @@ public class MainActivity extends Activity {
         long now=System.currentTimeMillis();
         if(now-cloudLastUpload<(force?30000L:300000L))return;
         try{
-            java.util.Map<String,String> mine=SaveCodec.normalize(snapshot(),now);
+            java.util.Map<String,String> mine=SaveCodec.normalize(snapshot(),now);mine.put("rev",Long.toString(now));
             byte[] data=SaveCodec.encode(mine,now);
-            cloudLastUpload=now;
-            CloudSave.upload(this,data,CloudMerge.summary(mine,cloudDate()),CloudMerge.progressValue(mine),new CloudSave.Result<Boolean>(){public void ok(Boolean v){}public void fail(String why){cloudLastUpload=0;}});
+            cloudLastUpload=now;final long stamp=now;
+            CloudSave.upload(this,data,CloudMerge.summary(mine,cloudDate()),CloudMerge.progressValue(mine),new CloudSave.Result<Boolean>(){public void ok(Boolean v){setCloudSyncedRev(stamp);}public void fail(String why){cloudLastUpload=0;}});
         }catch(java.io.IOException|RuntimeException e){cloudLastUpload=0;}
     }
+    long cloudSyncedRev(){return getSharedPreferences("bbe_cloud",MODE_PRIVATE).getLong("syncedRev",0);}
+    void setCloudSyncedRev(long r){if(r>0)getSharedPreferences("bbe_cloud",MODE_PRIVATE).edit().putLong("syncedRev",r).commit();}
     void cloudSignIn(){
         CloudSave.signIn(this,new CloudSave.Result<Boolean>(){
             public void ok(Boolean signed){if(signed){cloudReconciled=false;cloudReconcile(true);}else toast("Google sign-in was not completed");if(selectedTab==4&&empireView==5)showTab(4);}
@@ -2044,8 +2046,13 @@ public class MainActivity extends Activity {
         public void granted(String id,String token){grantPack(id,token);}
         public void owned(java.util.Set<String> ids){android.content.SharedPreferences.Editor e=playerPrefs().edit();for(String id:Shop.IDS)if(Shop.type(id)==Shop.ONE_TIME&&ids.contains(id))e.putBoolean("ent_"+id,true);if(!Store.FAKE||ids.contains(Shop.PASS))e.putBoolean("premium",ids.contains(Shop.PASS));e.apply();if(selectedTab==4&&empireView==8)showTab(4);}
         public void message(String text){toast(text);}};
-    void grantPack(String id,String token){if(token!=null&&playerPrefs().getString("packTokens","").contains("|"+token+"|")){Store.confirmGranted(token);return;}
-        settle();long now=System.currentTimeMillis();double ips=Math.max(0,income());int i=Shop.index(id);String name=i>=0?Shop.NAME[i]:"Pack";double gain=0;android.content.SharedPreferences.Editor e=playerPrefs().edit();
+    /** Play purchase tokens already granted. They are written inside the save file, in the same atomic write as the reward they paid for. */
+    String packTokens="";
+    boolean tokenSeen(String t){return t!=null&&(packTokens.contains("|"+t+"|")||playerPrefs().getString("packTokens","").contains("|"+t+"|"));}
+    void grantPack(String id,String token){if(tokenSeen(token)){Store.confirmGranted(token);return;}
+        settle();long now=System.currentTimeMillis();double ips=Math.max(0,income());int i=Shop.index(id);String name=i>=0?Shop.NAME[i]:"Pack";double gain=0;
+        final double cash0=cash,run0=simulation.runEarned;final int skips0=simulation.skips;final long boost0=simulation.shopBoostUntil;final String tokens0=packTokens;
+        android.content.SharedPreferences.Editor e=playerPrefs().edit();
         switch(id){
             case Shop.STARTER:e.putBoolean("ent_"+id,true);simulation.shopBoostUntil=Math.max(now,simulation.shopBoostUntil)+Shop.STARTER_BOOST_MS;break;
             case Shop.PASS:e.putBoolean("premium",true);break;
@@ -2056,7 +2063,12 @@ public class MainActivity extends Activity {
             case Shop.FESTIVAL:gain=Shop.cash(Shop.FESTIVAL_H,Shop.FESTIVAL_MIN,ips);e.putBoolean("ent_festive_frame",true);break;
             case Shop.SKIPS:simulation.skips+=Shop.SKIPS_PER_PACK;break;
             default:return;}
-        e.apply();if(gain>0){cash=Simulation.safe(cash+gain);ledger("Reward");simulation.runEarned=Simulation.safe(simulation.runEarned+gain);}save();if(token!=null){String seen=playerPrefs().getString("packTokens","");if(seen.length()>8000||seen.isEmpty())seen="|";playerPrefs().edit().putString("packTokens",seen+token+"|").commit();Store.confirmGranted(token);}Sfx.play(Sfx.FANFARE);buildShell();showTab(selectedTab);
+        if(gain>0){cash=Simulation.safe(cash+gain);simulation.runEarned=Simulation.safe(simulation.runEarned+gain);}
+        if(token!=null){String seen=packTokens;if(seen.length()>8000||seen.isEmpty())seen="|";packTokens=seen+token+"|";}
+        // One atomic write holds the reward and its purchase record. If it fails, undo the in-memory reward and do NOT confirm, so Play delivers it again.
+        sanitize();boolean saved=!cloudRestoring&&saveStore.save(snapshot(),System.currentTimeMillis());
+        if(!saved){cash=cash0;simulation.runEarned=run0;simulation.skips=skips0;simulation.shopBoostUntil=boost0;packTokens=tokens0;toast("Your purchase could not be saved. Free some storage and reopen the game: it will be delivered again.");return;}
+        e.commit();lastDiskSave=System.currentTimeMillis();recordClock(lastSaved);if(gain>0)ledger("Reward");cloudUpload(false);if(token!=null)Store.confirmGranted(token);Sfx.play(Sfx.FANFARE);buildShell();showTab(selectedTab);
         if(gain>0)rewardReveal("PURCHASE COMPLETE",name,gain,"Thank you, Seth!",CityArt.MUNIM_CHEER);else toast(name+" unlocked. Thank you, Seth!");}
 
     void shopScreenOld(){add(content,backTitle("Shop","Back to empire"),12);int fest=festivalNow();double ips=Math.max(0,income());

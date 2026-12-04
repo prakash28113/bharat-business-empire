@@ -35,7 +35,9 @@ final class SaveStore {
         return SaveCodec.normalize(legacy,now);
     }
     private void write(AtomicFile file,byte[] bytes) throws IOException {FileOutputStream out=null;try{out=file.startWrite();out.write(bytes);file.finishWrite(out);}catch(IOException|RuntimeException e){if(out!=null)file.failWrite(out);throw e;}}
-    synchronized boolean save(Map<String,?> state,long now){if(recoveryBlocked)return false;long started=android.os.SystemClock.elapsedRealtime();try{
+    /** Test hook: makes every save report failure, to prove a failed save never consumes a purchase. */
+    static volatile boolean testFailSave;
+    synchronized boolean save(Map<String,?> state,long now){if(recoveryBlocked||testFailSave)return false;long started=android.os.SystemClock.elapsedRealtime();try{
         // Revalidate before writing, including callers that have not loaded yet.
         load(Collections.emptyMap(),now);
         byte[] bytes=SaveCodec.encode(state,now);

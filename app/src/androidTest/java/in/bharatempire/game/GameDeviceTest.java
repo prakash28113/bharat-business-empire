@@ -215,6 +215,26 @@ public class GameDeviceTest {
    scenario.recreate();scenario.onActivity(app->{assertEquals("Luxury persists",1,app.simulation.luxury[0]);assertEquals(180,Luxury.score(app.simulation.luxury));});
   }
  }
+ @Test public void failedSaveDoesNotConsumeAPackAndRestartsNeverDoubleGrant()throws Exception {
+  fixture();SaveStore.testFailSave=false;try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   final int[] base={0};
+   scenario.onActivity(app->{base[0]=app.simulation.skips;SaveStore.testFailSave=true;try{app.grantPack(Shop.SKIPS,"tokA");}finally{SaveStore.testFailSave=false;}
+    assertEquals("Failed save: no reward",base[0],app.simulation.skips);assertFalse("Failed save: token not recorded",app.tokenSeen("tokA"));});
+   scenario.onActivity(app->{app.grantPack(Shop.SKIPS,"tokA");assertEquals("Delivered again once saved",base[0]+Shop.SKIPS_PER_PACK,app.simulation.skips);assertTrue(app.tokenSeen("tokA"));app.grantPack(Shop.SKIPS,"tokA");assertEquals("Same token twice",base[0]+Shop.SKIPS_PER_PACK,app.simulation.skips);});
+   for(int r=0;r<3;r++){scenario.recreate();scenario.onActivity(app->{assertTrue("Token survives restart",app.tokenSeen("tokA"));app.grantPack(Shop.SKIPS,"tokA");assertEquals("Redelivery after restart adds nothing",base[0]+Shop.SKIPS_PER_PACK,app.simulation.skips);});}
+  }
+ }
+ @Test public void crashRightAfterTheSaveStillGrantsExactlyOnce()throws Exception {
+  fixture();final int[] base={0};
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{base[0]=app.simulation.skips;app.grantPack(Shop.SKIPS,"tokCrash");});
+   // Simulate a crash after the save but before Play was told: the reward is on disk, so a fresh process must see it and refuse a second grant.
+   scenario.onActivity(app->{app.running=false;});
+  }
+  try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+   scenario.onActivity(app->{assertEquals("Reward on disk",base[0]+Shop.SKIPS_PER_PACK,app.simulation.skips);app.grantPack(Shop.SKIPS,"tokCrash");assertEquals("Play redelivery adds nothing",base[0]+Shop.SKIPS_PER_PACK,app.simulation.skips);});
+  }
+ }
  @Test public void listingResetGrantsFounderSharesAndKeepsInvestments()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.cash=5000000;app.owned[0]=7;app.simulation.upgrades[0]=3;app.properties[0]=2;app.shares[0]=5;app.simulation.runEarned=4.5e7;app.save();app.showTab(4);

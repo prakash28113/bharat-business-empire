@@ -32,13 +32,30 @@ final class CloudMerge {
     }
 
     /** What to do on this launch. A missing cloud save means upload; a cloud save that is ahead means ask first. */
-    static Decision decide(Map<String, String> local, Map<String, String> cloud) {
+    static Decision decide(Map<String, String> local, Map<String, String> cloud, long syncedRev) {
         if (cloud == null) return Decision.UPLOAD;
         int c = compare(local, cloud);
         if (c < 0) return Decision.ASK_RESTORE;
         if (c > 0) return Decision.UPLOAD;
-        // Same progress: only push if this phone saved clearly later (cash, tax and other small changes).
-        return saved(local) > saved(cloud) + 60_000L ? Decision.UPLOAD : Decision.SAME;
+        // Same XP and prestige. The "saved" time is refreshed every time the game opens, so it says nothing about
+        // which phone changed what. Only this phone's own last upload (same revision stamp) may be replaced silently.
+        long cloudRev = rev(cloud);
+        boolean ownUpload = cloudRev != 0 && cloudRev == syncedRev;
+        if (ownUpload) return saved(local) > saved(cloud) + 60_000L ? Decision.UPLOAD : Decision.SAME;
+        // The cloud save came from another phone (or an older build): never upload over it without asking.
+        return fingerprint(local).equals(fingerprint(cloud)) ? Decision.SAME : Decision.ASK_RESTORE;
+    }
+
+    static long rev(Map<String, String> s) { return num(s, "rev"); }
+
+    /** What the player owns, ignoring clocks and cash, so two phones that differ only in time compare equal. */
+    static String fingerprint(Map<String, String> s) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < Simulation.BUSINESSES; i++) b.append(num(s, "b" + i)).append(',').append(num(s, "bu" + i)).append(',').append(num(s, "m" + i)).append(';');
+        for (int i = 0; i < Simulation.PROPERTIES; i++) b.append(num(s, "r" + i)).append(',').append(num(s, "pu" + i)).append(';');
+        for (int i = 0; i < GameContent.STOCK_BASE.length; i++) b.append(num(s, "s" + i)).append(';');
+        for (int i = 0; i < Luxury.COUNT; i++) b.append(num(s, "lux" + i));
+        return b.append('|').append(num(s, "prestige")).append(',').append(num(s, "founderShares")).append(',').append(num(s, "skips")).toString();
     }
 
     /** Reward claims are one-way: a claim made on either phone stays claimed. */
