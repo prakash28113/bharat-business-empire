@@ -1707,7 +1707,9 @@ public class MainActivity extends Activity {
     double kiranaPrice(){return Economy.price(COST[1],1.16,0);}
     int tutorialLot(){int st=tutorialStep();return st==0?0:st==2&&cash>=kiranaPrice()?1:-1;}
     /** True until the first Kirana is built: Shop, Boost, Gift and festival prompts wait until then. */
-    boolean preKirana(){return owned[1]==0&&!building(1)&&simulation.prestige==0&&simulation.founderShares==0;}
+    /** Test hook: lets older device checks see the Shop, Boost and Gift prompts without owning a Kirana. */
+    static boolean firstSessionGateOff=false;
+    boolean preKirana(){return !firstSessionGateOff&&owned[1]==0&&!building(1)&&simulation.prestige==0&&simulation.founderShares==0;}
     void pulse(View v){if(!CityView.animations||reducedMotion())return;android.animation.ObjectAnimator a=android.animation.ObjectAnimator.ofPropertyValuesHolder(v,android.animation.PropertyValuesHolder.ofFloat("scaleX",1f,1.12f),android.animation.PropertyValuesHolder.ofFloat("scaleY",1f,1.12f));a.setDuration(520);a.setRepeatMode(android.animation.ValueAnimator.REVERSE);a.setRepeatCount(9);a.start();}
     /** Business detail: upgrade looks, buy another unit, and the money picture. */
     void detailExtras(int j){long now=System.currentTimeMillis();
