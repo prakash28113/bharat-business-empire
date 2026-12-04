@@ -1,0 +1,5 @@
+branch=claude/first-session-kirana
+sha=1a9df6ee253febfa01c73fa5d8ed05491341c4d5
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/47284741641
+build=cancelled
+emulator=cancelled
