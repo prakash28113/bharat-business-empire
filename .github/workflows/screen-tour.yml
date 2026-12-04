@@ -47,7 +47,8 @@ jobs:
             adb shell wm density 420
             adb install -r app/build/outputs/apk/qa/debug/app-qa-debug.apk
             adb install -r app/build/outputs/apk/androidTest/qa/debug/app-qa-debug-androidTest.apk
-            timeout 1200s adb shell am instrument -w -r -e class in.bharatempire.game.ScreenTourTest in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee tour.txt || true
+            timeout 1200s adb shell am instrument -w -r -e class in.bharatempire.game.ScreenTour2Test in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee tour.txt || true
+            timeout 1200s adb shell am instrument -w -r -e class in.bharatempire.game.ScreenTourTest in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee tour1.txt || true
             mkdir -p tour-shots
             adb pull /sdcard/Android/data/in.gullytycoon.game.qa/files/qa-screenshots tour-shots/ || true
             adb logcat -d | grep -a 'QA_FAILURE' > tour-failures.txt || true
