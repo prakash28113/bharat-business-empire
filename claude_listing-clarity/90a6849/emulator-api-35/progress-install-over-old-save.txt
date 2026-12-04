@@ -15,7 +15,7 @@ INSTRUMENTATION_STATUS: test=oldSaveMigratesAndPersists
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 8.803
+Time: 8.626
 
 OK (1 test)
 

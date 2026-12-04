@@ -35,7 +35,7 @@ INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=2 scrollH_dp=682 lastBottom=1948 navTop=2060
 
 INSTRUMENTATION_STATUS_CODE: 0
-INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=2 rootH=2400 scrollTop=269 scrollY=23428 contentH=25218 ime=false focus=LinearLayout kids=LinearLayout:206 ScrollView:1790 LinearLayout:hidden:0 View:1 LinearLayout:214 
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=2 rootH=2400 scrollTop=269 scrollY=23364 contentH=25154 ime=false focus=LinearLayout kids=LinearLayout:206 ScrollView:1790 LinearLayout:hidden:0 View:1 LinearLayout:214 
 
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=4 scrollH_dp=682 lastBottom=1938 navTop=2060
@@ -65,7 +65,7 @@ INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=2 scrollH_dp=324 lastBottom=849 navTop=914
 
 INSTRUMENTATION_STATUS_CODE: 0
-INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=2 rootH=1080 scrollTop=63 scrollY=23790 contentH=24464 ime=false focus=LinearLayout kids=ScrollView:850 LinearLayout:hidden:0 View:1 LinearLayout:166 
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=2 rootH=1080 scrollTop=63 scrollY=23726 contentH=24400 ime=false focus=LinearLayout kids=ScrollView:850 LinearLayout:hidden:0 View:1 LinearLayout:166 
 
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=4 scrollH_dp=324 lastBottom=839 navTop=914
@@ -89,7 +89,7 @@ INSTRUMENTATION_STATUS: test=navNeverCoversContentAndAvatarIsIllustrated
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 13.579
+Time: 12.86
 
 OK (2 tests)
 

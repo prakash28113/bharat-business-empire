@@ -108,7 +108,7 @@ INSTRUMENTATION_STATUS: test=celebrationShowsWithAnimationsEnabled
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 29.191
+Time: 28.945
 
 OK (5 tests)
 
