@@ -220,6 +220,8 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.cash=5000000;app.owned[0]=7;app.simulation.upgrades[0]=3;app.properties[0]=2;app.shares[0]=5;app.simulation.runEarned=4.5e7;app.save();app.showTab(4);
     assertNotNull(find(app.root,"BHARAT EXCHANGE LISTING"));click(app,"LIST COMPANY");});
    chooseDialogItem("Confirm listing","listing-sheet");
+   chooseDialogItem("Got it","listed-sheet");
+   scenario.onActivity(app->{assertNotNull("Home explains the listing",find(app.root,"Your empire is safe"));click(app,"Got it");app.showTab(0);assertNull("Banner dismissed",find(app.root,"Your empire is safe"));});
    scenario.onActivity(app->{assertEquals("2 shares for ₹4.5 crore",2,app.simulation.founderShares);assertEquals(1,app.simulation.prestige);assertEquals("Businesses reset",0,app.owned[0]);assertEquals(0,app.simulation.upgrades[0]);assertEquals("Cash reset (plus instant rent)",1000,app.cash,100);assertTrue("Run earnings restart (kept property rent may add paise)",app.simulation.runEarned<100);
     assertEquals("Properties kept",2,app.properties[0]);assertEquals("Stocks kept",5,app.shares[0]);assertEquals("Income multiplier",1.04*Luxury.multiplier(app.simulation.luxury),app.prestigeBonus(),1e-9);assertEquals(0,app.selectedTab);});
    scenario.recreate();scenario.onActivity(app->{assertEquals(2,app.simulation.founderShares);assertEquals(1,app.simulation.prestige);});
