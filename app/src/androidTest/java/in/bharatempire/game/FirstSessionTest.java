@@ -33,7 +33,7 @@ public class FirstSessionTest extends FirstSessionBase {
    // Harness seeding below this line: the amount must follow cash.
    sc.onActivity(app->{app.cash=3000;});Thread.sleep(3000);
    UiObject2 moved=device.wait(Until.findObject(By.textContains("more to open Kirana")),6000);assertNotNull(moved);
-   String t2=moved.getText();System.out.println("QA_UPDATED '"+t2+"'");int n2=Integer.parseInt(t2.replaceAll("[^0-9]","").isEmpty()?"0":t2.replaceAll("[^0-9]",""));assertTrue("Amount follows cash: "+t2,n2>=480&&n2<=500);
+   String t2=moved.getText();System.out.println("QA_UPDATED '"+t2+"'");double n2=Double.parseDouble(t2.replaceAll("[^0-9.]","").replaceAll("\\.$",""));assertTrue("Amount follows cash: "+t2,n2>=480&&n2<=500);
    sc.onActivity(app->{app.cash=4000;});
    assertNotNull("Affordable replaces shortfall",device.wait(Until.findObject(By.textStartsWith("Open Kirana • ₹3,500")),8000));
    shot("after-4-kirana-affordable-seeded-cash");
