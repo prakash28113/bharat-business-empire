@@ -149,7 +149,7 @@ final class MunimBrain {
             case "property": need = 2; what = "Properties"; how = "reach ₹1 lakh net worth"; break;
             case "bank": need = 2; what = "The Bank"; how = "reach ₹1 lakh net worth"; break;
             case "luxury": need = 3; what = "Luxury"; how = "reach ₹10 lakh net worth"; break;
-            case "prestige": need = 4; what = "The Bharat Exchange listing"; how = "reach ₹1 crore net worth"; break;
+            case "prestige": need = 4; what = "The Bharat Exchange listing"; how = "own every business and upgrade each to the top level"; break;
             default: return null;
         }
         if (f.stage >= need) return null;
@@ -285,7 +285,7 @@ final class MunimBrain {
             case "contact": return new Answer("Sorry you hit a problem, Seth. Close and reopen the app first — your progress is saved automatically. If it keeps happening, use the \"Tell the developer\" link under my answers or the developer contact on the Play Store page, and tell us your phone model and what you tapped.", "empire:5", "Open Settings");
             case "privacy": return new Answer("The game works offline and keeps your progress on this phone. I never send your questions anywhere. Ads and purchases use Google services as the Play Store requires — the privacy policy in Settings explains it.", "empire:5", "Open Settings");
             case "goal": return new Answer("Build every business, grow to a huge net worth, and then list on the Bharat Exchange to restart with permanent Founder Shares. Each restart makes you faster. There is no final end — the aim is the biggest empire in India.", null, null);
-            case "unlock": return new Answer("Things open as you grow: the Market with 2 kinds of business, Properties and the Bank at ₹1 lakh net worth, Luxury at ₹10 lakh and the Exchange listing at ₹1 crore. Bigger businesses need level and a licence. " + (f.stage < 9 ? "Keep growing — the next one will open soon." : ""), null, null);
+            case "unlock": return new Answer("Things open as you grow: the Market with 2 kinds of business, Properties and the Bank at ₹1 lakh net worth, Luxury at ₹10 lakh. The Exchange listing opens at the very end, once every business is owned and fully upgraded. Bigger businesses need level and a licence. " + (f.stage < 9 ? "Keep growing — the next one will open soon." : ""), null, null);
             case "bubbles": return new Answer("The coins floating above your shops are their earnings so far. Tap them to collect — they also fill up while you are away (the tijori), so open the app regularly.", "tab:0", "Go Home");
             case "traffic": return new Answer("The cars, autos and buses on the roads, and the people on the pavements, are the life of your city. They are for show and for fun — your income comes from your businesses.", null, null);
             case "gold": return new Answer("Gold, crypto and fixed deposits are not in this game. You can invest in shares in the Market, buy Properties for rent and keep savings in the Bank — those are the money tools here.", null, null);
