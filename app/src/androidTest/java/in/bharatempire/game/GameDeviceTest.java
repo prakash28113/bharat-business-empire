@@ -217,7 +217,7 @@ public class GameDeviceTest {
  }
  @Test public void listingResetGrantsFounderSharesAndKeepsInvestments()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.cash=5000000;app.owned[0]=7;app.simulation.upgrades[0]=3;app.properties[0]=2;app.shares[0]=5;app.simulation.runEarned=4.5e7;app.save();app.showTab(4);
+   scenario.onActivity(app->{app.cash=5000000;app.simulation.runEarned=4.5e7;app.showTab(4);assertNull("Listing hidden until every business is maxed",find(app.root,"BHARAT EXCHANGE LISTING"));for(int i=0;i<app.owned.length;i++){app.owned[i]=1;app.simulation.upgrades[i]=Simulation.Business.MAX_LEVEL;}app.owned[0]=7;app.properties[0]=2;app.shares[0]=5;app.simulation.runEarned=4.5e7;app.save();app.showTab(4);
     assertNotNull(find(app.root,"BHARAT EXCHANGE LISTING"));click(app,"LIST COMPANY");});
    chooseDialogItem("Confirm listing","listing-sheet");
    chooseDialogItem("Got it","listed-sheet");
