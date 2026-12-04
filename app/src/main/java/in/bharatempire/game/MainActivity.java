@@ -184,8 +184,8 @@ public class MainActivity extends Activity {
         LinearLayout page=vertical();page.setGravity(Gravity.CENTER_HORIZONTAL);page.setPadding(dp(4),dp(18),dp(4),dp(20));page.setMinimumHeight(getResources().getDisplayMetrics().heightPixels-dp(60));
         android.widget.FrameLayout hero=new android.widget.FrameLayout(this);hero.setBackground(gradient(0xffffd36b,0xfff28c18,20));hero.setClipToOutline(true);
         
-        android.widget.ImageView munim=new android.widget.ImageView(this);munim.setImageResource(CityArt.MUNIM_CHEER);munim.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);munim.setContentDescription("Munim-ji waves hello");hero.addView(munim,new android.widget.FrameLayout.LayoutParams(-1,dp(190),Gravity.CENTER));
-        page.addView(hero,new LinearLayout.LayoutParams(-1,dp(220)));
+        android.widget.ImageView munim=new android.widget.ImageView(this);munim.setImageResource(CityArt.MUNIM_CHEER);munim.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);munim.setContentDescription("Munim-ji waves hello");final float screenDp=getResources().getDisplayMetrics().heightPixels/getResources().getDisplayMetrics().density;final int heroDp=(int)Math.max(120,Math.min(220,screenDp*.22f));hero.addView(munim,new android.widget.FrameLayout.LayoutParams(-1,dp(heroDp-30),Gravity.CENTER));
+        page.addView(hero,new LinearLayout.LayoutParams(-1,dp(heroDp)));
         TextView hi=text("Namaste, Seth!",30,WHITE,true);hi.setTypeface(FigmaUi.bold());hi.setGravity(Gravity.CENTER);LinearLayout.LayoutParams hl=new LinearLayout.LayoutParams(-1,-2);hl.topMargin=dp(18);page.addView(hi,hl);
         TextView sub=FigmaUi.style(text("I'm Munim-ji, your accountant. Let's open your first shop in the gully and grow it into an empire.",15,MUTED,false),FigmaUi.Style.BODY_S);sub.setTextSize(15);sub.setGravity(Gravity.CENTER);sub.setLineSpacing(dp(2),1f);LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(-1,-2);sl.setMargins(dp(12),dp(6),dp(12),dp(18));page.addView(sub,sl);
         LinearLayout c=card();c.setPadding(dp(18),dp(18),dp(18),dp(18));
