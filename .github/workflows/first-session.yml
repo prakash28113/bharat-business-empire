@@ -63,7 +63,7 @@ jobs:
             timeout 6600s adb shell am instrument -w -r -e class in.bharatempire.game.${{ matrix.mode == 'before' && 'FirstSessionBeforeTest' || matrix.mode == 'measure' && 'FirstSessionTimeTest' || 'FirstSessionTest' }} in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt || true
             mkdir -p shots
             adb pull /sdcard/Android/data/in.gullytycoon.game.qa/files/qa-screenshots shots/ || true
-            adb logcat -d | grep -a 'QA_' > qa-log.txt || true
+            adb logcat -d | grep -a 'QA_\|AndroidRuntime\|FATAL\|ActivityManager.*Gully\|gullytycoon' | tail -150 > qa-log.txt || true
       - name: Publish evidence
         if: always()
         env:
