@@ -200,7 +200,8 @@ jobs:
             elif [ "$(stat -c %s "$f")" -gt 400000 ]; then rm -f "$f"; fi
           done
           for f in $(find . -name logcat.txt); do
-            grep -aE 'GateJourney|QA_|AndroidRuntime|FATAL|ANR in|Perf|MILESTONE' "$f" | head -c 300000 > "${f%.txt}-filtered.txt" || true; rm -f "$f"
+            grep -a 'QA_FAILURE' "$f" | cut -c1-400 | head -c 60000 > "${f%.txt}-failures.txt" || true
+            grep -aE 'GateJourney|QA_|AndroidRuntime|FATAL|ANR in|Perf|MILESTONE' "$f" | grep -av 'QA_IMAGE_' | head -c 300000 > "${f%.txt}-filtered.txt" || true; rm -f "$f"
           done
           for f in $(find . -name device-checks.log); do tail -n 400 "$f" > "$f.tail" && mv "$f.tail" "$f"; done
           cd "$OLDPWD"
