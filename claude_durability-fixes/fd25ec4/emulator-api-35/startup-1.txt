@@ -1,0 +1,7 @@
+Starting: Intent { cmp=in.gullytycoon.game.qa/in.bharatempire.game.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: in.gullytycoon.game.qa/in.bharatempire.game.MainActivity
+TotalTime: 1898
+WaitTime: 1901
+Complete
