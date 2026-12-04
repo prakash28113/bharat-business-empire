@@ -28,5 +28,6 @@ final class Store {
         if (Shop.type(id) != Shop.CONSUMABLE) ownedNow.add(id);
         if (listener != null) listener.granted(id, "qa-" + id + "-" + purchases);
     }
+    static void confirmGranted(String token) { }
     static void restore() { if (listener != null) listener.owned(new HashSet<>(ownedNow)); }
 }

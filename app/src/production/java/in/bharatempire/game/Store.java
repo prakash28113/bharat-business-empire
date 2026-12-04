@@ -37,11 +37,14 @@ final class Store {
     private static Listener listener;
     private static Activity host;
     private static boolean connected, connecting;
+    /** Paid consumables are written here BEFORE Play consumes them, so a crash between consume and grant cannot lose the pack. */
+    private static android.content.SharedPreferences pending;
     private static final Map<String, ProductDetails> details = new HashMap<>();
     private Store() {}
 
     static void init(Activity activity, Listener l) {
         host = activity; listener = l;
+        if (pending == null) pending = activity.getApplicationContext().getSharedPreferences("bbe_iap_pending", Context.MODE_PRIVATE);
         if (client == null) {
             Context app = activity.getApplicationContext();
             client = BillingClient.newBuilder(app)
@@ -55,6 +58,24 @@ final class Store {
                     .build();
         }
         connect();
+        replayPending();
+    }
+
+    /** Grants any paid pack that was consumed but never confirmed as granted (the game dedupes by purchase token). */
+    private static void replayPending() {
+        if (pending == null || pending.getAll().isEmpty()) return;
+        // Wait until the game screen is built before granting.
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            for (Map.Entry<String, ?> e : new HashMap<>(pending.getAll()).entrySet()) {
+                final String token = e.getKey(); final String id = String.valueOf(e.getValue());
+                post(() -> listener.granted(id, token));
+            }
+        }, 4000);
+    }
+
+    /** Called by the game once the grant is saved to disk. */
+    static void confirmGranted(String token) {
+        if (pending != null && token != null) pending.edit().remove(token).commit();
     }
 
     private static void connect() {
@@ -148,6 +169,7 @@ final class Store {
         final String token = p.getPurchaseToken();
         for (String id : p.getProducts()) {
             if (Shop.type(id) == Shop.CONSUMABLE) {
+                if (pending != null) pending.edit().putString(token, id).commit();
                 client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(), (result, t) -> {
                     if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) post(() -> listener.granted(id, token));
                 });
