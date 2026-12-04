@@ -162,7 +162,7 @@ public class MainActivity extends Activity {
     void hero(){LinearLayout c=vertical();c.setPadding(dp(18),dp(16),dp(18),dp(16));c.setBackground(shape(PANEL,20));add(c,text("YOUR BUSINESS PORTFOLIO",12,SAFFRON,true),8);
         View skyline=new SkylineView();skyline.setContentDescription("Original Mumbai skyline illustration");c.addView(skyline,new LinearLayout.LayoutParams(-1,dp(88)));add(c,text("Mumbai • Growing across Bharat",14,MUTED,false),12);LinearLayout stats=new LinearLayout(this);c.addView(stats);stat(stats,"NET WORTH",money(cash+assets()));stat(stats,"BUSINESSES",""+totalOwned());add(content,c,16);}
     void stat(LinearLayout row,String name,String value){LinearLayout l=vertical();l.setPadding(dp(10),dp(12),dp(8),dp(10));l.setBackground(shape(Color.rgb(17,33,58),12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),0,dp(3),0);row.addView(l,p);add(l,text(name,10,MUTED,true),7);add(l,text(value,17,WHITE,true),0);}
-    void home(){if(!named()){welcomePage();return;}else{cityCard();homeDock();if(!tutorialActive())goalCard();}boolean early=totalOwned()<3;awayCard();if(dailyClaimDay<utcDay()&&!tutorialActive())dailyReward();
+    void home(){if(!named()){welcomePage();return;}else{cityCard();homeDock();if(!tutorialActive())goalCard();}boolean early=totalOwned()<3;awayCard();if(dailyClaimDay<utcDay()&&!preKirana())dailyReward();
         // Progressive disclosure: the city leads; detailed stats fold away until asked for.
         if(typesOwned()<3&&!playerPrefs().getBoolean("homeStats",false))return;boolean stats=playerPrefs().getBoolean("homeStats",false);TextView toggle=pillButton(stats?"Hide empire stats":"Show empire stats",PANEL,WHITE,()->{playerPrefs().edit().putBoolean("homeStats",!stats).apply();showTab(0);});toggle.setContentDescription(stats?"Hide empire stats":"Show empire stats: net worth, level, top earners");add(content,toggle,12);
         if(stats){wealthHero();quickActions();levelCard();topEarners();}}
@@ -198,6 +198,7 @@ public class MainActivity extends Activity {
         LinearLayout links=new LinearLayout(this);links.setGravity(Gravity.CENTER);for(int k=1;k<=2;k++){final int kk=k;TextView l=text(INFO_TITLES[k],12,SAFFRON,true);l.setPadding(dp(10),dp(12),dp(10),dp(12));l.setOnClickListener(v->infoPage(kk));links.addView(l);}page.addView(links,new LinearLayout.LayoutParams(-1,-2));
         add(content,page,0);}
     void goalCard(){double worth=cash+assets();if(!named()){LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));GradientDrawable bg=shape(FigmaUi.PRIMARY_SOFT,18);bg.setStroke(dp(1),SAFFRON);c.setBackground(bg);add(c,FigmaUi.style(text("WELCOME, FOUNDER",11,GOLD,true),FigmaUi.Style.LABEL_S),4);add(c,FigmaUi.style(text("Name your company",17,WHITE,true),FigmaUi.Style.TITLE_M),10);android.widget.EditText in=new android.widget.EditText(this);in.setSingleLine(true);in.setHint("Sharma Traders");in.setHintTextColor(FigmaUi.TERTIARY_TEXT);in.setTextColor(WHITE);in.setTypeface(FigmaUi.bold());in.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(24)});in.setBackground(shape(FigmaUi.TINT,12));in.setPadding(dp(14),dp(12),dp(14),dp(12));in.setContentDescription("Company name");c.addView(in,new LinearLayout.LayoutParams(-1,-2));add(c,FigmaUi.style(text("Pick your face",13,MUTED,true),FigmaUi.Style.LABEL_M),0);c.addView(avatarPicker(),new LinearLayout.LayoutParams(-1,-2));TextView go=pillButton("START MY EMPIRE",SAFFRON,FigmaUi.ON_ACCENT,()->{String n=in.getText().toString().trim();if(n.isEmpty())n="Sharma Traders";playerPrefs().edit().putString("company",n).apply();showTab(0);toast(n+" is open for business!");});go.setBackground(shape(SAFFRON,14));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,dp(50));gl.topMargin=dp(12);c.addView(go,gl);add(content,c,14);return;}
+        if(preKirana()){add(content,firstSessionCard(false),14);return;}
         String title,sub,action=null;Runnable run=null;double progress=-1;
         if(totalOwned()==0){double price=Economy.price(COST[0],1.16,0);title="Earn "+money(price)+" for your first "+NAMES[0];sub="Tap the hustle below, then buy it in Businesses.";progress=Math.min(1,cash/price);if(cash>=price){action="BUY "+NAMES[0].toUpperCase(Locale.US);run=()->buyUnits(0,1,price);}}
         else if(typesOwned()<2){title="Open a second kind of business";sub="It unlocks the Bharat Market — with a gift.";action="BROWSE BUSINESSES";run=()->showTab(1);}
@@ -367,8 +368,8 @@ public class MainActivity extends Activity {
         m.setVisibility(View.GONE);if(named())advisor(f,tip);boolean important=tip[1].equals("tax")||tip[1].startsWith("build:");if(!important&&!tip[0].equals(munimSeenTip)){munimSeenTip=tip[0];munimShownAt=0;}boolean open=!tutorialActive()&&mnow-munimShownAt<MUNIM_TIP_MS;if(tutorialActive())m.setVisibility(View.GONE);line.setVisibility(open?View.VISIBLE:View.GONE);dot.setVisibility(open?View.GONE:View.VISIBLE);if(open)handler.postDelayed(hideTip,MUNIM_TIP_MS-(mnow-munimShownAt));
         avf.setClickable(true);avf.setOnClickListener(v->{buzz(v);handler.removeCallbacks(hideTip);if(line.getVisibility()==View.VISIBLE){hideTip.run();munimShownAt=0;return;}munimShownAt=System.currentTimeMillis();line.setAlpha(0f);line.setVisibility(View.VISIBLE);line.animate().alpha(1f).setDuration(200).start();dot.setVisibility(View.GONE);handler.postDelayed(hideTip,MUNIM_TIP_MS);});
         // Side buttons, top-right: boost and (when ready) the daily gift.
-        LinearLayout side=vertical();side.setGravity(Gravity.CENTER_HORIZONTAL);if(!tutorialActive())side.addView(gameRoundButton("bolt",G_TEAL,0xffffd66b,simulation.boostSeconds>0?"2× on":"Boost 2×",()->watchBoost()));
-        if(dailyClaimDay<utcDay()&&!tutorialActive()){View gift=gameRoundButton("gift",0xff0b7a53,G_CREAM,"Gift",()->{claimDaily();});LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-2,-2);gl.topMargin=dp(10);side.addView(gift,gl);}
+        LinearLayout side=vertical();side.setGravity(Gravity.CENTER_HORIZONTAL);if(!preKirana())side.addView(gameRoundButton("bolt",G_TEAL,0xffffd66b,simulation.boostSeconds>0?"2× on":"Boost 2×",()->watchBoost()));
+        if(dailyClaimDay<utcDay()&&!preKirana()){View gift=gameRoundButton("gift",0xff0b7a53,G_CREAM,"Gift",()->{claimDaily();});LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-2,-2);gl.topMargin=dp(10);side.addView(gift,gl);}
         if(simulation.debt>0&&(simulation.loanLate==1||simulation.loanSeconds<=3600)){View loanBtn=gameRoundButton("wallet",simulation.loanLate==1?0xffd64545:0xffe08a1e,Color.WHITE,(simulation.loanLate==1?"Overdue ":"Loan ")+money(simulation.debt),()->banking());loanBtn.setContentDescription("Loan "+(simulation.loanLate==1?"overdue":"due soon")+": "+money(simulation.debt)+". Opens the bank");LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-2,-2);ll.topMargin=dp(10);side.addView(loanBtn,ll);}
         {long tn=System.currentTimeMillis();double owe=simulation.tax.totalOwed(tn);if(owe>0){View taxBtn=gameRoundButton("bank",0xffd64545,Color.WHITE,"Tax "+money(owe),()->openEmpire(6));taxBtn.setContentDescription("Taxes due: "+money(owe)+". Opens Taxes");LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-2,-2);tl.topMargin=dp(10);side.addView(taxBtn,tl);
             if(worstTaxStatus(tn)>=Tax.OVERDUE&&CityView.animations){android.animation.ObjectAnimator pulse=android.animation.ObjectAnimator.ofPropertyValuesHolder(taxBtn,android.animation.PropertyValuesHolder.ofFloat("scaleX",1f,1.08f),android.animation.PropertyValuesHolder.ofFloat("scaleY",1f,1.08f));pulse.setDuration(600);pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);pulse.setRepeatCount(7);pulse.start();}}}
@@ -402,7 +403,7 @@ public class MainActivity extends Activity {
         f.boostActive=simulation.boostSeconds>0;f.worth=cash+assets();f.stage=revealStage();return f;}
     void runMunimAction(String a){if(a==null)return;try{if(a.startsWith("tab:"))showTab(Integer.parseInt(a.substring(4)));else if(a.startsWith("empire:"))openEmpire(Integer.parseInt(a.substring(7)));}catch(NumberFormatException e){}}
     /** One-time Munim-ji tip the first time Market, Properties, Luxury, Tax or Bank opens (never during the tutorial). */
-    void featureTip(String key,String title,String question){if(tutorialActive()||typesOwned()==0||playerPrefs().getBoolean("tip_"+key,false))return;playerPrefs().edit().putBoolean("tip_"+key,true).apply();
+    void featureTip(String key,String title,String question){if(tutorialActive()||preKirana()||typesOwned()==0||playerPrefs().getBoolean("tip_"+key,false))return;playerPrefs().edit().putBoolean("tip_"+key,true).apply();
         final MunimBrain.Answer a=MunimBrain.ask(question,munimFacts(),v->money(v));handler.post(()->{if(isFinishing())return;android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
             LinearLayout s=vertical();s.setPadding(dp(20),dp(12),dp(20),dp(20));GradientDrawable bg=new GradientDrawable();bg.setColor(PANEL);float r=dp(28);bg.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});s.setBackground(bg);
             LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);head.addView(munimPortrait(56),new LinearLayout.LayoutParams(dp(56),dp(56)));TextView t=FigmaUi.style(text(title,19,WHITE,true),FigmaUi.Style.TITLE_M);t.setTextSize(19);LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(0,-2,1);tl.leftMargin=dp(12);head.addView(t,tl);s.addView(head);
@@ -649,7 +650,7 @@ public class MainActivity extends Activity {
     final java.util.List<Runnable> hustleTickers=new java.util.ArrayList<>();
     /** Buttons whose state depends on cash; refreshed every tick so "can afford" is always current. */
     final java.util.List<Runnable> liveTickers=new java.util.ArrayList<>();
-    void styleBuy(TextView b,boolean afford){b.setBackground(shape(afford?SAFFRON:0xffe7e2d9,14));b.setTextColor(afford?FigmaUi.ON_ACCENT:0xff8a8070);b.setAlpha(1f);}
+    void styleBuy(TextView b,boolean afford){b.setBackground(afford?gameFace(true):shape(0xffe7e2d9,14));b.setPadding(dp(14),0,dp(14),afford?dp(4):0);b.setTextColor(afford?FigmaUi.ON_ACCENT:0xff8a8070);b.setAlpha(1f);}
     void hustlesCard(){hustleTickers.clear();if(totalOwned()<1)return;long now=System.currentTimeMillis();Hustle h=simulation.hustle;h.slots=hustleSlots();h.beginner=owned[1]==0&&!building(1)&&h.done==0;double[] net=new double[owned.length];for(int i=0;i<owned.length;i++)net[i]=owned[i]>0&&!taxSuspended(i)?Math.max(0,businessNet(i)):0;h.refill(owned,net,now);
         LinearLayout c=card();c.setPadding(dp(14),dp(14),dp(14),dp(8));LinearLayout hd=new LinearLayout(this);hd.setGravity(Gravity.CENTER_VERTICAL);hd.addView(FigmaUi.style(text("HUSTLES",11,GOLD,true),FigmaUi.Style.LABEL_S),new LinearLayout.LayoutParams(0,-2,1));
         hd.addView(FigmaUi.style(text("Reputation "+h.reputation+(h.reputationBonus()>0?" · +"+Math.round(h.reputationBonus()*100)+"% pay":""),11,MUTED,true),FigmaUi.Style.LABEL_S));add(c,hd,4);
@@ -983,7 +984,7 @@ public class MainActivity extends Activity {
     void confirmSheet(View tile,String title,String subtitle,String[] labels,String[] values,int[] colors,String confirm,boolean enabled,int confirmColor,Runnable action){android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);LinearLayout s=vertical();s.setGravity(Gravity.CENTER_HORIZONTAL);s.setPadding(dp(20),dp(10),dp(20),dp(24));GradientDrawable bg=new GradientDrawable();bg.setColor(PANEL);float r=dp(28);bg.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});s.setBackground(bg);
         View handle=new View(this);handle.setBackground(shape(FigmaDarkTheme.BORDER,3));LinearLayout.LayoutParams hl=new LinearLayout.LayoutParams(dp(36),dp(4));hl.bottomMargin=dp(18);s.addView(handle,hl);s.addView(tile);TextView t=FigmaUi.style(text(title,20,WHITE,true),FigmaUi.Style.TITLE_M);t.setTextSize(20);t.setGravity(Gravity.CENTER);LinearLayout.LayoutParams ttl=new LinearLayout.LayoutParams(-1,-2);ttl.topMargin=dp(16);s.addView(t,ttl);TextView st=FigmaUi.style(text(subtitle,13,MUTED,false),FigmaUi.Style.BODY_S);st.setGravity(Gravity.CENTER);LinearLayout.LayoutParams stl=new LinearLayout.LayoutParams(-1,-2);stl.topMargin=dp(4);stl.bottomMargin=dp(18);s.addView(st,stl);
         LinearLayout table=vertical();table.setPadding(dp(16),dp(8),dp(16),dp(8));table.setBackground(shape(PANEL2,16));for(int k=0;k<labels.length;k++){if(labels[k]==null){View rule=new View(this);rule.setBackgroundColor(FigmaDarkTheme.BORDER);LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(-1,1);rl.topMargin=dp(4);rl.bottomMargin=dp(4);table.addView(rule,rl);continue;}sheetRow(table,labels[k],values[k],colors[k]);}if(labels.length>0)s.addView(table,new LinearLayout.LayoutParams(-1,-2));
-        TextView ok=pillButton(confirm,enabled?confirmColor:PANEL2,enabled?FigmaUi.ON_ACCENT:MUTED,()->{if(!enabled)return;d.dismiss();action.run();});LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-1,dp(54));cl.topMargin=dp(20);s.addView(ok,cl);TextView cancel=FigmaUi.style(text("Cancel",15,GOLD,true),FigmaUi.Style.TITLE_S);cancel.setGravity(Gravity.CENTER);cancel.setMinHeight(dp(48));cancel.setOnClickListener(v->d.dismiss());LinearLayout.LayoutParams xl=new LinearLayout.LayoutParams(-1,-2);xl.topMargin=dp(8);s.addView(cancel,xl);
+        TextView ok=pillButton(confirm,enabled?confirmColor:PANEL2,enabled?FigmaUi.ON_ACCENT:MUTED,()->{if(!enabled)return;d.dismiss();action.run();});if(enabled&&confirmColor==SAFFRON){ok.setBackground(gameFace(true));ok.setPadding(dp(14),0,dp(14),dp(4));}LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-1,dp(58));cl.topMargin=dp(20);s.addView(ok,cl);TextView cancel=FigmaUi.style(text("Cancel",15,GOLD,true),FigmaUi.Style.TITLE_S);cancel.setGravity(Gravity.CENTER);cancel.setMinHeight(dp(48));cancel.setOnClickListener(v->d.dismiss());LinearLayout.LayoutParams xl=new LinearLayout.LayoutParams(-1,-2);xl.topMargin=dp(8);s.addView(cancel,xl);
         android.widget.ScrollView sv=new android.widget.ScrollView(this);sv.addView(s);d.setContentView(sv);android.view.Window w=d.getWindow();if(w!=null){w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));w.setLayout(-1,-2);w.setGravity(Gravity.BOTTOM);w.setDimAmount(.6f);}d.show();}
     View propertyTile(int j){android.widget.FrameLayout f=iconTile(residential(j)?"home":"building",residential(j)?FigmaUi.SECONDARY_TEXT:FigmaUi.MARKET,residential(j)?FigmaUi.SECONDARY_SOFT:FigmaUi.MARKET_SOFT,72,34,20);f.setLayoutParams(new LinearLayout.LayoutParams(dp(72),dp(72)));return f;}
     void propertyBuySheet(int j){double price=propertyPrice(j),rentUnit=propertyNetUnit(j,simulation.propertyUpgrades[j]);boolean afford=Economy.canSpend(cash,price);confirmSheet(propertyTile(j),"Buy "+PROPERTIES[j]+"?",(residential(j)?"Residential":"Commercial")+" · "+PROPERTY_AREA[j],new String[]{"Price","Rent","Pays back in",null,"Cash after purchase"},new String[]{money(price),"+"+rate(rentUnit),rentUnit>0?FigmaUi.duration((long)Math.min(9e15,price/rentUnit)):"—","",money(cash-price)},new int[]{WHITE,GREEN,WHITE,0,cash>=price?WHITE:RED},afford?"Confirm purchase · "+money(price):"Need "+money(price-cash)+" more",afford,SAFFRON,()->buyProperty(j,price));}
@@ -1521,15 +1522,15 @@ public class MainActivity extends Activity {
         android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.START);lp.setMargins(dp(10),0,0,dp(12));f.addView(pill,lp);}
 
     /** Home dock: four big game buttons; Hustles and Earn open their panel right below. */
-    void homeDock(){hustleTickers.clear();if(totalOwned()<1&&!building(0))return;if(!tutorialActive())festivalBanner();
+    void homeDock(){hustleTickers.clear();if(totalOwned()<1&&!building(0))return;if(!preKirana())festivalBanner();
         LinearLayout dock=new LinearLayout(this);dock.setGravity(Gravity.CENTER);dock.setPadding(dp(4),dp(10),dp(4),dp(8));GradientDrawable db=shape(PANEL,20);db.setStroke(dp(1),FigmaDarkTheme.BORDER);dock.setBackground(db);
         int vids=videosUsedToday()<VIDEO_PER_DAY&&videoWaitMs()==0?1:0;
-        View hb=dockButton(dock,"ic_hustles","Hustles",readyHustles(),0xffff8a3d,homePanel==0,()->{homePanel=0;showTab(0);});if(tutorialActive()&&(tutorialStep()==3||tutorialStep()==4))pulse(hb);
-        dockButton(dock,"ic_earn","Earn",vids+(starterOffer()?1:0),0xff22b573,homePanel==1,()->{homePanel=1;showTab(0);});
+        View hb=dockButton(dock,"ic_hustles","Hustles",readyHustles(),0xffff8a3d,homePanel==0,()->{homePanel=0;showTab(0);});
+        if(!preKirana())dockButton(dock,"ic_earn","Earn",vids+(starterOffer()?1:0),0xff22b573,homePanel==1,()->{homePanel=1;showTab(0);});
         dockButton(dock,"ic_missions","Missions",claimableMissions(),0xff9b5cff,false,()->openEmpire(3));
-        dockButton(dock,"ic_shop","Shop",starterOffer()?1:0,0xffe8407a,false,()->openEmpire(8));
+        if(!preKirana())dockButton(dock,"ic_shop","Shop",starterOffer()?1:0,0xffe8407a,false,()->openEmpire(8));
         add(content,dock,10);
-        if(tutorialActive()&&tutorialStep()>=3)homePanel=0;
+        if(preKirana())homePanel=0;
         if(homePanel==1){if(!tutorialActive())starterCard();videoCard();boostCard();}else hustlesCard();}
     View dockButton(LinearLayout dock,String icon,String label,int count,int color,boolean on,Runnable action){LinearLayout b=vertical();b.setGravity(Gravity.CENTER_HORIZONTAL);android.widget.FrameLayout holder=new android.widget.FrameLayout(this);
         holder.addView(art(icon),new android.widget.FrameLayout.LayoutParams(dp(52),dp(52),Gravity.CENTER));
@@ -1693,39 +1694,21 @@ public class MainActivity extends Activity {
 
 
     // ===== v0.9 UX polish: guided tutorial, detail extras, HQ hub, neighbourhood growth, reduced motion =====
-    static final String[] TUT_TITLES={"Build your Chai Stall","Your stall is being built","Collect a customer tip","Start a hustle","Finish the hustle","Open a Kirana Shop"};
+    static final String[] TUT_TITLES={"Build your Chai Stall","Your stall is being built","Open a Kirana Shop"};
     boolean tutorialActive(){return tutorialStep()<TUT_TITLES.length;}
     /** Tutorial step from saved progress, advanced by real game state (never repeats a finished step). Existing players skip it. */
     int tutorialStep(){android.content.SharedPreferences p=playerPrefs();int saved=p.getInt("tutStep",-1);
         if(saved<0){saved=xp<100&&totalOwned()==0&&!building(0)?0:99;p.edit().putInt("tutStep",saved).apply();}
-        if(saved>=99)return 99;int st=saved;
-        if(owned[1]>0||building(1))st=99;else{Hustle h=simulation.hustle;boolean active=false;for(int k=0;k<Hustle.MAX_SLOTS;k++)if(h.active(k))active=true;
-            if(st<1&&(building(0)||owned[0]>0))st=1;if(st<2&&owned[0]>0)st=2;if(st<3&&p.getBoolean("tutCoin",false))st=3;if(st<4&&(active||h.done>0))st=4;if(st<5&&h.done>0)st=5;}
-        if(st!=saved){p.edit().putInt("tutStep",st).apply();final int done=st;handler.post(()->toast(done>=99?"Tutorial complete. The city is yours, Seth!":"✓ Done! Next: "+TUT_TITLES[Math.min(TUT_TITLES.length-1,done)]));}
+        if(saved>=99)return 99;int st=Math.min(saved,2);
+        if(owned[1]>0||building(1))st=99;else{if(st<1&&(building(0)||owned[0]>0))st=1;if(st<2&&owned[0]>0)st=2;}
+        if(st!=saved){p.edit().putInt("tutStep",st).apply();final int done=st;handler.post(()->toast(done>=99?"Kirana is on its way. The city is yours, Seth!":"✓ Done! Next: "+TUT_TITLES[Math.min(TUT_TITLES.length-1,done)]));}
         return st;}
-    int tutorialLot(){int st=tutorialStep();return st==0||st==2?0:st==5?1:-1;}
+    double chaiPrice(){return Economy.price(COST[0],1.16,0);}
+    double kiranaPrice(){return Economy.price(COST[1],1.16,0);}
+    int tutorialLot(){int st=tutorialStep();return st==0?0:st==2&&cash>=kiranaPrice()?1:-1;}
+    /** True until the first Kirana is built: Shop, Boost, Gift and festival prompts wait until then. */
+    boolean preKirana(){return owned[1]==0&&!building(1)&&simulation.prestige==0&&simulation.founderShares==0;}
     void pulse(View v){if(!CityView.animations||reducedMotion())return;android.animation.ObjectAnimator a=android.animation.ObjectAnimator.ofPropertyValuesHolder(v,android.animation.PropertyValuesHolder.ofFloat("scaleX",1f,1.12f),android.animation.PropertyValuesHolder.ofFloat("scaleY",1f,1.12f));a.setDuration(520);a.setRepeatMode(android.animation.ValueAnimator.REVERSE);a.setRepeatCount(9);a.start();}
-    /** One instruction at a time, over the sky so it never covers a plot. */
-    void tutorialOverlay(android.widget.FrameLayout f){int st=tutorialStep();if(st>=TUT_TITLES.length)return;long now=System.currentTimeMillis();
-        LinearLayout card=new LinearLayout(this);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(6),dp(8),dp(12),dp(8));GradientDrawable bg=shape(G_CREAM,18);bg.setStroke(dp(2),G_SAFFRON);card.setBackground(bg);card.setElevation(dp(6));
-        android.widget.ImageView mu=new android.widget.ImageView(this);mu.setImageResource(CityArt.MUNIM);mu.setAdjustViewBounds(true);mu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);card.addView(mu,new LinearLayout.LayoutParams(dp(42),dp(70)));
-        LinearLayout col=vertical();LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,1);cl.leftMargin=dp(8);card.addView(col,cl);
-        col.addView(gameText("STEP "+(st+1)+" OF "+TUT_TITLES.length,11,G_SAFFRON,true));TextView t=gameText(TUT_TITLES[st],17,G_INK,true);LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-2,-2);tl.topMargin=dp(2);col.addView(t,tl);
-        String sub;String action=null;Runnable run=null;double kiranaPrice=Economy.price(COST[1],1.16,0),chaiPrice=Economy.price(COST[0],1.16,0);
-        switch(st){
-            case 0:sub="Every empire starts with one cup of chai.";if(cash>=chaiPrice){action="BUY CHAI STALL · "+money(chaiPrice);run=()->buyUnits(0,1,chaiPrice);}break;
-            case 1:sub="Opens in "+FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[0],simulation.buildUntil[0],now)/1000+1))+". Watch the builders!";break;
-            case 2:sub="Tap the coin bubble above your stall.";cityView.post(()->{if(cityView!=null&&!cityView.hasBubble(0))cityView.forceBubble(0);});break;
-            case 3:sub="Hustles are quick orders that pay extra.";action="SHOW HUSTLES";run=()->{homePanel=0;showTab(0);scroll.post(()->scroll.smoothScrollTo(0,Math.max(0,cityView.getHeight()-dp(60))));};break;
-            case 4:sub="When it's ready, tap Collect.";action="SHOW HUSTLES";run=()->{homePanel=0;showTab(0);scroll.post(()->scroll.smoothScrollTo(0,Math.max(0,cityView.getHeight()-dp(60))));};break;
-            default:if(cash>=kiranaPrice){sub="More shops, more income.";action="BUY KIRANA SHOP · "+money(kiranaPrice);run=()->buyUnits(1,1,kiranaPrice);}else sub="Save "+money(kiranaPrice-cash)+" more. Hustles and videos help.";}
-        TextView sv=FigmaUi.style(text(sub,13,MUTED,false),FigmaUi.Style.BODY_S);LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(-2,-2);sl.topMargin=dp(2);col.addView(sv,sl);
-        LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(-1,-2);rl.topMargin=dp(6);col.addView(row,rl);
-        if(action!=null){final Runnable r=run;TextView go=pillButton(action,SAFFRON,FigmaUi.ON_ACCENT,()->r.run());go.setSingleLine(true);FigmaUi.fitWidth(go,11);row.addView(go,new LinearLayout.LayoutParams(0,dp(48),1));pulse(go);}else row.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
-        TextView skip=FigmaUi.style(text("Skip",13,MUTED,true),FigmaUi.Style.LABEL_M);skip.setGravity(Gravity.CENTER);skip.setMinWidth(dp(48));skip.setMinHeight(dp(48));skip.setContentDescription("Skip the tutorial");skip.setOnClickListener(v->{playerPrefs().edit().putInt("tutStep",99).apply();toast("Tutorial skipped. Munim-ji is here if you need tips.");showTab(0);});row.addView(skip);
-        card.setContentDescription("Tutorial step "+(st+1)+" of "+TUT_TITLES.length+": "+TUT_TITLES[st]+". "+sub);
-        android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(-1,-2,Gravity.TOP);lp.setMargins(dp(8),dp(8),dp(8),0);f.addView(card,lp);}
-
     /** Business detail: upgrade looks, buy another unit, and the money picture. */
     void detailExtras(int j){long now=System.currentTimeMillis();
         LinearLayout strip=card();add(strip,FigmaUi.style(text("UPGRADE LOOKS",11,GOLD,true),FigmaUi.Style.LABEL_S),8);LinearLayout row=new LinearLayout(this);int stNow=CityArt.stage(owned[j]);
@@ -1815,16 +1798,52 @@ public class MainActivity extends Activity {
         if(action!=null){card.setClickable(true);card.setOnClickListener(v->{buzz(v);action.run();});}
         card.setContentDescription((title!=null?title+". ":"")+line);return card;}
     /** Tutorial: one instruction in a bubble at the bottom of the map (inside the map, 12 dp from every edge). Tap the glowing plot or the bubble. */
-    void tutorialBubble(android.widget.FrameLayout f){int st=tutorialStep();if(st>=TUT_TITLES.length)return;long now=System.currentTimeMillis();String line;Runnable act=null;double kp=Economy.price(COST[1],1.16,0);
-        switch(st){
-            case 0:line="Tap the glowing plot to build it.";act=()->buySheet(0);break;
-            case 1:line="Opens in "+FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[0],simulation.buildUntil[0],now)/1000+1))+". Watch the builders!";break;
-            case 2:line="Your stall earns on its own. Happy customers also leave tips: tap the tip bubble!";cityView.post(()->{if(cityView!=null&&!cityView.hasBubble(0))cityView.forceBubble(0);});break;
-            case 3:line="Hustles are quick orders that pay extra. Tap Hustles below.";act=()->{homePanel=0;showTab(0);scroll.post(()->scroll.smoothScrollTo(0,Math.max(0,cityView.getHeight()-dp(60))));};break;
-            case 4:line="When the order is ready, tap Collect.";act=()->{homePanel=0;showTab(0);scroll.post(()->scroll.smoothScrollTo(0,Math.max(0,cityView.getHeight()-dp(60))));};break;
-            default:line=cash>=kp?"Tap the glowing plot to open it.":"Save "+money(kp-cash)+" more. Hustles and videos help.";if(cash>=kp)act=()->buySheet(1);}
-        View card=speechBubble(TUT_TITLES[st],line,new int[]{st,TUT_TITLES.length},true,act);card.setContentDescription("Tutorial step "+(st+1)+" of "+TUT_TITLES.length+": "+TUT_TITLES[st]+". "+line);
-        android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM);lp.setMargins(dp(12),0,dp(12),dp(12));f.addView(card,lp);}
+    void tutorialBubble(android.widget.FrameLayout f){int st=tutorialStep();if(st>=TUT_TITLES.length)return;
+        View card=firstSessionCard(true);android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(-1,-2,Gravity.TOP);lp.setMargins(dp(8),dp(8),dp(8),0);f.addView(card,lp);}
+    static int blend(int a,int b,float t){return Color.rgb((int)(Color.red(a)+(Color.red(b)-Color.red(a))*t),(int)(Color.green(a)+(Color.green(b)-Color.green(a))*t),(int)(Color.blue(a)+(Color.blue(b)-Color.blue(a))*t));}
+    /** Game-style button face: warm gradient, light bevel, short shadow lip; the lip squashes on press. */
+    android.graphics.drawable.Drawable gameFace(boolean enabled){
+        android.graphics.drawable.StateListDrawable sl=new android.graphics.drawable.StateListDrawable();
+        sl.addState(new int[]{android.R.attr.state_pressed},gameLayer(enabled,true));sl.addState(new int[]{},gameLayer(enabled,false));return sl;}
+    android.graphics.drawable.Drawable gameLayer(boolean enabled,boolean pressed){
+        int base=enabled?SAFFRON:0xffe7e2d9;GradientDrawable lip=shape(blend(base,Color.BLACK,enabled?.45f:.15f),14);
+        GradientDrawable face=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{blend(base,Color.WHITE,enabled?(pressed?.15f:.38f):.3f),pressed?blend(base,Color.BLACK,.08f):base});
+        face.setCornerRadius(dp(corner(14)));face.setStroke(dp(1),blend(base,Color.WHITE,.65f));
+        android.graphics.drawable.LayerDrawable ld=new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{lip,face});
+        if(pressed)ld.setLayerInset(1,0,dp(3),0,dp(1));else ld.setLayerInset(1,0,0,0,dp(4));return ld;}
+    TextView gameButton(String label,boolean enabled,Runnable action){TextView b=gameText(label,16,enabled?FigmaUi.ON_ACCENT:0xff6f6a60,true);b.setGravity(Gravity.CENTER);b.setSingleLine(true);b.setMinHeight(dp(52));b.setPadding(dp(14),0,dp(14),dp(4));b.setBackground(gameFace(enabled));b.setClickable(true);b.setFocusable(true);FigmaUi.fitWidth(b,12);b.setContentDescription(label);
+        if(enabled){b.setOnClickListener(v->{buzz(v);action.run();});pressBounce(b);}else b.setOnClickListener(v->toast(label));return b;}
+    Hustle freshHustles(long now){Hustle h=simulation.hustle;h.slots=hustleSlots();h.beginner=owned[1]==0&&!building(1)&&h.done==0;double[] net=new double[owned.length];for(int i=0;i<owned.length;i++)net[i]=owned[i]>0&&!taxSuspended(i)?Math.max(0,businessNet(i)):0;h.refill(owned,net,now);return h;}
+    /** Chai Stall → Kirana: one clear action per phase; the same card shows on the map and (after Skip) below it. */
+    View firstSessionCard(boolean overMap){final long now=System.currentTimeMillis();final double chaiP=chaiPrice(),kP=kiranaPrice();
+        final int ink=overMap?0xff1e2240:WHITE,soft=overMap?0xff4b4f6b:MUTED;
+        LinearLayout card=new LinearLayout(this);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(8),dp(8),dp(10),dp(10));GradientDrawable bg=shape(overMap?G_CREAM:PANEL,18);bg.setStroke(dp(2),G_SAFFRON);card.setBackground(bg);card.setElevation(dp(6));
+        android.widget.ImageView mu=new android.widget.ImageView(this);mu.setImageResource(CityArt.MUNIM);mu.setAdjustViewBounds(true);mu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);card.addView(mu,new LinearLayout.LayoutParams(dp(34),dp(58)));
+        LinearLayout col=vertical();LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,1);cl.leftMargin=dp(8);card.addView(col,cl);
+        int phase=owned[0]==0&&!building(0)?0:owned[0]==0?1:2;
+        LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);col.addView(head);
+        head.addView(gameText("STEP "+(phase+1)+" OF 3",11,G_SAFFRON,true),new LinearLayout.LayoutParams(0,-2,1));
+        if(overMap){TextView skip=FigmaUi.style(text("Skip",13,soft,true),FigmaUi.Style.LABEL_M);skip.setGravity(Gravity.CENTER);skip.setMinWidth(dp(48));skip.setMinHeight(dp(36));skip.setContentDescription("Skip the tutorial");skip.setOnClickListener(v->{playerPrefs().edit().putInt("tutStep",99).apply();showTab(0);});head.addView(skip);}
+        String title,line=null;
+        if(phase==0){title="Build your Chai Stall";line="Tap the glowing plot or the button.";}
+        else if(phase==1){title="Your Chai Stall is opening";line="Opens in "+FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[0],simulation.buildUntil[0],now)/1000+1))+". It will earn on its own.";}
+        else{title="Chai Stall earns "+money(Math.max(0,businessNet(0))*60)+" a minute";line="Next goal: Kirana Shop";}
+        TextView tt=gameText(title,16,ink,true);tt.setMaxLines(2);col.addView(tt);
+        final TextView sv=FigmaUi.style(text(line==null?"":line,13,soft,false),FigmaUi.Style.BODY_S);sv.setTextColor(soft);col.addView(sv);
+        String desc=title+". "+(line==null?"":line);
+        if(phase==0){TextView go=gameButton("Build Chai Stall • "+money(chaiP),cash>=chaiP,()->buyUnits(0,1,chaiP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(6);col.addView(go,gl);if(overMap)pulse(go);}
+        if(phase==2){
+            if(cash>=kP){sv.setText("Next goal: Kirana Shop");TextView go=gameButton("Open Kirana • "+money(kP),true,()->buyUnits(1,1,kP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(6);col.addView(go,gl);if(overMap)pulse(go);desc+=" Open Kirana "+money(kP);}
+            else{final TextView gap=gameText(money(kP-cash)+" more to open Kirana",15,G_SAFFRON,true);gap.setContentDescription("Short by "+money(kP-cash)+" to open Kirana");LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-2,-2);gp.topMargin=dp(2);col.addView(gap,gp);desc+=" "+money(kP-cash)+" more to open Kirana.";
+                final Hustle h=freshHustles(now);int ready=-1,run=-1,offer=-1;for(int k=0;k<Hustle.MAX_SLOTS;k++){if(h.ready(k,now)){if(ready<0)ready=k;}else if(h.active(k)){if(run<0)run=k;}else if(h.hasOffer(k)&&offer<0&&!taxSuspended(h.biz[k]))offer=k;}
+                final int kr=ready,ko=offer;final boolean running=run>=0;
+                if(kr>=0){TextView b=gameButton("Collect "+money(h.collectValue(kr,now)),true,()->collectHustle(kr));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(6);col.addView(b,bp);}
+                else if(ko>=0){TextView hl=FigmaUi.style(text("Quick hustle: "+Hustle.JOBS[h.biz[ko]][h.job[ko]]+" · "+h.minutes[ko]+" min",12,soft,false),FigmaUi.Style.BODY_S);hl.setTextColor(soft);col.addView(hl);TextView b=gameButton("Start hustle • pays "+money(h.payout[ko]*(1+h.reputationBonus())),cash>=h.cost[ko],()->startHustle(ko));LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1,-2);bp.topMargin=dp(6);col.addView(b,bp);}
+                else if(running){TextView hl=FigmaUi.style(text("A hustle is running. Collect it when it is ready.",12,soft,false),FigmaUi.Style.BODY_S);hl.setTextColor(soft);col.addView(hl);}
+                final String sig=kr+","+ko+","+running;
+                liveTickers.add(()->{if(cash>=kP){handler.post(()->{if(preKirana())showTab(0);});return;}gap.setText(money(kP-cash)+" more to open Kirana");long tn=System.currentTimeMillis();Hustle hh=simulation.hustle;int r2=-1,o2=-1;boolean ru=false;for(int k=0;k<Hustle.MAX_SLOTS;k++){if(hh.ready(k,tn)){if(r2<0)r2=k;}else if(hh.active(k))ru=true;else if(hh.hasOffer(k)&&o2<0&&!taxSuspended(hh.biz[k]))o2=k;}if(!(r2+","+o2+","+ru).equals(sig))handler.post(()->{if(preKirana())showTab(0);});});}
+        }
+        card.setContentDescription(desc);return card;}
 
     // ---- Store (board review): hero offer, Seth Pass, Boosts grid, Tijori grid; one-line benefits ----
     void shopScreen(){add(content,backTitle("Shop","Back to empire"),12);int fest=festivalNow();double ips=Math.max(0,income());

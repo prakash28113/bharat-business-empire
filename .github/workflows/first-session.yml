@@ -1,0 +1,82 @@
+name: First session (Chai to Kirana) evidence
+# Fresh unseeded save on a small emulator screen. mode=after: new flow screenshots and checks; mode=before: baseline of the base commit;
+# mode=measure: real-time, ad-free run to Kirana. Evidence is committed to branches first-session-<mode> (the agent cannot read Actions artifacts).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/first-session-kirana']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 130
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [after, before, measure]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.mode == 'before' && '103042f22698eb16cb4de9934502e4adfaf28019' || github.sha }}
+          fetch-depth: 0
+      - name: Bring in the test files for the baseline
+        if: matrix.mode == 'before'
+        run: |
+          git fetch origin ${{ github.sha }} --depth 1 || true
+          T=app/src/androidTest/java/in/bharatempire/game
+          for f in FirstSessionBase FirstSessionBeforeTest; do git show ${{ github.sha }}:$T/$f.java > $T/$f.java; done
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Build QA apks
+        run: gradle --no-daemon --stacktrace :app:assembleQaDebug :app:assembleQaDebugAndroidTest 2>&1 | tail -60
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run on a small phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            adb shell settings put global hide_error_dialogs 1 || true
+            adb shell input keyevent 82 || true
+            adb shell settings put secure immersive_mode_confirmations confirmed || true
+            sleep 15
+            adb shell wm size 720x1280
+            adb shell wm density 320
+            adb install -r app/build/outputs/apk/qa/debug/app-qa-debug.apk
+            adb install -r app/build/outputs/apk/androidTest/qa/debug/app-qa-debug-androidTest.apk
+            CLS=FirstSessionTest; [ "${{ matrix.mode }}" = before ] && CLS=FirstSessionBeforeTest; [ "${{ matrix.mode }}" = measure ] && CLS=FirstSessionTimeTest
+            timeout 6600s adb shell am instrument -w -r -e class in.bharatempire.game.$CLS in.gullytycoon.game.qa.test/androidx.test.runner.AndroidJUnitRunner | tee result.txt || true
+            mkdir -p shots
+            adb pull /sdcard/Android/data/in.gullytycoon.game.qa/files/qa-screenshots shots/ || true
+            adb logcat -d | grep -a 'QA_' > qa-log.txt || true
+      - name: Publish evidence
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+          mkdir -p out/shots
+          find shots -name '*.png' | sort | while read f; do convert "$f" -resize 540x -quality 85 "out/shots/$(basename "${f%.png}").jpg"; done
+          cp result.txt qa-log.txt out/ 2>/dev/null || true
+          echo "sha ${{ github.sha }} mode ${{ matrix.mode }}" > out/info.txt
+          cd out && git init -q && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git checkout -q --orphan first-session-${{ matrix.mode }} && git add -A && git commit -q -m "First session ${{ matrix.mode }} ${GITHUB_SHA::7}"
+          git push -q -f origin first-session-${{ matrix.mode }}
