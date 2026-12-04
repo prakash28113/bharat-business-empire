@@ -2,4 +2,4 @@ branch=claude/first-session-kirana
 sha=efc7a9009459f8ad7b641752f4a775c1e2126706
 run=https://github.com/prakash28113/bharat-business-empire/actions/runs/47297039236
 build=success
-emulator=failure
+emulator=success

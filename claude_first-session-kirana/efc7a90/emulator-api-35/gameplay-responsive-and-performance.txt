@@ -925,7 +925,7 @@ INSTRUMENTATION_STATUS: test=unrecoverableSnapshotsRemainProtected
 INSTRUMENTATION_STATUS_CODE: 0
 INSTRUMENTATION_RESULT: stream=
 
-Time: 591.477
+Time: 588.244
 
 OK (66 tests)
 
