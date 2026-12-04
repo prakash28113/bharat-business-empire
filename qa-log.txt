@@ -1,0 +1,5 @@
+12-04 08:28:11.524  2228  2248 I System.out: QA_NOTE needed a scroll to reach START MY EMPIRE
+12-04 08:28:15.209  2228  2248 I System.out: QA_SHOT before-1-first-plot
+12-04 08:28:32.291  2228  2248 I System.out: QA_SHOT before-2-after-chai
+12-04 08:28:34.299  2228  2248 I System.out: QA_SHOT before-3-kirana-shortfall
+12-04 08:28:36.302  2228  2248 I System.out: QA_SHOT before-4-kirana-affordable-seeded-cash
