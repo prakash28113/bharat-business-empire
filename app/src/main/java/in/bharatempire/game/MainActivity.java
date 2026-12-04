@@ -1829,10 +1829,10 @@ public class MainActivity extends Activity {
         TextView tt=gameText(title,16,ink,true);tt.setMaxLines(2);head.addView(tt,new LinearLayout.LayoutParams(0,-2,1));
         if(overMap){TextView skip=FigmaUi.style(text("Skip",13,soft,true),FigmaUi.Style.LABEL_M);skip.setGravity(Gravity.CENTER);skip.setMinWidth(dp(48));skip.setMinHeight(dp(36));skip.setContentDescription("Skip the tutorial");skip.setOnClickListener(v->{playerPrefs().edit().putInt("tutStep",99).apply();showTab(0);});head.addView(skip);}
         final TextView sv=FigmaUi.style(text(line==null?"":line,13,soft,false),FigmaUi.Style.BODY_S);sv.setTextColor(soft);if(line!=null)col.addView(sv);
-        String desc="Step "+(phase+1)+" of 3. "+title+". "+(line==null?"":line);
-        if(phase==0){TextView go=gameButton("Build Chai Stall • "+money(chaiP),cash>=chaiP,()->buyUnits(0,1,chaiP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(4);col.addView(go,gl);if(overMap)pulse(go);}
+        String desc=(overMap?"Tutorial step ":"Next goal. Step ")+(phase+1)+" of 3. "+title+". "+(line==null?"":line);final Runnable[] cardAct={null};
+        if(phase==0){cardAct[0]=cash>=chaiP?()->buyUnits(0,1,chaiP):null;TextView go=gameButton("Build Chai Stall • "+money(chaiP),cash>=chaiP,()->buyUnits(0,1,chaiP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(4);col.addView(go,gl);if(overMap)pulse(go);}
         if(phase==2){
-            if(cash>=kP){TextView go=gameButton("Open Kirana • "+money(kP),true,()->buyUnits(1,1,kP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(6);col.addView(go,gl);if(overMap)pulse(go);desc+=" Open Kirana "+money(kP);}
+            if(cash>=kP){cardAct[0]=()->buyUnits(1,1,kP);TextView go=gameButton("Open Kirana • "+money(kP),true,()->buyUnits(1,1,kP));LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,-2);gl.topMargin=dp(6);col.addView(go,gl);if(overMap)pulse(go);desc+=" Open Kirana "+money(kP);}
             else{final TextView gap=gameText(money(Math.ceil(kP-cash))+" more to open Kirana",15,G_SAFFRON,true);gap.setContentDescription("Short by "+money(Math.ceil(kP-cash))+" to open Kirana");LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(-2,-2);gp.topMargin=dp(2);col.addView(gap,gp);desc+=" "+money(kP-cash)+" more to open Kirana.";
                 final Hustle h=freshHustles(now);int ready=-1,run=-1,offer=-1;for(int k=0;k<Hustle.MAX_SLOTS;k++){if(h.ready(k,now)){if(ready<0)ready=k;}else if(h.active(k)){if(run<0)run=k;}else if(h.hasOffer(k)&&offer<0&&!taxSuspended(h.biz[k]))offer=k;}
                 final int kr=ready,ko=offer;final boolean running=run>=0;
@@ -1842,7 +1842,7 @@ public class MainActivity extends Activity {
                 final String sig=kr+","+ko+","+running;
                 liveTickers.add(()->{if(cash>=kP){handler.post(()->{if(preKirana())showTab(0);});return;}gap.setText(money(Math.ceil(kP-cash))+" more to open Kirana");long tn=System.currentTimeMillis();Hustle hh=simulation.hustle;int r2=-1,o2=-1;boolean ru=false;for(int k=0;k<Hustle.MAX_SLOTS;k++){if(hh.ready(k,tn)){if(r2<0)r2=k;}else if(hh.active(k))ru=true;else if(hh.hasOffer(k)&&o2<0&&!taxSuspended(hh.biz[k]))o2=k;}if(!(r2+","+o2+","+ru).equals(sig))handler.post(()->{if(preKirana())showTab(0);});});}
         }
-        card.setContentDescription(desc);return card;}
+        card.setContentDescription(desc);if(overMap&&cardAct[0]!=null){card.setClickable(true);card.setOnClickListener(v->{buzz(v);cardAct[0].run();});}return card;}
 
     // ---- Store (board review): hero offer, Seth Pass, Boosts grid, Tijori grid; one-line benefits ----
     void shopScreen(){add(content,backTitle("Shop","Back to empire"),12);int fest=festivalNow();double ips=Math.max(0,income());
