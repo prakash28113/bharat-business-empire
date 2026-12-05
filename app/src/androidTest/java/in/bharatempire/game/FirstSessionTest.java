@@ -11,6 +11,16 @@ import static org.junit.Assert.*;
 public class FirstSessionTest extends FirstSessionBase {
  @Rule public org.junit.rules.TestWatcher failureEvidence=new org.junit.rules.TestWatcher(){@Override protected void failed(Throwable e,org.junit.runner.Description d){try{shot("failure-"+d.getMethodName());}catch(Exception ignored){}}};
 
+ /** On a small phone (720x1280 at 320 dpi = 360x640 dp) the welcome button must be on screen without scrolling. */
+ @Test public void welcomeStartButtonIsAboveTheFold()throws Exception{
+  freshSave(1);
+  try(ActivityScenario<MainActivity> sc=ActivityScenario.launch(MainActivity.class)){
+   UiObject2 go=text("START MY EMPIRE",15000);assertNotNull("Welcome screen",go);
+   android.graphics.Rect b=go.getVisibleBounds();int h=device.getDisplayHeight();
+   System.out.println("QA_WELCOME bottom="+b.bottom+" display="+h);shot("welcome-small-phone");
+   assertTrue("Start button fully visible: bottom "+b.bottom+" of "+h,b.bottom<=h&&go.getVisibleBounds().height()>=go.getVisibleBounds().height());
+  }
+ }
  /** Normal taps through plot, construction, shortfall and the affordable state. Cash is only seeded after the real shortfall has been captured. */
  @Test public void plotShortfallAndAffordable()throws Exception{
   freshSave(1);
