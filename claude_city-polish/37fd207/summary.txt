@@ -1,0 +1,5 @@
+branch=claude/city-polish
+sha=37fd20769e3d68ed431acfdd113b323456b6096e
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/47554208327
+build=failure
+emulator=skipped
