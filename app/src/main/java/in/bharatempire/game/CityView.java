@@ -1277,7 +1277,7 @@ final class CityView extends View {
     int highlightLot = -1;
     /** CPU time spent in onDraw (performance tests). */
     volatile long drawNs;
-    /** Festival index from Shop.FESTIVALS, or -1. Diwali (4) adds fireworks at night. */
+    /** Festival index from Shop.FESTIVALS, or -1. New Year (6) adds fireworks at night. */
     int festival = -1;
     static final int BUBBLES = 3; private final String[] chatText = new String[BUBBLES]; private final float[] chatU = new float[BUBBLES], chatV = new float[BUBBLES]; private final long[] chatUntil = new long[BUBBLES]; private long nextChat; private int chatSlot; private final long[] lastTalk = new long[LOTS];
     private final long[] openedAt2 = new long[LOTS];
@@ -1420,7 +1420,7 @@ final class CityView extends View {
     private void drawFestivalBack(Canvas canvas, int w, float t, float dt, long now) {
         if (festival < 0) return;
         // Board review: no world-space toran across the city and no rangoli on park plots (they read as clutter).
-        if (night && (festival == Shop.DIWALI || festival == Shop.NEW_YEAR) && !lowPower) {
+        if (night && festival == Shop.NEW_YEAR && !lowPower) {
             if (now >= nextFirework) {
                 nextFirework = now + 900 + random.nextInt(900);
                 float fx = w * (.15f + random.nextFloat() * .7f), fy = skyH * (.12f + random.nextFloat() * .3f);
@@ -1434,36 +1434,8 @@ final class CityView extends View {
         }
     }
 
-    private final Path leafPath = new Path();
-    private void drawFestivalFront(Canvas canvas, int w, float t) {
-        if (festival < 0) return;
-        // Festival decor lives on the shops: marigold torans with mango leaves on every shop front, plus diya strings at night.
-        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null);
-        for (int j = 0; j < LOTS; j++) {
-            if (owned[j] <= 0 || lotRect[j].width() <= 0) continue;
-            RectF r = lotRect[j]; float x0 = r.left + r.width() * .2f, x1 = r.right - r.width() * .2f, y0 = r.top + r.height() * .44f, sag = r.height() * .05f, rad = Math.max(1.6f * density, r.width() * .016f);
-            int beads = 14;
-            for (int sw = 0; sw < 2; sw++) {
-                float a0 = x0 + (x1 - x0) * sw / 2f, a1 = x0 + (x1 - x0) * (sw + 1) / 2f;
-                for (int k = 0; k <= beads / 2; k++) { float f = k / (beads / 2f), x = a0 + (a1 - a0) * f, y = y0 + sag * 4 * f * (1 - f); paint.setColor(k % 2 == 0 ? 0xfff28c18 : 0xfffbc531); canvas.drawCircle(x, y, rad, paint); }
-            }
-            paint.setColor(0xff3f9b3a);
-            for (int k = 1; k < 6; k++) { float x = x0 + (x1 - x0) * k / 6f, y = y0 + sag * .6f + rad; Path leaf = leafPath; leaf.reset(); leaf.moveTo(x - rad * .9f, y); leaf.lineTo(x + rad * .9f, y); leaf.lineTo(x, y + rad * 3.2f); leaf.close(); canvas.drawPath(leaf, paint); }
-        }
-        if (night) {   // a row of small diyas along the pavement in front of each open shop
-            for (int j = 0; j < LOTS; j++) {
-                if (!occupied(j) || owned[j] <= 0) continue;
-                float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]], cup = th * .075f;
-                for (int e = 0; e < 2; e++) for (int k = 0; k < 4; k++) {
-                    float f = .16f + .68f * k / 3f, du = e == 0 ? u0 + f : u0 + 1.07f, dv = e == 0 ? v0 + 1.07f : v0 + f;
-                    float x = sx(du, dv), y = sy(du, dv), fl = 1f + .15f * (float) Math.sin(t * 8 + k * 1.7f + j + e);
-                    paint.setShader(new RadialGradient(x, y - cup, cup * 4.2f, 0x66ffb347, 0x00ffb347, Shader.TileMode.CLAMP)); canvas.drawCircle(x, y - cup, cup * 4.2f, paint); paint.setShader(null);
-                    paint.setColor(0xffb5521b); rect.set(x - cup, y - cup * .55f, x + cup, y + cup * .45f); canvas.drawOval(rect, paint);
-                    paint.setColor(0xffffd23f); rect.set(x - cup * .45f, y - cup * 1.9f * fl, x + cup * .45f, y - cup * .3f); canvas.drawOval(rect, paint);
-                }
-            }
-        }
-    }
+    /** Festival seasons no longer dress the shops (no torans, garlands or diyas): the city looks the same all year. */
+    private void drawFestivalFront(Canvas canvas, int w, float t) { }
 
     private void drawHighlight(Canvas canvas, float t) {
         int j = highlightLot, p;

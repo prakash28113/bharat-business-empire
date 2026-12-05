@@ -21,7 +21,7 @@ public class MunimChecks {
         topic("what happens when I close the app", "8 hours"); topic("offline earnings", "8 hours");
         topic("watch video boost", "30 minutes"); topic("how do i play", "Hustles"); topic("tutorial", "Hustles");
         topic("new phone how to keep progress", "cloud save"); topic("remove ads", "Remove Ads"); topic("no notification coming", "notifications");
-        topic("hello", "Namaste"); topic("thank you", "pleasure"); topic("who are you", "Munim-ji"); topic("Diwali", "Festivals");
+        topic("hello", "Namaste"); topic("thank you", "pleasure"); topic("who are you", "Munim-ji"); topic("Holi", "Festivals");
         topic("what is the empty plot", "swipe"); topic("people walking out of houses", "houses"); topic("hyderabad unlock", "city");
         // Release-readiness audit: Munim-ji must never claim a feature that is not built and tested.
         String[] featureQs = {"cloud save", "google play games sign in", "backup to google drive", "leaderboard", "play with friends", "multiplayer", "sync across devices", "restore my progress on new phone", "login with google", "online ranking"};

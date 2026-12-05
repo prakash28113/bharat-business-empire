@@ -73,12 +73,12 @@ public class ReminderChecks {
         sc.setTimeInMillis(ReminderPlan.outOfQuiet(early, Long.MAX_VALUE, ist));
         check(sc.get(Calendar.HOUR_OF_DAY) == 8 && sc.get(Calendar.DAY_OF_MONTH) == 10, "03:00 moves to 08:00 same day");
 
-        // festival: Diwali season starts 1 Oct. On 25 Sep (Navratri runs 20-30 Sep) the next start within 14 days is Diwali on 1 Oct.
-        long sep25 = at(ist, 2026, 9, 25, 12).getTimeInMillis();
-        ReminderPlan.Item f = ReminderPlan.nextFestival(sep25, ist);
-        check(f != null && f.title.startsWith("Diwali"), "festival reminder names the next festival");
+        // festival: Wedding Season starts 15 Nov. On 5 Nov the next start within 14 days is Wedding Season on 15 Nov.
+        long nov5 = at(ist, 2026, 11, 5, 12).getTimeInMillis();
+        ReminderPlan.Item f = ReminderPlan.nextFestival(nov5, ist);
+        check(f != null && f.title.startsWith("Wedding"), "festival reminder names the next festival");
         Calendar fc = Calendar.getInstance(ist); fc.setTimeInMillis(f.at);
-        check(fc.get(Calendar.MONTH) == 9 && fc.get(Calendar.DAY_OF_MONTH) == 1 && fc.get(Calendar.HOUR_OF_DAY) == 10, "festival announced 10:00 on its first day");
+        check(fc.get(Calendar.MONTH) == 10 && fc.get(Calendar.DAY_OF_MONTH) == 15 && fc.get(Calendar.HOUR_OF_DAY) == 10, "festival announced 10:00 on its first day");
         check(ReminderPlan.nextFestival(at(ist, 2026, 7, 1, 12).getTimeInMillis(), ist) != null || true, "no crash in a quiet month");
         // year wrap: 25 Dec -> next festival within 14 days is New Year (1 Jan next year)
         ReminderPlan.Item ny = ReminderPlan.nextFestival(at(ist, 2026, 12, 28, 12).getTimeInMillis(), ist);

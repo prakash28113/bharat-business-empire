@@ -332,7 +332,8 @@ public class MainActivity extends Activity {
     int G_INK=FigmaDarkTheme.TEXT,G_CREAM=FigmaDarkTheme.SURFACE,G_SAFFRON=FigmaDarkTheme.PRIMARY,G_TEAL=FigmaUi.SECONDARY;
     CityView cityView;TextView munimLine;String munimShownTip="";long munimShownAt;static final long MUNIM_TIP_MS=6000;
     /** Living City: the Home hero. Plots for all 12 businesses, growth-stage art, coin bubbles, Munim-ji and quick boosts. */
-    android.widget.FrameLayout fullMapLayer;TextView fullMoney,fullBtn;
+    android.widget.FrameLayout fullMapLayer;TextView fullMoney;android.widget.ImageView fullBtn;
+    void mapSizeIcon(){if(fullBtn==null)return;boolean full=fullMapLayer!=null;fullBtn.setImageResource(full?R.drawable.ic_map_collapse:R.drawable.ic_map_expand);fullBtn.setColorFilter(G_INK);fullBtn.setContentDescription(full?"Leave full screen":"Show the map full screen");}
     /** Full-screen map: the city card is lifted out of the page into a layer that covers the screen; the system bars hide too. */
     @SuppressWarnings("deprecation") void enterFullMap(){
         if(fullMapLayer!=null||cityView==null||root==null||!(cityView.getParent() instanceof android.widget.FrameLayout))return;
@@ -343,7 +344,7 @@ public class MainActivity extends Activity {
         fullMapLayer.addView(f,new android.widget.FrameLayout.LayoutParams(-1,-1));
         fullMoney=gameText(money(cash),18,G_INK,true);fullMoney.setPadding(dp(16),dp(7),dp(16),dp(8));fullMoney.setBackground(gamePanel(18));
         android.widget.FrameLayout.LayoutParams mp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL);mp.topMargin=dp(12);fullMapLayer.addView(fullMoney,mp);
-        if(fullBtn!=null){fullBtn.setText("EXIT");fullBtn.setContentDescription("Leave full screen");}
+        mapSizeIcon();
         addContentView(fullMapLayer,new android.view.ViewGroup.LayoutParams(-1,-1));root.setVisibility(View.GONE);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
@@ -376,8 +377,8 @@ public class MainActivity extends Activity {
         {long tn=System.currentTimeMillis();double owe=simulation.tax.totalOwed(tn);if(owe>0){View taxBtn=gameRoundButton("bank",0xffd64545,Color.WHITE,"Tax "+money(owe),()->openEmpire(6));taxBtn.setContentDescription("Taxes due: "+money(owe)+". Opens Taxes");LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-2,-2);tl.topMargin=dp(10);side.addView(taxBtn,tl);
             if(worstTaxStatus(tn)>=Tax.OVERDUE&&CityView.animations){android.animation.ObjectAnimator pulse=android.animation.ObjectAnimator.ofPropertyValuesHolder(taxBtn,android.animation.PropertyValuesHolder.ofFloat("scaleX",1f,1.08f),android.animation.PropertyValuesHolder.ofFloat("scaleY",1f,1.08f));pulse.setDuration(600);pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);pulse.setRepeatCount(7);pulse.start();}}}
         android.widget.FrameLayout.LayoutParams slp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);slp.setMargins(0,dp(12),dp(12),0);f.addView(side,slp);
-        // Zoom controls (pinch also works); bottom-right of the city.
-        LinearLayout zc=vertical();zc.setGravity(Gravity.END);fullBtn=text("FULL",12,G_INK,true);fullBtn.setTypeface(FigmaUi.gameHeavy());fullBtn.setGravity(Gravity.CENTER);fullBtn.setBackground(shape(G_CREAM,22));fullBtn.setAlpha(.9f);fullBtn.setPadding(dp(12),0,dp(12),0);fullBtn.setContentDescription("Show the map full screen");fullBtn.setOnClickListener(v->{buzz(v);if(fullMapLayer==null)enterFullMap();else exitFullMap(true);});zc.addView(fullBtn,new LinearLayout.LayoutParams(-2,dp(36)));for(int z=0;z<2;z++){final boolean in=z==0;TextView zb=text(in?"+":"−",22,G_INK,true);zb.setTypeface(FigmaUi.gameHeavy());zb.setGravity(Gravity.CENTER);zb.setBackground(shape(G_CREAM,22));zb.setContentDescription(in?"Zoom in on the city":"Zoom out");zb.setOnClickListener(v->{buzz(v);if(cityView!=null)cityView.zoomBy(in?1.5f:1/1.5f);});zb.setAlpha(.85f);zb.setTextSize(18);LinearLayout.LayoutParams zl=new LinearLayout.LayoutParams(dp(36),dp(36));zl.topMargin=dp(6);zc.addView(zb,zl);}
+        // One enlarge button (pinch still zooms): bottom-right of the city; it shows the collapse icon while the map is full screen.
+        LinearLayout zc=vertical();zc.setGravity(Gravity.END);fullBtn=new android.widget.ImageView(this);mapSizeIcon();fullBtn.setBackground(shape(G_CREAM,22));fullBtn.setAlpha(.9f);fullBtn.setPadding(dp(9),dp(9),dp(9),dp(9));fullBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);fullBtn.setOnClickListener(v->{buzz(v);if(fullMapLayer==null)enterFullMap();else exitFullMap(true);});zc.addView(fullBtn,new LinearLayout.LayoutParams(dp(40),dp(40)));
         android.widget.FrameLayout.LayoutParams zlp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);zlp.setMargins(0,0,dp(12),dp(12));f.addView(zc,zlp);
         if(named()&&tutorialActive())tutorialBubble(f);
         if(edge){LinearLayout.LayoutParams flp=new LinearLayout.LayoutParams(-1,-2);flp.leftMargin=-dp(16);flp.rightMargin=-dp(16);flp.topMargin=-dp(13);flp.bottomMargin=dp(10);content.addView(f,flp);}else add(content,f,16);

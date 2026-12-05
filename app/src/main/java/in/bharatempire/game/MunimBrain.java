@@ -76,7 +76,7 @@ final class MunimBrain {
         new Topic("boost", "boost", "ad", "ads", "watch video", "double", "2x", "rewarded", "free coins"),
         new Topic("missions", "mission", "missions", "daily", "reward", "streak", "award", "milestone", "gift", "bonus", "roz"),
         new Topic("cities", "city", "cities", "mumbai", "delhi", "bengaluru", "bangalore", "hyderabad", "pune", "chennai", "kolkata", "ahmedabad", "unlock city", "new city"),
-        new Topic("festival", "festival", "diwali", "holi", "wedding", "season", "celebration", "event", "tyohar"),
+        new Topic("festival", "festival", "holi", "wedding", "season", "celebration", "event", "tyohar"),
         new Topic("hustle", "hustle", "side job", "gig", "tap to earn", "first money", "starting money", "no money", "broke", "zero cash", "cash khatam", "paise nahi"),
         new Topic("save", "save", "saved", "progress", "lost", "backup", "cloud", "new phone", "uninstall", "reinstall", "data"),
         new Topic("premium", "premium", "remove ads", "no ads", "pay", "purchase", "subscription", "in app", "buy coins", "store", "shop screen"),
@@ -266,7 +266,7 @@ final class MunimBrain {
             case "boost": return new Answer("A boost doubles your income for 30 minutes per video, stacking up to 4 hours, up to " + Boost.PER_DAY + " times a day. Use it when you will play for a while, or before you go away.", "tab:0", "Go Home");
             case "missions": return new Answer("Missions refresh daily and pay cash; awards (milestones) pay once. Log in every day to keep your streak — a longer streak pays a bigger daily reward. Claim them from the Empire tab.", "empire:3", "Open Missions");
             case "cities": return new Answer("New cities are coming in a later update, Seth. For now you grow your empire in one city, and once Properties open you will find homes and flats across Pune, Hyderabad, Bengaluru, Delhi and Mumbai.", null, null);
-            case "festival": return new Answer("Festivals like Diwali, Holi and Wedding Season give a bonus to some businesses for a limited time (you will see a banner on Home). Build before the festival and collect while it lasts.", null, null);
+            case "festival": return new Answer("Festival seasons like Holi and Wedding Season give a bonus to some businesses for a limited time (you will see a banner on Home). Build before the festival and collect while it lasts.", null, null);
             case "hustle": return new Answer("Hustles are quick side jobs on Home — tap and earn. They are how you get your first rupees. Once you own a few shops, hustles matter less, but they still pay a festival bonus.", "tab:0", "Go Home");
             case "save": return new Answer("Your progress saves automatically on this phone, and cloud save is not available yet, so uninstalling the game or changing phones can lose your empire.", "empire:5", "Open Settings");
             case "premium": return new Answer("The Shop has Remove Ads and other upgrades. Ads in this game are optional boosts — you choose to watch them. Nothing is ever required to pay.", "empire:8", "Open Shop");
