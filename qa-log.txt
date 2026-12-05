@@ -1,0 +1,10 @@
+12-05 15:25:41.187  2239  2260 I System.out: QA_SHOT skip-1-goal-below-map
+12-05 15:25:58.834  2239  2260 I System.out: QA_SHOT skip-2-restart-shortfall
+12-05 15:26:00.607  2239  2260 I System.out: QA_WELCOME bottom=1112 display=1280
+12-05 15:26:00.644  2239  2260 I System.out: QA_SHOT welcome-small-phone
+12-05 15:26:02.419  2239  2260 I System.out: QA_SHOT after-1-first-plot
+12-05 15:26:03.207  2239  2260 I System.out: QA_SHOT after-2-building
+12-05 15:26:13.770  2239  2260 I System.out: QA_SHORTFALL shown='₹3,000 more to open Kirana' cash=500.0 kirana=3500.0
+12-05 15:26:13.853  2239  2260 I System.out: QA_SHOT after-3-kirana-shortfall
+12-05 15:26:16.861  2239  2260 I System.out: QA_UPDATED '₹499 more to open Kirana'
+12-05 15:26:17.792  2239  2260 I System.out: QA_SHOT after-4-kirana-affordable-seeded-cash
