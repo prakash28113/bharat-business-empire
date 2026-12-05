@@ -37,8 +37,10 @@ final class CityArt {
     /** Fine-dining look for the Dhaba's stage 3 (business 3). */
     static final int GEN_DHABA_MID = R.drawable.city_g03_m;
     private static final float[] GEN_SCALE = {.72f, 1f, .86f, 1f};
+    /** Per-business fit: the Food Truck art is wider than its plot (it spilled onto the road), so it is drawn smaller. */
+    private static final float[] FIT = {1f, 1f, .78f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f};
     static int genSprite(int business, int stage) { return business == 3 && stage == 3 ? GEN_DHABA_MID : GEN[business][stage <= 2 ? 0 : 1]; }
-    static float genScale(int business, int stage) { return business == 3 && stage == 3 ? 1f : GEN_SCALE[stage - 1]; }
+    static float genScale(int business, int stage) { return (business == 3 && stage == 3 ? 1f : GEN_SCALE[stage - 1]) * FIT[business]; }
     static final String[][] STAGE_NAMES = {
         {"Chai Cart","Chai Stall","Chai Café","Chai Chain"},
         {"Kirana Stall","Kirana Shop","Supermarket","Hypermarket"},
