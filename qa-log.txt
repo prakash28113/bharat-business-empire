@@ -1,0 +1,16 @@
+12-05 14:35:15.205  2264  2279 I System.out: QA_PROGRESS min=0.03456666666666667 cash=500.0 started=0 collected=0
+12-05 14:35:25.840  2264  2279 I System.out: QA_START 'Start hustle • pays ₹50' min=0.21181666666666665
+12-05 14:35:27.928  2264  2279 I System.out: QA_START 'Start hustle • pays ₹770' min=0.24661666666666668
+12-05 14:35:29.177  2264  2279 I System.out: QA_START 'Start hustle • pays ₹80' min=0.26743333333333336
+12-05 14:37:17.045  2264  2279 I System.out: QA_PROGRESS min=2.0652333333333335 cash=409.5088000000005 started=3 collected=0
+12-05 14:37:28.493  2264  2279 I System.out: QA_COLLECT 'Collect ₹50' cashBefore=414.35672000000056 cashAfter=3477.3567200000007 min=2.2560333333333333
+12-05 14:37:29.684  2264  2279 I System.out: QA_START 'Start hustle • pays ₹727.2' min=2.2758833333333333
+12-05 14:39:19.986  2264  2279 I System.out: QA_PROGRESS min=4.11425 cash=3416.4154000000012 started=4 collected=1
+12-05 14:40:31.109  2264  2279 I System.out: QA_COLLECT 'Collect ₹80.8' cashBefore=3447.7513200000026 cashAfter=3487.7513200000026 min=5.299633333333333
+12-05 14:40:32.410  2264  2279 I System.out: QA_START 'Start hustle • pays ₹80.8' min=5.321316666666666
+12-05 14:41:22.397  2264  2279 I System.out: QA_AFFORDABLE seconds=369
+12-05 14:41:22.771  2264  2279 I System.out: QA_BOUGHT seconds=369
+12-05 14:43:23.370  2264  2279 I System.out: QA_BUILT seconds=490
+12-05 14:43:23.370  2264  2279 I System.out: QA_KIRANA_TIMES affordable=369s bought=369s construction_finished=490s
+12-05 14:43:23.370  2264  2279 I System.out: QA_KIRANA opened=true seconds=490 hustlesStarted=5 hustlesCollected=2
+12-05 14:43:24.088  2264  2279 I System.out: QA_SHOT time-kirana-affordable
