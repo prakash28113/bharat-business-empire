@@ -26,6 +26,8 @@ import static org.junit.Assert.*;
   int[] tabs={0,1,2,4,3};
   for(int t:tabs){final int tab=t;
    sc.onActivity(app->app.showTab(tab));idle();
+   // The welcome name field auto-focuses and its keyboard can linger on small screens; the audit measures layout, not the keyboard.
+   sc.onActivity(app->{android.view.View f=app.getCurrentFocus();if(f!=null)f.clearFocus();android.view.inputmethod.InputMethodManager im=(android.view.inputmethod.InputMethodManager)app.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);im.hideSoftInputFromWindow(app.root.getWindowToken(),0);if(android.os.Build.VERSION.SDK_INT>=30&&app.root.getWindowInsetsController()!=null)app.root.getWindowInsetsController().hide(android.view.WindowInsets.Type.ime());});idle();Thread.sleep(500);
    sc.onActivity(app->app.scroll.fullScroll(android.view.View.FOCUS_DOWN));idle();Thread.sleep(300);
    sc.onActivity(app->{
     int[] a=new int[2],b=new int[2];android.view.View last=app.content.getChildAt(app.content.getChildCount()-1);
