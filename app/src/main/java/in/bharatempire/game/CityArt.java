@@ -19,26 +19,24 @@ final class CityArt {
         {R.drawable.city_b10_s1,R.drawable.city_b10_s2,R.drawable.city_b10_s3,R.drawable.city_b10_s4},
         {R.drawable.city_b11_s1,R.drawable.city_b11_s2,R.drawable.city_b11_s3,R.drawable.city_b11_s4}
     };
-    /** Map art: one painted building per business for the early stages (a: stages 1-2) and one for the late stages (b: stages 3-4), drawn without a plinth. */
+    /** Map art: one painted building per business and growth stage (stage 1-4), drawn without a plinth. The front corner of the base is at the bottom centre of each image,
+     *  and all 48 images share one scale, so growth between stages shows as size and detail. */
     static final int[][] GEN = {
-        {R.drawable.city_g00_a, R.drawable.city_g00_b},
-        {R.drawable.city_g01_a, R.drawable.city_g01_b},
-        {R.drawable.city_g02_a, R.drawable.city_g02_b},
-        {R.drawable.city_g03_a, R.drawable.city_g03_b},
-        {R.drawable.city_g04_a, R.drawable.city_g04_b},
-        {R.drawable.city_g05_a, R.drawable.city_g05_b},
-        {R.drawable.city_g06_a, R.drawable.city_g06_b},
-        {R.drawable.city_g07_a, R.drawable.city_g07_b},
-        {R.drawable.city_g08_a, R.drawable.city_g08_b},
-        {R.drawable.city_g09_a, R.drawable.city_g09_b},
-        {R.drawable.city_g10_a, R.drawable.city_g10_b},
-        {R.drawable.city_g11_a, R.drawable.city_g11_b}
+        {R.drawable.city_g00_s1, R.drawable.city_g00_s2, R.drawable.city_g00_s3, R.drawable.city_g00_s4},
+        {R.drawable.city_g01_s1, R.drawable.city_g01_s2, R.drawable.city_g01_s3, R.drawable.city_g01_s4},
+        {R.drawable.city_g02_s1, R.drawable.city_g02_s2, R.drawable.city_g02_s3, R.drawable.city_g02_s4},
+        {R.drawable.city_g03_s1, R.drawable.city_g03_s2, R.drawable.city_g03_s3, R.drawable.city_g03_s4},
+        {R.drawable.city_g04_s1, R.drawable.city_g04_s2, R.drawable.city_g04_s3, R.drawable.city_g04_s4},
+        {R.drawable.city_g05_s1, R.drawable.city_g05_s2, R.drawable.city_g05_s3, R.drawable.city_g05_s4},
+        {R.drawable.city_g06_s1, R.drawable.city_g06_s2, R.drawable.city_g06_s3, R.drawable.city_g06_s4},
+        {R.drawable.city_g07_s1, R.drawable.city_g07_s2, R.drawable.city_g07_s3, R.drawable.city_g07_s4},
+        {R.drawable.city_g08_s1, R.drawable.city_g08_s2, R.drawable.city_g08_s3, R.drawable.city_g08_s4},
+        {R.drawable.city_g09_s1, R.drawable.city_g09_s2, R.drawable.city_g09_s3, R.drawable.city_g09_s4},
+        {R.drawable.city_g10_s1, R.drawable.city_g10_s2, R.drawable.city_g10_s3, R.drawable.city_g10_s4},
+        {R.drawable.city_g11_s1, R.drawable.city_g11_s2, R.drawable.city_g11_s3, R.drawable.city_g11_s4}
     };
-    /** Fine-dining look for the Dhaba's stage 3 (business 3). */
-    static final int GEN_DHABA_MID = R.drawable.city_g03_m;
-    private static final float[] GEN_SCALE = {.72f, 1f, .86f, 1f};
-    static int genSprite(int business, int stage) { return business == 3 && stage == 3 ? GEN_DHABA_MID : GEN[business][stage <= 2 ? 0 : 1]; }
-    static float genScale(int business, int stage) { return business == 3 && stage == 3 ? 1f : GEN_SCALE[stage - 1]; }
+    static int genSprite(int business, int stage) { return GEN[business][Math.max(1, Math.min(4, stage)) - 1]; }
+    static float genScale(int business, int stage) { return 1f; }
     static final String[][] STAGE_NAMES = {
         {"Chai Cart","Chai Stall","Chai Café","Chai Chain"},
         {"Kirana Stall","Kirana Shop","Supermarket","Hypermarket"},

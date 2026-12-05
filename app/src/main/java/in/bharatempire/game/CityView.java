@@ -710,6 +710,8 @@ final class CityView extends View {
                 canvas.drawCircle(mx, my, tw * .7f, paint);
                 paint.setShader(null);
             }
+            paint.setColorFilter(null); paint.setStyle(Paint.Style.FILL); paint.setColor(night ? 0x44000000 : 0x38281e14);
+            canvas.drawOval(mx - tw * .46f, bottom - tw * .13f, mx + tw * .46f, bottom + tw * .09f, paint);   // soft contact shadow so a building with no plinth does not float
             float age = now - bounceAt[j];
             float s = age >= 0 && age < BOUNCE_MS ? 1 + .12f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
             long ba = now - builtAt[j];
@@ -1031,7 +1033,7 @@ final class CityView extends View {
     /** Painted blocks are drawn ~10% taller than a 2:1 diamond; building sprites are stretched to match so their plinth fills the block. */
     static final float PLINTH_STRETCH = 1.10f;
     /** Width in art pixels of the widest painted building: scales every sprite to the plot. */
-    static final float ART_WIDE = 376f;
+    static final float ART_WIDE = 618f;
     static final int VEHICLES = 5;
     private static final float[][] VEH = {{0, -1, .32f, .55f, 0}, {1, 0, .5f, .38f, 1}, {0, 2, .32f, .47f, 0}, {1, -2, .32f, .5f, 0}, {0, 1, .5f, .34f, 1}};
     private final float[] vpos = new float[VEHICLES], vu = new float[VEHICLES], vv = new float[VEHICLES], vlo = new float[VEHICLES], vhi = new float[VEHICLES];
