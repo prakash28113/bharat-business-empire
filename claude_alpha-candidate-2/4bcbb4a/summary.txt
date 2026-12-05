@@ -1,5 +1,5 @@
 branch=claude/alpha-candidate-2
 sha=4bcbb4aa192cfb9a9bca5714c4593c672b6e1100
 run=https://github.com/prakash28113/bharat-business-empire/actions/runs/47530736282
-build=failure
-emulator=skipped
+build=success
+emulator=failure
