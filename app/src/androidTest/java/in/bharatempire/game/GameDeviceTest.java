@@ -478,7 +478,7 @@ public class GameDeviceTest {
     c.zoomAround(9f,0,0);assertEquals("Zoom is capped",CityView.MAX_ZOOM,c.zoom,1e-3);assertTrue("Pan stays inside the city",c.panX<=0&&c.panX>=c.getWidth()-c.worldWidth()*c.zoom-0.5f&&c.panY<=0&&c.panY>=c.getHeight()-c.getHeight()*c.zoom-0.5f);
     c.zoomAround(2f,p0[0],p0[1]);});
    device.waitForIdle();screenshot("home-city-zoomed");
-   scenario.onActivity(app->{CityView c=app.cityView;c.zoomBy(1/10f);assertEquals("Zoom out returns to the whole screen height",1f,c.zoom,1e-3);assertTrue("Pan stays inside the wide town",c.panX<=0&&c.panX>=c.getWidth()-c.worldWidth()-0.5f);assertEquals(0,c.panY,1e-3);});
+   scenario.onActivity(app->{CityView c=app.cityView;c.zoomBy(1/10f);assertEquals("Zoom out returns to the whole card height",c.minZoom(),c.zoom,1e-3);assertTrue("Pan stays inside the wide town",c.panX<=0&&c.panX>=c.getWidth()-c.worldWidth()-0.5f);assertTrue("Vertical pan stays inside the town",c.panY<=1e-3);});
   }
  }
  @Test public void musicAndAmbienceAreOptionalAndSeparate()throws Exception {

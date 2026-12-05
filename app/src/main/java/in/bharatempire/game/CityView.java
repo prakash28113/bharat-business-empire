@@ -205,7 +205,8 @@ final class CityView extends View {
     float zoom = 1, panX, panY;
     /** Full-screen mode: the view is as tall as the screen, so the painted town is scaled up to fill it (and panned sideways). */
     boolean fill;
-    float minZoom() { return fill && getWidth() > 0 ? Math.max(1f, getHeight() / (getWidth() * ASPECT)) : 1f; }
+    float minZoom() { return fill && getWidth() > 0 ? minZoom(getWidth(), getHeight()) : 1f; }
+    static float minZoom(int w, int h) { return Math.max(1f, h / (w * ASPECT)); }
     void setFill(boolean on) { if (fill == on) return; fill = on; requestLayout(); zoom = minZoom(); panY = 0; invalidate(); }
     private android.view.ScaleGestureDetector scaler;
     private float downX, downY, lastX, lastY; private boolean dragging, scaling;
@@ -395,6 +396,7 @@ final class CityView extends View {
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
+        if (fill && w > 0 && h > 0) zoom = Math.max(zoom, minZoom(w, h));   // a taller card (or full screen) starts zoomed in so the town fills it
         ww = w * WORLD_W;
         tw = w * TWU;
         th = tw / 2f;
