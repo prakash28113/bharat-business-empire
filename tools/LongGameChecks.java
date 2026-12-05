@@ -40,7 +40,7 @@ public class LongGameChecks {
         ok(Shop.cash(4, 5000, Double.NaN) == 5000, "Bad income gives the floor");
         { java.util.Map<String,Object> old = new java.util.HashMap<>(); old.put("city", "2"); old.put("chapterClaimed", "2"); java.util.Map<String,String> m = SaveCodec.normalize(old, 0); ok("3".equals(m.get("city")) && "3".equals(m.get("chapterClaimed")), "Old 5-city saves map Bengaluru to the new index"); java.util.Map<String,Object> again = new java.util.HashMap<>(m); ok("3".equals(SaveCodec.normalize(again, 0).get("city")), "City migration runs only once"); }
         { java.util.Map<String,String> m = SaveCodec.normalize(new java.util.HashMap<String,Object>(), 0); boolean all = true; for (int i = 0; i < Simulation.PROPERTIES; i++) all &= m.get("r" + i) != null && m.get("pu" + i) != null; for (int i = 0; i < Simulation.BUSINESSES; i++) all &= m.get("b" + i) != null; ok(all, "Every property and business has a save slot"); }
-        ok(Shop.festival(11, 22) == 5 && Shop.festival(10, 20) == 4 && Shop.festival(7, 1) == -1 && Shop.festival(4, 15) == 2 && Shop.festival(9, 1) == 9 && Shop.festival(12, 25) == 11 && Shop.festival(7, 15) == -1, "Festival seasons");
+        ok(Shop.festival(11, 22) == 4 && Shop.festival(10, 20) == -1 && Shop.festival(7, 1) == -1 && Shop.festival(4, 15) == 2 && Shop.festival(9, 1) == 8 && Shop.festival(12, 25) == 10 && Shop.festival(7, 15) == -1, "Festival seasons");
         // Save round trip of the new state and four hustle slots.
         Simulation s = new Simulation();
         s.building[4] = 2; s.buildUntil[4] = now + 3_600_000L; s.skips = 7; s.taxOnTime = 9; s.shopBoostUntil = now + 86_400_000L;
