@@ -1,0 +1,34 @@
+PASS: 521 economy regression assertions
+PASS: 12828 save migration, truncation, corruption and round-trip assertions
+PASS: 2210 business, payroll, bank, loan, property and v0.8 migration assertions
+PASS: 55 finance display and rate-unit assertions
+Market24 warm start ms: 7.033232
+Market24Checks PASS: 19047 (history 297 ms)
+LuxuryChecks PASS: 63
+PrestigeChecks PASS: 111
+BoostChecks PASS: 7
+SfxChecks PASS: 5
+TaxChecks PASS: 47
+MusicChecks PASS: 9
+HustleChecks PASS: 51
+Exception in thread "main" java.lang.reflect.InvocationTargetException
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at RunRegression.main(RunRegression.java:9)
+Caused by: java.lang.AssertionError: LongGameChecks: Festival seasons
+	at in.bharatempire.game.LongGameChecks.ok(LongGameChecks.java:9)
+	at in.bharatempire.game.LongGameChecks.main(LongGameChecks.java:43)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at RunRegression.main(RunRegression.java:9)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at jdk.compiler/com.sun.tools.javac.launcher.Main.execute(Main.java:419)
+	at jdk.compiler/com.sun.tools.javac.launcher.Main.run(Main.java:192)
+	at jdk.compiler/com.sun.tools.javac.launcher.Main.main(Main.java:132)
