@@ -155,6 +155,7 @@ public class SupplyTrialDeviceTest extends FirstSessionBase {
                 assertTrue(has("0 min"));assertTrue(has("Tea leaves"));assertTrue(has("Need"));assertTrue(has("Earn cash with a Hustle"));
                 shot("supply-popup-dry-short-cash");
                 scenario.onActivity(a -> a.cash=5000);
+                Thread.sleep(1600);
                 assertTrue(tap("Refill supplies",4000));
                 assertTrue("popup stays open and now sells",text("Selling",4000)!=null);
                 assertTrue(has("Supplies full"));

@@ -107,10 +107,14 @@ public class MainActivity extends Activity {
             refresh[0].run();
         });
         add(sheet,refill,8);
-        TextView earn=gameButton("Earn cash with a Hustle",true,()->{popup.dismiss();homePanel=0;showTab(0);});
+        TextView earn=pillButton("Earn cash with a Hustle",PANEL2,WHITE,()->{popup.dismiss();homePanel=0;showTab(0);});
         add(sheet,earn,8);
-        add(sheet,gameButton("Full business details",true,()->{popup.dismiss();openBusinessDetails(j);}),6);
-        add(sheet,gameButton("Close",true,popup::dismiss),0);
+        LinearLayout minor=new LinearLayout(this);
+        TextView details=pillButton("Full business details",PANEL2,WHITE,()->{popup.dismiss();openBusinessDetails(j);});
+        TextView close=pillButton("Close",PANEL2,WHITE,popup::dismiss);
+        LinearLayout.LayoutParams ml=new LinearLayout.LayoutParams(0,-2,1);ml.rightMargin=dp(6);minor.addView(details,ml);
+        LinearLayout.LayoutParams mr=new LinearLayout.LayoutParams(0,-2,1);mr.leftMargin=dp(6);minor.addView(close,mr);
+        add(sheet,minor,0);
         refresh[0]=new Runnable(){public void run(){
             handler.removeCallbacks(this);
             if(!popup.isShowing())return;
