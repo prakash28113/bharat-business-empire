@@ -43,22 +43,22 @@ final class CityArt {
     static final float[][] NUDGE = {{0,0},{0,0},{.05f,.10f},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0},{0,0}};
     /** Plot anchors for the geometry-pass sprites: the plot's front tip as {x, y} in the stored bitmap, which is 300 px per plot width. null = the older centred drawing. */
     static final float[][][] ANCH = {
-        {{134.5f,342.5f}, {81.3f,273.7f}},
-        {{109.4f,298.6f}, {123.3f,233.9f}},
+        {null, null},
+        {null, null},
         {null, {117.5f,248.3f}},
-        {{106.4f,278.9f}, {86.2f,420.3f}},
-        {{118.8f,266.5f}, {123.9f,185.1f}},
-        {{114.8f,275.4f}, {102.0f,273.4f}},
-        {{83.3f,271.5f}, {124.6f,274.3f}},
-        {{124.9f,331.0f}, {105.8f,228.9f}},
+        {null, null},
+        {null, {123.9f,185.1f}},
+        {null, null},
+        {null, {124.6f,274.3f}},
+        {null, {105.8f,228.9f}},
         {{109.5f,210.6f}, {126.3f,251.7f}},
-        {{107.2f,378.7f}, {113.0f,466.8f}},
-        {{102.3f,239.1f}, {118.4f,211.8f}},
-        {{90.7f,210.9f}, {124.6f,210.1f}}
+        {null, {113.0f,466.8f}},
+        {null, {118.4f,211.8f}},
+        {null, {124.6f,210.1f}}
     };
     static final float[] ANCH_DHABA_MID = {111.3f, 268.5f};
     static final float ANCH_W = 300f;
-    static float[] anchor(int business, int stage) { return business == 3 && stage == 3 ? ANCH_DHABA_MID : ANCH[business][stage <= 2 ? 0 : 1]; }
+    static float[] anchor(int business, int stage) { return business == 3 && stage == 3 ? null : ANCH[business][stage <= 2 ? 0 : 1]; }
     static int genSprite(int business, int stage) { return business == 3 && stage == 3 ? GEN_DHABA_MID : GEN[business][stage <= 2 ? 0 : 1]; }
     static float genScale(int business, int stage) { return (business == 3 && stage == 3 ? 1f : GEN_SCALE[stage - 1]) * FIT[business]; }
     static final String[][] STAGE_NAMES = {
