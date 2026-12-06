@@ -383,7 +383,7 @@ final class CityView extends View {
             closed[i] = closedNow != null && i < closedNow.length && closedNow[i] && n > 0;
             if (closed[i]) bubble[i] = false;
         }
-        night = isNight;
+        night = isNight && !forceDay;
         canBuildAny = false; for (int i = 0; i < LOTS; i++) if (buildable[i]) canBuildAny = true;
         rebuildOcc();
         invalidate();
@@ -531,9 +531,12 @@ final class CityView extends View {
         bitmaps.remove(CityArt.MAP_MUMBAI); full.recycle();
         mapDay = day; mapScaledW = wantW;
     }
+    /** QA only: draws the daytime look whatever the clock says. */
+    static boolean forceDay;
+    private ColorMatrixColorFilter buildingNight() { if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.84f, 0, 0, 0, 8, 0, .85f, 0, 0, 8, 0, 0, .96f, 0, 12, 0, 0, 0, 1, 0}); return nightTint; }
     private void ensureNightMap() {
         if (mapNight != null || mapDay == null) return;
-        if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.66f, 0, 0, 0, 0, 0, .66f, 0, 0, 0, 0, 0, .66f, 0, 0, 0, 0, 0, 1, 0});
+        if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.84f, 0, 0, 0, 8, 0, .85f, 0, 0, 8, 0, 0, .96f, 0, 12, 0, 0, 0, 1, 0});
         Paint cp = new Paint(); cp.setColorFilter(nightTint);
         Bitmap[] nt = new Bitmap[mapDay.length];
         for (int i = 0; i < nt.length; i++) { nt[i] = Bitmap.createBitmap(mapDay[i].getWidth(), mapDay[i].getHeight(), Bitmap.Config.RGB_565); new Canvas(nt[i]).drawBitmap(mapDay[i], 0, 0, cp); }
@@ -650,7 +653,7 @@ final class CityView extends View {
             paint.setShader(null);
         }
         rect.set(x - dw / 2, y - dh * .92f, x + dw / 2, y + dh * .08f);
-        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffd6d8ee, 0x00201830) : null);
         paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
     }
@@ -670,7 +673,7 @@ final class CityView extends View {
             canvas.drawCircle(mx, sy(u0 + .5f, v0 + .5f), tw * .6f, paint);
             paint.setShader(null);
         }
-        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffd6d8ee, 0x00201830) : null);
         paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
     }
@@ -695,26 +698,24 @@ final class CityView extends View {
     private void drawLot(Canvas canvas, int j, long now) {
         if (!occupied(j)) return;
         float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
+        {   // the painted lawn has a dotted outline and a plus: once a building stands here, cover them with plain lawn so the plot reads as built on
+            float in = .035f;
+            quad(u0 + in, v0 + in, u0 + 1 - in, v0 + in, u0 + 1 - in, v0 + 1 - in, u0 + in, v0 + 1 - in);
+            paint.setColorFilter(null); paint.setStyle(Paint.Style.FILL); paint.setColor(night ? 0xff9ab527 : 0xffaecb1c);
+            canvas.drawPath(path, paint);
+        }
         float bx = sx(u0 + 1, v0 + 1), by = sy(u0 + 1, v0 + 1), mx = sx(u0 + .5f, v0 + .5f), my = sy(u0 + .5f, v0 + .5f);
         int stage = CityArt.stage(owned[j]);
         if (stage > 0) {
-            Bitmap b = bitmap(CityArt.genSprite(j, stage));
+            // Mumbai art pack: one painted building per business per stage, placed by its ground pin on the shared map transform.
+            Bitmap b = bitmap(CityArt.SPRITES[j][stage - 1]);
             if (b == null) return;
-            // Painted buildings with no plinth: the base of the art stands on the plot (front corner just inside the plot's front corner),
-            // and every sprite shares one scale (the widest building ~90% of the plot) so sizes stay consistent across businesses and stages.
-            float[] an = CityArt.anchor(j, stage);
-            float k, dw, dh, bottom;
-            if (an != null) {
-                // Geometry-pass art: the sprite's plot tip sits on the plot's front corner and one plot width is 300 art pixels.
-                k = tw * .94f / CityArt.ANCH_W * (stage == 1 ? .9f : 1f); dw = b.getWidth() * k; dh = b.getHeight() * k;
-                bottom = my + tw * .25f;
-                isoDst.set(mx - an[0] * k, bottom - an[1] * k, mx - an[0] * k + dw, bottom - an[1] * k + dh);
-            } else {
-                k = tw * .90f / ART_WIDE * CityArt.genScale(j, stage); dw = b.getWidth() * k; dh = b.getHeight() * k;
-                bottom = my + tw * (.25f - CityArt.NUDGE[j][1]);
-                mx += tw * CityArt.NUDGE[j][0];
-                isoDst.set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
-            }
+            float[] pin = CityPlacement.PIN[j][stage - 1], at = CityPlacement.PLACE[j][stage - 1][plotOf[j]];
+            float mapH = ww * MAP_RATIO, k = at[2] * at[3] * (ww / CityPlacement.MAP_W) / pin[2];
+            float gx = at[0] / CityPlacement.MAP_W * ww, gy = y0 + at[1] / CityPlacement.MAP_H * mapH, bottom = gy;
+            mx = gx;
+            float dw = b.getWidth() * k, dh = b.getHeight() * k;
+            isoDst.set(gx - pin[0] * k, gy - pin[1] * k, gx - pin[0] * k + dw, gy - pin[1] * k + dh);
             lotRect[j].set(isoDst);
             if (night) {
                 paint.setColorFilter(null);
@@ -743,7 +744,7 @@ final class CityView extends View {
                 paint.setXfermode(null);
                 canvas.restoreToCount(layer);
             } else {
-                paint.setColorFilter(night ? new LightingColorFilter(0xffa8a8a8, 0x00000000) : null);   // night: the same neutral dim as the map
+                paint.setColorFilter(night ? buildingNight() : null);   // night: the same tint as the painted map
                 paint.setAlpha(255); canvas.drawBitmap(b, null, isoDst, paint);
             }
             canvas.restore();
@@ -1025,7 +1026,7 @@ final class CityView extends View {
         rect.set(x - dw * .5f, y - dh * .045f, x + dw * .5f, y + dh * .045f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
         float cxFrac = (box[0] + box[1]) / 2f;
         rect.set(x - cxFrac * bw, y - box[3] * bh + step, x + (1 - cxFrac) * bw, y + (1 - box[3]) * bh + step);
-        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffd6d8ee, 0x00201830) : null);
         paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
         canvas.restore();
