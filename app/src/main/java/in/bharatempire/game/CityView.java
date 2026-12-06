@@ -695,6 +695,12 @@ final class CityView extends View {
     private void drawLot(Canvas canvas, int j, long now) {
         if (!occupied(j)) return;
         float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
+        {   // the painted lawn has a dotted outline and a plus: once a building stands here, cover them with plain lawn so the plot reads as built on
+            float in = .035f;
+            quad(u0 + in, v0 + in, u0 + 1 - in, v0 + in, u0 + 1 - in, v0 + 1 - in, u0 + in, v0 + 1 - in);
+            paint.setColorFilter(null); paint.setStyle(Paint.Style.FILL); paint.setColor(night ? 0xff989442 : 0xffaca538);
+            canvas.drawPath(path, paint);
+        }
         float bx = sx(u0 + 1, v0 + 1), by = sy(u0 + 1, v0 + 1), mx = sx(u0 + .5f, v0 + .5f), my = sy(u0 + .5f, v0 + .5f);
         int stage = CityArt.stage(owned[j]);
         if (stage > 0) {
