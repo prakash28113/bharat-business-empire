@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="in.bharatempire.game.CloudMergeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T18:58:39" hostname="ip-10-0-136-254" time="0.066">
+  <properties/>
+  <testcase name="purchaseTokensAndRevisionSurviveTheCodec" classname="in.bharatempire.game.CloudMergeTest" time="0.047"/>
+  <testcase name="staleOlderPhoneNeverOverwritesCloudWithoutAsking" classname="in.bharatempire.game.CloudMergeTest" time="0.005"/>
+  <testcase name="ownLastUploadMayBePushedAgain" classname="in.bharatempire.game.CloudMergeTest" time="0.007"/>
+  <testcase name="identicalHoldingsFromAnotherPhoneAreTheSame" classname="in.bharatempire.game.CloudMergeTest" time="0.001"/>
+  <testcase name="furtherAlongStillWins" classname="in.bharatempire.game.CloudMergeTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
