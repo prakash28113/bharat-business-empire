@@ -1,0 +1,5 @@
+branch=claude/truck-iso
+sha=98e3d514b091c49a130abfafe121553454913e50
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/47609222937
+build=success
+emulator=success

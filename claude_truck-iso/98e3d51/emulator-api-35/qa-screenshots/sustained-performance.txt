@@ -1,0 +1,125 @@
+Applications Graphics Acceleration Info:
+Uptime: 213230 Realtime: 213230
+
+** Graphics info for pid 2230 [in.gullytycoon.game.qa] **
+
+Stats since: 192366463441ns
+Total frames rendered: 169
+Janky frames: 135 (79.88%)
+Janky frames (legacy): 169 (100.00%)
+50th percentile: 81ms
+90th percentile: 150ms
+95th percentile: 200ms
+99th percentile: 350ms
+Number Missed Vsync: 91
+Number High input latency: 67
+Number Slow UI thread: 71
+Number Slow bitmap uploads: 1
+Number Slow issue draw commands: 135
+Number Frame deadline missed: 135
+Number Frame deadline missed (legacy): 136
+HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=1 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 26ms=0 27ms=0 28ms=0 29ms=0 30ms=0 31ms=1 32ms=8 34ms=1 36ms=1 38ms=4 40ms=4 42ms=4 44ms=0 46ms=1 48ms=4 53ms=11 57ms=7 61ms=9 65ms=8 69ms=3 73ms=5 77ms=8 81ms=6 85ms=10 89ms=5 93ms=1 97ms=9 101ms=6 105ms=6 109ms=4 113ms=3 117ms=10 121ms=2 125ms=1 129ms=0 133ms=3 150ms=13 200ms=5 250ms=2 300ms=0 350ms=2 400ms=1 450ms=0 500ms=0 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=1 11ms=0 12ms=2 13ms=1 14ms=1 15ms=1 16ms=0 17ms=1 18ms=2 19ms=4 20ms=6 21ms=6 22ms=4 23ms=7 24ms=7 25ms=5 4950ms=121
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2592000
+  Max resource usage: 124.42MB (x48)
+  Background retention: 50% (altUiHidden = true)
+  GPU Context timeout: 10
+Contexts: 1 (stopped = 0)
+CPU Caches:
+  Glyph Cache: 1.64 MB (1 entry)
+  Glyph Count: 244 
+Total CPU memory usage:
+  1719985 bytes, 1.64 MB (0.00 bytes is purgeable)
+GPU Caches:
+  Other:
+    Other: 17.39 KB (1 entry)
+    Buffer Object: 2.50 KB (4 entries)
+    StencilAttachment: 1.62 MB (8 entries)
+  Image:
+    Texture: 16.37 MB (19 entries)
+  Scratch:
+    RenderTarget: 67.78 MB (27 entries)
+    Buffer Object: 206.00 KB (6 entries)
+    Texture: 9.46 MB (14 entries)
+Total GPU memory usage:
+  100089648 bytes, 95.45 MB (90.51 MB is purgeable)
+
+GraphicBufferAllocator buffers:
+        Handle |        Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
+0x790e8249ebd0 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#31(BLAST Consumer)31
+0x790e8249fcb0 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#31(BLAST Consumer)31
+0x790e824a01c0 |     unknown | 1080 (   0) x 2400 |      1 |        1 | 0x     b00 | VRI[MainActivity]#31(BLAST Consumer)31
+Total allocated by GraphicBufferAllocator (estimate): 0.00 KB
+GoldfishAllocator::dumpDebugInfo is not implemented
+Profile data in ms:
+
+	in.gullytycoon.game.qa/in.bharatempire.game.MainActivity/android.view.ViewRootImpl@86c275 (visibility=0)
+View hierarchy:
+
+  in.gullytycoon.game.qa/in.bharatempire.game.MainActivity/android.view.ViewRootImpl@86c275
+  96 views, 189.75 kB of render nodes
+
+
+Total ViewRootImpl   : 1
+Total attached Views : 96
+Total RenderNode     : 189.75 kB (used) / 645.52 kB (capacity)
+
+
+Applications Memory Usage (in Kilobytes):
+Uptime: 213238 Realtime: 213238
+
+** MEMINFO in pid 2230 [in.gullytycoon.game.qa] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   142690   142620        0        0   146660   170644   145839    20152
+  Dalvik Heap     6289     6140        0        0    13696    13727     6864     6863
+ Dalvik Other    10185     2176        0        0    18792                           
+        Stack     1096     1096        0        0     1104                           
+       Ashmem      117       80        0        0      896                           
+    Other dev       10        0        8        0      340                           
+     .so mmap     3912      184       16        0    44376                           
+    .jar mmap     2713        0       32        0    44932                           
+    .apk mmap      211        0        0        0     2048                           
+    .ttf mmap     1782        0     1596        0     2220                           
+    .dex mmap       59        8        0        0      952                           
+    .oat mmap       32        0        0        0     1836                           
+    .art mmap     8578     8132        0        0    29536                           
+   Other mmap     4765        4      328        0    10980                           
+      Unknown    12559    12552        0        0    13404                           
+        TOTAL   194998   172992     1980        0   331772   184371   152703    27015
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    14272                          43232
+         Native Heap:   142620                         146660
+                Code:     2048                         112584
+               Stack:     1096                           1104
+            Graphics:        0                              0
+       Private Other:    14936
+              System:    20026
+             Unknown:                                   28192
+ 
+           TOTAL PSS:   194998            TOTAL RSS:   331772      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:     1352         ViewRootImpl:        1
+         AppContexts:        9           Activities:        3
+              Assets:       10        AssetManagers:        0
+       Local Binders:       72        Proxy Binders:       66
+       Parcel memory:       11         Parcel count:       45
+    Death Recipients:        0             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+ 
+
