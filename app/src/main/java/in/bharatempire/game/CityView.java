@@ -704,23 +704,15 @@ final class CityView extends View {
         float bx = sx(u0 + 1, v0 + 1), by = sy(u0 + 1, v0 + 1), mx = sx(u0 + .5f, v0 + .5f), my = sy(u0 + .5f, v0 + .5f);
         int stage = CityArt.stage(owned[j]);
         if (stage > 0) {
-            Bitmap b = bitmap(CityArt.genSprite(j, stage));
+            // Mumbai art pack: one painted building per business per stage, placed by its ground pin on the shared map transform.
+            Bitmap b = bitmap(CityArt.SPRITES[j][stage - 1]);
             if (b == null) return;
-            // Painted buildings with no plinth: the base of the art stands on the plot (front corner just inside the plot's front corner),
-            // and every sprite shares one scale (the widest building ~90% of the plot) so sizes stay consistent across businesses and stages.
-            float[] an = CityArt.anchor(j, stage);
-            float k, dw, dh, bottom;
-            if (an != null) {
-                // Geometry-pass art: the sprite's plot tip sits on the plot's front corner and one plot width is 300 art pixels.
-                k = tw * .94f / CityArt.ANCH_W * (stage == 1 ? .9f : 1f); k = Math.min(k, Math.min(tw * .72f / b.getWidth(), tw * 1.1f / b.getHeight())); dw = b.getWidth() * k; dh = b.getHeight() * k;
-                bottom = my + tw * .25f;
-                isoDst.set(mx - an[0] * k, bottom - an[1] * k, mx - an[0] * k + dw, bottom - an[1] * k + dh);
-            } else {
-                k = tw * .90f / ART_WIDE * CityArt.genScale(j, stage); k = Math.min(k, Math.min(tw * .62f / b.getWidth(), tw * .80f / b.getHeight())); dw = b.getWidth() * k; dh = b.getHeight() * k;
-                bottom = my + tw * (.22f - CityArt.NUDGE[j][1]);
-                mx += tw * CityArt.NUDGE[j][0];
-                isoDst.set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
-            }
+            float[] pin = CityPlacement.PIN[j][stage - 1], at = CityPlacement.PLACE[j][stage - 1][plotOf[j]];
+            float mapH = ww * MAP_RATIO, k = at[2] * (ww / CityPlacement.MAP_W) / pin[2];
+            float gx = at[0] / CityPlacement.MAP_W * ww, gy = y0 + at[1] / CityPlacement.MAP_H * mapH, bottom = gy;
+            mx = gx;
+            float dw = b.getWidth() * k, dh = b.getHeight() * k;
+            isoDst.set(gx - pin[0] * k, gy - pin[1] * k, gx - pin[0] * k + dw, gy - pin[1] * k + dh);
             lotRect[j].set(isoDst);
             if (night) {
                 paint.setColorFilter(null);
