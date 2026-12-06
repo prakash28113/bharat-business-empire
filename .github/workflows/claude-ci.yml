@@ -46,6 +46,12 @@ jobs:
         run: |
           set -o pipefail
           gradle --no-daemon --stacktrace :app:testProductionDebugUnitTest :app:lintProductionDebug :app:assembleProductionDebug :app:assembleQaDebug :app:assembleQaDebugAndroidTest 2>&1 | tee results/build/gradle.log
+      - name: Supply-trial QA APK (in.gullytycoon.game.qa, trial switched on)
+        run: |
+          set -o pipefail
+          gradle --no-daemon -PgullySupplyTrial=true :app:assembleQaDebug 2>&1 | tail -20
+          cp app/build/outputs/apk/qa/debug/app-qa-debug.apk "$RUNNER_TEMP/gully-qa-supply-trial.apk"
+          gradle --no-daemon :app:assembleQaDebug 2>&1 | tail -5
       - name: Verify APK signatures
         run: |
           set -euo pipefail
@@ -55,6 +61,9 @@ jobs:
             "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | head -5 >> results/build/badging.log || true
             case "$apk" in *androidTest*) ;; *production*|*qa*) cp "$apk" results/apk/ ;; esac
           done < <(find app/build/outputs/apk -path '*debug*' -name '*.apk' -print0)
+          cp "$RUNNER_TEMP/gully-qa-supply-trial.apk" results/apk/gully-qa-supply-trial.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose results/apk/gully-qa-supply-trial.apk | tee -a results/build/apksigner.log
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging results/apk/gully-qa-supply-trial.apk | head -2 >> results/build/badging.log || true
           (cd results/apk && sha256sum *.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:

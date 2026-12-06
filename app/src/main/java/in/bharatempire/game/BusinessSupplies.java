@@ -5,10 +5,10 @@ import java.util.Map;
 /** Closed-test stock ledger. One credit runs one owned unit for one second. */
 final class BusinessSupplies {
     static final String[] INPUTS = {
-        "Tea leaves, milk and sugar", "Groceries and packaged stock", "Food ingredients and packaging",
-        "Fresh produce and cooking supplies", "Fuel and packing supplies", "Yarn and dyes",
-        "Server and software credits", "Retail stock and operating supplies", "Maintenance and inverter supplies",
-        "Operating supplies and service contracts", "Lab reagents and packaging", "Battery cells and components"
+        "Tea leaves \u00b7 Milk \u00b7 Sugar", "Groceries \u00b7 Packaged stock", "Ingredients \u00b7 Takeaway packaging",
+        "Fresh produce \u00b7 Kitchen supplies", "Fuel \u00b7 Packing supplies", "Yarn \u00b7 Dyes",
+        "Server credits \u00b7 Software credits", "Retail stock \u00b7 Operating supplies", "Maintenance parts \u00b7 Inverter supplies",
+        "Operating supplies \u00b7 Service contracts", "Reagents \u00b7 Packaging", "Battery cells \u00b7 Components"
     };
     static final int START_SECONDS = 600, MAX_SECONDS = 1800;
     static final double MAX_STOCK = 1_000_000.0 * MAX_SECONDS;

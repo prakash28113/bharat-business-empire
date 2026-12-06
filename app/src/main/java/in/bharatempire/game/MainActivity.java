@@ -64,6 +64,12 @@ public class MainActivity extends Activity {
         ledger("Supplies: "+NAMES[j]);save();updateHeader();
         return true;
     }
+    /** Whole minutes of sales left, rounded up; the popup says "About X min". */
+    static String supplyMinutes(double seconds){
+        if(seconds<=0)return "0 min • No sales";
+        long m=(long)Math.ceil(seconds/60);
+        return m<=1?"Less than 1 min of sales left":"About "+m+" min of sales left";
+    }
     void supplyPopup(int j){
         if(!supplyTrial()||owned[j]<=0)return;
         settle();
@@ -72,36 +78,62 @@ public class MainActivity extends Activity {
         LinearLayout sheet=vertical();
         sheet.setPadding(dp(18),dp(16),dp(18),dp(18));
         sheet.setBackground(shape(PANEL,20));
-        add(sheet,text(NAMES[j],24,WHITE,true),8);
-        add(sheet,text("Level "+simulation.upgrades[j]+" • "+owned[j]+" unit"+(owned[j]==1?"":"s"),15,MUTED,false),7);
-        TextView earnings=text("",15,GREEN,true);
-        TextView stock=text("",17,WHITE,true);
-        add(sheet,earnings,9);add(sheet,stock,5);
+        // 1. Name, art, level and units.
+        LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(buildingTile(j,64),new LinearLayout.LayoutParams(dp(64),dp(64)));
+        LinearLayout names=vertical();
+        names.addView(text(NAMES[j],22,WHITE,true));
+        names.addView(text("Level "+simulation.upgrades[j]+" • "+owned[j]+" unit"+(owned[j]==1?"":"s"),14,MUTED,false));
+        LinearLayout.LayoutParams nl=new LinearLayout.LayoutParams(0,-2,1);nl.leftMargin=dp(12);head.addView(names,nl);
+        add(sheet,head,10);
+        // 2. Net sales per minute and 3. status.
+        TextView earnings=text("",16,GREEN,true),status=text("",14,WHITE,true);
+        add(sheet,earnings,6);add(sheet,status,10);
+        // 4. Stock bar and time left.
+        LinearLayout bar=new LinearLayout(this);bar.setBackground(shape(PANEL2,6));
+        View fill=new View(this);bar.addView(fill,new LinearLayout.LayoutParams(0,dp(10),0));
+        View gap=new View(this);bar.addView(gap,new LinearLayout.LayoutParams(0,dp(10),1));
+        add(sheet,bar,6);
+        TextView left=text("",15,WHITE,true);add(sheet,left,8);
+        // 5. What the bundle holds.
         add(sheet,text(BusinessSupplies.INPUTS[j],14,MUTED,false),12);
+        // 6. One primary action, with the new stock time shown before buying.
+        TextView after=text("",13,MUTED,false),short_=text("",14,RED,true);
+        add(sheet,after,6);add(sheet,short_,6);
         final double[] shownCost={0};
         final Runnable[] refresh={null};
         TextView refill=gameButton("Refill supplies",true,()->{
             if(shownCost[0]>0 && buySupplies(j,shownCost[0]))toast("Supplies refilled");
             refresh[0].run();
         });
-        add(sheet,refill,10);
-        add(sheet,gameButton("Full business details",true,()->{
-            popup.dismiss();openBusinessDetails(j);
-        }),5);
+        add(sheet,refill,8);
+        TextView earn=gameButton("Earn cash with a Hustle",true,()->{popup.dismiss();homePanel=0;showTab(0);});
+        add(sheet,earn,8);
+        add(sheet,gameButton("Full business details",true,()->{popup.dismiss();openBusinessDetails(j);}),6);
         add(sheet,gameButton("Close",true,popup::dismiss),0);
         refresh[0]=new Runnable(){public void run(){
             handler.removeCallbacks(this);
             if(!popup.isShowing())return;
             double remaining=supplies.available(j,owned[j]);
             double credits=supplies.refillCredits(j,owned[j]);
-            shownCost[0]=supplies.refillPrice(j,credits);
-            double perSecond=remaining>0&&!taxSuspended(j)?businessNet(j)*prestigeBonus()*Boost.factor(simulation.boostSeconds):0;
-            earnings.setText("Net sales income • "+rate(perSecond));
-            stock.setText(taxSuspended(j)?"Closed for unpaid taxes":remaining>0?
-                "Supplies • "+FigmaUi.duration(Math.max(1,(long)Math.ceil(remaining)))+" of sales":
-                "Out of supplies • No sales");
-            refill.setText(shownCost[0]>0?"Refill supplies • "+money(shownCost[0]):"Supplies full");
-            refill.setEnabled(shownCost[0]>0);
+            double cost=supplies.refillPrice(j,credits);shownCost[0]=cost;
+            boolean closed=taxSuspended(j),selling=remaining>0&&!closed;
+            double perSecond=selling?businessNet(j)*prestigeBonus()*Boost.factor(simulation.boostSeconds):0;
+            earnings.setText("Net sales • "+(perSecond>0?rate(perSecond):"₹0/min"));
+            status.setText(closed?"Closed for unpaid taxes":selling?"Selling":"Out of supplies");
+            status.setTextColor(closed||!selling?RED:GREEN);
+            float frac=(float)Math.max(0,Math.min(1,remaining/BusinessSupplies.MAX_SECONDS));
+            ((LinearLayout.LayoutParams)fill.getLayoutParams()).weight=frac;((LinearLayout.LayoutParams)gap.getLayoutParams()).weight=1-frac;
+            fill.setBackground(shape(selling?GREEN:RED,6));bar.requestLayout();
+            left.setText(supplyMinutes(remaining));
+            after.setText(cost>0?"After refill: about "+Math.round(BusinessSupplies.MAX_SECONDS/60.0)+" min of sales":"Supplies are full");
+            boolean afford=cost>0&&Economy.canSpend(cash,cost);
+            refill.setText(cost>0?"Refill supplies • "+money(cost):"Supplies full");
+            refill.setBackground(gameFace(afford));refill.setTextColor(afford?FigmaUi.ON_ACCENT:0xff6f6a60);refill.setEnabled(afford);
+            boolean needMore=cost>0&&!afford;
+            short_.setText(needMore?"Need "+money(Math.max(0,cost-cash))+" more":"");short_.setVisibility(needMore?View.VISIBLE:View.GONE);
+            earn.setVisibility(needMore?View.VISIBLE:View.GONE);
+            updateHeader();
             handler.postDelayed(this,1000);
         }};
         android.widget.ScrollView scroller=new android.widget.ScrollView(this);
@@ -112,7 +144,9 @@ public class MainActivity extends Activity {
         android.view.Window window=popup.getWindow();
         if(window!=null){window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));window.setLayout(-1,-2);window.setGravity(Gravity.BOTTOM);}
         refresh[0].run();
+        supplyPopupShown=popup;
     }
+    android.app.Dialog supplyPopupShown;
     void refreshSupplyCards(){showTab(selectedTab);}
     void supplyCard(int j){
         if(!supplyTrial()||owned[j]<=0)return;
