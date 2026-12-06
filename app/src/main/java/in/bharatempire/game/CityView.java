@@ -533,7 +533,7 @@ final class CityView extends View {
     }
     private void ensureNightMap() {
         if (mapNight != null || mapDay == null) return;
-        if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.66f, 0, 0, 0, 0, 0, .66f, 0, 0, 0, 0, 0, .66f, 0, 0, 0, 0, 0, 1, 0});
+        if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.84f, 0, 0, 0, 8, 0, .85f, 0, 0, 8, 0, 0, .96f, 0, 12, 0, 0, 0, 1, 0});
         Paint cp = new Paint(); cp.setColorFilter(nightTint);
         Bitmap[] nt = new Bitmap[mapDay.length];
         for (int i = 0; i < nt.length; i++) { nt[i] = Bitmap.createBitmap(mapDay[i].getWidth(), mapDay[i].getHeight(), Bitmap.Config.RGB_565); new Canvas(nt[i]).drawBitmap(mapDay[i], 0, 0, cp); }
@@ -650,7 +650,7 @@ final class CityView extends View {
             paint.setShader(null);
         }
         rect.set(x - dw / 2, y - dh * .92f, x + dw / 2, y + dh * .08f);
-        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffd6d8ee, 0x00201830) : null);
         paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
     }
@@ -670,7 +670,7 @@ final class CityView extends View {
             canvas.drawCircle(mx, sy(u0 + .5f, v0 + .5f), tw * .6f, paint);
             paint.setShader(null);
         }
-        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffd6d8ee, 0x00201830) : null);
         paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
     }
@@ -1025,7 +1025,7 @@ final class CityView extends View {
         rect.set(x - dw * .5f, y - dh * .045f, x + dw * .5f, y + dh * .045f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
         float cxFrac = (box[0] + box[1]) / 2f;
         rect.set(x - cxFrac * bw, y - box[3] * bh + step, x + (1 - cxFrac) * bw, y + (1 - box[3]) * bh + step);
-        paint.setColorFilter(night ? new LightingColorFilter(0xffb4b6d6, 0x00140c20) : null);
+        paint.setColorFilter(night ? new LightingColorFilter(0xffd6d8ee, 0x00201830) : null);
         paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
         canvas.restore();
