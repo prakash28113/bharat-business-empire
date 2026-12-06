@@ -1,0 +1,8 @@
+app/src/main/java/in/bharatempire/game/SaveCodec.java:25: error: cannot find symbol
+                putBits(out,"su"+i,BusinessSupplies.clean(bits(input,"su"+i,0)));
+                                   ^
+  symbol:   variable BusinessSupplies
+  location: class SaveCodec
+1 error
+Exception in thread "main" java.lang.AssertionError: Compilation failed
+	at RunRegression.main(RunRegression.java:7)
