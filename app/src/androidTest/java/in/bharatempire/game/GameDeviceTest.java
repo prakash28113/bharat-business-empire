@@ -424,6 +424,8 @@ public class GameDeviceTest {
      android.graphics.RectF r=c.lotRectOf(biz);float tw=c.getWidth()*CityView.TWU,th=tw/2;
      System.out.println("QA_AUDIT biz="+biz+" plot="+pl+" widthRatio="+(r.width()/tw)+" heightRatio="+(r.height()/tw)+" bottomOff="+((r.bottom-y)/th)+" centreOff="+((r.centerX()-x)/tw));});}
    for(int k=0;k<3;k++){final int kk=k;scenario.onActivity(app->{CityView c=app.cityView;c.panToWorldX(c.worldWidth()*(.2f+.3f*kk));});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("city-all-"+k);}
+   CityView.forceDay=true;try{scenario.onActivity(app->app.cityView.set(app.owned,new boolean[CityView.LOTS],false));
+    for(int k=0;k<3;k++){final int kk=k;scenario.onActivity(app->{CityView c=app.cityView;c.set(app.owned,new boolean[CityView.LOTS],false);c.panToWorldX(c.worldWidth()*(.2f+.3f*kk));});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("city-day-"+k);}}finally{CityView.forceDay=false;}
   }
  }
  @Test public void cityCrowdGrowsWithEmpireAndStaff()throws Exception {

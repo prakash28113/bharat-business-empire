@@ -383,7 +383,7 @@ final class CityView extends View {
             closed[i] = closedNow != null && i < closedNow.length && closedNow[i] && n > 0;
             if (closed[i]) bubble[i] = false;
         }
-        night = isNight;
+        night = isNight && !forceDay;
         canBuildAny = false; for (int i = 0; i < LOTS; i++) if (buildable[i]) canBuildAny = true;
         rebuildOcc();
         invalidate();
@@ -531,6 +531,8 @@ final class CityView extends View {
         bitmaps.remove(CityArt.MAP_MUMBAI); full.recycle();
         mapDay = day; mapScaledW = wantW;
     }
+    /** QA only: draws the daytime look whatever the clock says. */
+    static boolean forceDay;
     private ColorMatrixColorFilter buildingNight() { if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.84f, 0, 0, 0, 8, 0, .85f, 0, 0, 8, 0, 0, .96f, 0, 12, 0, 0, 0, 1, 0}); return nightTint; }
     private void ensureNightMap() {
         if (mapNight != null || mapDay == null) return;
