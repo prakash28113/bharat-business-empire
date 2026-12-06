@@ -1,0 +1,5 @@
+branch=art/mumbai-final
+sha=185b0b7edf90527f4685da71ba3f2b6900fdef53
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/47683986081
+build=success
+emulator=cancelled
