@@ -1,0 +1,15 @@
+# Gully Tycoon: supply-dependent business sales trial
+
+This is a separate QA prototype for all twelve businesses. It does not change the closed Alpha or production app, nor their current balances or saves. A trial APK uses the existing QA application ID `in.gullytycoon.game.qa`; do not overwrite or clear a Play installation to test it.
+
+The city still records normal automatic sales, but each open business now needs its own stock for both foreground and away sales. The trial treats a supply bundle as a pool of operating seconds per owned unit. Chai's bundle contains tea leaves, milk and sugar; Kirana refills groceries; a Fleet refills fuel and packing supplies; each other business has its own equivalent bundle. One first-use starter supply supports ten minutes. One paid refill tops up to thirty minutes for the units you currently own. Current consumption scales with owned units. Starter supplies are not granted again after refilling, selling and reopening the same business, or restarting.
+
+A business with no stock earns zero from operations. Offline settlement earns only for the supplied part of the actual eligible time; it never refills by itself. The existing offline rates still apply to the supplied window. Tax accrues only on the operations settled; offline-cap, grants and boosts still follow their existing rules. Properties, stocks and banks are separate and unchanged. City tip bubbles are disabled in this trial to avoid a second source of unstocked business cash. Existing Hustles provide an alternative way to raise refill cash, not automatic business sales.
+
+Tap an owned building for its supply status and refill action. Chai also shows that action during onboarding before Kirana. Supplies and cash use the same save snapshot. Different businesses' supplies cannot fund one another. Provisional quantities and prices are deliberately not final balance. This does not yet implement separate ingredient inventories, supplier trade chains, active orders, or automatic refills.
+
+## QA
+
+Build and run host checks: `./gradlew -PgullySupplyTrial=true :app:testQaDebugUnitTest :app:assembleQaDebug`. A normal QA APK can alternatively opt into the trial via its launcher intent extra `supplyTrial=true`; Play builds ignore both switches.
+
+Host checks cover all twelve types, bankruptcy-safe nonnegative stock, zero after depletion, separate inventory, split settlement and persistence of zero stock. `SupplyTrialDeviceTest` covers the actual Activity foreground and offline earnings paths on a disposable QA save. A real-device run is still required. Play billing, cloud merge and production rollout are outside this prototype.
