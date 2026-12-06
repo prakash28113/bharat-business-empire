@@ -531,6 +531,7 @@ final class CityView extends View {
         bitmaps.remove(CityArt.MAP_MUMBAI); full.recycle();
         mapDay = day; mapScaledW = wantW;
     }
+    private ColorMatrixColorFilter buildingNight() { if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.84f, 0, 0, 0, 8, 0, .85f, 0, 0, 8, 0, 0, .96f, 0, 12, 0, 0, 0, 1, 0}); return nightTint; }
     private void ensureNightMap() {
         if (mapNight != null || mapDay == null) return;
         if (nightTint == null) nightTint = new ColorMatrixColorFilter(new float[]{.84f, 0, 0, 0, 8, 0, .85f, 0, 0, 8, 0, 0, .96f, 0, 12, 0, 0, 0, 1, 0});
@@ -741,7 +742,7 @@ final class CityView extends View {
                 paint.setXfermode(null);
                 canvas.restoreToCount(layer);
             } else {
-                paint.setColorFilter(night ? new LightingColorFilter(0xffa8a8a8, 0x00000000) : null);   // night: the same neutral dim as the map
+                paint.setColorFilter(night ? buildingNight() : null);   // night: the same tint as the painted map
                 paint.setAlpha(255); canvas.drawBitmap(b, null, isoDst, paint);
             }
             canvas.restore();
