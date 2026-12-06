@@ -708,7 +708,7 @@ final class CityView extends View {
             Bitmap b = bitmap(CityArt.SPRITES[j][stage - 1]);
             if (b == null) return;
             float[] pin = CityPlacement.PIN[j][stage - 1], at = CityPlacement.PLACE[j][stage - 1][plotOf[j]];
-            float mapH = ww * MAP_RATIO, k = at[2] * (ww / CityPlacement.MAP_W) / pin[2];
+            float mapH = ww * MAP_RATIO, k = at[2] * at[3] * (ww / CityPlacement.MAP_W) / pin[2];
             float gx = at[0] / CityPlacement.MAP_W * ww, gy = y0 + at[1] / CityPlacement.MAP_H * mapH, bottom = gy;
             mx = gx;
             float dw = b.getWidth() * k, dh = b.getHeight() * k;
