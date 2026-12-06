@@ -1,0 +1,5 @@
+branch=qa/business-supply-trial
+sha=4abc81eed5fd2cc913f91337e6b230b7d463ccda
+run=https://github.com/prakash28113/bharat-business-empire/actions/runs/47672709267
+build=success
+emulator=success
