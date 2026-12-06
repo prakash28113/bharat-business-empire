@@ -50,6 +50,10 @@ adb_cmd shell wm density 320
 run_test in.bharatempire.game.LayoutAuditTest layout-audit-narrow-720x1280
 adb_cmd shell wm size reset
 adb_cmd shell wm density reset
+run_test in.bharatempire.game.SupplyTrialDeviceTest supply-trial-device
+adb_cmd shell wm size reset
+adb_cmd shell wm density reset
+adb_cmd shell settings put system font_scale 1.0
 for sample in 1 2 3; do
   adb_cmd shell am force-stop "$package"
   adb_cmd shell am start -W -n "$component" | tee "qa-evidence/startup-$sample.txt"

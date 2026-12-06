@@ -1139,7 +1139,9 @@ final class CityView extends View {
             if (owned[j] <= 0 || closed[j]) { bubble[j] = false; continue; }
             if (!bubble[j] && nextBubble[j] > 0 && now >= nextBubble[j]) bubble[j] = true;
             if (!bubble[j]) continue;
-            String text = "Tip +" + host.money(host.bubbleValue(j));
+            double reward = host.bubbleValue(j);
+            if (reward <= 0) { bubble[j] = false; continue; }
+            String text = "Tip +" + host.money(reward);
             label.setTextSize(13.5f * density);
             float bob = (float) Math.sin(now / 260.0 + j) * 3 * density;
             float x = lotRect[j].centerX(), y = lotRect[j].top + th * .25f + bob;
