@@ -53,16 +53,67 @@ public class MainActivity extends Activity {
             suppliedShares[j]=supplies.consume(j,owned[j],seconds*open)/seconds;
         }
     }
-    void buySupplies(int j,double quoted){
-        if(!supplyTrial()||owned[j]<=0)return;
+    boolean buySupplies(int j,double quoted){
+        if(!supplyTrial()||owned[j]<=0)return false;
         settle();
         double credits=supplies.refillCredits(j,owned[j]), cost=supplies.refillPrice(j,credits);
-        if(credits<=0){toast("Supplies are full");return;}
-        if(cost>quoted){toast("Stock changed. Check the new price.");showTab(selectedTab);return;}
-        if(!Economy.canSpend(cash,cost)){toast("Not enough cash. Try a Hustle for a refill.");return;}
+        if(credits<=0){toast("Supplies are full");return false;}
+        if(cost>quoted){toast("Stock changed. Check the new price.");return false;}
+        if(!Economy.canSpend(cash,cost)){toast("Not enough cash. Try a Hustle for a refill.");return false;}
         cash=Simulation.safe(cash-cost);supplies.refill(j,credits);
-        ledger("Supplies: "+NAMES[j]);save();showTab(selectedTab);
+        ledger("Supplies: "+NAMES[j]);save();updateHeader();
+        return true;
     }
+    void supplyPopup(int j){
+        if(!supplyTrial()||owned[j]<=0)return;
+        settle();
+        supplies.activate(j,owned[j]);
+        android.app.Dialog popup=new android.app.Dialog(this,android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
+        LinearLayout sheet=vertical();
+        sheet.setPadding(dp(18),dp(16),dp(18),dp(18));
+        sheet.setBackground(shape(PANEL,20));
+        add(sheet,text(NAMES[j],24,WHITE,true),8);
+        add(sheet,text("Level "+simulation.upgrades[j]+" • "+owned[j]+" unit"+(owned[j]==1?"":"s"),15,MUTED,false),7);
+        TextView earnings=text("",15,GREEN,true);
+        TextView stock=text("",17,WHITE,true);
+        add(sheet,earnings,9);add(sheet,stock,5);
+        add(sheet,text(BusinessSupplies.INPUTS[j],14,MUTED,false),12);
+        final double[] shownCost={0};
+        final Runnable[] refresh={null};
+        TextView refill=gameButton("Refill supplies",true,()->{
+            if(shownCost[0]>0 && buySupplies(j,shownCost[0]))toast("Supplies refilled");
+            refresh[0].run();
+        });
+        add(sheet,refill,10);
+        add(sheet,gameButton("Full business details",true,()->{
+            popup.dismiss();openBusinessDetails(j);
+        }),5);
+        add(sheet,gameButton("Close",true,popup::dismiss),0);
+        refresh[0]=new Runnable(){public void run(){
+            handler.removeCallbacks(this);
+            if(!popup.isShowing())return;
+            double remaining=supplies.available(j,owned[j]);
+            double credits=supplies.refillCredits(j,owned[j]);
+            shownCost[0]=supplies.refillPrice(j,credits);
+            double perSecond=remaining>0&&!taxSuspended(j)?businessNet(j)*prestigeBonus()*Boost.factor(simulation.boostSeconds):0;
+            earnings.setText("Net sales income • "+rate(perSecond));
+            stock.setText(taxSuspended(j)?"Closed for unpaid taxes":remaining>0?
+                "Supplies • "+FigmaUi.duration(Math.max(1,(long)Math.ceil(remaining)))+" of sales":
+                "Out of supplies • No sales");
+            refill.setText(shownCost[0]>0?"Refill supplies • "+money(shownCost[0]):"Supplies full");
+            refill.setEnabled(shownCost[0]>0);
+            handler.postDelayed(this,1000);
+        }};
+        android.widget.ScrollView scroller=new android.widget.ScrollView(this);
+        scroller.addView(sheet);
+        popup.setContentView(scroller);
+        popup.setOnDismissListener(v->handler.removeCallbacks(refresh[0]));
+        popup.show();
+        android.view.Window window=popup.getWindow();
+        if(window!=null){window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));window.setLayout(-1,-2);window.setGravity(Gravity.BOTTOM);}
+        refresh[0].run();
+    }
+    void refreshSupplyCards(){showTab(selectedTab);}
     void supplyCard(int j){
         if(!supplyTrial()||owned[j]<=0)return;
         supplies.activate(j,owned[j]);
@@ -71,7 +122,7 @@ public class MainActivity extends Activity {
         add(c,stock,8);add(c,text(BusinessSupplies.INPUTS[j],13,MUTED,false),8);
         TextView buy=gameButton("Refill supplies",true,()->{
             double cost=supplies.refillPrice(j,supplies.refillCredits(j,owned[j]));
-            if(cost>0)buySupplies(j,cost);
+            if(cost>0 && buySupplies(j,cost))refreshSupplyCards();
         });
         add(c,buy,5);
         Runnable refresh=()->{
@@ -443,7 +494,7 @@ public class MainActivity extends Activity {
     boolean[] cityBuildable(){boolean[] b=new boolean[CityView.LOTS];for(int j=0;j<b.length&&j<owned.length;j++)b[j]=owned[j]==0&&!building(j)&&licensed(j)&&level()>=LEVEL_REQ[j]&&cash>=COST[j];return b;}
     double bubbleValue(int j){if(supplyTrial())return 0;return Math.max(1,Math.max(0,businessNet(j))*prestigeBonus()*Boost.factor(simulation.boostSeconds)*15);}
     final CityView.Host cityHost=new CityView.Host(){
-        public void lotTapped(int j){if(j>=owned.length)return;buzz(root);if(building(j)){constructionSheet(j);return;}if(owned[j]==0&&!licensed(j)){licenceSheet(j);return;}if(owned[j]>0&&taxSuspended(j)){showTab(4);openEmpire(6);}else if(owned[j]>0)openBusiness(j);else if(level()<LEVEL_REQ[j])toast(NAMES[j]+" unlocks at level "+LEVEL_REQ[j]);else buySheet(j);}
+        public void lotTapped(int j){if(j>=owned.length)return;buzz(root);if(building(j)){constructionSheet(j);return;}if(owned[j]==0&&!licensed(j)){licenceSheet(j);return;}if(owned[j]>0&&taxSuspended(j)&&!supplyTrial()){showTab(4);openEmpire(6);}else if(owned[j]>0)openBusiness(j);else if(level()<LEVEL_REQ[j])toast(NAMES[j]+" unlocks at level "+LEVEL_REQ[j]);else buySheet(j);}
         public void bubbleCollected(int j){if(supplyTrial()||j>=owned.length||owned[j]<=0||taxSuspended(j))return;playerPrefs().edit().putBoolean("tutCoin",true).apply();double v=bubbleValue(j);cash=Simulation.safe(cash+v);ledgerFlow(v,false);simulation.runEarned=Simulation.safe(simulation.runEarned+v);floatText(moneyView,"+"+money(v),GREEN);buzz(root);updateHeader();save();}
         public double bubbleValue(int j){return j<owned.length?MainActivity.this.bubbleValue(j):0;}
         public String lotLabel(int j){if(j>=owned.length||owned[j]>0)return null;if(building(j))return FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[j],simulation.buildUntil[j],System.currentTimeMillis())/1000+1));return null;}
@@ -835,7 +886,8 @@ public class MainActivity extends Activity {
     LinearLayout statChip(String label,String value,int color){LinearLayout c=vertical();c.setGravity(Gravity.CENTER);c.setPadding(dp(6),dp(10),dp(6),dp(10));c.setBackground(shape(PANEL2,14));TextView l=FigmaUi.style(text(label,10,MUTED,true),FigmaUi.Style.LABEL_S);l.setGravity(Gravity.CENTER);c.addView(l);TextView v=FigmaUi.style(text(value,15,color,true),FigmaUi.Style.NUMBER_M);v.setTextSize(15);v.setGravity(Gravity.CENTER);v.setSingleLine(true);FigmaUi.fitWidth(v,11);LinearLayout.LayoutParams vl=new LinearLayout.LayoutParams(-1,-2);vl.topMargin=dp(3);c.addView(v,vl);return c;}
     void sheetRow(LinearLayout table,String label,String value,int color){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinimumHeight(dp(34));r.addView(FigmaUi.style(text(label,14,MUTED,false),FigmaUi.Style.BODY_S),new LinearLayout.LayoutParams(0,-2,1));((TextView)r.getChildAt(0)).setTextSize(14);TextView v=FigmaUi.style(text(value,15,color,true),FigmaUi.Style.NUMBER_M);v.setTextSize(15);v.setGravity(Gravity.END);r.addView(v);table.addView(r);}
     void businessSearch(){android.widget.EditText input=new android.widget.EditText(this);input.setSingleLine(true);input.setHint("Business name");input.setText(businessQuery);input.setTextColor(Color.BLACK);new android.app.AlertDialog.Builder(this).setTitle("Search businesses").setView(input).setNegativeButton("Clear",(dlg,w)->{businessQuery="";showTab(1);}).setPositiveButton("Search",(dlg,w)->{businessQuery=input.getText().toString().trim();if(businessQuery.length()>40)businessQuery=businessQuery.substring(0,40);showTab(1);}).show();}
-    void openBusiness(int j){detailBusiness=j;detailTab=0;showTab(1);}
+    void openBusiness(int j){if(supplyTrial()&&owned[j]>0){supplyPopup(j);return;}openBusinessDetails(j);}
+    void openBusinessDetails(int j){detailBusiness=j;detailTab=0;showTab(1);}
     void closeBusiness(){detailBusiness=-1;showTab(1);}
     /** Figma 15:224 business detail with Overview / Upgrades / Staff / Analytics and a sticky action bar. */
     void businessDetail(int j){if(owned[j]<=0){detailBusiness=-1;business();return;}

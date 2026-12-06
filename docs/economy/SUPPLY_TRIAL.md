@@ -6,7 +6,7 @@ The city still records normal automatic sales, but each open business now needs 
 
 A business with no stock earns zero from operations. Offline settlement earns only for the supplied part of the actual eligible time; it never refills by itself. The existing offline rates still apply to the supplied window. Tax accrues only on the operations settled; offline-cap, grants and boosts still follow their existing rules. Properties, stocks and banks are separate and unchanged. City tip bubbles are disabled in this trial to avoid a second source of unstocked business cash. Existing Hustles provide an alternative way to raise refill cash, not automatic business sales.
 
-Tap an owned building for its supply status and refill action. Chai also shows that action during onboarding before Kirana. Supplies and cash use the same save snapshot. Different businesses' supplies cannot fund one another. Provisional quantities and prices are deliberately not final balance. This does not yet implement separate ingredient inventories, supplier trade chains, active orders, or automatic refills.
+Tap an owned building to open a single popup with its level, units, current income, remaining stock, named inputs and one-tap refill. The popup stays open after refilling and updates while the business uses stock. The existing detailed page remains available from the popup. Chai also shows that action during onboarding before Kirana. Supplies and cash use the same save snapshot. Different businesses' supplies cannot fund one another. Provisional quantities and prices are deliberately not final balance. This does not yet implement separate ingredient inventories, supplier trade chains, active orders, or automatic refills.
 
 ## QA
 
