@@ -702,10 +702,19 @@ final class CityView extends View {
             if (b == null) return;
             // Painted buildings with no plinth: the base of the art stands on the plot (front corner just inside the plot's front corner),
             // and every sprite shares one scale (the widest building ~90% of the plot) so sizes stay consistent across businesses and stages.
-            float k = tw * .90f / ART_WIDE * CityArt.genScale(j, stage), dw = b.getWidth() * k, dh = b.getHeight() * k;
-            float bottom = my + tw * (.25f - CityArt.NUDGE[j][1]);
-            mx += tw * CityArt.NUDGE[j][0];
-            isoDst.set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
+            float[] an = CityArt.anchor(j, stage);
+            float k, dw, dh, bottom;
+            if (an != null) {
+                // Geometry-pass art: the sprite's plot tip sits on the plot's front corner and one plot width is 300 art pixels.
+                k = tw * .94f / CityArt.ANCH_W * (stage == 1 ? .9f : 1f); dw = b.getWidth() * k; dh = b.getHeight() * k;
+                bottom = my + tw * .25f;
+                isoDst.set(mx - an[0] * k, bottom - an[1] * k, mx - an[0] * k + dw, bottom - an[1] * k + dh);
+            } else {
+                k = tw * .90f / ART_WIDE * CityArt.genScale(j, stage); dw = b.getWidth() * k; dh = b.getHeight() * k;
+                bottom = my + tw * (.25f - CityArt.NUDGE[j][1]);
+                mx += tw * CityArt.NUDGE[j][0];
+                isoDst.set(mx - dw / 2, bottom - dh, mx + dw / 2, bottom);
+            }
             lotRect[j].set(isoDst);
             if (night) {
                 paint.setColorFilter(null);
