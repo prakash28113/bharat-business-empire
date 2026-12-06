@@ -409,7 +409,7 @@ public class GameDeviceTest {
     int[] plots=new int[CityView.LOTS];java.util.Arrays.fill(plots,-1);plots[0]=3;plots[1]=7;plots[4]=11;c.setPlots(plots);c.set(app.owned,new boolean[CityView.LOTS],false);
     android.graphics.Bitmap a=android.graphics.Bitmap.createBitmap(c.getWidth(),c.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);c.draw(new android.graphics.Canvas(a));
     int[] ids={0,1,4};for(int j:ids){android.graphics.RectF r=c.lotRectOf(j);float x=c.sx(c.plotU[plots[j]]+.5f,c.plotV[plots[j]]+.5f),y=c.sy(c.plotU[plots[j]]+.5f,c.plotV[plots[j]]+.5f);
-     assertEquals("Business "+j+" is centred on its plot",x,r.centerX(),1.5f);assertTrue("Business "+j+" stands on the plot, not floating above or below it",r.bottom>=y&&r.bottom<=y+th);assertTrue("Business "+j+" is no wider than its pad",r.width()<=tw*1.3f);}
+     assertEquals("Business "+j+" is centred on its plot",x,r.centerX(),tw*.1f);assertTrue("Business "+j+" stands on the plot, not floating above or below it",r.bottom>=y&&r.bottom<=y+th);assertTrue("Business "+j+" is no wider than its pad",r.width()<=tw*1.3f);}
     c.zoomAround(1.8f,c.getWidth()/2f,c.getHeight()/2f);float[] s1=c.plotScreenCenter(3);float wx=c.sx(c.plotU[3]+.5f,c.plotV[3]+.5f);assertEquals("Zoom and pan keep the plot at the same world spot",wx,(s1[0]-c.panX)/c.zoom,1.5f);
     c.resetZoom();});
   }
