@@ -1,0 +1,211 @@
+name: Claude build, emulator QA and evidence
+# Runs on Claude working branches. Commits APKs, logs and screenshots to the
+# `ci-results` branch (folder per commit) because the agent workspace cannot
+# read Actions artifacts. Uses only the built-in GITHUB_TOKEN.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+concurrency:
+  group: claude-ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Fetch staged media (generated audio the agent workspace cannot download)
+        if: hashFiles('tools/fetch-media.txt') != ''
+        run: |
+          mkdir -p results/build/media
+          while read -r name url; do
+            [ -z "$name" ] && continue
+            curl -fsSL -m 120 -o "results/build/media/$name.mp3" "$url" || echo "fetch failed: $name"
+            if [ -f "results/build/media/$name.mp3" ]; then ffmpeg -loglevel error -y -i "results/build/media/$name.mp3" -ac 1 -ar 44100 -c:a libvorbis -q:a 3 "results/build/media/$name.ogg" || true; fi
+          done < tools/fetch-media.txt
+          ls -la results/build/media
+      - name: Host regression checks
+        run: |
+          set -o pipefail
+          mkdir -p results/build
+          { java tools/RunRegression.java && java tools/RunSaveStoreChecks.java && python3 tools/check-crashes.py --self-test; } 2>&1 | tee results/build/host-checks.log
+      - name: Compile, unit tests, lint and APKs
+        run: |
+          set -o pipefail
+          gradle --no-daemon --stacktrace :app:testProductionDebugUnitTest :app:lintProductionDebug :app:assembleProductionDebug :app:assembleQaDebug :app:assembleQaDebugAndroidTest 2>&1 | tee results/build/gradle.log
+      - name: Verify APK signatures
+        run: |
+          set -euo pipefail
+          mkdir -p results/apk
+          while IFS= read -r -d '' apk; do
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk" | tee -a results/build/apksigner.log
+            "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$apk" | head -5 >> results/build/badging.log || true
+            case "$apk" in *androidTest*) ;; *production*|*qa*) cp "$apk" results/apk/ ;; esac
+          done < <(find app/build/outputs/apk -path '*debug*' -name '*.apk' -print0)
+          (cd results/apk && sha256sum *.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: app/build/outputs/apk/
+      - name: Release build (R8 shrink; signed only when keystore secrets exist)
+        env:
+          BBE_KEYSTORE_BASE64: ${{ secrets.BBE_KEYSTORE_BASE64 }}
+          BBE_KEYSTORE_PASSWORD: ${{ secrets.BBE_KEYSTORE_PASSWORD }}
+          BBE_KEY_ALIAS: ${{ secrets.BBE_KEY_ALIAS }}
+          BBE_KEY_PASSWORD: ${{ secrets.BBE_KEY_PASSWORD }}
+          BBE_ADMOB_APP_ID: ${{ secrets.BBE_ADMOB_APP_ID }}
+          BBE_ADMOB_REWARDED_ID: ${{ secrets.BBE_ADMOB_REWARDED_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BBE_KEYSTORE_BASE64:-}" ]; then
+            echo "$BBE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            export BBE_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          fi
+          gradle --no-daemon :app:assembleProductionRelease :app:bundleProductionRelease 2>&1 | tee results/build/release.log
+          {
+            echo "signed=$([ -n "${BBE_KEYSTORE_FILE:-}" ] && echo yes || echo no)"
+            echo "real_ad_ids=$([ -n "${BBE_ADMOB_REWARDED_ID:-}" ] && echo yes || echo no)"
+            find app/build/outputs/apk/production/release app/build/outputs/bundle/productionRelease -type f \( -name '*.apk' -o -name '*.aab' \) -exec ls -l {} \;
+          } > results/build/release.txt
+          rm -f "$RUNNER_TEMP/release.jks"
+          mkdir -p results/release
+          cp app/build/outputs/bundle/productionRelease/*.aab results/release/ 2>/dev/null || true
+          cp app/build/outputs/mapping/productionRelease/mapping.txt results/release/ 2>/dev/null || true
+          (cd results/release && sha256sum * > SHA256SUMS.txt 2>/dev/null || true)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          retention-days: 7
+          path: |
+            app/build/outputs/apk/production/release/
+            app/build/outputs/bundle/productionRelease/
+            app/build/outputs/mapping/productionRelease/
+      - name: Collect reports
+        if: always()
+        run: |
+          mkdir -p results/build/reports
+          cp -R app/build/reports/. results/build/reports/ 2>/dev/null || true
+          cp -R app/build/test-results results/build/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-build
+          path: results/
+  emulator:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    strategy:
+      fail-fast: false
+      matrix:
+        # Saves Actions minutes: Android 15 only, unless the commit message contains [full-qa].
+        include: ${{ fromJSON(contains(github.event.head_commit.message, '[full-qa]') && '[{"api":29,"density":480,"target":"default"},{"api":35,"density":420,"target":"default"},{"api":36,"density":420,"target":"google_apis"}]' || '[{"api":35,"density":420,"target":"default"}]') }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: app/build/outputs/apk/
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Gameplay, restart and screenshot evidence
+        timeout-minutes: 24
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: ${{ matrix.target || 'default' }}
+          profile: pixel_2
+          disable-animations: false
+          script: |
+            timeout 30s adb shell settings put global hide_error_dialogs 1 || true
+            timeout 30s adb shell input keyevent 82 || true
+            sleep 20
+            timeout 30s adb shell wm size 1080x2400
+            timeout 30s adb shell wm density ${{ matrix.density }}
+            timeout 1200s bash -c 'bash tools/device-checks.sh > device-checks.log 2>&1' 
+      - name: Collect evidence
+        if: always()
+        run: |
+          mkdir -p results/emulator-api-${{ matrix.api }}
+          cp -R qa-evidence/. results/emulator-api-${{ matrix.api }}/ 2>/dev/null || true
+          cp device-checks.log results/emulator-api-${{ matrix.api }}/ 2>/dev/null || true
+          echo "${{ job.status }}" > results/emulator-api-${{ matrix.api }}/job-status.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-api-${{ matrix.api }}
+          path: results/
+          retention-days: 7
+  publish:
+    needs: [build, emulator]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'results-*'
+          path: collected
+          merge-multiple: true
+      - name: Commit evidence to ci-results branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dir="${GITHUB_REF_NAME//\//_}/${GITHUB_SHA::7}"
+          cat > summary.txt <<EOF
+          branch=${GITHUB_REF_NAME}
+          sha=${GITHUB_SHA}
+          run=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          build=${{ needs.build.result }}
+          emulator=${{ needs.emulator.result }}
+          EOF
+          git init -q out && cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin ci-results; then git checkout -q -b ci-results FETCH_HEAD; else git checkout -q --orphan ci-results; fi
+          rm -rf "$dir" && mkdir -p "$dir"
+          cp -R ../collected/. "$dir"/ 2>/dev/null || true
+          # Keep Git history small: full-size screenshots and raw logs stay in the 7-day Actions artifact only.
+          find "$dir" -name '*.apk' -delete   # APKs live in the 7-day Actions artifact, never in Git history
+          cd "$dir"
+          python3 -c "import PIL" 2>/dev/null || pip install --quiet --break-system-packages pillow || pip install --quiet pillow || true
+          for f in $(find . -name '*.png'); do
+            if command -v convert >/dev/null; then convert "$f" -resize 540x -quality 70 "${f%.png}.jpg" && rm -f "$f"
+            elif command -v ffmpeg >/dev/null; then ffmpeg -loglevel error -y -i "$f" -vf scale=540:-1 -q:v 6 "${f%.png}.jpg" && rm -f "$f"
+            elif python3 -c "import PIL" 2>/dev/null; then python3 -c "import sys;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((540,1200));i.save(sys.argv[1][:-4]+'.jpg',quality=70)" "$f" && rm -f "$f"
+            elif [ "$(stat -c %s "$f")" -gt 400000 ]; then rm -f "$f"; fi
+          done
+          for f in $(find . -name logcat.txt); do
+            grep -a 'QA_FAILURE' "$f" | cut -c1-400 | head -c 60000 > "${f%.txt}-failures.txt" || true
+            grep -aE 'GateJourney|QA_|AndroidRuntime|FATAL|ANR in|Perf|MILESTONE' "$f" | grep -av 'QA_IMAGE_' | head -c 300000 > "${f%.txt}-filtered.txt" || true; rm -f "$f"
+          done
+          for f in $(find . -name device-checks.log); do tail -n 400 "$f" > "$f.tail" && mv "$f.tail" "$f"; done
+          cd "$OLDPWD"
+          cp ../summary.txt "$dir"/
+          git add -A
+          git commit -q -m "CI evidence ${GITHUB_REF_NAME} ${GITHUB_SHA::7}"
+          for i in 1 2 3; do git push -q origin ci-results && break; git fetch -q --depth 1 origin ci-results && git rebase -q FETCH_HEAD; done

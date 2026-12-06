@@ -1,0 +1,80 @@
+[
+  {
+    "path": ".github/workflows/android-apk.yml",
+    "status": "different",
+    "zip_sha256": "7ecd744c1c8c1a0bce085159cc63a05621370c7e7b7343d8727913b06ed94fcc",
+    "local_sha256": "1750835c0c7125aa981445a74fe26d1dc7470386e2f607eedaca36e6cff4b8dd"
+  },
+  {
+    "path": "CHANGELOG-v0.8-iteration3.md",
+    "status": "ZIP-only",
+    "zip_sha256": "44b9a4d601e5d082aa8ad29f622293f78b203ba7156d9f4de75fd0d3e4786aae",
+    "local_sha256": null
+  },
+  {
+    "path": "CHANGELOG-v0.8-iteration4.md",
+    "status": "ZIP-only",
+    "zip_sha256": "7f93a52a22622f2552ba954119e3cb44aab13243caece9850ed586cdec2bb21b",
+    "local_sha256": null
+  },
+  {
+    "path": "CHANGELOG-v0.8.md",
+    "status": "ZIP-only",
+    "zip_sha256": "ae01dd6259068520a88674ebedbd8d65d01da9417ddb530c091237e14e8b2b18",
+    "local_sha256": null
+  },
+  {
+    "path": "README.md",
+    "status": "different",
+    "zip_sha256": "707ae611b903e9abe6fbe5523e89d8c308e044865123917736170d2301c01a29",
+    "local_sha256": "600f7745cd0ed5791031614ce9089eae1e66fe2da83ad5d13dede532719abee6"
+  },
+  {
+    "path": "app/build.gradle",
+    "status": "different",
+    "zip_sha256": "300c9d6f650093bb1338b596757232f646c34e4e6cdbc833f70a9536d9d2658a",
+    "local_sha256": "f19bd1e705582bd9f24778abea74a24394eb7aa1ba6229775ffc664acfdc1f22"
+  },
+  {
+    "path": "app/src/main/AndroidManifest.xml",
+    "status": "identical",
+    "zip_sha256": "dddb835c88e781c9038ae55042fe3c9f9b6c28d50058782fb40ca2374b22a606",
+    "local_sha256": "dddb835c88e781c9038ae55042fe3c9f9b6c28d50058782fb40ca2374b22a606"
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/BankMath.java",
+    "status": "ZIP-only",
+    "zip_sha256": "46cc975ebd4e0c123162b2848fcc9034ed848a0603803226897d5c3fe1d14a6d",
+    "local_sha256": null
+  },
+  {
+    "path": "app/src/main/java/in/bharatempire/game/MainActivity.java",
+    "status": "different",
+    "zip_sha256": "598db02b554dcc52f0762736a88d6151b04fe6cb751e58a7bb9bcd50717d5b96",
+    "local_sha256": "957c31be2b4175925cc1e0b914507ec5bb0573ab3759e25635d63428f9533510"
+  },
+  {
+    "path": "build.gradle",
+    "status": "identical",
+    "zip_sha256": "c3c0cf04da0fc239f391c774554d97d890018ab6e37e87cc62f6070d0c8c9909",
+    "local_sha256": "c3c0cf04da0fc239f391c774554d97d890018ab6e37e87cc62f6070d0c8c9909"
+  },
+  {
+    "path": "gradle.properties",
+    "status": "identical",
+    "zip_sha256": "4d4c82226865844bdc85391d907a383da4a35d3a3f5348985d5ec3997ab932fe",
+    "local_sha256": "4d4c82226865844bdc85391d907a383da4a35d3a3f5348985d5ec3997ab932fe"
+  },
+  {
+    "path": "settings.gradle",
+    "status": "identical",
+    "zip_sha256": "4c48c17e4d3dffe080bc5c3b19929919ee2e65b2fe69e4799d1348a3234ae930",
+    "local_sha256": "4c48c17e4d3dffe080bc5c3b19929919ee2e65b2fe69e4799d1348a3234ae930"
+  },
+  {
+    "path": "tests/BankMathSmokeTest.java",
+    "status": "ZIP-only",
+    "zip_sha256": "7506db96fbba5b9016247511a23d27ab0b44a231e46366c679aead1851165da7",
+    "local_sha256": null
+  }
+]
