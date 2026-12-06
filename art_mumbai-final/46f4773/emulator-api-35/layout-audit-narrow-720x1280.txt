@@ -1,0 +1,97 @@
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+in.bharatempire.game.LayoutAuditTest:
+INSTRUMENTATION_STATUS: test=purchaseSheetOpensAndFirstPurchaseCelebrates
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=purchaseSheetOpensAndFirstPurchaseCelebrates
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=navNeverCoversContentAndAvatarIsIllustrated
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=0 scrollH_dp=568 lastBottom=1123 navTop=0
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=0 rootH=1280 scrollTop=48 scrollY=209 contentH=1344 ime=false focus=EditText kids=LinearLayout:hidden:0 ScrollView:1135 LinearLayout:hidden:0 View:1 LinearLayout:hidden:0 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=1 scrollH_dp=437 lastBottom=958 navTop=1043
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=1 rootH=1280 scrollTop=168 scrollY=4270 contentH=5144 ime=false focus=none kids=LinearLayout:120 ScrollView:874 LinearLayout:hidden:0 View:1 LinearLayout:141 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=2 scrollH_dp=437 lastBottom=958 navTop=1043
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=2 rootH=1280 scrollTop=168 scrollY=13925 contentH=14799 ime=false focus=none kids=LinearLayout:120 ScrollView:874 LinearLayout:hidden:0 View:1 LinearLayout:141 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=4 scrollH_dp=437 lastBottom=950 navTop=1043
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=4 rootH=1280 scrollTop=168 scrollY=747 contentH=1621 ime=false focus=none kids=LinearLayout:120 ScrollView:874 LinearLayout:hidden:0 View:1 LinearLayout:141 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=3 scrollH_dp=437 lastBottom=954 navTop=1043
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT portrait tab=3 rootH=1280 scrollTop=168 scrollY=4748 contentH=5622 ime=false focus=none kids=LinearLayout:120 ScrollView:874 LinearLayout:hidden:0 View:1 LinearLayout:141 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=0 scrollH_dp=336 lastBottom=695 navTop=0
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=0 rootH=720 scrollTop=48 scrollY=569 contentH=1240 ime=false focus=EditText kids=ScrollView:671 LinearLayout:hidden:0 View:1 LinearLayout:hidden:0 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=1 scrollH_dp=283 lastBottom=566 navTop=615
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=1 rootH=720 scrollTop=48 scrollY=4564 contentH=5039 ime=false focus=none kids=ScrollView:566 LinearLayout:hidden:0 View:1 LinearLayout:105 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=2 scrollH_dp=283 lastBottom=566 navTop=615
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=2 rootH=720 scrollTop=48 scrollY=14189 contentH=14664 ime=false focus=none kids=ScrollView:566 LinearLayout:hidden:0 View:1 LinearLayout:105 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=4 scrollH_dp=283 lastBottom=558 navTop=615
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=4 rootH=720 scrollTop=48 scrollY=1096 contentH=1571 ime=false focus=none kids=ScrollView:566 LinearLayout:hidden:0 View:1 LinearLayout:105 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=3 scrollH_dp=283 lastBottom=562 navTop=615
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: stream=QA_LAYOUT landscape tab=3 rootH=720 scrollTop=48 scrollY=4741 contentH=5216 ime=false focus=none kids=ScrollView:566 LinearLayout:hidden:0 View:1 LinearLayout:105 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=in.bharatempire.game.LayoutAuditTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=navNeverCoversContentAndAvatarIsIllustrated
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 20.54
+
+OK (2 tests)
+
+
+INSTRUMENTATION_CODE: -1

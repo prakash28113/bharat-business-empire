@@ -1,0 +1,24 @@
+PASS: 521 economy regression assertions
+PASS: 12830 save migration, truncation, corruption and round-trip assertions
+PASS: 2210 business, payroll, bank, loan, property and v0.8 migration assertions
+PASS: 55 finance display and rate-unit assertions
+Market24 warm start ms: 6.956179
+Market24Checks PASS: 19047 (history 294 ms)
+LuxuryChecks PASS: 63
+PrestigeChecks PASS: 111
+BoostChecks PASS: 7
+SfxChecks PASS: 5
+TaxChecks PASS: 47
+MusicChecks PASS: 9
+HustleChecks PASS: 51
+LongGameChecks PASS: 83
+MunimChecks PASS: 186
+PASS: 241772 progression save, migration, dependency and mission assertions (4,096 owned-business combinations)
+payback hours original -> B1.10: 5.0->5.0 4.9->5.4 5.0->6.1 5.1->6.8 4.9->7.2 4.9->7.9 4.8->8.6 4.8->9.4 
+PropertyTierChecks PASS: 200481
+ReminderChecks PASS: 151
+Hurdles expected cost: repair 0.104% + power cut 0.004% = 0.109% of daily income (mid-game, 4 businesses)
+HurdleChecks PASS: 38430
+CloudChecks PASS: 19
+PASS: 19 SaveStore host recovery contract assertions (Android shims; no durability claim)
+PASS: 9 crash classification regression cases
