@@ -17,10 +17,14 @@ final class BusinessStatus {
     }
     static String countdown(long millis){
         if(millis<=0)return "Finishing construction";
-        long s=1+(millis-1)/1000;
-        if(s<60)return s+"s left";
-        if(s<3600)return String.format(Locale.ROOT,"%dm %02ds left",s/60,s%60);
-        return (s/3600)+"h "+((s%3600)/60)+"m left";
+        return remainingTime(millis)+" left";
+    }
+    static String remainingTime(long millis){
+        if(millis<=0)return "0s";
+        long seconds=1+(millis-1)/1000;
+        if(seconds<60)return seconds+"s";
+        if(seconds<3600)return String.format(Locale.ROOT,"%dm %02ds",seconds/60,seconds%60);
+        return (seconds/3600)+"h "+((seconds%3600)/60)+"m";
     }
     static String stockTime(double seconds){
         if(seconds<=0)return "No stock";
