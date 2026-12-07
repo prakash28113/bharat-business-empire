@@ -15,3 +15,9 @@ The owner reported that the separately installed phone-test APK worked. That APK
 3. **Sign and release:** verify visual/device acceptance, Play version and track, then build and sign the exact approved bundle with the existing upload key. Run full preflight with real evidence. Only then use the owner's launch approval for closed Alpha; never change Production for this request.
 
 No account configuration, public privacy page, signed bundle, submission or release was changed while preparing these artifacts.
+
+## Build-only signed handoff
+
+After verifying the actual Play version maximum and upload certificate, use `tools/alpha/build_signed_candidate.sh` in a clean checkout with the already approved signing environment. The helper takes the pinned source commit, verified current maximum, intended unused code and registered upload certificate fingerprint. It builds with supply enabled and both city pilots disabled, verifies the signed artifact and exact package metadata, and saves it locally. It does not invoke GitHub Actions, upload, publish, or mark outstanding Play tests as passed.
+
+The owner expressed interest in using closed Alpha for tester feedback before a broader release. Keep that scope distinct from public production, and report purchase/cloud results as unverified until the tests are actually run. A response count of zero is not a test result.
