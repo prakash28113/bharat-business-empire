@@ -502,13 +502,17 @@ public class MainActivity extends Activity {
     static final String[] PROGRESS_PREFS={"company","avatar","tutStep","streak","streakDay","firstSeen","licences"};
     // ---- Cloud save (Google Play Games saved games; store build only) ----
     java.text.DateFormat cloudDate(){return java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT);}
+    private String localizedCloudSummary(java.util.Map<String,String> state){
+        return String.format(java.util.Locale.ROOT,shell(ShellLanguage.Key.CLOUD_SUMMARY),
+            CloudMerge.businesses(state),CloudMerge.prestige(state),cloudDate().format(new java.util.Date(CloudMerge.saved(state))));
+    }
     /** Review the cloud revision before any uploads; a different device's progress is never silently replaced. */
     void cloudReconcile(boolean manual){
         if(!CloudSave.available()||cloudBackupPaused()||cloudBusy||cloudRestoring||recoveryBlocked)return;
         cloudReconciled=false;chosenProviderCopy=false;cloudBusy=true;
         CloudSave.check(this,new CloudSave.Result<Boolean>(){
-            public void ok(Boolean signed){if(!signed){cloudBusy=false;if(manual)toast("Sign in to Google Play Games first");return;}cloudDownload(manual);}
-            public void fail(String why){cloudBusy=false;if(manual)toast("Could not reach Google Play Games");}
+            public void ok(Boolean signed){if(!signed){cloudBusy=false;if(manual)toast(shell(ShellLanguage.Key.CLOUD_LOGIN_FIRST));return;}cloudDownload(manual);}
+            public void fail(String why){cloudBusy=false;if(manual)toast(shell(ShellLanguage.Key.CLOUD_REACH_FAILED));}
         });
     }
     void cloudDownload(boolean manual){
@@ -523,15 +527,15 @@ public class MainActivity extends Activity {
                         case UPLOAD:
                             if(cloud!=null){rewardMask=CloudMerge.mergedRewardMask(local,cloud);save();}
                             cloudReconciled=true;cloudLastUpload=0;cloudUpload(true);break;
-                        case SAME:cloudReconciled=true;if(cloud!=null&&CloudMerge.rev(cloud)!=0)setCloudSyncedRev(CloudMerge.rev(cloud));if(manual)toast("Cloud save is up to date");break;
-                        default:if(cloud!=null)cloudAskRestore(local,cloud);else if(manual)toast("The selected cloud copy could not be read");
+                        case SAME:cloudReconciled=true;if(cloud!=null&&CloudMerge.rev(cloud)!=0)setCloudSyncedRev(CloudMerge.rev(cloud));if(manual)toast(shell(ShellLanguage.Key.CLOUD_READY));break;
+                        default:if(cloud!=null)cloudAskRestore(local,cloud);else if(manual)toast(shell(ShellLanguage.Key.CLOUD_READ_FAILED));
                     }
                 }catch(java.io.IOException|RuntimeException e){
                     // A cloud save from a newer game version or a damaged one is left untouched: nothing is uploaded over it.
-                    cloudBusy=false;if(manual)toast("The cloud save could not be read, so it was left as it is");
+                    cloudBusy=false;if(manual)toast(shell(ShellLanguage.Key.CLOUD_READ_SAFE));
                 }
             }
-            public void fail(String why){cloudBusy=false;if(manual&&!"cancelled".equals(why))toast("Could not read the cloud save");}
+            public void fail(String why){cloudBusy=false;if(manual&&!"cancelled".equals(why))toast(shell(ShellLanguage.Key.CLOUD_READ_FAILED));}
         },this::cloudAskVersion);
     }
     void cloudAskVersion(CloudConflictChoice choice){
@@ -539,15 +543,18 @@ public class MainActivity extends Activity {
         try{
             long now=System.currentTimeMillis();
             java.util.Map<String,String> first=SaveCodec.decode(choice.bytes(0),now),second=SaveCodec.decode(choice.bytes(1),now);
-            java.text.DateFormat date=cloudDate();
-            String[] options={"Cloud copy 1: "+CloudMerge.summary(first,date)+" · "+money(CloudMerge.cash(first))+" cash",
-                "Cloud copy 2: "+CloudMerge.summary(second,date)+" · "+money(CloudMerge.cash(second))+" cash"};
+            boolean[] allowed={CloudMerge.preservesReceipts(first,second),CloudMerge.preservesReceipts(second,first)};
+            if(!allowed[0]&&!allowed[1]){choice.cancel();toast(shell(ShellLanguage.Key.RECEIPTS_CONFLICT));return;}
+            String prefix=shell(ShellLanguage.Key.CLOUD_BRANCH);
+            String[] options={String.format(java.util.Locale.ROOT,prefix,1)+": "+localizedCloudSummary(first)+" · "+money(CloudMerge.cash(first)),
+                String.format(java.util.Locale.ROOT,prefix,2)+": "+localizedCloudSummary(second)+" · "+money(CloudMerge.cash(second))};
+            for(int i=0;i<options.length;i++)if(!allowed[i])options[i]+=" · "+shell(ShellLanguage.Key.RECEIPTS_BLOCKED);
             int[] selected={-1};
             android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this)
-                .setTitle("Pick one cloud copy to keep")
-                .setSingleChoiceItems(options,-1,(d,i)->{selected[0]=i;((android.app.AlertDialog)d).getButton(-1).setEnabled(true);})
-                .setNegativeButton("Not now",null)
-                .setPositiveButton("Keep only selected copy",(d,i)->{chosenProviderCopy=true;choice.select(selected[0]);})
+                .setTitle(shell(ShellLanguage.Key.CLOUD_PICK))
+                .setSingleChoiceItems(options,-1,(d,i)->{selected[0]=i;((android.app.AlertDialog)d).getButton(-1).setEnabled(allowed[i]);})
+                .setNegativeButton(shell(ShellLanguage.Key.NOT_NOW),null)
+                .setPositiveButton(shell(ShellLanguage.Key.CLOUD_KEEP_ONE),(d,i)->{if(selected[0]>=0&&allowed[selected[0]]){chosenProviderCopy=true;choice.select(selected[0]);}})
                 .create();
             // Closing the dialog without choosing leaves both cloud copies untouched.
             pendingCloudChoice=choice;
@@ -555,22 +562,30 @@ public class MainActivity extends Activity {
             dialog.show();dialog.getButton(-1).setEnabled(false);
         }catch(java.io.IOException|RuntimeException error){
             if(pendingCloudChoice==choice)pendingCloudChoice=null;
-            choice.cancel();toast("Both cloud copies must be readable. Neither was changed.");
+            choice.cancel();toast(shell(ShellLanguage.Key.CLOUD_UNREADABLE_COPIES));
         }
     }
     void cloudAskRestore(java.util.Map<String,String> local,java.util.Map<String,String> cloud){
         if(isFinishing()||isDestroyed())return;
-        java.text.DateFormat d=cloudDate();
-        new android.app.AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Use your cloud save?")
-            .setMessage("Cloud save:\n"+CloudMerge.summary(cloud,d)+"\n\nThis phone:\n"+CloudMerge.summary(local,d)+"\n\n"+(CloudMerge.compare(local,cloud)<0?"The cloud save is further along.":"The cloud save was saved from another phone and differs from this one.")+" \"Use cloud save\" replaces this phone's progress. \"Keep this phone\" replaces the cloud save.")
+        boolean keepCloud=CloudMerge.preservesReceipts(cloud,local),keepLocal=CloudMerge.preservesReceipts(local,cloud);
+        android.app.AlertDialog restoreDialog=new android.app.AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(shell(ShellLanguage.Key.CLOUD_USE_QUESTION))
+            .setMessage(shell(ShellLanguage.Key.CLOUD_COPY)+":\n"+localizedCloudSummary(cloud)
+                +"\n\n"+shell(ShellLanguage.Key.CLOUD_PHONE_COPY)+":\n"+localizedCloudSummary(local)
+                +"\n\n"+shell(ShellLanguage.Key.CLOUD_RESTORE_IMPACT)
+                +((keepCloud&&keepLocal)?"":"\n\n"+shell(ShellLanguage.Key.RECEIPTS_BLOCKED)))
             .setCancelable(false)
-            .setPositiveButton("Use cloud save",(dialog,which)->cloudRestore(local,cloud))
-            .setNegativeButton("Keep this phone",(dialog,which)->{cloudReconciled=true;cloudLastUpload=0;cloudUpload(true);})
-            .setNeutralButton("Not now",(dialog,which)->{}).show();
+            .setPositiveButton(shell(ShellLanguage.Key.CLOUD_USE),(dialog,which)->cloudRestore(cloud))
+            .setNegativeButton(shell(ShellLanguage.Key.CLOUD_KEEP_PHONE),(dialog,which)->{cloudReconciled=true;cloudLastUpload=0;cloudUpload(true);})
+            .setNeutralButton(shell(ShellLanguage.Key.NOT_NOW),(dialog,which)->{}).show();
+        restoreDialog.getButton(-1).setEnabled(keepCloud);
+        restoreDialog.getButton(-2).setEnabled(keepLocal);
     }
-    void cloudRestore(java.util.Map<String,String> local,java.util.Map<String,String> cloud){
+    void cloudRestore(java.util.Map<String,String> cloud){
         long now=System.currentTimeMillis();
-        if(!saveStore.save(CloudMerge.restored(local,cloud),now)){toast("Could not restore the cloud save");return;}setCloudSyncedRev(CloudMerge.rev(cloud));
+        // Billing may deliver while the dialog is on-screen: compare this phone again before replacing it.
+        java.util.Map<String,String> local=SaveCodec.normalize(snapshot(),now);
+        if(!CloudMerge.preservesReceipts(cloud,local)){toast(shell(ShellLanguage.Key.RECEIPTS_CONFLICT));return;}
+        if(!saveStore.save(CloudMerge.restored(local,cloud),now)){toast(shell(ShellLanguage.Key.CLOUD_RESTORE_FAILED));return;}setCloudSyncedRev(CloudMerge.rev(cloud));
         // The new save is on disk; stop this screen writing its old state over it, then reload from disk.
         cloudRestoring=true;recreate();
     }
@@ -580,14 +595,20 @@ public class MainActivity extends Activity {
         long now=System.currentTimeMillis();
         if(!force&&now-cloudLastUpload<300000L)return;
         try{
-            java.util.Map<String,String> mine=SaveCodec.normalize(snapshot(),now);mine.put("rev",Long.toString(now));
+            java.util.Map<String,String> mine=SaveCodec.normalize(snapshot(),now);
+            if(cloudExpected!=null&&!CloudMerge.preservesReceipts(mine,SaveCodec.decode(cloudExpected,now))){
+                cloudReconciled=false;
+                if(force)toast(shell(ShellLanguage.Key.RECEIPTS_CONFLICT));
+                return;
+            }
+            mine.put("rev",Long.toString(now));
             byte[] data=SaveCodec.encode(mine,now);
             cloudLastUpload=now;cloudBusy=true;final long stamp=now;
             CloudSave.upload(this,cloudExpected,data,CloudMerge.summary(mine,cloudDate()),CloudMerge.progressValue(mine),new CloudSave.Result<Boolean>(){
-                public void ok(Boolean v){cloudBusy=false;cloudExpected=data;setCloudSyncedRev(stamp);if(force)toast("Cloud save updated");}
+                public void ok(Boolean v){cloudBusy=false;cloudExpected=data;setCloudSyncedRev(stamp);if(force)toast(shell(ShellLanguage.Key.CLOUD_UPDATED));}
                 public void fail(String why){cloudBusy=false;cloudReconciled=false;
                     if(CloudMerge.CHANGED.equals(why)){cloudReconcile(true);}
-                    else if(force)toast("Cloud save not updated. Try Sync Now to check again.");
+                    else if(force)toast(shell(ShellLanguage.Key.CLOUD_UPDATE_FAILED));
                 }
             });
         }catch(java.io.IOException|RuntimeException e){cloudBusy=false;cloudReconciled=false;}
@@ -596,8 +617,8 @@ public class MainActivity extends Activity {
     void setCloudSyncedRev(long r){if(r>0)getSharedPreferences("bbe_cloud",MODE_PRIVATE).edit().putLong("syncedRev",r).commit();}
     void cloudSignIn(){
         CloudSave.signIn(this,new CloudSave.Result<Boolean>(){
-            public void ok(Boolean signed){if(signed){cloudReconciled=false;cloudReconcile(true);}else toast("Google sign-in was not completed");if(selectedTab==4&&empireView==5)showTab(4);}
-            public void fail(String why){toast("Could not sign in to Google Play Games");}
+            public void ok(Boolean signed){if(signed){cloudReconciled=false;cloudReconcile(true);}else toast(shell(ShellLanguage.Key.CLOUD_LOGIN_CANCEL));if(selectedTab==4&&empireView==5)showTab(4);}
+            public void fail(String why){toast(shell(ShellLanguage.Key.CLOUD_LOGIN_FAILED));}
         });
     }
     boolean cloudBackupPaused(){return playerPrefs().getBoolean("cloud_backup_paused",false);}

@@ -36,6 +36,7 @@ final class CloudMerge {
     static Decision decide(Map<String, String> local, Map<String, String> cloud, long syncedRev) {
         if (cloud == null) return Decision.UPLOAD;
         if (equivalent(local, cloud)) return Decision.SAME;
+        if (!preservesReceipts(local,cloud)) return Decision.ASK_RESTORE;
         if (rev(cloud) != 0 && rev(cloud) == syncedRev) {
             return compare(local, cloud) < 0 ? Decision.ASK_RESTORE : Decision.UPLOAD;
         }
@@ -53,7 +54,9 @@ final class CloudMerge {
     static boolean equivalent(Map<String, String> a, Map<String, String> b) {
         for (Map.Entry<String, String> e : a.entrySet()) {
             String key = e.getKey();
-            if (!"saved".equals(key) && !"rev".equals(key) && !java.util.Objects.equals(e.getValue(), b.get(key))) return false;
+            if ("packTokens".equals(key)) {
+                if (!preservesReceipts(a,b)||!preservesReceipts(b,a))return false;
+            } else if (!"saved".equals(key) && !"rev".equals(key) && !java.util.Objects.equals(e.getValue(), b.get(key))) return false;
         }
         for (String key : b.keySet()) {
             if (!"saved".equals(key) && !"rev".equals(key) && !a.containsKey(key)) return false;
@@ -68,6 +71,11 @@ final class CloudMerge {
         return emptyExpected ? emptyActual : !emptyActual && java.util.Arrays.equals(expected, actual);
     }
 
+    /** Never discard a known paid receipt, and never merge ledgers without their awarded state. */
+    static boolean preservesReceipts(Map<String,String> retained,Map<String,String> replaced){
+        return replaced==null||(retained!=null&&PurchaseTokens.covers(retained.get("packTokens"),replaced.get("packTokens")));
+    }
+
     /** Reward claims are one-way: a claim made on either phone stays claimed. */
     static int mergedRewardMask(Map<String, String> local, Map<String, String> cloud) {
         return rewardMask(local) | (cloud == null ? 0 : rewardMask(cloud));
@@ -75,6 +83,7 @@ final class CloudMerge {
 
     /** The save to write when the player accepts the cloud save: the cloud save, keeping every reward claimed here. */
     static Map<String, String> restored(Map<String, String> local, Map<String, String> cloud) {
+        if(!preservesReceipts(cloud,local))throw new IllegalArgumentException("Keep both purchase histories");
         Map<String, String> out = new java.util.TreeMap<>(cloud);
         out.put("rewardMask", Integer.toString(mergedRewardMask(local, cloud)));
         return out;

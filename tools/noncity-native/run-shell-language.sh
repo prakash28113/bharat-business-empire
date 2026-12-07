@@ -2,7 +2,7 @@
 # Runs only against a disposable emulator and the isolated Phase 3 QA package.
 set -euo pipefail
 if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
-  echo "Usage: ANDROID_SDK_ROOT=... JAVA_HOME=... $0 emulator-PORT QA.apk DEBUG_KEYSTORE [language|receipt]" >&2
+  echo "Usage: ANDROID_SDK_ROOT=... JAVA_HOME=... $0 emulator-PORT QA.apk DEBUG_KEYSTORE [language|receipt|migration]" >&2
   exit 2
 fi
 serial=$1
@@ -11,7 +11,8 @@ keystore=$(realpath "$3")
 case "${4:-language}" in
   language) probe=ShellLanguage; suffix=shelltest; expected=NON_CITY_SHELL ;;
   receipt) probe=PurchaseReplay; suffix=receipttest; expected=PURCHASE_REPLAY ;;
-  *) echo "Use language or receipt probe mode." >&2; exit 2 ;;
+  migration) probe=Build20Replay; suffix=migrationtest; expected=BUILD20_REPLAY ;;
+  *) echo "Use language, receipt, or migration probe mode." >&2; exit 2 ;;
 esac
 [[ "$serial" =~ ^emulator-[0-9]+$ ]] || { echo "A disposable emulator is required; no phone data will be cleared." >&2; exit 2; }
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Set ANDROID_SDK_ROOT}}
@@ -35,7 +36,9 @@ android="$sdk/platforms/android-36/android.jar"
 "$j/javac" -source 8 -target 8 -cp "$android:$classes" -d "$work/classes" "$src/${probe}Probe.java"
 mapfile -t class_files < <(find "$work/classes" -name '*.class')
 JAVA_HOME="${JAVA_HOME}" "$bt/d8" --min-api 24 --lib "$android" --output "$work/dex" "${class_files[@]}"
-"$bt/aapt2" link -I "$android" --manifest "$src/${probe}AndroidManifest.xml" -o "$work/raw.apk"
+assets=()
+if [ "${4:-language}" = migration ]; then assets=(-A "$root/app/src/test/resources/noncity"); fi
+"$bt/aapt2" link -I "$android" --manifest "$src/${probe}AndroidManifest.xml" "${assets[@]}" -o "$work/raw.apk"
 (cd "$work/dex" && zip -q "$work/raw.apk" classes.dex)
 "$bt/zipalign" -f 4 "$work/raw.apk" "$work/aligned.apk"
 "$bt/apksigner" sign --ks "$keystore" --ks-pass pass:android --out "$work/probe.apk" "$work/aligned.apk"

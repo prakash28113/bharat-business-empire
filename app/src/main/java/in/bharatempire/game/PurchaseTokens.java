@@ -21,6 +21,17 @@ final class PurchaseTokens {
         if(!valid(token)||ledger==null||ledger.isEmpty())return false;
         return (token.indexOf('|')<0&&ledger.contains("|"+token+"|"))||ledger.contains("|"+key(token)+"|");
     }
+    /** Raw keys from build 20 and their digest keys represent the same paid receipt. */
+    private static java.util.Set<String> identities(String ledger){
+        java.util.Set<String> ids=new java.util.HashSet<>();
+        for(String part:SaveCodec.cleanTokens(ledger).split("\\|")){
+            if(!valid(part))continue;
+            ids.add(part.matches("h_[0-9a-f]{64}")?part:key(part));
+        }
+        return ids;
+    }
+    static boolean covers(String retained,String replaced){return identities(retained).containsAll(identities(replaced));}
+
     static String append(String ledger,String token){
         if(!valid(token))throw new IllegalArgumentException("Invalid purchase receipt");
         String normalized=SaveCodec.cleanTokens(ledger);

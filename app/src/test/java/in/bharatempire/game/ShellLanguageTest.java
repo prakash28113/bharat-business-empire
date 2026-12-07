@@ -19,6 +19,13 @@ public class ShellLanguageTest {
             assertTrue(ShellLanguage.Key.BACKUP_DELETE_DETAILS.in(language).contains("Android"));
         }
     }
+    @Test public void localizedRestoreSummariesPreserveAllThreeStateFields(){
+        for(ShellLanguage.Language language:ShellLanguage.Language.values()){
+            String value=String.format(java.util.Locale.ROOT,ShellLanguage.Key.CLOUD_SUMMARY.in(language),17,6,"2026-12-07");
+            assertTrue(value.contains("17"));assertTrue(value.contains("6"));assertTrue(value.contains("2026-12-07"));
+            assertTrue(String.format(java.util.Locale.ROOT,ShellLanguage.Key.CLOUD_BRANCH.in(language),2).contains("2"));
+        }
+    }
     @Test public void allKeysHaveRealValuesIncludingTeluguAndHindiGlyphs() {
         for(ShellLanguage.Key key:ShellLanguage.Key.values()) {
             for(ShellLanguage.Language language:ShellLanguage.Language.values()) {
