@@ -1,0 +1,46 @@
+package in.bharatempire.game;
+
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public class MumbaiPedestriansTest {
+    @Test public void movementIsContinuousAndMirrorMatchesTravel() {
+        float[] a = new float[3], b = new float[3];
+        assertEquals(11, MumbaiPedestrians.routeCount());
+        for (int route = 0; route < MumbaiPedestrians.routeCount(); route++) {
+            int checks = 0, turns = 0;
+            MumbaiPedestrians.sample(route, 0f, true, a);
+            for (int i = 1; i <= 2400; i++) {
+                MumbaiPedestrians.sample(route, i * .05f, true, b);
+                float dx = b[0] - a[0];
+                assertTrue(b[0] > 0 && b[0] < 1 && b[1] > 0 && b[1] < 1);
+                assertTrue(Math.abs(dx) < .001 && Math.abs(b[1] - a[1]) < .001);
+                if (a[2] == b[2] && Math.abs(dx) > .000001) {
+                    assertEquals(dx > 0, b[2] == 1f);
+                    checks++;
+                }
+                if (a[2] != b[2]) {
+                    assertTrue("turn near rest", Math.abs(dx) < .00002);
+                    turns++;
+                }
+                System.arraycopy(b, 0, a, 0, 3);
+            }
+            assertTrue(checks > 2100);
+            assertTrue(turns > 10);
+        }
+    }
+
+    @Test public void reducedMotionMaintainsSameGroundContactAndFacing() {
+        float[] a = new float[3], b = new float[3];
+        for (int route = 0; route < MumbaiPedestrians.routeCount(); route++) {
+            MumbaiPedestrians.sample(route, 0f, false, a);
+            MumbaiPedestrians.sample(route, 7200.123f, false, b);
+            assertArrayEquals(a, b, 0f);
+        }
+        for (int i = 0; i < 7; i++) {
+            assertTrue(MumbaiPedestrians.footX(i) >= .3f && MumbaiPedestrians.footX(i) < .6f);
+            assertTrue(MumbaiPedestrians.footY(i) > .98f && MumbaiPedestrians.footY(i) < 1f);
+        }
+    }
+}

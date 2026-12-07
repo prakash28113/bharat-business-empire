@@ -76,13 +76,13 @@ final class MumbaiVignettes {
                     actor(canvas, resources, 1, a[2],a[3], 18, false, 0);
                     break;
                 case PROPOSAL:
-                    actor(canvas, resources, 2, a[0],a[1], 19, true, animate ? cue * 5 : 0);
+                    actor(canvas, resources, 2, a[0],a[1], 19, true, 0);
                     actor(canvas, resources, 3, a[2],a[3], 19, false, 0);
                     marks(canvas, (a[0]+a[2])*.5f*u, Math.min(a[1],a[3])*v - 22*u, i, cue);
                     break;
                 case BICKER:
-                    actor(canvas, resources, 4, a[0],a[1], 18, true, animate ? cue * 5 : 0);
-                    actor(canvas, resources, 5, a[2],a[3], 18, false, animate ? cue * -5 : 0);
+                    actor(canvas, resources, 4, a[0],a[1], 18, true, 0);
+                    actor(canvas, resources, 5, a[2],a[3], 18, false, 0);
                     marks(canvas, (a[0]+a[2])*.5f*u, y - 21*u, i, cue);
                     break;
                 case FENDER_BENDER:
@@ -110,7 +110,7 @@ final class MumbaiVignettes {
         final float x = ax * u, y = ay * v, dh = height * u, dw = dh * src.width() / src.height();
         // Cast a tiny contact shadow under the feet/wheels. No floating idle translation.
         paint.setColor(0x4a36291a);
-        c.drawOval(x - dw * .43f, y - dh * .08f, x + dw * .43f, y + dh * .045f, paint);
+        c.drawOval(x - dw * .43f, y - dh * .032f, x + dw * .43f, y + dh * .035f, paint);
         final int save = c.save();
         if (mirror) c.scale(-1f, 1f, x, y);
         if (lean != 0) c.rotate(lean, x, y);

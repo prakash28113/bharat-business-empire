@@ -490,9 +490,9 @@ final class CityView extends View {
         }
         ensureWalkers();
         for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); order[count] = 300 + k; depth[count++] = p[0] + p[1]; }
-        for (int j = 0; j < LOTS && count < order.length - 40; j++) { if (!occupied(j)) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], plotU[plotOf[j]] + plotV[plotOf[j]] + 1f) + .02f + c * .001f; } }
+        for (int j = 0; j < LOTS && count < order.length - 40; j++) { if (!occupied(j)) continue; int n = painted() ? 0 : customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], plotU[plotOf[j]] + plotV[plotOf[j]] + 1f) + .02f + c * .001f; } }
         for (int d = 0; d < decos.size(); d++) { float[] c = decos.get(d); float px = sx(c[0] + .5f, c[1] + .5f); if (px < vx0 || px > vx1) continue; order[count] = 500 + d; depth[count++] = c[0] + c[1] + 1f; }
-        int rc = residentCount();
+        int rc = painted() ? 0 : residentCount();
         for (int k = 0; k < rc; k++) { float[] p = residentState(k, t); if (p[4] == 0) continue; order[count] = 600 + k; depth[count++] = p[0] + p[1] + .01f; }
         Integer[] items = Arrays.copyOf(order, count);
         final float[] dd = Arrays.copyOf(depth, count);
@@ -893,6 +893,7 @@ final class CityView extends View {
     private void ensureWalkers() {
         int types = 0; for (int n : owned) if (n > 0) types++;
         int want = Math.min(lowPower ? 6 : 14, 4 + types);
+        if (painted()) want = Math.min(want, MumbaiPedestrians.routeCount());
         if (want == walkerSeed) return;
         walkerSeed = want; walkers.clear();
         Random r = new Random(42);
@@ -900,7 +901,7 @@ final class CityView extends View {
         if (painted()) {
             // Painted map: each walker owns one edge of a pad's pavement (the pad quad pushed ~18% outwards onto the sidewalk) and paces along it.
             for (int k = 0; k < want; k++)
-                walkers.add(new float[]{2, k % PLOTS, k * 2.3f, .10f + (k % 3) * .015f, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6, (k / PLOTS * 2 + k) % 4, 0});
+                walkers.add(new float[]{2, k, 0, 0, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6, 0, 0});
             return;
         }
         for (int k = 0; k < want; k++) {
@@ -924,15 +925,11 @@ final class CityView extends View {
     }
 
     private float[] paintedWalker(float[] w, float t) {
-        // The pavement loop was measured from the painted map, so walkers stay on the beige strip beside each pad.
-        float[] q = SIDE_QUADS[(int) w[1]];
-        int e = (int) w[6], f = (e + 1) % 4;
-        float ax = q[e * 2], ay = q[e * 2 + 1], bx = q[f * 2], by = q[f * 2 + 1];
-        float len = .76f, cyc = 2 * len, d = (w[2] + t * w[3]) % cyc; boolean back = d > len; float s = .12f + (back ? cyc - d : d);
-        float x = (ax + (bx - ax) * s) * ww, y = (ay + (by - ay) * s) * ww * MAP_RATIO;
+        float[] pose = new float[3];
+        MumbaiPedestrians.sample((int) w[1], t, animations, pose);
+        float x = pose[0] * ww, y = pose[1] * ww * MAP_RATIO;
         float a = 2 * (y - y0) / th, b = 2 * (x - cx) / tw;
-        boolean right = (bx - ax > 0) != back;
-        return new float[]{(a + b) / 2, (a - b) / 2, right ? 1 : 0};
+        return new float[]{(a + b) / 2, (a - b) / 2, pose[2]};
     }
 
     /** Customers outside an open business: one per growth look plus one per two staff (max 3). */
@@ -1044,18 +1041,23 @@ final class CityView extends View {
         Bitmap b = bitmap(CityArt.PEOPLE[si]);
         if (b == null) return;
         float x = sx(u, v), y = sy(u, v);
-        if (y < skyH * .6f || y > getHeight() + th) return;
+        if (painted()) {
+            float screenY = y * zoom + panY;
+            if (screenY < -th || screenY > getHeight() + th) return;
+        } else if (y < skyH * .6f || y > getHeight() + th) return;
         // Draw by the visible figure, not the bitmap: every person is PERSON_H tall, centred on the point and with the feet exactly on it.
         float[] box = CityArt.PEOPLE_BOX[si];
-        float dh = tw * PERSON_H, bh = dh / Math.max(.2f, box[3] - box[2]), bw = bh * b.getWidth() / b.getHeight(), dw = bw * (box[1] - box[0]);
-        float step = walking ? (float) Math.abs(Math.sin(phase)) * -.035f * dh : (float) Math.sin(phase) * .012f * dh;
+        float footY = painted() ? MumbaiPedestrians.footY(si) : box[3];
+        float dh = tw * PERSON_H, bh = dh / Math.max(.2f, footY - box[2]), bw = bh * b.getWidth() / b.getHeight(), dw = bw * (box[1] - box[0]);
+        float step = painted() ? 0 : walking ? (float) Math.abs(Math.sin(phase)) * -.035f * dh : (float) Math.sin(phase) * .012f * dh;
         canvas.save();
         if (mirror) canvas.scale(-1, 1, x, y);
-        if (walking) canvas.rotate((float) Math.sin(phase) * 2f, x, y);
+        if (walking && !painted()) canvas.rotate((float) Math.sin(phase) * 2f, x, y);
         paint.setStyle(Paint.Style.FILL); paint.setColor(0x44000000);
-        rect.set(x - dw * .5f, y - dh * .045f, x + dw * .5f, y + dh * .045f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
-        float cxFrac = (box[0] + box[1]) / 2f;
-        rect.set(x - cxFrac * bw, y - box[3] * bh + step, x + (1 - cxFrac) * bw, y + (1 - box[3]) * bh + step);
+        float halfShadow = painted() ? dw * .29f : dw * .5f;
+        rect.set(x - halfShadow, y - dh * .029f, x + halfShadow, y + dh * .039f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
+        float cxFrac = painted() ? MumbaiPedestrians.footX(si) : (box[0] + box[1]) / 2f;
+        rect.set(x - cxFrac * bw, y - footY * bh + step, x + (1 - cxFrac) * bw, y + (1 - footY) * bh + step);
         paint.setColorFilter(night ? new LightingColorFilter(0xffd6d8ee, 0x00201830) : null);
         paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null);
@@ -1173,17 +1175,32 @@ final class CityView extends View {
         Bitmap b = bitmap(painted() ? paintedVehicleResource(kind,rear) : (bus ? CityArt.BUS : CityArt.AUTO));
         if (b == null) return;
         float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]);
-        float dw = tw * (bus ? VEHICLE_BUS_W : taxi ? .132f : VEHICLE_AUTO_W), dh = dw * b.getHeight() / b.getWidth();
-        float bob = animations ? (float) Math.sin(t * 9 + k) * dh * .008f : 0;
+        float dw = tw * (painted() ? MumbaiTraffic.width(kind) : bus ? VEHICLE_BUS_W : VEHICLE_AUTO_W);
+        float dh = dw * b.getHeight() / b.getWidth();
         int alpha = Math.round(255 * vehicleAlpha(k));
-        // Wheels touch the lane point; the contact shadow sits right under them so the vehicle never hovers.
-        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null); paint.setColor(0xff000000); paint.setAlpha(alpha * 0x55 / 255);
-        rect.set(x - dw * .46f, y - dh * .10f, x + dw * .46f, y + dh * .07f); canvas.drawOval(rect, paint);
-        paint.setAlpha(alpha * 0x40 / 255); rect.set(x - dw * .34f, y - dh * .05f, x + dw * .34f, y + dh * .045f); canvas.drawOval(rect, paint);
+        if (alpha <= 2) return;
+        final boolean mirror = painted() ? (rear ? !vmir[k] : vmir[k]) : VEH[k][0] == 1;
+        paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null); paint.setColor(0xff000000);
         canvas.save();
-        if (painted() ? (vrear[k] ? !vmir[k] : vmir[k]) : VEH[k][0] == 1) canvas.scale(-1, 1, x, y);   // front sprite faces down-left, rear sprite faces up-right
-        float wheelMargin = painted() ? dh * 4f / b.getHeight() : dh * .04f;
-        rect.set(x - dw / 2, y - dh + wheelMargin + bob, x + dw / 2, y + wheelMargin + bob);
+        if (mirror) canvas.scale(-1,1,x,y);
+        if (painted()) {
+            float ax=MumbaiTraffic.anchorX(kind,rear),ay=MumbaiTraffic.anchorY(kind,rear);
+            float left=x-dw*ax,top=y-dh*ay;
+            paint.setAlpha(alpha * 52 / 255);
+            rect.set(x-dw*.32f,y-dw*.11f,x+dw*.32f,y+dw*.11f);
+            canvas.drawOval(rect,paint);
+            paint.setAlpha(alpha * 74 / 255);
+            for(int wheel=0;wheel<4;wheel++){
+                float wx=left+dw*MumbaiTraffic.supportX(kind,rear,wheel), wy=top+dh*MumbaiTraffic.supportY(kind,rear,wheel);
+                rect.set(wx-dw*.060f,wy-dw*.028f,wx+dw*.060f,wy+dw*.028f);canvas.drawOval(rect,paint);
+            }
+            rect.set(left,top,left+dw,top+dh);
+        } else {
+            float bob=animations?(float)Math.sin(t*9+k)*dh*.008f:0;
+            paint.setAlpha(alpha * 0x55 / 255);
+            rect.set(x-dw*.46f,y-dh*.10f,x+dw*.46f,y+dh*.07f);canvas.drawOval(rect,paint);
+            rect.set(x-dw/2,y-dh*.96f+bob,x+dw/2,y+dh*.04f+bob);
+        }
         paint.setColorFilter(night ? new LightingColorFilter(painted() ? 0xffa8a8a8 : 0xffb4b6d6, painted() ? 0 : 0x00140c20) : null);
         paint.setAlpha(alpha); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null); paint.setAlpha(255);
@@ -1468,7 +1485,7 @@ final class CityView extends View {
         if (shop < 0) return;
         lastTalk[shop] = now;
         List<float[]> who = new ArrayList<>();
-        int n = customers(shop); for (int c = 0; c < n; c++) { float[] p = customerState(shop, c, t); if (p[4] != 0) who.add(p); }
+        int n = painted() ? 0 : customers(shop); for (int c = 0; c < n; c++) { float[] p = customerState(shop, c, t); if (p[4] != 0) who.add(p); }
         if (who.isEmpty() || random.nextInt(3) == 0) {
             float u0 = plotU[plot(shop)], v0 = plotV[plot(shop)]; String[] calls = VENDOR[shop % VENDOR.length];
             say(calls[random.nextInt(calls.length)], u0 + .5f, v0 + .55f, now); return;
@@ -1482,8 +1499,8 @@ final class CityView extends View {
     boolean tapPerson(float x, float y, float t) {
         float best = 22 * density, bu = 0, bv = 0; boolean hit = false;
         for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
-        for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || !occupied(j)) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } } }
-        for (int k = 0; k < residentCount(); k++) { float[] p = residentState(k, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
+        for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || !occupied(j)) continue; int n = painted() ? 0 : customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } } }
+        for (int k = 0; !painted() && k < residentCount(); k++) { float[] p = residentState(k, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
         if (!hit) return false;
         long now = SystemClock.uptimeMillis();
         String tip = host != null ? host.personTapped() : null;

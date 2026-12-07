@@ -4,23 +4,42 @@ package in.bharatempire.game;
 final class MumbaiTraffic {
     static final float SURVEY_W = 1200f, SURVEY_H = 514f;
     static final int AUTORICKSHAW = 0, BUS = 1, TAXI = 2;
+    private static final float[] WIDTH = {.091f, .128f, .107f};
+    // Sprite canvas width is 232 px; support-plane midpoint measured from each pose.
+    private static final int[][] ANCHOR_X = {{120,115}, {114,117}, {117,116}};
+    private static final int[][] ANCHOR_Y = {{213,214}, {177,172}, {157,155}};
+    private static final int[] SPRITE_H = {265,215,202};
+    // Front/rear + opposite-side supports, measured against the six shipped sprites.
+    private static final int[][][] SUPPORT = {
+        {{32,252,195,190,55,245,213,175},{28,239,124,251,208,173,146,228}},
+        {{32,197,137,197,197,155,82,179},{45,196,121,197,194,145,75,185}},
+        {{31,175,123,188,204,126,146,165},{26,177,123,185,204,129,144,161}}
+    };
+    static float width(int kind) { return WIDTH[kind]; }
+    static float anchorX(int kind, boolean rear) { return ANCHOR_X[kind][rear ? 1 : 0] / 232f; }
+    static float anchorY(int kind, boolean rear) { return ANCHOR_Y[kind][rear ? 1 : 0] / (float)SPRITE_H[kind]; }
+    static float supportX(int kind, boolean rear, int wheel) { return SUPPORT[kind][rear ? 1 : 0][wheel * 2] / 232f; }
+    static float supportY(int kind, boolean rear, int wheel) { return SUPPORT[kind][rear ? 1 : 0][wheel * 2 + 1] / (float)SPRITE_H[kind]; }
     static final float POLICE_X = 517f / SURVEY_W, POLICE_Y = 211f / SURVEY_H;
     private static final float PERIOD = 15f, HOLD_BEGIN = 7f, HOLD_END = 9.6f;
     // Clockwise around the fountain. Other paths are non-intersecting block circuits.
     private static final float[][] PATH = {
-        {526,227,557,231,581,243,594,259,598,279,591,297,577,306,555,315,529,317,502,314,478,307,466,288,459,271,464,253,477,240,497,231},
-        {257,69,360,122,272,181,166,121},
-        {236,304,290,328,309,338,330,349,362,371,226,469,93,378},
-        {945,90,1054,153,968,211,842,143},
-        {1075,283,1188,348,1081,414,977,348}
+        {526,229,541,231,557,232,581,243,594,259,598,279,591,297,577,306,555,315,529,317,502,314,478,307,466,288,459,271,464,253,477,240,497,231,512,229},
+        {257,72,281,82,303,94,325,106,348,116,360,126,350,136,330,147,310,158,290,169,273,180,254,171,244,159,231,149,208,143,187,133,165,123,175,114,195,104,216,94,236,83},
+        {236,303,255,311,277,320,291,324,304,329,320,336,334,346,350,357,367,370,356,385,336,396,317,408,297,419,278,432,260,445,240,457,226,468,207,457,186,442,165,428,143,413,121,398,99,385,97,376,108,368,129,356,151,345,173,334,195,323,217,312},
+        {943,85,962,97,984,108,1005,119,1026,132,1047,144,1057,151,1049,162,1029,173,1009,185,990,196,972,207,955,207,936,196,916,185,896,174,876,163,857,152,844,144,844,135,861,120,880,108,902,101,923,93},
+        {1074,279,1093,292,1114,304,1135,315,1156,326,1177,338,1184,349,1177,353,1159,367,1140,380,1120,392,1101,405,1082,416,1070,407,1048,394,1026,380,1003,367,981,354,978,347,987,340,1010,326,1031,310,1053,294}
     };
     private static final int[][] FLEET = {{AUTORICKSHAW,TAXI,AUTORICKSHAW},
         {AUTORICKSHAW,BUS},{AUTORICKSHAW,TAXI},{BUS,AUTORICKSHAW},{AUTORICKSHAW,BUS}};
     private static final float[] SPEED = {19f, 20f, 22f, 21f, 22f};
-    // Occlusion spans under painted near trees, so they can't appear to drive over leaves.
+    // Arc distances over the exact painted plate, surveyed against the swept support/sprite masks.
+    // Hide before entering a foreground occluder; motion and spacing continue with no teleport.
+    // The fountain's upward water jet overlays the narrow road behind it; its span wraps the loop.
     private static final float[][] HIDES = {
-        {}, {220,237,150,165}, {309,329,337,351}, {873,890,117,130}, {}
+        {355,382}, {247,286}, {72,104,520,538}, {}, {132,164}
     };
+    private static final float FADE = 7f;
     private static final float[][] LENGTHS = new float[PATH.length][];
     private static final float[] TOTAL = new float[PATH.length];
     static final int COUNT;
@@ -63,6 +82,7 @@ final class MumbaiTraffic {
         float phase = .12f + car / (float)FLEET[route].length;
         float clock = route == 0 ? fountainTravel(time) : time;
         float position = (TOTAL[route] * phase + SPEED[route] * clock) % TOTAL[route];
+        float alpha = visibility(route, position);
         float[] length = LENGTHS[route], q = PATH[route];
         int edge = 0;
         while (edge < length.length - 1 && position >= length[edge]) position -= length[edge++];
@@ -73,10 +93,20 @@ final class MumbaiTraffic {
         out.x = x / SURVEY_W; out.y = y / SURVEY_H;
         out.right = dx > 0; out.rear = dy < 0;
         out.kind = FLEET[route][car];
-        float[] o = HIDES[route];
-        if (o.length != 0 && y >= o[2] && y <= o[3]) {
-            float distance = Math.max(o[0] - x, x - o[1]);
-            out.alpha = Math.max(0f, Math.min(1f, distance / 4f));
-        } else out.alpha = 1;
+        out.alpha = alpha;
+    }
+
+    private static float visibility(int route, float position) {
+        float[] spans = HIDES[route];
+        float alpha = 1f;
+        for (int i = 0; i < spans.length; i += 2) {
+            for (int wrap = -1; wrap <= 1; wrap++) {
+                float point = position + wrap * TOTAL[route];
+                float distance = Math.max(spans[i] - point, point - spans[i+1]);
+                float mix = Math.max(0f, Math.min(1f, distance / FADE));
+                alpha = Math.min(alpha, mix * mix * (3f - 2f * mix));
+            }
+        }
+        return alpha;
     }
 }

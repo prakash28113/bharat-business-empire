@@ -1,0 +1,54 @@
+package in.bharatempire.game;
+
+/** Safe painted-Mumbai sidewalk routes. Coordinates refer to the artwork, not the lot grid. */
+final class MumbaiPedestrians {
+    private MumbaiPedestrians() {}
+
+    private static final float SURVEY_W = 1200f, SURVEY_H = 756f;
+    // Survey coordinates on a normalized 1200x756 copy of the exact painted map.
+    // Promenade, Gateway approach, the junction curb and a nearby stall block are first:
+    // these are occupied even in a new city. Do not extend to roads/intersections/planters.
+    private static final int[][] ROUTES = {
+        {635, 116, 655, 108}, // promenade, between the lamps
+        {450, 191, 480, 197}, // Gateway’s flat landing, not the steps
+        {612, 349, 650, 320}, // central junction, interior sidewalk
+        {355, 148, 382, 169}, // Gateway west flare
+        {796, 143, 813, 158}, // northeast storefront sidewalk
+        {263, 79, 294, 99},   // west promenade
+        {695, 91, 712, 81},   // east promenade, before the palm
+        {1014, 160, 1038, 177}, // north market storefronts
+        {548, 629, 572, 607}, // southern block curb
+        {764, 512, 796, 541}, // eastern block curb
+        {274, 404, 300, 383}, // western block curb
+    };
+
+    // Center of the lowest opaque sole measured on the unmirrored asset, not the
+    // center of its entire opaque silhouette. The feet vary across the seven people.
+    private static final float[] FOOT_X = {
+        30f / 100, 90.5f / 172, 85.5f / 160, 96f / 168,
+        77f / 150, 74.5f / 149, 80.5f / 143
+    };
+    private static final float[] FOOT_Y = {
+        178f / 180, 178f / 180, 178f / 180, 177f / 180,
+        178f / 180, 178f / 180, 178f / 180
+    };
+
+    static float footX(int sprite) { return FOOT_X[sprite]; }
+    static float footY(int sprite) { return FOOT_Y[sprite]; }
+
+    static int routeCount() { return ROUTES.length; }
+
+    /** {normalized x, normalized y, mirror}. Even at a turn, the sole stays on the same point. */
+    static void sample(int route, float seconds, boolean animated, float[] out) {
+        int[] p = ROUTES[route];
+        float shift = (route * .618034f + .19f) % 1f;
+        float distance = (float) Math.hypot(p[2] - p[0], (p[3] - p[1]) * .6802721f);
+        double cycle = (animated ? seconds / (4.0 + distance / 3.4) : 0d) + shift;
+        cycle -= Math.floor(cycle);
+        // Ease to a stop at each endpoint before facing changes: no snap turns at speed.
+        float pos = (float) ((1 - Math.cos(2 * Math.PI * cycle)) * .5);
+        out[0] = (p[0] + (p[2] - p[0]) * pos) / SURVEY_W;
+        out[1] = (p[1] + (p[3] - p[1]) * pos) / SURVEY_H;
+        out[2] = ((p[2] > p[0]) == (cycle < .5)) ? 1f : 0f;
+    }
+}
