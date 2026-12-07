@@ -1171,7 +1171,9 @@ final class CityView extends View {
             if (owned[j] <= 0 || closed[j]) { bubble[j] = false; continue; }
             if (!bubble[j] && nextBubble[j] > 0 && now >= nextBubble[j]) bubble[j] = true;
             if (!bubble[j]) continue;
-            String text = "Tip +" + host.money(host.bubbleValue(j));
+            double reward=host.bubbleValue(j);
+            if(reward<=0){bubble[j]=false;continue;}
+            String text = "Tip +" + host.money(reward);
             // Measure as well as paint in screen pixels. Measuring fractional zoomed text
             // can otherwise change glyph hinting and make the plaque jump a few pixels.
             label.setTextSize(12.5f*density);
