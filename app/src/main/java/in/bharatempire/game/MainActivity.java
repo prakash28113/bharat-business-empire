@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     boolean recoveryBlocked=false;
     boolean cloudReconciled,cloudBusy,cloudRestoring;long cloudLastUpload;
     double awayEarned,awayBusinesses,awayRent,awayDividends;long awaySeconds;boolean awayDismissed=true;
-    int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=true,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
+    int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
     boolean running=false;
     final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
@@ -545,14 +545,15 @@ public class MainActivity extends Activity {
             LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(0,dp(8),0,dp(8));TextView tag=FigmaUi.style(text(buy?"BUY":"SELL",11,buy?GREEN:RED,true),FigmaUi.Style.LABEL_S);tag.setGravity(Gravity.CENTER);tag.setBackground(shape(buy?FigmaUi.GAIN_SOFT:FigmaUi.LOSS_SOFT,8));LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(dp(46),dp(26));tl.rightMargin=dp(10);row.addView(tag,tl);
             LinearLayout col=vertical();row.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text(SYMBOLS[j]+" · "+qty+" × "+money(price),14,WHITE,true),FigmaUi.Style.TITLE_S),1);add(col,FigmaUi.style(text(new java.text.SimpleDateFormat("d MMM, h:mm a",Locale.US).format(new java.util.Date(Long.parseLong(p[0]))),11,MUTED,false),FigmaUi.Style.BODY_S),0);
             LinearLayout rc=vertical();rc.setGravity(Gravity.END);row.addView(rc);TextView tot=FigmaUi.style(text((buy?"−":"+")+money(price*qty),14,WHITE,true),FigmaUi.Style.NUMBER_S);tot.setGravity(Gravity.END);rc.addView(tot);if(!buy){TextView plv=FigmaUi.style(text((pl<0?"":"+")+money(pl)+(pl<0?" loss":" profit"),11,pl<0?RED:GREEN,true),FigmaUi.Style.LABEL_S);plv.setGravity(Gravity.END);rc.addView(plv);}c.addView(row);}catch(RuntimeException ignored){}}
-        if(stock<0&&!rows.isEmpty()){breakdownRow(c,"Realised from these sales",(net<0?"":"+")+money(net),net<0?RED:GREEN);}add(content,c,12);}
+        if(stock<0&&!rows.isEmpty()){breakdownRow(c,"Net profit or loss on these sales",(net<0?"":"+")+money(net),net<0?RED:GREEN);}add(content,c,12);}
     /** Scrolling price ticker across the top of Markets. */
     void marketTicker(long now){android.text.SpannableStringBuilder b=new android.text.SpannableStringBuilder();for(int i=0;i<STOCKS.length;i++){double ch=market.change24h(i,now),pct=prices[i]>0?ch*100/(prices[i]-ch):0;int st=b.length();b.append(SYMBOLS[i]).append(" ").append(money(prices[i])).append(" ");int cs=b.length();b.append(pct<0?"▼ ":"▲ ").append(String.format(Locale.US,"%.1f%%",Math.abs(pct)));b.setSpan(new android.text.style.ForegroundColorSpan(pct<0?RED:GREEN),cs,b.length(),0);b.setSpan(new android.text.style.ForegroundColorSpan(WHITE),st,cs,0);b.append("      ");}
         TextView t=FigmaUi.style(text("",13,WHITE,true),FigmaUi.Style.NUMBER_S);t.setText(b);t.setSingleLine(true);t.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE);t.setMarqueeRepeatLimit(-1);t.setHorizontallyScrolling(true);t.setSelected(CityView.animations);t.setPadding(dp(12),dp(8),dp(12),dp(8));t.setBackground(shape(PANEL,12));t.setContentDescription("Live price ticker");add(content,t,12);}
     /** Rally / crash banner: bold colour block, pulsing arrow and time left. */
-    void marketEventBanner(long[] event,long now){boolean rally=event[0]==Market24.EVENT_RALLY;long ends=(event[2]+Market24.EVENT_STEPS)*Market24.STEP;LinearLayout ev=new LinearLayout(this);ev.setGravity(Gravity.CENTER_VERTICAL);ev.setPadding(dp(16),dp(14),dp(16),dp(14));ev.setBackground(shape(rally?GREEN:RED,18));
-        FigmaUi.Icon arrow=new FigmaUi.Icon(this,"trend",0xffffffff);if(!rally)arrow.setScaleY(-1);LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(dp(40),dp(40));al.rightMargin=dp(14);ev.addView(arrow,al);
-        LinearLayout ec=vertical();ev.addView(ec,new LinearLayout.LayoutParams(0,-2,1));TextView big=FigmaUi.style(text(rally?"RALLY":"CRASH",30,0xffffffff,true),FigmaUi.Style.NUMBER_XL);big.setTextSize(30);ec.addView(big);add(ec,FigmaUi.style(text(rally?GameContent.STOCK_SECTOR[(int)event[1]]+": "+STOCKS[(int)event[1]]+" is surging":"Most stocks are falling",14,0xffffffff,true),FigmaUi.Style.TITLE_S),2);add(ec,FigmaUi.style(text("Live · ends in "+FigmaUi.duration(Math.max(0,(ends-now)/1000)),12,0xe6ffffff,true),FigmaUi.Style.LABEL_M),0);
+    void marketEventBanner(long[] event,long now){boolean rally=event[0]==Market24.EVENT_RALLY;long ends=(event[2]+Market24.EVENT_STEPS)*Market24.STEP;LinearLayout ev=new LinearLayout(this);ev.setGravity(Gravity.CENTER_VERTICAL);ev.setPadding(dp(10),dp(8),dp(10),dp(8));ev.setBackground(IvoryEnamel.inset(this,FigmaDarkTheme.dark));
+        FigmaUi.Icon arrow=new FigmaUi.Icon(this,"trend",rally?GREEN:RED);if(!rally)arrow.setScaleY(-1);LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(dp(24),dp(24));al.rightMargin=dp(8);ev.addView(arrow,al);
+        LinearLayout ec=vertical();ev.addView(ec,new LinearLayout.LayoutParams(0,-2,1));TextView headline=gameText(rally?STOCKS[(int)event[1]]+" is rising":"Most stocks are falling",14,WHITE,true);add(ec,headline,2);
+        add(ec,text("Ends in "+FigmaUi.duration(Math.max(0,(ends-now)/1000)),12,MUTED,false),0);
         ev.setContentDescription((rally?"Market rally: ":"Market crash: ")+"ends in "+FigmaUi.duration(Math.max(0,(ends-now)/1000)));add(content,ev,14);
         if(CityView.animations){android.animation.ObjectAnimator pulse=android.animation.ObjectAnimator.ofFloat(arrow,"translationY",0,rally?-dp(5):dp(5));pulse.setDuration(520);pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);pulse.setRepeatCount(android.animation.ValueAnimator.INFINITE);pulse.start();ev.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener(){public void onViewAttachedToWindow(View v){}public void onViewDetachedFromWindow(View v){pulse.cancel();}});}}
     /** Munim-ji's line for Home and the action his bubble takes: {text, action}. */
@@ -833,73 +834,121 @@ public class MainActivity extends Activity {
     String chartTime(double millis,int range){String pattern=range==0?"h:mm a":range<=2?"d MMM, h a":"d MMM yyyy";return new java.text.SimpleDateFormat(pattern,Locale.US).format(new java.util.Date((long)millis));}
     TextView changePill(double change,double now){TextView t=FigmaUi.style(text(changeText(change,now,false),12,change<0?RED:GREEN,true),FigmaUi.Style.LABEL_M);t.setLetterSpacing(0);t.setPadding(dp(6),dp(2),dp(6),dp(2));t.setBackground(shape(change<0?FigmaUi.LOSS_SOFT:FigmaUi.GAIN_SOFT,6));return t;}
     LinearLayout rangeBar(int selected,FigmaUi.Pick pick){LinearLayout seg=new LinearLayout(this);seg.setPadding(dp(3),dp(3),dp(3),dp(3));seg.setBackground(shape(BG,12));for(int r=0;r<RANGES.length;r++){final int v=r;boolean on=selected==r;TextView o=FigmaUi.style(text(RANGES[r],13,on?WHITE:MUTED,true),FigmaUi.Style.LABEL_M);o.setLetterSpacing(0);o.setGravity(Gravity.CENTER);o.setMinHeight(dp(40));if(on)o.setBackground(shape(PANEL2,10));o.setContentDescription("Range "+RANGES[r]+(on?", selected":""));o.setOnClickListener(x->pick.pick(v));seg.addView(o,new LinearLayout.LayoutParams(0,-2,1));}return seg;}
-    /** Market header: what the player invested in shares, what it is worth now and what it has earned. */
-    void portfolioCard(int held,double basis,double value,double gain){
-        LinearLayout card=vertical();card.setPadding(dp(18),dp(18),dp(18),dp(16));
-        GradientDrawable cb=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{PANEL,PANEL});cb.setCornerRadius(dp(20));cb.setStroke(dp(1),FigmaDarkTheme.BORDER);card.setBackground(cb);
-        LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
-        top.addView(FigmaUi.style(text("YOUR PORTFOLIO · "+held+(held==1?" STOCK":" STOCKS"),11,MUTED,true),FigmaUi.Style.LABEL_S),new LinearLayout.LayoutParams(0,-2,1));
-        TextView live=FigmaUi.style(text("●  LIVE · 24/7",11,GREEN,true),FigmaUi.Style.LABEL_S);live.setPadding(dp(8),dp(3),dp(8),dp(3));live.setBackground(shape(FigmaUi.GAIN_SOFT,999));top.addView(live);card.addView(top);
-        LinearLayout vr=new LinearLayout(this);vr.setGravity(Gravity.BOTTOM);
-        final TextView big=FigmaUi.style(text(money(value),34,WHITE,true),FigmaUi.Style.NUMBER_XL);big.setTextSize(34);big.setSingleLine(true);portfolioView=big;vr.addView(big);
-        final TextView pill=FigmaUi.style(text("",13,GREEN,true),FigmaUi.Style.NUMBER_S);LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(-2,-2);pl.leftMargin=dp(10);pl.bottomMargin=dp(6);vr.addView(pill,pl);
-        LinearLayout.LayoutParams vrl=new LinearLayout.LayoutParams(-1,-2);vrl.topMargin=dp(12);card.addView(vr,vrl);
-        add(card,FigmaUi.style(text("Current value of your shares",12,MUTED,false),FigmaUi.Style.BODY_S),0);
-        LinearLayout row1=new LinearLayout(this);final TextView[] st=new TextView[4];
-        st[0]=statBlock(row1,"INVESTED",money(basis),WHITE);st[1]=statBlock(row1,"PROFIT / LOSS","",GREEN);
-        LinearLayout row2=new LinearLayout(this);
-        st[2]=statBlock(row2,"BOOKED PROFIT",money(simulation.realized),simulation.realized<0?RED:GREEN);st[3]=statBlock(row2,"TOTAL EARNED","",GREEN);
-        LinearLayout.LayoutParams r1=new LinearLayout.LayoutParams(-1,-2);r1.topMargin=dp(14);card.addView(row1,r1);
-        LinearLayout.LayoutParams r2=new LinearLayout.LayoutParams(-1,-2);r2.topMargin=dp(10);card.addView(row2,r2);
-        add(card,FigmaUi.style(text("Total earned = profit on shares you hold + profit from shares you sold + dividends"+(simulation.dividends>0?" ("+money(simulation.dividends)+")":""),11,MUTED,false),FigmaUi.Style.BODY_S),0);
-        final java.util.List<TextView[]> rows=new java.util.ArrayList<>();final java.util.List<Integer> idx=new java.util.ArrayList<>();
-        if(held==0){LinearLayout.LayoutParams el=new LinearLayout.LayoutParams(-1,-2);el.topMargin=dp(14);TextView e=text("You have not bought any shares yet. Pick a company below to start investing.",13,WHITE,false);card.addView(e,el);}
-        else{View rule=new View(this);rule.setBackgroundColor(FigmaDarkTheme.BORDER);LinearLayout.LayoutParams ru=new LinearLayout.LayoutParams(-1,1);ru.topMargin=dp(14);card.addView(rule,ru);
-            for(int i=0;i<STOCKS.length;i++){if(shares[i]<=0)continue;final int j=i;LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinimumHeight(dp(52));
-                LinearLayout l=vertical();r.addView(l,new LinearLayout.LayoutParams(0,-2,1));add(l,FigmaUi.style(text(STOCKS[j],14,WHITE,true),FigmaUi.Style.TITLE_S),1);
-                TextView sub=FigmaUi.style(text(shares[j]+(shares[j]==1?" share":" shares")+" · avg "+money(simulation.basis[j]/shares[j]),12,MUTED,false),FigmaUi.Style.BODY_S);l.addView(sub);
-                LinearLayout rt=vertical();rt.setGravity(Gravity.END);r.addView(rt);TextView v=FigmaUi.style(text("",14,WHITE,true),FigmaUi.Style.NUMBER_M);v.setGravity(Gravity.END);rt.addView(v);TextView g=FigmaUi.style(text("",12,GREEN,true),FigmaUi.Style.NUMBER_S);g.setGravity(Gravity.END);rt.addView(g);
-                r.setOnClickListener(x->{stockDetail=j;showTab(2);});r.setContentDescription(STOCKS[j]+", "+shares[j]+" shares. Open.");card.addView(r,new LinearLayout.LayoutParams(-1,-2));rows.add(new TextView[]{v,g});idx.add(j);}}
-        final Runnable refresh=()->{double b=0;for(int i=0;i<STOCKS.length;i++)if(shares[i]>0)b+=simulation.basis[i];double v=stockValue(),g=v-b,total=g+simulation.realized+simulation.dividends;
-            big.setText(money(v));pill.setText(gainText(g,b));pill.setTextColor(g<0?RED:GREEN);st[0].setText(money(b));st[1].setText(signed(g));st[1].setTextColor(g<0?RED:GREEN);st[3].setText(signed(total));st[3].setTextColor(total<0?RED:GREEN);
-            for(int k=0;k<rows.size();k++){int j=idx.get(k);double val=shares[j]*prices[j],pg=val-simulation.basis[j];rows.get(k)[0].setText(money(val));rows.get(k)[1].setText(gainText(pg,simulation.basis[j]));rows.get(k)[1].setTextColor(pg<0?RED:GREEN);}};
-        refresh.run();portfolioRefresh=refresh;
-        card.setOnClickListener(null);add(content,card,14);
+    LinearLayout marketPanel(){
+        LinearLayout panel=vertical();panel.setPadding(dp(14),dp(12),dp(14),dp(12));
+        panel.setBackground(IvoryEnamel.inset(this,FigmaDarkTheme.dark));
+        return panel;
+    }
+    String holdingsChange(double change){return change==0?"No gain or loss":(change<0?"Loss ":"Gain ")+money(Math.abs(change));}
+    void marketDisclosure(String label,Runnable area){
+        TextView button=pillButton(label+"  +",PANEL2,WHITE,()->{});button.setMinHeight(dp(48));
+        button.setContentDescription(label+", collapsed");button.setFocusable(true);
+        int start=content.getChildCount();area.run();
+        java.util.List<View> views=new java.util.ArrayList<>();
+        for(int i=start;i<content.getChildCount();i++){View child=content.getChildAt(i);child.setVisibility(View.GONE);views.add(child);}
+        content.addView(button,start,new LinearLayout.LayoutParams(-1,-2));
+        button.setOnClickListener(v->{boolean open=!button.isSelected();button.setSelected(open);
+            button.setText(label+(open?"  −":"  +"));button.setContentDescription(label+(open?", expanded":", collapsed"));
+            for(View child:views)child.setVisibility(open?View.VISIBLE:View.GONE);
+        });
+    }
+    /** Separate card for what is owned now, not historical proceeds. */
+    void portfolioCard(int held){
+        LinearLayout card=marketPanel();
+        add(card,gameText("Your shares",16,WHITE,true),4);
+        if(held==0){add(card,text("No shares yet. Pick a company to begin.",13,MUTED,false),0);add(content,card,10);return;}
+        final TextView big=gameText("",27,WHITE,true);big.setSingleLine(true);FigmaUi.fitWidth(big,16);portfolioView=big;
+        add(card,text("Current value",12,MUTED,false),2);add(card,big,5);
+        final TextView gainLabel=gameText("",13,WHITE,true);add(card,gainLabel,5);
+        if(marketFilter!=4){TextView owned=pillButton("See my stocks",PANEL2,WHITE,()->{stockQuery="";marketFilter=4;showTab(2);});
+            LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-1,dp(48));ol.topMargin=dp(5);card.addView(owned,ol);}
+        portfolioRefresh=()->{double b=0;for(int i=0;i<STOCKS.length;i++)if(shares[i]>0)b+=simulation.basis[i];
+            double value=stockValue(),gain=value-b;big.setText(money(value));gainLabel.setText(holdingsChange(gain));gainLabel.setTextColor(gain<0?RED:gain>0?GREEN:MUTED);};
+        portfolioRefresh.run();add(content,card,10);
     }
     TextView statBlock(LinearLayout row,String label,String value,int color){LinearLayout b=vertical();LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(0,-2,1);row.addView(b,l);b.addView(FigmaUi.style(text(label,10,MUTED,true),FigmaUi.Style.LABEL_S));TextView v=FigmaUi.style(text(value,16,color,true),FigmaUi.Style.NUMBER_M);v.setSingleLine(true);b.addView(v);return v;}
     String signed(double n){return (n<0?"-":"+")+money(Math.abs(n));}
     /** "+₹1.2k (3.4%)" style profit text; the percentage is shown when there is money invested. */
     String gainText(double gain,double invested){return signed(gain)+(invested>0?String.format(Locale.US," (%.1f%%)",gain*100/invested):"");}
+    void marketTabs(String[] labels,int[] codes){
+        LinearLayout row=new LinearLayout(this);
+        for(int f=0;f<labels.length;f++){final int filter=codes[f];boolean selected=marketFilter==filter;
+            TextView b=pillButton(labels[f],selected?SAFFRON:PANEL2,selected?FigmaUi.ON_ACCENT:WHITE,()->{marketFilter=filter;showTab(2);});
+            b.setTextSize(13);b.setMinWidth(0);b.setMinimumWidth(0);b.setSingleLine(false);b.setMinHeight(dp(48));b.setPadding(dp(4),dp(5),dp(4),dp(8));
+            b.setSelected(selected);b.setFocusable(true);b.setContentDescription(labels[f]+(selected?", selected":""));
+            LinearLayout.LayoutParams l=new LinearLayout.LayoutParams(0,-2,1);if(f>0)l.leftMargin=dp(5);row.addView(b,l);}
+        add(content,row,5);
+    }
     void stocks(){long now=System.currentTimeMillis();syncMarket(now);if(stockDetail>=0&&stockDetail<STOCKS.length){stockDetail(stockDetail);return;}
-        LinearLayout title=new LinearLayout(this);title.setGravity(Gravity.CENTER_VERTICAL);TextView tt=FigmaUi.style(text("Market",22,WHITE,true),FigmaUi.Style.TITLE_M);tt.setTextSize(22);title.addView(tt,new LinearLayout.LayoutParams(0,-2,1));android.widget.FrameLayout search=iconTile("search",WHITE,PANEL2,44,20,22);search.setContentDescription("Search stocks");search.setClickable(true);search.setOnClickListener(v->stockSearch());title.addView(search,new LinearLayout.LayoutParams(dp(44),dp(44)));add(content,title,14);
-        marketBanner();long[] event=market.eventNow(now);marketTicker(now);if(event[0]!=Market24.EVENT_NONE)marketEventBanner(event,now);
-        int n=STOCKS.length;int held=0;double basis=0;for(int i=0;i<n;i++)if(shares[i]>0){held++;basis+=simulation.basis[i];}double value=stockValue(),gain=value-basis;
-        indexValue=null;indexChange=null;indexChart=null;portfolioCard(held,basis,value,gain);
-        android.widget.HorizontalScrollView hs=new android.widget.HorizontalScrollView(this);hs.setHorizontalScrollBarEnabled(false);hs.setHorizontalFadingEdgeEnabled(true);hs.setFadingEdgeLength(dp(28));LinearLayout chips=new LinearLayout(this);hs.addView(chips);String[] filters={"All","Gainers","Losers","My stocks","History"};int[] codes={0,1,2,4,5};if(!stockQuery.isEmpty())filterChip(chips,"“"+stockQuery+"”  ✕",true,()->{stockQuery="";showTab(2);});for(int f=0;f<filters.length;f++){final int v=codes[f];filterChip(chips,filters[f],marketFilter==v||(v==0&&marketFilter==3),()->{marketFilter=v;showTab(2);});}add(content,hs,14);
+        LinearLayout title=new LinearLayout(this);title.setGravity(Gravity.CENTER_VERTICAL);
+        title.addView(gameText("Market",24,WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
+        android.widget.FrameLayout search=iconTile("search",WHITE,PANEL2,48,21,14);search.setContentDescription("Find a company");search.setFocusable(true);search.setOnClickListener(v->stockSearch());title.addView(search,new LinearLayout.LayoutParams(dp(48),dp(48)));add(content,title,5);
+        add(content,text("In-game shares. Prices can rise or fall.",13,MUTED,false),9);
+        int n=STOCKS.length,held=0;for(int i=0;i<n;i++)if(shares[i]>0)held++;
+        indexValue=null;indexChange=null;indexChart=null;portfolioView=null;
+        if(marketFilter==0||(marketFilter==4&&held>0))portfolioCard(held);
+        if(marketFilter==4&&(held>0||simulation.dividends>0||simulation.realized>0))marketDisclosure("Share totals",()->{
+            LinearLayout totals=marketPanel();double paid=0;for(int i=0;i<n;i++)if(shares[i]>0)paid+=simulation.basis[i];
+            breakdownRow(totals,"Paid for shares you own",money(paid),WHITE);
+            breakdownRow(totals,"Cash from selling shares",money(simulation.realized),WHITE);
+            breakdownRow(totals,"Dividends received",money(simulation.dividends),GREEN);add(content,totals,8);
+        });
+        marketTabs(new String[]{"All stocks","My stocks","Trade history"},new int[]{0,4,5});
+        if(marketFilter!=4&&marketFilter!=5)marketTabs(new String[]{"Rising","Falling","Watchlist"},new int[]{1,2,3});
+        if(!stockQuery.isEmpty()&&marketFilter!=5)add(content,pillButton("Clear search: "+stockQuery,PANEL2,WHITE,()->{stockQuery="";showTab(2);}),5);
         if(marketFilter==5){tradeHistory(-1,40);return;}
+        long[] event=market.eventNow(now);if(event[0]!=Market24.EVENT_NONE)marketEventBanner(event,now);
         double[] change=new double[n];java.util.List<Integer> list=new java.util.ArrayList<>();for(int i=0;i<n;i++){change[i]=market.change24h(i,now);if(!stockQuery.isEmpty()&&!(STOCKS[i]+" "+SYMBOLS[i]).toLowerCase(Locale.US).contains(stockQuery.toLowerCase(Locale.US)))continue;if(marketFilter==1&&change[i]<=0||marketFilter==2&&change[i]>=0||marketFilter==3&&simulation.watch[i]!=1||marketFilter==4&&shares[i]<=0)continue;list.add(i);}
         java.util.Collections.sort(list,(a,b)->marketFilter==2?Double.compare(pct(change[a],prices[a]),pct(change[b],prices[b])):marketFilter==1?Double.compare(pct(change[b],prices[b]),pct(change[a],prices[a])):Double.compare(Math.abs(pct(change[b],prices[b])),Math.abs(pct(change[a],prices[a]))));
-        if(list.isEmpty()){LinearLayout e=card();add(e,FigmaUi.style(text(marketFilter==3?"Your watchlist is empty":marketFilter==4?"No holdings yet":"No stocks match",15,WHITE,true),FigmaUi.Style.TITLE_S),4);add(e,FigmaUi.style(text(marketFilter==3?"Open a stock and tap the star to watch it.":"Open any stock to place a simulated order.",12,MUTED,false),FigmaUi.Style.BODY_S),0);add(content,e,10);}
-        for(int i:list)stockCard(i,change[i]);add(content,FigmaUi.style(text("Simulated market. No real money or securities involved.",11,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),12);}
+        if(list.isEmpty()){LinearLayout e=marketPanel();String message=!stockQuery.isEmpty()?"No companies match your search.":marketFilter==3?"Star a company to follow it.":marketFilter==4?"You don't own any shares yet.":marketFilter==1?"No prices are rising right now.":"No prices are falling right now.";add(e,text(message,14,MUTED,false),0);add(content,e,10);}
+        else add(content,text("Price per share  ·  Change in 24 hours",12,MUTED,false),5);
+        for(int i:list)stockCard(i,change[i]);
+    }
     void stockRow(int i,double change){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(dp(12),dp(12),dp(14),dp(12));r.setBackground(shape(PANEL,16));TextView av=FigmaUi.style(text(SYMBOLS[i].substring(0,2),13,FigmaUi.MARKET,true),FigmaUi.Style.LABEL_M);av.setGravity(Gravity.CENTER);av.setBackground(shape(FigmaUi.MARKET_SOFT,10));LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(dp(40),dp(40));al.rightMargin=dp(12);r.addView(av,al);
         LinearLayout col=vertical();r.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text(SYMBOLS[i]+(simulation.watch[i]==1?"  ★":""),15,WHITE,true),FigmaUi.Style.TITLE_S),2);TextView nm=FigmaUi.style(text(STOCKS[i]+(shares[i]>0?" · "+shares[i]+" held":""),12,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S);nm.setSingleLine(true);nm.setEllipsize(android.text.TextUtils.TruncateAt.END);add(col,nm,0);
         LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(dp(64),dp(28));sl.leftMargin=dp(6);sl.rightMargin=dp(10);r.addView(new FigmaUi.Sparkline(this,market.series(i,0,48)[0],change<0?RED:GREEN),sl);
         LinearLayout right=vertical();right.setGravity(Gravity.END);r.addView(right);quoteViews[i]=FigmaUi.style(text(money(prices[i]),15,WHITE,true),FigmaUi.Style.NUMBER_M);quoteViews[i].setTextSize(15);quoteViews[i].setGravity(Gravity.END);add(right,quoteViews[i],4);LinearLayout pr=new LinearLayout(this);pr.setGravity(Gravity.END);TextView pill=changePill(change,prices[i]);returnViews[i]=pill;pr.addView(pill);right.addView(pr);
         r.setContentDescription(STOCKS[i]+", "+money(prices[i])+", "+changeText(change,prices[i],false)+" today. Opens details.");r.setOnClickListener(v->openStock(i));add(content,r,10);}
-    void stockSearch(){android.widget.EditText input=new android.widget.EditText(this);input.setSingleLine(true);input.setHint("Company or symbol");input.setText(stockQuery);input.setTextColor(Color.BLACK);new android.app.AlertDialog.Builder(this).setTitle("Search stocks").setView(input).setNegativeButton("Clear",(d,w)->{stockQuery="";showTab(2);}).setPositiveButton("Search",(d,w)->{stockQuery=input.getText().toString().trim();if(stockQuery.length()>40)stockQuery=stockQuery.substring(0,40);showTab(2);}).show();}
+    void stockSearch(){android.widget.EditText input=new android.widget.EditText(this);input.setSingleLine(true);input.setHint("Company name or stock code");input.setText(stockQuery);input.setTextColor(Color.BLACK);new android.app.AlertDialog.Builder(this).setTitle("Find a company").setView(input).setNegativeButton("Clear",(d,w)->{stockQuery="";showTab(2);}).setPositiveButton("Search",(d,w)->{stockQuery=input.getText().toString().trim();if(stockQuery.length()>40)stockQuery=stockQuery.substring(0,40);showTab(2);}).show();}
     void openStock(int i){stockDetail=i;showTab(2);}
     void closeStock(){stockDetail=-1;showTab(2);}
-    /** Figma 19:143 stock detail. */
+    /** Quote, ownership and trading first. History and reference figures remain available on demand. */
     void stockDetail(int i){long now=System.currentTimeMillis();double price=prices[i],change=market.change24h(i,now);
-        LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);android.widget.FrameLayout back=new android.widget.FrameLayout(this);back.addView(new FigmaUi.Icon(this,"back",WHITE),new android.widget.FrameLayout.LayoutParams(dp(24),dp(24),Gravity.CENTER));back.setContentDescription("Back to markets");back.setClickable(true);back.setOnClickListener(v->closeStock());top.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));TextView sym=FigmaUi.style(text(SYMBOLS[i],22,WHITE,true),FigmaUi.Style.TITLE_M);sym.setTextSize(22);LinearLayout.LayoutParams syl=new LinearLayout.LayoutParams(0,-2,1);syl.leftMargin=dp(4);top.addView(sym,syl);
+        LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);android.widget.FrameLayout back=new android.widget.FrameLayout(this);back.addView(new FigmaUi.Icon(this,"back",WHITE),new android.widget.FrameLayout.LayoutParams(dp(24),dp(24),Gravity.CENTER));back.setContentDescription("Back to markets");back.setClickable(true);back.setOnClickListener(v->closeStock());top.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));TextView sym=gameText(STOCKS[i],20,WHITE,true);LinearLayout.LayoutParams syl=new LinearLayout.LayoutParams(0,-2,1);syl.leftMargin=dp(4);top.addView(sym,syl);
         boolean watching=simulation.watch[i]==1;TextView star=text(watching?"★":"☆",22,watching?SAFFRON:MUTED,true);star.setGravity(Gravity.CENTER);GradientDrawable sb=new GradientDrawable();sb.setShape(GradientDrawable.OVAL);sb.setColor(PANEL2);star.setBackground(sb);star.setContentDescription(watching?"Remove from watchlist":"Add to watchlist");star.setOnClickListener(v->{simulation.watch[i]=1-simulation.watch[i];save();showTab(2);});top.addView(star,new LinearLayout.LayoutParams(dp(44),dp(44)));add(content,top,10);
-        stockHero(i);add(content,FigmaUi.style(text(STOCKS[i]+" · "+GameContent.STOCK_SECTOR[i],13,MUTED,false),FigmaUi.Style.BODY_S),4);LinearLayout pr=new LinearLayout(this);pr.setGravity(Gravity.CENTER_VERTICAL);stockPrice=FigmaUi.style(text(money(price),32,WHITE,true),FigmaUi.Style.NUMBER_XL);stockPrice.setTextSize(32);pr.addView(stockPrice);TextView ch=FigmaUi.style(text((change<0?"▼ ":"▲ ")+money(Math.abs(change))+String.format(Locale.US," (%.2f%%)",Math.abs(pct(change,price))),12,change<0?RED:GREEN,true),FigmaUi.Style.LABEL_M);ch.setLetterSpacing(0);ch.setPadding(dp(8),dp(3),dp(8),dp(3));ch.setBackground(shape(change<0?FigmaUi.LOSS_SOFT:FigmaUi.GAIN_SOFT,6));LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,-2);cl.leftMargin=dp(10);pr.addView(ch,cl);add(content,pr,16);
-        LinearLayout chart=card();LinearLayout ct=new LinearLayout(this);ct.setGravity(Gravity.CENTER_VERTICAL);ct.addView(FigmaUi.style(text("Price · "+RANGES[Math.min(stockRange,RANGES.length-1)],15,WHITE,true),FigmaUi.Style.TITLE_S),new LinearLayout.LayoutParams(0,-2,1));chart.addView(ct);stockCandles=false;
+        LinearLayout quote=marketPanel();add(quote,text(GameContent.STOCK_SECTOR[i]+"  ·  "+SYMBOLS[i],13,MUTED,false),4);
+        stockPrice=gameText(money(price),28,WHITE,true);stockPrice.setSingleLine(true);FigmaUi.fitWidth(stockPrice,16);add(quote,stockPrice,0);
+        add(quote,text("Price per share",12,MUTED,false),5);
+        TextView ch=changePill(change,price);ch.setText(ch.getText()+"  ·  Past 24 hours");final LinearLayout.LayoutParams chp=new LinearLayout.LayoutParams(-2,-2);quote.addView(ch,chp);add(content,quote,10);
+        if(shares[i]>0){
+            double avg=simulation.basis[i]/shares[i],value=shares[i]*price,pl=value-simulation.basis[i];
+            LinearLayout pos=marketPanel();add(pos,gameText("Your shares",16,WHITE,true),5);
+            LinearLayout cols=new LinearLayout(this);pos.addView(cols,new LinearLayout.LayoutParams(-1,-2));
+            positionCol(cols,"You own",""+shares[i]);positionCol(cols,"Avg. paid",money(avg));positionCol(cols,"Worth now",money(value));
+            TextView gain=gameText(holdingsChange(pl),13,pl<0?RED:pl>0?GREEN:MUTED,true);gain.setPadding(0,dp(6),0,0);add(pos,gain,0);add(content,pos,10);
+        }
+        LinearLayout chart=marketPanel(),chartTitle=new LinearLayout(this);
+        chartTitle.setGravity(Gravity.CENTER_VERTICAL);
+        chartTitle.addView(gameText("Price history",15,WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
+        TextView style=pillButton(stockCandles?"View line":"View candles",PANEL2,WHITE,()->{
+            stockCandles=!stockCandles;
+            showTab(2);
+        });
+        style.setContentDescription(stockCandles?"Show the line price chart":"Show the candlestick price chart");
+        FigmaUi.fitWidth(style,10);
+        chartTitle.addView(style,new LinearLayout.LayoutParams(-2,dp(44)));add(chart,chartTitle,0);
         double[][] series=market.series(i,stockRange,400);LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-1,dp(170));gl.topMargin=dp(14);if(stockCandles){FigmaUi.CandleChart cc=new FigmaUi.CandleChart(this);cc.set(Market24.candles(series[0],24));cc.setContentDescription(SYMBOLS[i]+" candlestick chart, "+RANGES[stockRange]);chart.addView(cc,gl);}else{FigmaUi.LineChart lc=new FigmaUi.LineChart(this);final int rg=stockRange;lc.label=(value,time)->chartTime(time,rg)+"\n"+money(value);double first=series[0].length>0?series[0][0]:price;lc.set(Market24.downsample(series[0],toLongs(series[1]),160),price<first?RED:GREEN);lc.setContentDescription(SYMBOLS[i]+" price chart, "+RANGES[stockRange]+". Drag to inspect.");chart.addView(lc,gl);}
         LinearLayout.LayoutParams rbl=new LinearLayout.LayoutParams(-1,-2);rbl.topMargin=dp(12);chart.addView(rangeBar(stockRange,r->{stockRange=r;showTab(2);}),rbl);add(content,chart,14);
-        if(shares[i]>0){double avg=simulation.basis[i]/shares[i],value=shares[i]*price,pl=value-simulation.basis[i];LinearLayout pos=vertical();pos.setPadding(dp(16),dp(14),dp(16),dp(14));GradientDrawable pb=shape(FigmaUi.MARKET_SOFT,16);pb.setStroke(dp(1),FigmaUi.MARKET);pos.setBackground(pb);LinearLayout ph=new LinearLayout(this);ph.addView(FigmaUi.style(text("YOUR POSITION",11,MUTED,true),FigmaUi.Style.LABEL_S),new LinearLayout.LayoutParams(0,-2,1));ph.addView(FigmaUi.style(text((pl<0?"":"+")+money(pl)+(simulation.basis[i]>0?String.format(Locale.US," (%.1f%%)",pl*100/simulation.basis[i]):""),12,pl<0?RED:GREEN,true),FigmaUi.Style.NUMBER_S));pos.addView(ph);LinearLayout cols=new LinearLayout(this);LinearLayout.LayoutParams csl=new LinearLayout.LayoutParams(-1,-2);csl.topMargin=dp(10);pos.addView(cols,csl);positionCol(cols,"Shares",""+shares[i]);positionCol(cols,"Avg cost",money(avg));positionCol(cols,"Value",money(value));add(content,pos,14);}
-        double[] r24=market.range24h(i);LinearLayout ks=card();add(ks,FigmaUi.style(text("Key stats",15,WHITE,true),FigmaUi.Style.TITLE_S),10);breakdownRow(ks,"Price 24 h ago",money(price-change),WHITE);breakdownRow(ks,"24 h range",money(r24[0])+" – "+money(r24[1]),WHITE);breakdownRow(ks,"Market cap",money(price*sharesOut(i)),WHITE);breakdownRow(ks,"Dividend","0.5% of value per day",GREEN);breakdownRow(ks,"Listing price",money(BASE[i]),WHITE);add(content,ks,12);tradeHistory(i,5);
-        actionBar.removeAllViews();actionBar.setVisibility(View.VISIBLE);actionBar.setPadding(dp(16),dp(12),dp(16),dp(12));actionBar.setBackgroundColor(PANEL);actionBar.setGravity(Gravity.CENTER_VERTICAL);TextView sell=pillButton("Sell",PANEL2,shares[i]>0?WHITE:FigmaUi.TERTIARY_TEXT,()->{if(shares[i]<=0){toast("You don't own any "+SYMBOLS[i]+" yet");return;}orderSheet(i,false);});GradientDrawable sbg=shape(PANEL2,14);sbg.setStroke(dp(1),FigmaDarkTheme.BORDER);sell.setBackground(sbg);actionBar.addView(sell,new LinearLayout.LayoutParams(0,dp(52),1));TextView buy=pillButton("Buy",SAFFRON,FigmaUi.ON_ACCENT,()->orderSheet(i,true));buy.setBackground(shape(SAFFRON,14));LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(0,dp(52),1);bl.leftMargin=dp(12);actionBar.addView(buy,bl);}
+        marketDisclosure("Stock details",()->{double[] r24=market.range24h(i);LinearLayout ks=marketPanel();
+            breakdownRow(ks,"Price 24 hours ago",money(price-change),WHITE);breakdownRow(ks,"24-hour low",money(r24[0]),WHITE);breakdownRow(ks,"24-hour high",money(r24[1]),WHITE);
+            breakdownRow(ks,"Company value",money(price*sharesOut(i)),WHITE);breakdownRow(ks,"Daily dividend","0.5% of share value",GREEN);breakdownRow(ks,"Starting price",money(BASE[i]),WHITE);
+            add(ks,text("This is an in-game stock. You can lose coins if you sell below what you paid.",12,MUTED,false),0);add(content,ks,8);
+        });
+        tradeHistory(i,5);
+        actionBar.removeAllViews();actionBar.setVisibility(View.VISIBLE);actionBar.setPadding(dp(16),dp(10),dp(16),dp(10));actionBar.setBackgroundColor(PANEL);actionBar.setGravity(Gravity.CENTER_VERTICAL);
+        TextView sell=pillButton("Sell",PANEL2,shares[i]>0?WHITE:MUTED,()->{if(shares[i]<=0){toast("You don't own any "+SYMBOLS[i]+" yet");return;}orderSheet(i,false);});
+        if(shares[i]<=0)sell.setContentDescription("Sell, no shares owned");actionBar.addView(sell,new LinearLayout.LayoutParams(0,dp(52),1));
+        TextView buy=pillButton("Buy",SAFFRON,FigmaUi.ON_ACCENT,()->orderSheet(i,true));LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(0,dp(52),1);bl.leftMargin=dp(10);actionBar.addView(buy,bl);}
     long[] toLongs(double[] v){long[] out=new long[v.length];for(int k=0;k<v.length;k++)out[k]=(long)v[k];return out;}
     void positionCol(LinearLayout row,String label,String value){LinearLayout c=vertical();add(c,FigmaUi.style(text(label,12,MUTED,false),FigmaUi.Style.BODY_S),3);TextView v=FigmaUi.style(text(value,15,WHITE,true),FigmaUi.Style.NUMBER_M);v.setTextSize(15);v.setSingleLine(true);FigmaUi.fitWidth(v,10);add(c,v,0);row.addView(c,new LinearLayout.LayoutParams(0,-2,1));}
     /** Figma 19:270 order sheet: Buy/Sell toggle, quantity stepper and presets, locked quote. */
@@ -1708,14 +1757,17 @@ public class MainActivity extends Activity {
             TextView pv=gameText(money(value),18,Color.WHITE,true);pc.addView(pv);double gain=value-basis;TextView pg=gameText((gain>=0?"▲ +":"▼ −")+money(Math.abs(gain))+" · "+held+" stocks",12,gain>=0?0xff7dffb0:0xffff9b9b,true);pc.addView(pg);}
         else{TextView hint=gameText("Buy your first share and watch it grow ▸",13,0xffffd66b,true);pr.addView(hint);}
         col.addView(pr,prl);f.addView(col,new android.widget.FrameLayout.LayoutParams(-1,-2));f.setMinimumHeight(dp(130));add(content,f,14);}
-    void stockCard(int i,double change){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(dp(10),dp(10),dp(14),dp(10));GradientDrawable bg=shape(PANEL,18);if(shares[i]>0)bg.setStroke(dp(2),CityArt.SECTOR_COLOR[sectorOf(i)]);r.setBackground(bg);
-        LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(dp(60),dp(60));al.rightMargin=dp(12);r.addView(companyArt(i,60),al);
-        LinearLayout col=vertical();r.addView(col,new LinearLayout.LayoutParams(0,-2,1));TextView nm=gameText(STOCKS[i]+(simulation.watch[i]==1?"  ★":""),15,WHITE,true);nm.setSingleLine(true);nm.setEllipsize(android.text.TextUtils.TruncateAt.END);add(col,nm,3);
-        TextView sub=FigmaUi.style(text(shares[i]>0?shares[i]+" held · "+money(shares[i]*prices[i]):GameContent.STOCK_SECTOR[i],12,shares[i]>0?GOLD:FigmaUi.TERTIARY_TEXT,shares[i]>0),FigmaUi.Style.BODY_S);sub.setSingleLine(true);add(col,sub,4);
-        FigmaUi.Sparkline sp=new FigmaUi.Sparkline(this,market.series(i,0,48)[0],change<0?RED:GREEN);sp.animateIn(CityView.animations);col.addView(sp,new LinearLayout.LayoutParams(dp(110),dp(22)));
-        LinearLayout right=vertical();right.setGravity(Gravity.END);r.addView(right);quoteViews[i]=FigmaUi.style(text(money(prices[i]),17,WHITE,true),FigmaUi.Style.NUMBER_M);quoteViews[i].setTextSize(17);quoteViews[i].setGravity(Gravity.END);add(right,quoteViews[i],4);LinearLayout pr=new LinearLayout(this);pr.setGravity(Gravity.END);TextView pill=changePill(change,prices[i]);returnViews[i]=pill;pr.addView(pill);right.addView(pr);
-        double pc=pct(change,prices[i]);if(Math.abs(pc)>=5){TextView hot=gameText(pc>0?"🔥 HOT":"❄ DIP",11,pc>0?0xffe8407a:0xff0ea5e9,true);LinearLayout.LayoutParams hl=new LinearLayout.LayoutParams(-2,-2);hl.topMargin=dp(4);hl.gravity=Gravity.END;right.addView(hot,hl);}
-        r.setContentDescription(STOCKS[i]+", "+money(prices[i])+", "+changeText(change,prices[i],false)+" today. Opens details.");r.setOnClickListener(v->{buzz(v);openStock(i);});add(content,r,10);}
+    void stockCard(int i,double change){
+        LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(dp(8),dp(7),dp(9),dp(7));r.setMinimumHeight(dp(62));
+        GradientDrawable bg=shape(PANEL,14);bg.setStroke(dp(1),FigmaDarkTheme.BORDER);r.setBackground(bg);
+        LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(dp(45),dp(45));al.rightMargin=dp(8);r.addView(companyArt(i,45),al);
+        LinearLayout col=vertical();r.addView(col,new LinearLayout.LayoutParams(0,-2,1));TextView nm=gameText(STOCKS[i]+(simulation.watch[i]==1?" ★":""),14,WHITE,true);nm.setMaxLines(2);nm.setEllipsize(android.text.TextUtils.TruncateAt.END);add(col,nm,2);
+        add(col,text(shares[i]>0?shares[i]+(shares[i]==1?" share owned":" shares owned"):GameContent.STOCK_SECTOR[i],12,MUTED,false),0);
+        LinearLayout right=vertical();right.setPadding(dp(4),0,0,0);right.setGravity(Gravity.END);r.addView(right,new LinearLayout.LayoutParams(-2,-2));
+        quoteViews[i]=gameText(money(prices[i]),15,WHITE,true);quoteViews[i].setGravity(Gravity.END);add(right,quoteViews[i],3);
+        TextView pill=changePill(change,prices[i]);returnViews[i]=pill;right.addView(pill);
+        r.setContentDescription(STOCKS[i]+", "+money(prices[i])+" per share, "+changeText(change,prices[i],false)+" in 24 hours. Opens details.");r.setFocusable(true);r.setOnClickListener(v->{buzz(v);openStock(i);});add(content,r,6);
+    }
     void stockHero(int i){int sec=sectorOf(i);int col=CityArt.SECTOR_COLOR[sec];android.widget.FrameLayout f=new android.widget.FrameLayout(this);f.setBackground(gradient(tint(col,.55f),tint(col,.15f),20));f.setClipToOutline(true);
         android.widget.ImageView iv=new android.widget.ImageView(this);iv.setImageResource(CityArt.SECTOR_ART[sec]);iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);iv.setContentDescription(GameContent.STOCK_SECTOR[i]+" company headquarters");f.addView(iv,new android.widget.FrameLayout.LayoutParams(dp(170),dp(150),Gravity.CENTER));
         TextView tag=gameText(GameContent.STOCK_SECTOR[i].toUpperCase(Locale.US),11,Color.WHITE,true);tag.setPadding(dp(9),dp(4),dp(9),dp(4));tag.setBackground(shape(shade(col,.75f),999));android.widget.FrameLayout.LayoutParams tl=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);tl.setMargins(dp(12),dp(12),0,0);f.addView(tag,tl);
