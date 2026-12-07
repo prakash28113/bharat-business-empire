@@ -281,7 +281,8 @@ public class MainActivity extends Activity {
         avatarView.setContentDescription("Profile");avatarView.setFocusable(true);
         avatarView.setOnClickListener(v->{buzz(v);profileSheet();});
         header.addView(avatarView,new LinearLayout.LayoutParams(dp(portraitSize),dp(portraitSize)));
-        View gap=new View(this);header.addView(gap,new LinearLayout.LayoutParams(0,1,.38f));
+        boolean phase3=BuildConfig.MUMBAI_PHASE3_BUILD;
+        View gap=new View(this);header.addView(gap,new LinearLayout.LayoutParams(phase3?dp(8):0,1,phase3?0:.38f));
         LinearLayout worth=new LinearLayout(this);worthTouchTarget=worth;worth.setMinimumHeight(dp(portraitSize));worth.setGravity(Gravity.CENTER_VERTICAL);
         worth.setPadding(dp(12),dp(5),dp(12),dp(5));
         GradientDrawable worthBg=gradient(dark?0xff59442f:0xfffff0be,dark?0xff382d23:0xfff6d48b,14);
@@ -294,7 +295,7 @@ public class MainActivity extends Activity {
         iconLp.setMarginEnd(dp(8));worth.addView(worthIcon,iconLp);
         LinearLayout value=vertical();value.setGravity(Gravity.CENTER_VERTICAL);
         worth.addView(value,new LinearLayout.LayoutParams(0,-2,1));
-        TextView worthLabel=text("NET WORTH",10,uiSoft,true);worthLabel.setLetterSpacing(.09f);worthLabel.setSingleLine(true);
+        TextView worthLabel=text("NET WORTH",10,uiSoft,true);worthLabel.setLetterSpacing(.09f);worthLabel.setSingleLine(!phase3);
         add(value,worthLabel,0);
         moneyView=FigmaUi.style(text("",23,uiInk,true),FigmaUi.Style.NUMBER_M);moneyView.setTextColor(uiInk);
         moneyView.setSingleLine(true);moneyView.setTextSize(23);add(value,moneyView,0);
@@ -1415,7 +1416,8 @@ public class MainActivity extends Activity {
         c.setContentDescription(PROPERTIES[i]+", "+PROPERTY_AREA[i]+", "+properties[i]+" owned. Opens details.");c.setOnClickListener(v->openProperty(i));add(content,c,14);}
     void openProperty(int j){propertyDetail=j;propertyUpgradeView=false;showTab(3);}
     void closeProperty(){if(propertyUpgradeView){propertyUpgradeView=false;}else propertyDetail=-1;showTab(3);}
-    LinearLayout backTitle(String title,String description){LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);android.widget.FrameLayout back=new android.widget.FrameLayout(this);back.addView(new FigmaUi.Icon(this,"back",WHITE),new android.widget.FrameLayout.LayoutParams(dp(24),dp(24),Gravity.CENTER));back.setContentDescription(description);back.setClickable(true);back.setOnClickListener(v->onBackPressed());top.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));TextView t=FigmaUi.style(text(title,22,WHITE,true),FigmaUi.Style.TITLE_M);t.setTextSize(22);t.setSingleLine(true);t.setEllipsize(android.text.TextUtils.TruncateAt.END);LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(0,-2,1);tl.leftMargin=dp(4);top.addView(t,tl);return top;}
+    LinearLayout backTitle(String title,String description){return backTitle(title,description,false);}
+    LinearLayout backTitle(String title,String description,boolean wrap){LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);android.widget.FrameLayout back=new android.widget.FrameLayout(this);back.addView(new FigmaUi.Icon(this,"back",WHITE),new android.widget.FrameLayout.LayoutParams(dp(24),dp(24),Gravity.CENTER));back.setContentDescription(description);back.setClickable(true);back.setOnClickListener(v->onBackPressed());top.addView(back,new LinearLayout.LayoutParams(dp(44),dp(44)));TextView t=FigmaUi.style(text(title,22,WHITE,true),FigmaUi.Style.TITLE_M);t.setTextSize(22);t.setSingleLine(!wrap);if(wrap)t.setMaxLines(2);t.setEllipsize(android.text.TextUtils.TruncateAt.END);LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(0,-2,1);tl.leftMargin=dp(4);top.addView(t,tl);return top;}
     /** Figma 26:215 property detail. */
     void propertyDetail(int j){add(content,backTitle(PROPERTIES[j],"Back to properties"),12);android.widget.FrameLayout art=skylineHeader(j,200,properties[j]>0?"OWNED × "+properties[j]:null);GradientDrawable ab=shape(PANEL,20);art.setBackground(ab);art.setClipToOutline(true);if(properties[j]>0)rentRain(art,j);add(content,art,14);
         LinearLayout tags=new LinearLayout(this);tags.setGravity(Gravity.CENTER_VERTICAL);tags.addView(tagPill(residential(j)?"RESIDENTIAL":"COMMERCIAL",FigmaUi.SECONDARY_TEXT,FigmaUi.SECONDARY_SOFT));TextView size=tagPill(PROPERTY_SIZE[j],MUTED,PANEL2);LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(-2,-2);sl.leftMargin=dp(8);tags.addView(size,sl);add(content,tags,8);LinearLayout loc=new LinearLayout(this);loc.setGravity(Gravity.CENTER_VERTICAL);loc.setPadding(dp(8),dp(4),dp(10),dp(4));loc.setBackground(shape(PANEL2,6));loc.addView(new FigmaUi.Icon(this,"pin",MUTED),new LinearLayout.LayoutParams(dp(13),dp(13)));TextView lt=FigmaUi.style(text(PROPERTY_AREA[j],11,MUTED,true),FigmaUi.Style.LABEL_S);LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-2,-2);ll.leftMargin=dp(4);loc.addView(lt,ll);LinearLayout lr=new LinearLayout(this);lr.addView(loc);add(content,lr,14);

@@ -18,7 +18,7 @@ final class RegionalDistrictPreview {
     private final int selected;
     RegionalDistrictPreview(MainActivity app,int selected){
         this.app=app;this.selected=Math.max(0,Math.min(RegionalPlotGeometry.COUNT-1,selected));
-        store=new CityTravelFileStore(app.getFilesDir());
+        store=new CityTravelFileStore(app.getFilesDir(),CityTravelPreview.CONNECTED);
     }
     private String money(long v){return app.money(v/100.0);}
     private static String name(CityTravelState.City c){
@@ -31,7 +31,7 @@ final class RegionalDistrictPreview {
         RegionalDistrict d=snap.regions.get(live.active);
         if(d==null)d=new RegionalDistrict(live.active,live.account(live.active).activeMillis);
         d.advance(live.account(live.active).activeMillis);
-        app.add(app.content,app.backTitle(name(live.active)+" district","Back to travel lab"),8);
+        app.add(app.content,app.backTitle(name(live.active)+" district","Back to travel lab",true),8);
         app.add(app.content,app.text(live.active==CityTravelState.City.HYDERABAD
             ?"QA only · Hyderabad landmark art preview · provisional prices"
             :"QA only · schematic plots · provisional prices",13,app.MUTED,true),7);

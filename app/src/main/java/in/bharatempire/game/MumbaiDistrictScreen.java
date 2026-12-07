@@ -24,7 +24,9 @@ final class MumbaiDistrictScreen {
     private TextView headline;
     private int previousLevel,previousTarget;
     MumbaiDistrictScreen(MainActivity app){this.app=app;}
-    private SharedPreferences prefs(){return app.getSharedPreferences("mumbai_phase2_preview",0);}
+    private static SharedPreferences districtPrefs(MainActivity app){return app.getSharedPreferences("mumbai_phase2_preview",0);}
+    private SharedPreferences prefs(){return districtPrefs(app);}
+    static String committedProgress(MainActivity app){return districtPrefs(app).getString(MumbaiDistrict.RECORD,null);}
     private void load(){
         if(loaded)return;
         loaded=true;

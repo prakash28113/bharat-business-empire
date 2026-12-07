@@ -2,26 +2,32 @@ package in.bharatempire.game;
 
 import android.widget.LinearLayout;
 
-/** Isolated visual and save-review entry. Opens no new maps or production accounts. */
+/** Isolated QA travel entry; optionally connects to persisted Mumbai expansion progression. */
 final class CityTravelPreview {
     private static final String[] LABELS={"Mumbai","Hyderabad","Bengaluru","Delhi"};
+    static final boolean CONNECTED=BuildConfig.MUMBAI_PHASE3_BUILD&&BuildConfig.MUMBAI_PHASE2_BUILD;
     private final MainActivity app;
     private final CityTravelFileStore store;
 
-    CityTravelPreview(MainActivity app){this.app=app;store=new CityTravelFileStore(app.getFilesDir());}
+    CityTravelPreview(MainActivity app){this.app=app;store=new CityTravelFileStore(app.getFilesDir(),CONNECTED);}
 
     void show(){
         app.add(app.content,app.backTitle("Four-city travel","Back to Menu"),10);
         LinearLayout summary=app.card();
         app.add(summary,app.gameText("Travel lab · QA only",22,app.WHITE,true),6);
-        app.add(summary,app.text("Travel and prototype districts use a separate save. Real Mumbai progress is unchanged.",13,app.MUTED,false),10);
+        app.add(summary,app.text(CONNECTED?"Travel unlocks from your Mumbai expansion Prestige. Every city keeps its own wallet.":"Travel and prototype districts use a separate save. Real Mumbai progress is unchanged.",13,app.MUTED,false),10);
         app.add(app.content,summary,10);
-        String record=store.read();long now=System.currentTimeMillis();
-        if(record==null){
-            store.replaceIfUnchanged(null,CityTravelState.start(now).encode());
-            record=store.read();
+        long now=System.currentTimeMillis();
+        CityTravelState old;
+        if(CONNECTED)old=syncMumbai(now);
+        else{
+            String record=store.read();
+            if(record==null){
+                store.replaceIfUnchanged(null,CityTravelState.start(now).encode());
+                record=store.read();
+            }
+            old=CityTravelState.decode(record);
         }
-        CityTravelState old=CityTravelState.decode(record);
         if(old==null){
             app.add(summary,app.text("Travel data could not be opened. Nothing was overwritten.",14,app.MUTED,true),0);
             return;
@@ -40,7 +46,7 @@ final class CityTravelPreview {
         app.add(summary,app.gameText("Combined net worth  "+money(totals.combinedNetWorth),18,app.GOLD,true),5);
         app.add(summary,app.text(totals.businesses+" / "+CityTravelState.ALL_SHOPS+" sample businesses · "+totals.prestige+" Prestige · "+totals.luxuries+" luxuries",13,app.MUTED,false),8);
         app.add(summary,app.text("Unused test boosters: "+current.unusedBoosters,13,app.MUTED,true),7);
-        if(old.account(CityTravelState.City.MUMBAI).businesses==0)
+        if(!CONNECTED&&old.account(CityTravelState.City.MUMBAI).businesses==0)
             app.button(summary,"Load Mumbai Prestige test fixture",this::seedMumbai);
         if(current.unusedBoosters>0&&current.account(current.active).boostLeft()==0)
             app.button(summary,"Start a test booster in "+label(current.active),()->apply(CityTravelState.activateBooster(store,System.currentTimeMillis())));
@@ -58,13 +64,23 @@ final class CityTravelPreview {
             app.add(row,app.text("Net worth "+money(a.netWorth())+" · "+a.prestige+" / 17 Prestige",13,app.MUTED,false),5);
             String boost=a.boostLeft()>0?" · "+time(a.boostLeft())+" booster left":"";
             app.add(row,app.text("City clock "+time(a.activeMillis)+(active?" · running":" · paused")+boost,13,app.MUTED,false),7);
-            if(!active)app.button(row,"Visit "+label(city)+" · Free",()->apply(CityTravelState.travel(store,city,System.currentTimeMillis())));
+            if(!active)app.button(row,"Visit "+label(city)+" · Free",()->travel(city));
             else if(city!=CityTravelState.City.MUMBAI)app.button(row,"Open "+label(city)+" district",()->{app.regionalPlot=0;app.openEmpire(19);});
+            else if(CONNECTED)app.button(row,"Open Mumbai expansion",()->app.openEmpire(13));
         }
         app.add(app.content,row,8);
     }
 
+    private CityTravelState syncMumbai(long now){
+        return MumbaiTravelProgress.sync(store,MumbaiDistrictScreen.committedProgress(app),now);
+    }
+    private void travel(CityTravelState.City city){
+        long now=System.currentTimeMillis();
+        if(CONNECTED&&syncMumbai(now)==null){app.toast("Mumbai progress could not be verified.");return;}
+        apply(CityTravelState.travel(store,city,now));
+    }
     private void seedMumbai(){
+        if(CONNECTED)return;
         String before=store.read();CityTravelState old=CityTravelState.decode(before);
         if(old==null||old.active!=CityTravelState.City.MUMBAI||old.account(old.active).businesses!=0)return;
         CityTravelState next=old.tick(System.currentTimeMillis()).withActiveAccount(1_000_000,400_000,250_000,17,17,0).withUnusedBoosters(2);

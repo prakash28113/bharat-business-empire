@@ -17,7 +17,10 @@ final class CityTravelFileStore implements CityTravelState.Store {
     private static final String UNREADABLE="UNREADABLE_TRAVEL_RECORD", SEP="\n--REGIONAL--\n";
     private final AtomicFile file;
 
-    CityTravelFileStore(File filesDir){file=new AtomicFile(new File(filesDir,"phase3_travel_lab_v1.txt"));}
+    CityTravelFileStore(File filesDir){this(filesDir,false);}
+    CityTravelFileStore(File filesDir,boolean connected){
+        file=new AtomicFile(new File(filesDir,connected?"phase3_connected_qa_v1.txt":"phase3_travel_lab_v1.txt"));
+    }
 
     static final class Snapshot {
         final String raw,travel;
