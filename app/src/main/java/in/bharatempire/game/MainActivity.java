@@ -2592,7 +2592,7 @@ public class MainActivity extends Activity {
 
     void constructionSheet(int j){if(!building(j)){if(owned[j]>0)openBusiness(j);return;}long now=System.currentTimeMillis();long left=Construction.remainingMs(simulation.building[j],simulation.buildUntil[j],now);
         android.widget.FrameLayout tile=iconTile("crane",SAFFRON,FigmaUi.PRIMARY_SOFT,72,34,20);boolean free=adFree();
-        actionSheet(tile,NAMES[j]+" is being built","Opens in "+FigmaUi.duration(left/1000+1)+" · then it earns every second",
+        actionSheet(tile,NAMES[j]+" is being built",supplyTrial()?BusinessStatus.countdown(left)+" · opens with starter stock":"Opens in "+FigmaUi.duration(left/1000+1)+" · then it earns every second",
             new String[]{"Total build time","Time left","Each video","Your skips"},new String[]{FigmaUi.duration(Construction.seconds(j)),FigmaUi.duration(left/1000+1),"−"+FigmaUi.duration(Construction.speedUpMs(j)/1000),""+simulation.skips},new int[]{WHITE,GOLD,GREEN,WHITE},
             new String[]{(free?"⚡ Speed up −":"▶ Watch video −")+FigmaUi.duration(Construction.speedUpMs(j)/1000),simulation.skips>0?"Finish now · use 1 skip":"Get skips · "+priceOf(Shop.SKIPS)},new boolean[]{true,false},
             new Runnable[]{()->speedUpBuild(j,false),()->{if(simulation.skips>0)speedUpBuild(j,true);else openEmpire(8);}});}
