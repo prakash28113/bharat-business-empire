@@ -1,5 +1,7 @@
 package in.bharatempire.game;
 
+import android.graphics.drawable.Drawable;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -106,15 +108,15 @@ final class FigmaUi {
     static final class Icon extends View {
         final String name;
         int color;
-        private MumbaiGlyph glyph;
+        private Drawable glyph;
         Icon(Context context, String name, int color) {
             super(context); this.name = name; this.color = color;
-            glyph = new MumbaiGlyph(name, color, false);
+            glyph = PlayfulMumbaiIcons.compact(getContext(),name,color);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
         void setColor(int value) {
             if (color == value) return;
-            color = value; glyph = new MumbaiGlyph(name, color, false);
+            color = value; glyph = PlayfulMumbaiIcons.compact(getContext(),name,color);
             invalidate();
         }
         @Override protected void onDraw(Canvas canvas) {
