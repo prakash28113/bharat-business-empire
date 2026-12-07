@@ -90,7 +90,7 @@ final class MumbaiVadaScreen {
     }
 
     /** Visual QA inset using the exact Mumbai plate; not an assigned live city plot. */
-    private static final class PlotArt extends View {
+    static final class PlotArt extends View {
         private static final int WIDTH = 512, HEIGHT = 421;
         private static final float GROUND_X = 256f, GROUND_Y = 288f;
         private static final float PIN_X = 240f, PIN_Y = 486f, SCALE = .48f;
