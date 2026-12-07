@@ -1,8 +1,11 @@
 package in.bharatempire.game;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RectF;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -14,7 +17,7 @@ final class RegionalDistrictPreview {
     private final CityTravelFileStore store;
     private final int selected;
     RegionalDistrictPreview(MainActivity app,int selected){
-        this.app=app;this.selected=Math.max(0,Math.min(16,selected));
+        this.app=app;this.selected=Math.max(0,Math.min(RegionalPlotGeometry.COUNT-1,selected));
         store=new CityTravelFileStore(app.getFilesDir());
     }
     private String money(long v){return app.money(v/100.0);}
@@ -29,7 +32,9 @@ final class RegionalDistrictPreview {
         if(d==null)d=new RegionalDistrict(live.active,live.account(live.active).activeMillis);
         d.advance(live.account(live.active).activeMillis);
         app.add(app.content,app.backTitle(name(live.active)+" district","Back to travel lab"),8);
-        app.add(app.content,app.text("QA only · schematic plots · provisional prices",13,app.MUTED,true),7);
+        app.add(app.content,app.text(live.active==CityTravelState.City.HYDERABAD
+            ?"QA only · Hyderabad landmark art preview · provisional prices"
+            :"QA only · schematic plots · provisional prices",13,app.MUTED,true),7);
         app.add(app.content,new PlotBoard(d),12);
         LinearLayout card=app.card();
         TextView wallet=app.gameText("",18,app.GOLD,true), status=app.text("",14,app.MUTED,false);
@@ -80,18 +85,46 @@ final class RegionalDistrictPreview {
     private final class PlotBoard extends View {
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path plot=new Path();
+        private final RectF sceneryBounds=new RectF();
+        private final Bitmap scenery;
         private final RegionalDistrict data;
-        PlotBoard(RegionalDistrict d){super(app);data=d;setContentDescription(name(d.city)+" district schematic. 17 numbered plots. A list follows.");}
-        @Override protected void onMeasure(int width,int height){int w=MeasureSpec.getSize(width);setMeasuredDimension(w,w*2/3);}
-        float cx(int i){return 56+(i%4)*98+(i/4%2)*19;}
-        float cy(int i){return 37+(i/4)*44;}
+        PlotBoard(RegionalDistrict d){
+            super(app);data=d;
+            scenery=loadScenery(d.city);
+            setContentDescription(name(d.city)+" district. 17 numbered plots. A list follows.");
+        }
+        private Bitmap loadScenery(CityTravelState.City city){
+            if(!BuildConfig.MUMBAI_PHASE3_BUILD||city!=CityTravelState.City.HYDERABAD)return null;
+            try(java.io.InputStream in=app.getAssets().open("phase3/hyderabad_old_city.webp")){
+                return BitmapFactory.decodeStream(in);
+            }catch(java.io.IOException e){return null;}
+        }
+        private void drawScenery(Canvas c){
+            if(scenery==null)return;
+            float maxW=RegionalPlotGeometry.SCENERY_RIGHT-RegionalPlotGeometry.SCENERY_LEFT;
+            float maxH=RegionalPlotGeometry.SCENERY_BOTTOM-RegionalPlotGeometry.SCENERY_TOP;
+            float scale=Math.min(maxW/scenery.getWidth(),maxH/scenery.getHeight());
+            float w=scenery.getWidth()*scale,h=scenery.getHeight()*scale;
+            float left=(RegionalPlotGeometry.SCENERY_LEFT+RegionalPlotGeometry.SCENERY_RIGHT-w)*.5f;
+            float bottom=RegionalPlotGeometry.SCENERY_BOTTOM;
+            sceneryBounds.set(left,bottom-h,left+w,bottom);
+            p.setColor(0xffffffff);p.setFilterBitmap(true);
+            c.drawBitmap(scenery,null,sceneryBounds,p);
+        }
+        @Override protected void onMeasure(int width,int height){int w=MeasureSpec.getSize(width);setMeasuredDimension(w,Math.round(w*(float)RegionalPlotGeometry.HEIGHT/RegionalPlotGeometry.WIDTH));}
         @Override protected void onDraw(Canvas c){
             c.drawColor(data.city==CityTravelState.City.HYDERABAD?0xffe9ddaf:data.city==CityTravelState.City.BENGALURU?0xffc7dfbe:0xffefd4b3);
-            c.save();c.scale(getWidth()/450f,getHeight()/265f);
+            float scale=RegionalPlotGeometry.scale(getWidth(),getHeight());
+            if(scale==0)return;
+            c.save();
+            c.translate(RegionalPlotGeometry.left(getWidth(),scale),RegionalPlotGeometry.top(getHeight(),scale));
+            c.scale(scale,scale);
+            drawScenery(c);
             p.setTextAlign(Paint.Align.CENTER);p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);p.setTextSize(16);
-            for(int i=0;i<17;i++){
-                float x=cx(i),y=cy(i);
-                plot.reset();plot.moveTo(x,y-19);plot.lineTo(x+40,y);plot.lineTo(x,y+19);plot.lineTo(x-40,y);plot.close();
+            for(int i=0;i<RegionalPlotGeometry.COUNT;i++){
+                float x=RegionalPlotGeometry.centerX(i),y=RegionalPlotGeometry.centerY(i);
+                float a=RegionalPlotGeometry.HALF_WIDTH,b=RegionalPlotGeometry.HALF_HEIGHT;
+                plot.reset();plot.moveTo(x,y-b);plot.lineTo(x+a,y);plot.lineTo(x,y+b);plot.lineTo(x-a,y);plot.close();
                 p.setColor(i==selected?0xffb85d26:data.shops[i].level>0?0xff377e52:0xff526653);c.drawPath(plot,p);
                 p.setColor(0xfffff8e1);c.drawText(Integer.toString(i+1),x,y+5,p);
             }
@@ -100,10 +133,11 @@ final class RegionalDistrictPreview {
         @Override public boolean onTouchEvent(MotionEvent e){
             if(e.getActionMasked()==MotionEvent.ACTION_DOWN)return true;
             if(e.getActionMasked()!=MotionEvent.ACTION_UP||getWidth()==0||getHeight()==0)return false;
-            float x=e.getX()*450/getWidth(),y=e.getY()*265/getHeight();
-            for(int i=0;i<17;i++)if(Math.abs(x-cx(i))/40+Math.abs(y-cy(i))/19<=1){performClick();openPlot(i);return true;}
+            int plot=RegionalPlotGeometry.hit(e.getX(),e.getY(),getWidth(),getHeight());
+            if(plot>=0){performClick();openPlot(plot);}
             return true;
         }
         @Override public boolean performClick(){return super.performClick();}
     }
 }
+
