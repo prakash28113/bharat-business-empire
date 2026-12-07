@@ -19,6 +19,7 @@ final class MumbaiDistrictScreen {
     private final MumbaiCatalogue.Entry[] entries=MumbaiCatalogue.entries();
     private MumbaiDistrict district;
     private boolean loaded;
+    private String loadedRecord;
     private int active, assetCategory;
     private long storedAt;
     private TextView headline;
@@ -30,7 +31,8 @@ final class MumbaiDistrictScreen {
     static boolean canPrepareFreshHyderabadReview(MainActivity app){
         if(!CityTravelPreview.CONNECTED)return false;
         SharedPreferences save=districtPrefs(app);
-        return !save.contains(MumbaiDistrict.RECORD)&&!save.contains(MumbaiVadaPav.ID);
+        return !save.contains(MumbaiVadaPav.ID)
+                &&MumbaiDistrict.isUnplayedReviewSave(save.getString(MumbaiDistrict.RECORD,null));
     }
     static boolean prepareFreshHyderabadReview(MainActivity app,long now){
         if(!canPrepareFreshHyderabadReview(app))return false;
@@ -38,10 +40,11 @@ final class MumbaiDistrictScreen {
                 MumbaiDistrict.freshHyderabadReview(now).serialize()).commit();
     }
     private void load(){
-        // The explicit first-run travel fixture can create a previously absent QA shop record.
-        if(loaded&&(district!=null||!prefs().contains(MumbaiDistrict.RECORD)))return;
-        loaded=true;
-        if(prefs().contains(MumbaiDistrict.RECORD))district=MumbaiDistrict.read(prefs().getString(MumbaiDistrict.RECORD,""));
+        // Travel can replace a pristine auto-checkpoint. Never keep that stale cache.
+        String saved=prefs().getString(MumbaiDistrict.RECORD,null);
+        if(loaded&&java.util.Objects.equals(saved,loadedRecord))return;
+        loaded=true;loadedRecord=saved;
+        if(saved!=null)district=MumbaiDistrict.read(saved);
         else{
             MumbaiVadaPav old=MumbaiVadaPav.read(prefs().getString(MumbaiVadaPav.ID,""));
             if(old!=null)district=MumbaiDistrict.fromPilot(old);
@@ -49,8 +52,12 @@ final class MumbaiDistrictScreen {
     }
     private boolean store(long now){
         if(district==null)return false;
-        boolean ok=prefs().edit().putString(MumbaiDistrict.RECORD,district.serialize()).commit();
-        if(ok)storedAt=now;
+        if(!java.util.Objects.equals(prefs().getString(MumbaiDistrict.RECORD,null),loadedRecord)){
+            load();return false;
+        }
+        String next=district.serialize();
+        boolean ok=prefs().edit().putString(MumbaiDistrict.RECORD,next).commit();
+        if(ok){storedAt=now;loadedRecord=next;}
         return ok;
     }
     private long districtNow(long wall){return CityTravelPreview.mumbaiTime(app,wall);}

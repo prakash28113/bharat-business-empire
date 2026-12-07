@@ -124,6 +124,14 @@ final class MumbaiDistrict {
         earned+=Math.min(LIMIT-earned,value/DEN);
         s.remainder=value%DEN;
     }
+    static boolean isUnplayedReviewSave(String persisted){
+        if(persisted==null)return true;
+        MumbaiDistrict current=read(persisted);
+        if(current==null)return false;
+        MumbaiDistrict initial=new MumbaiDistrict();
+        initial.clock=current.clock;
+        return initial.serialize().equals(current.serialize());
+    }
     static MumbaiDistrict freshHyderabadReview(long now){
         MumbaiDistrict fixture=new MumbaiDistrict();
         fixture.clock=now;
