@@ -726,6 +726,13 @@ final class CityView extends View {
         return 1f - .045f * (float) Math.sin(Math.PI * ageMs / BOUNCE_MS);
     }
 
+    // The old overshoot briefly enlarged a finished business beyond its audited footprint.
+    static float buildingRevealScale(long ageMs) {
+        float t = Math.max(0f, Math.min(1f, ageMs / (float) BUILD_MS));
+        float rest = 1f - t;
+        return 1f - .85f * rest * rest * rest;
+    }
+
     private void drawLot(Canvas canvas, int j, long now) {
         if (!occupied(j)) return;
         float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
@@ -756,7 +763,7 @@ final class CityView extends View {
             }
             float s = buildingTapScale(now - bounceAt[j]);
             long ba = now - builtAt[j];
-            if (builtAt[j] > 0 && ba < BUILD_MS) { float t = ba / (float) BUILD_MS, c = 1.7f; float back = 1 + (c + 1) * (float) Math.pow(t - 1, 3) + c * (float) Math.pow(t - 1, 2); s *= .15f + .85f * back; }
+            if (builtAt[j] > 0) s *= buildingRevealScale(ba);
             canvas.save();
             canvas.scale(s, s, mx, bottom);
             float shut = shutter(j, now);

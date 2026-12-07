@@ -23,6 +23,18 @@ public class CityPlacementCenterTest {
         }
     }
 
+    @Test public void finishingConstructionNeverExpandsBeyondTheIdleFootprint() {
+        float previous=0f;
+        for (int age=-10; age<3000; age++) {
+            float scale = CityView.buildingRevealScale(age);
+            assertTrue(scale > 0f && scale <= 1f);
+            assertTrue(scale >= previous);
+            assertTrue(scale * CityView.buildingTapScale(age) <= 1f);
+            previous=scale;
+        }
+        assertEquals(1f, previous, 0f);
+    }
+
     @Test public void everyPlacementUsesFinitePositiveUniformScaleAndCenterPin() {
         for (int n = 0; n < 12; n++) for (int s = 0; s < 4; s++) {
             float[] pin = CityPlacement.PIN[n][s];
