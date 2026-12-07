@@ -4,7 +4,11 @@ package in.bharatempire.game;
 final class MumbaiTraffic {
     static final float SURVEY_W = 1200f, SURVEY_H = 514f;
     static final int AUTORICKSHAW = 0, BUS = 1, TAXI = 2;
-    private static final float[] WIDTH = {.091f, .128f, .107f};
+    private static final float[] WIDTH = {.110f, .166f, .144f};
+    private static final float[] MAX_WIDTH = {.166f, .236f, .204f};
+    private static final float[] PERSON_RATIO = {1.02f, 1.32f, 1.08f};
+    // Opaque painted height (not the padded canvas), measured in source pixels.
+    private static final int[][] VISIBLE_HEIGHT = {{254,245}, {195,205}, {192,179}};
     // Sprite canvas width is 232 px; support-plane midpoint measured from each pose.
     private static final int[][] ANCHOR_X = {{120,115}, {114,117}, {117,116}};
     private static final int[][] ANCHOR_Y = {{213,214}, {177,172}, {157,155}};
@@ -16,6 +20,25 @@ final class MumbaiTraffic {
         {{31,175,123,188,204,126,146,165},{26,177,123,185,204,129,144,161}}
     };
     static float width(int kind) { return WIDTH[kind]; }
+    static float displayWidth(int kind,boolean rear,float tile,float standingHeight){
+        float desired=standingHeight*PERSON_RATIO[kind]*232f/VISIBLE_HEIGHT[kind][rear?1:0];
+        return Math.min(MAX_WIDTH[kind]*tile,Math.max(width(kind)*tile,desired));
+    }
+    /** A few curb bends are narrower than the open carriageway. Cap the drawn footprint
+     * there without moving its surveyed ground pin or changing the sprite proportions. */
+    static float roadWidth(int kind,boolean rear,float tile,float standingHeight,float x,float y){
+        float width=displayWidth(kind,rear,tile,standingHeight);
+        float sx=x*SURVEY_W, sy=y*SURVEY_H;
+        float pinch=Math.max(curbBlend(sx,sy,463,282,7,7),
+            Math.max(curbBlend(sx,sy,310,98,5,5),curbBlend(sx,sy,1052,397,6,6)));
+        float safe=tile*(kind==AUTORICKSHAW?.124f:kind==BUS?.171f:.137f);
+        return width+(Math.min(width,safe)-width)*pinch;
+    }
+    private static float curbBlend(float x,float y,float cx,float cy,float halfX,float halfY){
+        float d=Math.max(Math.abs(x-cx)-halfX,Math.abs(y-cy)-halfY);
+        float t=Math.max(0f,Math.min(1f,d/8f));
+        return 1f-t*t*(3f-2f*t);
+    }
     static float anchorX(int kind, boolean rear) { return ANCHOR_X[kind][rear ? 1 : 0] / 232f; }
     static float anchorY(int kind, boolean rear) { return ANCHOR_Y[kind][rear ? 1 : 0] / (float)SPRITE_H[kind]; }
     static float supportX(int kind, boolean rear, int wheel) { return SUPPORT[kind][rear ? 1 : 0][wheel * 2] / 232f; }

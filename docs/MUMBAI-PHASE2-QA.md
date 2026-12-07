@@ -1,0 +1,9 @@
+# Mumbai Phase 2: Vada Pav vertical slice
+
+This is the first playable entry from the approved 17-name Mumbai roster. It is not a production economy change. From the separate QA app use **Menu → Mumbai expansion preview → Vada Pav Stall**. Other catalogue entries are browseable only.
+
+- QA build: `-PgullyPhase2=true -PgullySupplyTrial=true :app:assembleQaDebug`. The package has its own `.qa.phase2` suffix. Production forcibly disables the feature.
+- The Vada Pav record is keyed by `mumbai:vada-pav-stall` in a dedicated, versioned QA preference record. The unallocated expansion identifier is `mumbai-expansion:01`. This card does not yet reserve or render a slot on the live city map and does not reassign any of the 19 legacy plots. The 12 legacy ownership rows, normal wallet, purchase records and save codec are not used by the pilot.
+- The separately funded QA wallet uses the reference Vada Pav prices and rates on PDF p. 74 as temporary test values only. Stock and refill pricing are pilot settings, not production approvals. Construction and 4→5, 9→10 are timed. Other upgrades are immediate; three painted building sprites aligned on one ground center correspond to levels 1/5/10; Prestige retains the shop and balance.
+- Sales are automatic with stock; closing or running out stops sales. Simulation splits the time interval at build or upgrade completion; no opening-period income or repeated elapsed credit. The local state persists with fees, wallet, stock, deadlines, closure and level in one write. Malformed preview records fail closed rather than being silently replaced.
+- Still open: QA loads for the other 16 businesses, a live reserved-plot district and full city placement QA, approved economy/tax/license rules, workers and finance integration, physical Android verification, and full Phase 2 acceptance. No merge, release or live billing action is part of this slice.

@@ -1,0 +1,5 @@
+# Phase 2 — Mumbai sprite angle correction
+
+The nine previously reviewed Vada Pav, Pav Bhaji and Fish Market views were centered but not aligned with both ground edges. The painted Mumbai grass pads use approximately 28.48° left and 30.69° right in PNG coordinates. Three painted atlases were redrawn from the existing designs against those guides, then registered on a common 480 × 640 canvas with (240,486) ground pin. Android projects the two visible faces separately, one continuous seam and fixed pin, preserving horizontal width and vertical wall height. No changes to world plot assignment, player state, business behavior, or economy.
+
+The QA instrumentation decoded all nine APK assets and rendered them through the actual Android projection. 46 Android checks. The angle-fit script measured both projected foundations from rendered raw alpha; every edge matched to under 0.2° with all painted objects fully in frame. All support samples are inside the exact demonstration lawn. This checks the nine Phase 2 QA previews; it does not move an existing plot or imply the final district map is integrated.

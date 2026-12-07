@@ -1,0 +1,1 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.gullytycoon.game.qa.phase2missionprobe"><uses-sdk android:minSdkVersion="24"/><application/><instrumentation android:name="in.bharatempire.game.MissionProbe" android:targetPackage="in.gullytycoon.game.qa.phase2" /></manifest>

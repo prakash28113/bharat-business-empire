@@ -139,7 +139,13 @@ final class MumbaiVignettes {
         int[] crop = BOX[asset];
         src.set(crop[0], crop[1], crop[2], crop[3]);
         final float x = ax * u, y = ay * v;
-        final float dh = person ? MumbaiPedestrians.canvasHeight(height, crownY(asset), contactY(asset)) : height;
+        final float dh;
+        if(asset>=8){
+            float tile=u*REF_W*CityView.TWU/CityView.WORLD_W;
+            // The stopped pair has less room than its moving counterparts; keep the measured wheel pins.
+            float width=Math.min(32*u,MumbaiTraffic.displayWidth(kind(asset),asset==9,tile,personHeight));
+            dh=Math.max(height,width*src.height()/src.width());
+        }else dh=person?MumbaiPedestrians.canvasHeight(height,crownY(asset),contactY(asset)):height;
         final float dw = dh * src.width() / src.height();
         final float left = x - dw * contactX(asset), top = y - dh * contactY(asset);
         final int save = c.save();
