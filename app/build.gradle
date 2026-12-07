@@ -36,14 +36,16 @@ android {
             dimension 'environment'
             buildConfigField 'boolean', 'GATE_TEST_BUILD', 'false'
             buildConfigField 'boolean', 'SUPPLY_TRIAL_BUILD', 'false'
+            buildConfigField 'boolean', 'MUMBAI_PHASE2_BUILD', 'false'
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
             manifestPlaceholders = [admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
         }
         qa {
             dimension 'environment'
-            applicationIdSuffix project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa'
-            versionNameSuffix project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa'
+            applicationIdSuffix project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
+            versionNameSuffix project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
             buildConfigField 'boolean', 'GATE_TEST_BUILD', 'true'
+            buildConfigField 'boolean', 'MUMBAI_PHASE2_BUILD', project.findProperty('gullyPhase2') == 'true' ? 'true' : 'false'
             buildConfigField 'boolean', 'SUPPLY_TRIAL_BUILD', project.findProperty('gullySupplyTrial') == 'true' ? 'true' : 'false'
         }
     }

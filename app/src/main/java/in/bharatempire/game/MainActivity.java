@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     double cash=1000,xp=0,tapValue=10;
     final Simulation simulation=new Simulation();
     final BusinessSupplies supplies=new BusinessSupplies();
+    private final MumbaiVadaScreen vadaTrial=new MumbaiVadaScreen(this);
     double[] suppliedShares;
     // Explicit opt-in on the separate .qa application ID; never active in Play builds.
     private long chaiRecoveryDue;
@@ -200,11 +201,11 @@ public class MainActivity extends Activity {
     int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
     boolean running=false;
-    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
+    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
 
     @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);Store.init(this,storeListener);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();ledgerStart();long now=System.currentTimeMillis();double away=guardedAway(now);awaySeconds=(long)away;double offline=advanceAway(away);awayEarned=offline;awayDismissed=false;lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
-    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(hasBeenPaused){double away=guardedAway(now);awaySeconds=(long)away;double earned=advanceAway(away);Store.restore();awayEarned=earned;awayDismissed=false;marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
-    @Override protected void onPause(){Music.onPause();if(recoveryBlocked){super.onPause();return;}settle();flushFlow(null);running=false;handler.removeCallbacks(tick);lastSaved=System.currentTimeMillis();hasBeenPaused=true;save();cloudUpload(true);if(playerPrefs().getBoolean("reminders",true)&&totalOwned()>0)Reminders.scheduleAll(this,ReminderPlan.plan(System.currentTimeMillis(),offlineCap()*1000L,owned,NAMES,simulation.tax,java.util.TimeZone.getDefault(),loanDueTimes()));super.onPause();}
+    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.resume(now);if(hasBeenPaused){double away=guardedAway(now);awaySeconds=(long)away;double earned=advanceAway(away);Store.restore();awayEarned=earned;awayDismissed=false;marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
+    @Override protected void onPause(){Music.onPause();if(recoveryBlocked){super.onPause();return;}if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.pause(System.currentTimeMillis());settle();flushFlow(null);running=false;handler.removeCallbacks(tick);lastSaved=System.currentTimeMillis();hasBeenPaused=true;save();cloudUpload(true);if(playerPrefs().getBoolean("reminders",true)&&totalOwned()>0)Reminders.scheduleAll(this,ReminderPlan.plan(System.currentTimeMillis(),offlineCap()*1000L,owned,NAMES,simulation.tax,java.util.TimeZone.getDefault(),loanDueTimes()));super.onPause();}
     void settle(){simulation.progress.tickTasks(System.currentTimeMillis());long now=android.os.SystemClock.elapsedRealtime();if(running)advance(Math.max(0,(now-lastTick)/1000.0),false);lastTick=now;if(running)lastSaved=System.currentTimeMillis();}
     double grossRevenue(){double n=0;for(int i=0;i<owned.length;i++)n+=simulation.businessGross(i,RATE[i],owned[i])*supplyShare(i,taxSuspended(i)?0:1);for(int i=0;i<properties.length;i++)n+=simulation.propertyGross(i,PROPERTY_RENT[i],properties[i]);return n;}
     double operatingExpenses(){double n=0;for(int i=0;i<owned.length;i++)n+=simulation.businessCosts(i,RATE[i],owned[i])*supplyShare(i,1);for(int i=0;i<properties.length;i++)n+=Simulation.Property.maintenance(simulation.propertyGross(i,PROPERTY_RENT[i],properties[i]));return n;}
@@ -1430,7 +1431,7 @@ public class MainActivity extends Activity {
     static final double[] EMPIRE_TIER_AT={0,1e6,1e8,1e9,1e10,1e11,1e12};
     void openEmpire(int view){empireView=view;showTab(4);}
     int totalStaff(){int n=0;for(int s:simulation.staff)n+=s;return n;}
-    void profile(){if(empireView==1)featureTip("luxury","Luxury","What is luxury for?");if(empireView==6)featureTip("tax","Taxes","How do taxes work?");if(empireView==7)featureTip("bank","Bharat Bank","How does the bank work?");if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missionsBento();return;}if(empireView==7){bankScreen();return;}if(empireView==8){shopScreen();return;}if(empireView==9){licenceScreen();return;}if(empireView==10){roadmapScreen();return;}if(empireView==11){empireHQ();return;}if(empireView==12){activityMenu();return;}if(empireView==13&&supplyTrial()){mumbaiCatalogueScreen();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
+    void profile(){if(empireView==1)featureTip("luxury","Luxury","What is luxury for?");if(empireView==6)featureTip("tax","Taxes","How do taxes work?");if(empireView==7)featureTip("bank","Bharat Bank","How does the bank work?");if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missionsBento();return;}if(empireView==7){bankScreen();return;}if(empireView==8){shopScreen();return;}if(empireView==9){licenceScreen();return;}if(empireView==10){roadmapScreen();return;}if(empireView==11){empireHQ();return;}if(empireView==12){activityMenu();return;}if(empireView==14&&BuildConfig.MUMBAI_PHASE2_BUILD){vadaTrial.render();return;}if(empireView==13&&(supplyTrial()||BuildConfig.MUMBAI_PHASE2_BUILD)){mumbaiCatalogueScreen();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
         revampMenu();}
     void revampMenu(){
         heading("Menu","Run your businesses and manage your empire.");
@@ -1464,7 +1465,7 @@ public class MainActivity extends Activity {
             add(content,strip,8);
         }
         spacer(content,5);
-        if(supplyTrial())button(content,"Mumbai expansion preview",()->openEmpire(13));
+        if(supplyTrial()||BuildConfig.MUMBAI_PHASE2_BUILD)button(content,"Mumbai expansion preview",()->openEmpire(13));
         if(operating)button(content,"Hustles & extras",()->openEmpire(12));
         spacer(content,7);button(content,"Headquarters",()->openEmpire(11));
         spacer(content,7);button(content,"Settings",()->openEmpire(5));
@@ -1472,8 +1473,8 @@ public class MainActivity extends Activity {
     void mumbaiCatalogueScreen(){
         add(content,backTitle("Mumbai expansion","Back to Menu"),10);
         LinearLayout intro=card();intro.setBackground(IvoryEnamel.sheet(this,FigmaDarkTheme.dark));
-        add(intro,gameText("17 upcoming businesses",19,WHITE,true),5);
-        add(intro,text("Preview only. Your current shops and plots are unchanged.",13,MUTED,false),0);
+        add(intro,gameText(BuildConfig.MUMBAI_PHASE2_BUILD?"Mumbai business roster":"17 upcoming businesses",19,WHITE,true),5);
+        add(intro,text(BuildConfig.MUMBAI_PHASE2_BUILD?"Try Vada Pav Stall. The other 16 are catalogue previews.":"Preview only. Your current shops and plots are unchanged.",13,MUTED,false),0);
         add(content,intro,14);
         sectionHeader("Business catalogue","Mumbai",null);
         for(MumbaiCatalogue.Entry entry:MumbaiCatalogue.entries()){
@@ -1482,10 +1483,11 @@ public class MainActivity extends Activity {
             row.addView(iconTile(entry.icon,SAFFRON,PANEL2,42,24,12),new LinearLayout.LayoutParams(dp(42),dp(42)));
             LinearLayout labels=vertical();LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=dp(10);
             row.addView(labels,lp);add(labels,gameText(entry.title,16,WHITE,true),2);
-            add(labels,text(entry.sector,12,MUTED,false),0);
+            boolean playable=BuildConfig.MUMBAI_PHASE2_BUILD&&entry.id.equals(MumbaiVadaPav.ID);
+            add(labels,text(playable?"Food · Playable QA preview":entry.sector,12,MUTED,false),0);
             row.addView(text("›",24,GOLD,true),new LinearLayout.LayoutParams(dp(22),-2));
-            row.setFocusable(true);row.setContentDescription(entry.title+". "+entry.sector+". View expansion preview.");
-            row.setOnClickListener(v->mumbaiCatalogueDetail(entry));
+            row.setFocusable(true);row.setContentDescription(entry.title+". "+entry.sector+(playable?". Open playable preview.":". View expansion preview."));
+            row.setOnClickListener(v->{if(playable)openEmpire(14);else mumbaiCatalogueDetail(entry);});
             add(content,row,8);
         }
     }
