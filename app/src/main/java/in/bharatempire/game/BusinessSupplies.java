@@ -4,6 +4,10 @@ import java.util.Map;
 
 /** Closed-test stock ledger. One credit runs one owned unit for one second. */
 final class BusinessSupplies {
+    static boolean enabled(boolean packagedSupply, boolean qaPackage, boolean launcherOverride) {
+        return packagedSupply || (qaPackage && launcherOverride);
+    }
+
     static final String[] INPUTS = {
         "Tea leaves \u00b7 Milk \u00b7 Sugar", "Groceries \u00b7 Packaged stock", "Ingredients \u00b7 Takeaway packaging",
         "Fresh produce \u00b7 Kitchen supplies", "Fuel \u00b7 Packing supplies", "Yarn \u00b7 Dyes",

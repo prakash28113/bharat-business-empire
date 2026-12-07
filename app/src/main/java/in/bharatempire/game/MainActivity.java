@@ -36,10 +36,12 @@ public class MainActivity extends Activity {
     final BusinessSupplies supplies=new BusinessSupplies();
     private final MumbaiDistrictScreen vadaTrial=new MumbaiDistrictScreen(this);
     double[] suppliedShares;
-    // Explicit opt-in on the separate .qa application ID; never active in Play builds.
+    // Store variants use the packaged decision only; launcher overrides are for isolated QA.
     private long chaiRecoveryDue;
-    boolean supplyTrial(){return BuildConfig.GATE_TEST_BUILD && (BuildConfig.SUPPLY_TRIAL_BUILD || (getIntent()!=null &&
-        getIntent().getBooleanExtra("supplyTrial",false)));}
+    boolean supplyTrial(){
+        return BusinessSupplies.enabled(BuildConfig.SUPPLY_TRIAL_BUILD, BuildConfig.GATE_TEST_BUILD,
+            BuildConfig.GATE_TEST_BUILD && getIntent()!=null && getIntent().getBooleanExtra("supplyTrial",false));
+    }
     double supplyShare(int j,double otherwise){
         if(!supplyTrial())return otherwise;
         if(suppliedShares!=null)return suppliedShares[j];

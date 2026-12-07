@@ -30,8 +30,18 @@ android { namespace 'in.bharatempire.game'; compileSdk 36
 dependencies { testImplementation 'junit:junit:4.13.2' }
 
 def travelLab = project.findProperty('gullyPhase3') == 'true'
+def closedAlphaSupply = project.findProperty('gullyClosedAlphaSupply') == 'true'
+def closedAlphaCode = 0
+if (closedAlphaSupply) {
+    def requestedCode = project.findProperty('gullyClosedAlphaVersionCode')?.toString()
+    if (requestedCode == null || !(requestedCode ==~ /[1-9][0-9]{0,9}/)
+            || requestedCode.toLong() <= 20L || requestedCode.toLong() > 2100000000L) {
+        throw new GradleException('Closed Alpha supply requires -PgullyClosedAlphaVersionCode with a new code above 20; verify the current Play maximum before any upload.')
+    }
+    closedAlphaCode = requestedCode.toInteger()
+}
 def revampFlags = [
-    production: [GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: false,
+    production: [GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: closedAlphaSupply,
                  MUMBAI_PHASE2_BUILD: false, MUMBAI_PHASE3_BUILD: false],
     qa: [GATE_TEST_BUILD: true, SUPPLY_TRIAL_BUILD: project.findProperty('gullySupplyTrial') == 'true',
          MUMBAI_PHASE2_BUILD: project.findProperty('gullyPhase2') == 'true', MUMBAI_PHASE3_BUILD: travelLab]
@@ -42,6 +52,7 @@ android {
     productFlavors {
         production {
             dimension 'environment'
+            if (closedAlphaSupply) versionCode = closedAlphaCode
             revampFlags.production.each { key, value -> buildConfigField 'boolean', key, value.toString() }
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
             manifestPlaceholders = revampFlags.production.collectEntries { key, value -> [(key): value.toString()] } + [admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
