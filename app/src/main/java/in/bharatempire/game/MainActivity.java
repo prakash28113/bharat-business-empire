@@ -36,6 +36,7 @@ public class MainActivity extends Activity {
     final BusinessSupplies supplies=new BusinessSupplies();
     double[] suppliedShares;
     // Explicit opt-in on the separate .qa application ID; never active in Play builds.
+    private long chaiRecoveryDue;
     boolean supplyTrial(){return BuildConfig.GATE_TEST_BUILD && (BuildConfig.SUPPLY_TRIAL_BUILD || (getIntent()!=null &&
         getIntent().getBooleanExtra("supplyTrial",false)));}
     double supplyShare(int j,double otherwise){
@@ -108,7 +109,11 @@ public class MainActivity extends Activity {
             refresh[0].run();
         });
         add(sheet,refill,8);
-        TextView earn=pillButton("Earn cash with a Hustle",PANEL2,WHITE,()->{popup.dismiss();showStarterHustles();});
+        TextView earn=pillButton("Earn cash with a Hustle",PANEL2,WHITE,()->{
+            popup.dismiss();
+            if(j==0&&starterAction()==StarterSales.Action.STOCK_ORDER)runChaiRecovery();
+            else showStarterHustles();
+        });
         add(sheet,earn,8);
         LinearLayout minor=new LinearLayout(this);
         TextView details=pillButton("Full business details",PANEL2,WHITE,()->{popup.dismiss();openBusinessDetails(j);});
@@ -137,6 +142,9 @@ public class MainActivity extends Activity {
             refill.setBackground(gameFace(afford));refill.setTextColor(afford?FigmaUi.ON_ACCENT:0xff6f6a60);refill.setEnabled(afford);
             boolean needMore=cost>0&&!afford;
             short_.setText(needMore?"Need "+money(Math.max(0,cost-cash))+" more":"");short_.setVisibility(needMore?View.VISIBLE:View.GONE);
+            boolean stockOrder=j==0&&needMore&&starterAction()==StarterSales.Action.STOCK_ORDER;
+            earn.setText(stockOrder?chaiRecoveryLabel(System.currentTimeMillis()):"Earn cash with a Hustle");
+            earn.setContentDescription(earn.getText());
             earn.setVisibility(needMore?View.VISIBLE:View.GONE);
             updateHeader();
             handler.postDelayed(this,1000);
@@ -215,7 +223,7 @@ public class MainActivity extends Activity {
     void load(){java.util.Map<String,String> state=saveStore.load(prefs.getAll(),System.currentTimeMillis());
         cash=Double.longBitsToDouble(Long.parseLong(state.get("cash")));xp=Double.longBitsToDouble(Long.parseLong(state.get("xp")));
         tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));
-        simulation.load(state);supplies.load(state);for(int i=0;i<history.length;i++)history[i]=Simulation.bits(state,"h"+i);
+        simulation.load(state);supplies.load(state);chaiRecoveryDue=Simulation.longOf(state,ChaiRecovery.DUE_KEY);for(int i=0;i<history.length;i++)history[i]=Simulation.bits(state,"h"+i);
         lastSaved=Long.parseLong(state.get("saved"));lastMarket=Long.parseLong(state.get("market"));packTokens=state.get("packTokens")==null?"":state.get("packTokens");
         for(int i=0;i<owned.length;i++)owned[i]=Integer.parseInt(state.get("b"+i));
         for(int i=0;i<properties.length;i++)properties[i]=Integer.parseInt(state.get("r"+i));
@@ -225,7 +233,7 @@ public class MainActivity extends Activity {
     void sanitize(){cash=Economy.balance(cash,1000);xp=Economy.balance(xp,0);tapLevel=Economy.count(tapLevel,200);tapValue=10+tapLevel*10;for(int i=0;i<owned.length;i++)owned[i]=Economy.count(owned[i],1000000);for(int i=0;i<properties.length;i++)properties[i]=Economy.count(properties[i],1000000);for(int i=0;i<shares.length;i++){shares[i]=Economy.count(shares[i],1000000);prices[i]=Economy.stock(prices[i],BASE[i]);}}
     java.util.Map<String,Object> snapshot(){simulation.syncLegacy(properties);java.util.Map<String,Object> state=new java.util.HashMap<>();
         state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("saved",lastSaved);state.put("market",lastMarket);state.put("packTokens",packTokens);
-        for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);supplies.save(state);for(int i=0;i<history.length;i++)state.put("h"+i,Double.doubleToRawLongBits(history[i]));return state;
+        for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);supplies.save(state);if(chaiRecoveryDue>0)state.put(ChaiRecovery.DUE_KEY,chaiRecoveryDue);for(int i=0;i<history.length;i++)state.put("h"+i,Double.doubleToRawLongBits(history[i]));return state;
     }
     void save(){if(cloudRestoring)return;sanitize();if(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();recordClock(lastSaved);saveFailureShown=false;cloudUpload(false);}else if(!saveFailureShown){saveFailureShown=true;toast("Progress could not be saved. Check free storage.");}}
     void marketMove(){long now=System.currentTimeMillis();syncMarket(now);for(int k=0;k<history.length-1;k++)history[k]=history[k+1];history[history.length-1]=prices[0];if(selectedTab==2)refreshQuotes();}
@@ -2319,9 +2327,42 @@ public class MainActivity extends Activity {
         if(action!=null){card.setClickable(true);card.setOnClickListener(v->{buzz(v);action.run();});}
         card.setContentDescription((title!=null?title+". ":"")+line);return card;}
     boolean starterSupplyGoal(){return supplyTrial()&&preKirana()&&owned[0]>0;}
+    ChaiRecovery.State chaiRecoveryState(long now){
+        boolean activeHustle=false;
+        for(int k=0;k<Hustle.MAX_SLOTS;k++)if(simulation.hustle.active(k)){activeHustle=true;break;}
+        return ChaiRecovery.state(starterSupplyGoal(),cash,supplies.available(0,owned[0]),
+            taxSuspended(0),activeHustle,chaiRecoveryDue,now);
+    }
+    String chaiRecoveryLabel(long now){
+        switch(chaiRecoveryState(now)){
+            case AVAILABLE:return "Start supply order · Free";
+            case IN_PROGRESS:return "Delivery in "+BusinessStatus.remainingTime(chaiRecoveryDue-now);
+            case READY:return "Collect Chai supplies";
+            default:return "Go to Hustles";
+        }
+    }
+    void runChaiRecovery(){
+        settle();
+        final long now=System.currentTimeMillis();
+        final ChaiRecovery.State action=chaiRecoveryState(now);
+        if(action==ChaiRecovery.State.IN_PROGRESS){toast(chaiRecoveryLabel(now));return;}
+        if(action==ChaiRecovery.State.HIDDEN){showTab(0);return;}
+        if(cloudRestoring||!ChaiRecovery.persist(snapshot(),action,now,state->saveStore.save(state,now))){
+            toast("Could not save this order. Please try again.");return;
+        }
+        if(action==ChaiRecovery.State.AVAILABLE){
+            chaiRecoveryDue=ChaiRecovery.newDeadline(now);
+            toast("Supply order started. No cash or ads needed.");
+        }else{
+            chaiRecoveryDue=0;
+            supplies.refill(0,ChaiRecovery.STOCK_CREDITS);
+            toast("Chai supplies delivered. Sales resumed.");
+        }
+        lastDiskSave=now;recordClock(lastSaved);saveFailureShown=false;cloudUpload(false);showTab(0);
+    }
     StarterSales.Action starterAction(){
         return StarterSales.next(cash,kiranaPrice(),supplies.available(0,owned[0]),
-            supplies.refillPrice(0,supplies.refillCredits(0,owned[0])),taxSuspended(0));
+            supplies.refillPrice(0,supplies.refillCredits(0,owned[0])),taxSuspended(0),chaiRecoveryState(System.currentTimeMillis()));
     }
     void showStarterHustles(){
         if(!preKirana()){openEmpire(12);return;}
@@ -2361,6 +2402,7 @@ public class MainActivity extends Activity {
             switch(starterAction()){
                 case OPEN_KIRANA:buyUnits(1,1,kiranaPrice());break;
                 case RESTOCK:supplyPopup(0);break;
+                case STOCK_ORDER:runChaiRecovery();break;
                 case TAXES:openEmpire(6);break;
                 default:showStarterHustles();break;
             }
@@ -2368,19 +2410,21 @@ public class MainActivity extends Activity {
         add(panel,go,0);
         Runnable refresh=()->{
             if(!starterSupplyGoal())return;
+            final StarterSales.Action action=starterAction();
             final double price=kiranaPrice(),left=supplies.available(0,owned[0]);
             final boolean tax=taxSuspended(0), ready=Economy.canSpend(cash,price);
             final String state=tax?"Chai Stall closed · Taxes due":left<=0?"Chai Stall out of stock · Sales paused":
                     "Chai selling · "+(left<60?"Under 1 min":Math.round(Math.ceil(left/60))+" min")+" of stock";
             stock.setText(state+"  ›");stock.setContentDescription(state+". View supplies.");
             stock.setTextColor(tax||left<=0?(dark?0xfff6b78c:0xff8b431d):soft);
-            remaining.setText(ready?"You have enough cash":money(Math.ceil(Math.max(0,price-cash)))+" more to open Kirana");
+            remaining.setText(action==StarterSales.Action.STOCK_ORDER?"A free delivery will get Chai selling again":ready?"You have enough cash":money(Math.ceil(Math.max(0,price-cash)))+" more to open Kirana");
             final double part=Math.max(0,Math.min(1,cash/price));
             progress.values[0]=part;progress.values[1]=1-part;progress.invalidate();
             String cta;
-            switch(starterAction()){
+            switch(action){
                 case OPEN_KIRANA:cta="Open Kirana • "+money(price);break;
                 case RESTOCK:cta="Review Chai Supplies";break;
+                case STOCK_ORDER:cta=chaiRecoveryLabel(System.currentTimeMillis());break;
                 case TAXES:cta="Review taxes";break;
                 default:cta="Go to Hustles";break;
             }
