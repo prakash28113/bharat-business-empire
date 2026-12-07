@@ -36,6 +36,7 @@ final class CityView extends View {
         void lotTapped(int business);
         void bubbleCollected(int business);
         double bubbleValue(int business);
+        default boolean supplyWarning(int business) { return false; }
         /** Chip under an empty plot ("Build ₹5,000", "Lv 12"), or null for none. */
         String lotLabel(int business);
         String money(double value);
@@ -167,6 +168,24 @@ final class CityView extends View {
     private final Path path = new Path();
     private final RectF rect = new RectF();
     private final RectF[] lotRect = new RectF[LOTS], bubbleRect = new RectF[LOTS];
+    private final RectF[] supplyWarningHits=new RectF[LOTS];
+    private final SupplyWarningBadge supplyBadge=new SupplyWarningBadge();
+    private int supplyWarningMask=-1;
+    private CharSequence supplyDescriptionBase;
+    void refreshSupplyWarnings(){
+        int mask=0;
+        if(host!=null)for(int j=0;j<LOTS;j++)if(owned[j]>0&&host.supplyWarning(j))mask|=1<<j;
+        if(mask==supplyWarningMask)return;
+        if(supplyWarningMask<0)supplyDescriptionBase=getContentDescription();
+        supplyWarningMask=mask;
+        if(supplyDescriptionBase!=null){
+            int count=Integer.bitCount(mask);
+            setContentDescription(count==0?supplyDescriptionBase:supplyDescriptionBase+" "+count
+                +(count==1?" business is":" businesses are")+" out of supplies. Tap its warning to restock.");
+        }
+        invalidate();
+    }
+
     private final long[] nextBubble = new long[LOTS], bounceAt = new long[LOTS];
     private final boolean[] bubble = new boolean[LOTS];
     private final List<float[]> particles = new ArrayList<>(); // x, y, vx, vy, age, life, color, kind(0 coin, 1 confetti), rot
@@ -221,7 +240,7 @@ final class CityView extends View {
     CityView(Context context) {
         super(context);
         density = context.getResources().getDisplayMetrics().density;
-        for (int i = 0; i < LOTS; i++) { lotRect[i] = new RectF(); bubbleRect[i] = new RectF(); }
+        for (int i = 0; i < LOTS; i++) { lotRect[i] = new RectF(); bubbleRect[i] = new RectF(); supplyWarningHits[i] = new RectF(); }
         for (int p = 0; p < PLOTS; p++) plotRect[p] = new RectF();
         Arrays.fill(plotOf, -1); Arrays.fill(occ, -1);
         buildLayout();
@@ -296,6 +315,7 @@ final class CityView extends View {
         int hit = -1; float best = -1;
         for (int j = 0; j < LOTS; j++) {
             if (!occupied(j)) continue;
+            if(supplyWarningMask>0&&(supplyWarningMask&(1<<j))!=0&&supplyWarningHits[j].contains(x,y))return j;
             RectF r = lotRect[j];
             boolean inside = owned[j] > 0 ? (x >= r.left + r.width() * .12f && x <= r.right - r.width() * .12f && y >= r.top + r.height() * .15f && y <= r.bottom) : r.contains(x, y);
             float d = plotU[plotOf[j]] + plotV[plotOf[j]];
@@ -516,6 +536,7 @@ final class CityView extends View {
         drawChips(canvas);
         drawBubbles(canvas, now);
         drawChat(canvas, now);
+        drawSupplyWarnings(canvas);
         drawParticles(canvas, dt);
         canvas.restore();
         frames++;
@@ -1189,7 +1210,8 @@ final class CityView extends View {
         Bitmap b = bitmap(painted() ? paintedVehicleResource(kind,rear) : (bus ? CityArt.BUS : CityArt.AUTO));
         if (b == null) return;
         float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]);
-        float dw = tw * (painted() ? MumbaiTraffic.width(kind) : bus ? VEHICLE_BUS_W : VEHICLE_AUTO_W);
+        float dw = painted() ? MumbaiTraffic.roadWidth(kind,rear,tw,standingHeight(),x/ww,(y-y0)/(ww*MAP_RATIO))
+            : tw*(bus?VEHICLE_BUS_W:VEHICLE_AUTO_W);
         float dh = dw * b.getHeight() / b.getWidth();
         int alpha = Math.round(255 * vehicleAlpha(k));
         if (alpha <= 2) return;
@@ -1237,6 +1259,22 @@ final class CityView extends View {
         float min = -panY / zoom + halfHeight + 4 * u;
         float max = (getHeight() - panY) / zoom - halfHeight - 4 * u;
         return max >= min ? Math.max(min,Math.min(max,y)) : y;
+    }
+
+    private void drawSupplyWarnings(Canvas canvas){
+        if(supplyWarningMask<=0)return;
+        float unit=density/zoom,radius=11*unit;
+        for(int j=0;j<LOTS;j++){
+            supplyWarningHits[j].setEmpty();
+            if((supplyWarningMask&(1<<j))==0||!occupied(j)||lotRect[j].isEmpty())continue;
+            RectF lot=lotRect[j];
+            float x=mapLabelX(lot.centerX(),radius,unit),y=lot.top+radius;
+            if(!mapLabelVisible(lot.centerX(),y))continue;
+            y=mapLabelCenterY(y,radius,unit);
+            supplyBadge.draw(canvas,x,y,radius);
+            float touch=22*unit;
+            supplyWarningHits[j].set(x-touch,y-touch,x+touch,y+touch);
+        }
     }
 
     private void drawBubbles(Canvas canvas, long now) {

@@ -42,10 +42,15 @@ final class MumbaiDistrictScreen {
     }
     void resume(long now){load();if(district!=null){district.advance(now,true);store(now);}}
     void pause(long now){if(district!=null){district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);store(now);}}
+    private Board activeBoard;
+    private static boolean suppliesOut(MumbaiDistrict.Shop s,long now){
+        return s.level>0&&s.target==0&&!s.closed&&!s.licenseHold&&!s.taxSuspended(now)&&s.stock<=0;
+    }
     void tick(long now){
         if(district==null)return;
         district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
         if(now-storedAt>=15_000)store(now);
+        if(app.selectedTab==4&&app.empireView==13&&activeBoard!=null)activeBoard.refreshWarnings(now);
         if(app.selectedTab==4&&app.empireView==14&&headline!=null){
             MumbaiDistrict.Shop s=district.shops[active];
             if(s.level!=previousLevel||s.target!=previousTarget)app.showTab(4);
@@ -81,7 +86,7 @@ final class MumbaiDistrictScreen {
         app.button(info,"Missions and construction credits",()->app.openEmpire(17));
         app.button(info,"Add sandbox test funds",()->change(7,0));
         app.add(app.content,info,10);
-        app.add(app.content,new Board(),10);
+        activeBoard=new Board();app.add(app.content,activeBoard,10);
         long now=System.currentTimeMillis();
         for(int i=0;i<entries.length;i++){
             final int n=i;
@@ -89,11 +94,14 @@ final class MumbaiDistrictScreen {
             LinearLayout tile=app.card();tile.setMinimumHeight(app.dp(58));
             String t=entries[i].title;
             app.add(tile,app.gameText((i+1)+". "+t,15,app.WHITE,true),3);
-            app.add(tile,app.text((s.level>0?"Level "+s.level+" · ":"")+status(i,now),12,app.MUTED,false),0);
-            tile.setContentDescription(t+". Open expansion plot.");
+            TextView detail=app.text((s.level>0?"Level "+s.level+" · ":"")+status(i,now),12,app.MUTED,false);
+            app.add(tile,detail,0);
+            activeBoard.warningTile[i]=tile;activeBoard.warningText[i]=detail;
+            tile.setContentDescription(t+". Open expansion plot."+(suppliesOut(s,now)?" Out of supplies.":""));
             tile.setFocusable(true);tile.setOnClickListener(v->open(n));
             app.add(app.content,tile,7);
         }
+        activeBoard.refreshWarnings(now);
     }
     private void open(int i){active=i;app.openEmpire(14);}
     void detail(){
@@ -268,6 +276,24 @@ final class MumbaiDistrictScreen {
         final Bitmap[] buildings=new Bitmap[MumbaiDistrict.SIZE];
         final MumbaiSpriteRenderer[] painters=new MumbaiSpriteRenderer[MumbaiDistrict.SIZE];
         final Integer[] z=new Integer[MumbaiDistrict.SIZE];
+        final LinearLayout[] warningTile=new LinearLayout[MumbaiDistrict.SIZE];
+        final TextView[] warningText=new TextView[MumbaiDistrict.SIZE];
+        final SupplyWarningBadge supplyBadge=new SupplyWarningBadge();
+        int warningMask=-1;
+        void refreshWarnings(long now){
+            int mask=0;
+            for(int i=0;i<warningTile.length;i++)if(suppliesOut(district.shops[i],now))mask|=1<<i;
+            if(mask==warningMask)return;
+            int change=mask^warningMask;warningMask=mask;
+            for(int i=0;i<warningTile.length;i++)if((change&(1<<i))!=0&&warningTile[i]!=null){
+                MumbaiDistrict.Shop shop=district.shops[i];
+                warningTile[i].setContentDescription(entries[i].title+". Open expansion plot."
+                    +((mask&(1<<i))!=0?" Out of supplies.":""));
+                warningText[i].setText((shop.level>0?"Level "+shop.level+" · ":"")+status(i,now));
+            }
+            invalidate();
+        }
+
         Board(){
             super(app);setContentDescription("Painted Mumbai expansion map. Seventeen selectable business plots. Accessible list follows.");
             int res=app.getResources().getIdentifier("mumbai_district_overview","drawable",app.getPackageName());
@@ -298,6 +324,7 @@ final class MumbaiDistrictScreen {
                 float x=MumbaiDistrictLayout.x(i),y=MumbaiDistrictLayout.y(i)+(buildings[i]!=null?100:0);
                 paint.setColor(shop.target>0?0xff85511f:0xee3b3228);
                 c.drawRoundRect(x-42,y-33,x+42,y+33,18,18,paint);paint.setColor(0xffffffff);c.drawText(""+(i+1),x,y+16,paint);
+                if(warningMask>0&&(warningMask&(1<<i))!=0)supplyBadge.draw(c,x+58,y-17,app.dp(8)/s);
             }
             c.restore();
         }
