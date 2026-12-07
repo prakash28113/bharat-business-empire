@@ -39,7 +39,7 @@ public final class PurchaseReplayProbe extends Instrumentation {
                 SaveStore.testFailSave=true;
                 try {original.grantPack(Shop.SKIPS,second);} finally {SaveStore.testFailSave=false;}
                 ok(original.simulation.skips==before+5&&!original.tokenSeen(second),"failed save rolls back skips and receipt");
-                var disk=new SaveStore(target).load(Collections.emptyMap(),System.currentTimeMillis());
+                java.util.Map<String,String> disk=new SaveStore(target).load(Collections.emptyMap(),System.currentTimeMillis());
                 ok(Integer.toString(before+5).equals(disk.get("skips")),"five skips persisted");
                 ok(PurchaseTokens.seen(disk.get("packTokens"),first)&&!PurchaseTokens.seen(disk.get("packTokens"),second),"only the first receipt committed");
                 original.finish();
