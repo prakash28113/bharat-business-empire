@@ -38,13 +38,17 @@ final class CityTravelPreview {
             if(district!=null&&old.tick(now).account(old.active).activeMillis>district.clock){
                 CityTravelState active=old.tick(now);
                 district.advance(active.account(old.active).activeMillis);
-                if(store.commitDistrict(snapshot,district,active))old=active.withActiveAccount(district.cash,district.assets(),0,district.opened(),district.prestige(),0);
+                if(store.commitDistrict(snapshot,district,active))old=active.withActiveAccount(district.cash,district.netWorthAssets(),district.localObligations(),district.opened(),district.prestige(),district.localLuxuries());
             }
         }
         CityTravelState current=old.tick(now);
         CityTravelState.Summary totals=current.summary();
+        if(CONNECTED){
+            CityTravelState.Account m=current.account(CityTravelState.City.MUMBAI),h=current.account(CityTravelState.City.HYDERABAD);
+            totals=new CityTravelState.Summary(m.netWorth()+h.netWorth(),m.businesses+h.businesses,m.prestige+h.prestige,m.luxuries+h.luxuries);
+        }
         app.add(summary,app.gameText("Combined net worth  "+money(totals.combinedNetWorth),18,app.GOLD,true),5);
-        app.add(summary,app.text(totals.businesses+" / "+CityTravelState.ALL_SHOPS+" sample businesses · "+totals.prestige+" Prestige · "+totals.luxuries+" luxuries",13,app.MUTED,false),8);
+        app.add(summary,app.text(totals.businesses+" / "+(CONNECTED?34:CityTravelState.ALL_SHOPS)+" sample businesses · "+totals.prestige+" Prestige · "+totals.luxuries+" luxuries",13,app.MUTED,false),8);
         app.add(summary,app.text("Unused test boosters: "+current.unusedBoosters,13,app.MUTED,true),7);
         if(!CONNECTED&&old.account(CityTravelState.City.MUMBAI).businesses==0)
             app.button(summary,"Load Mumbai Prestige test fixture",this::seedMumbai);
@@ -58,14 +62,16 @@ final class CityTravelPreview {
         CityTravelState.Account a=state.account(city);
         LinearLayout row=app.card();
         app.add(row,app.gameText(label(city)+(active?" · Active":""),17,app.WHITE,true),5);
-        if(!state.available(city)){
+        if(CONNECTED&&laterCity(city)){
+            app.add(row,app.text("Not included in this Hyderabad test",13,app.MUTED,false),0);
+        }else if(!state.available(city)){
             app.add(row,app.text("Locked until all 17 businesses in "+LABELS[city.ordinal()-1]+" reach Prestige.",13,app.MUTED,false),0);
         }else{
             app.add(row,app.text("Net worth "+money(a.netWorth())+" · "+a.prestige+" / 17 Prestige",13,app.MUTED,false),5);
             String boost=a.boostLeft()>0?" · "+time(a.boostLeft())+" booster left":"";
             app.add(row,app.text("City clock "+time(a.activeMillis)+(active?" · running":" · paused")+boost,13,app.MUTED,false),7);
             if(!active)app.button(row,"Visit "+label(city)+" · Free",()->travel(city));
-            else if(city!=CityTravelState.City.MUMBAI)app.button(row,"Open "+label(city)+" district",()->{app.regionalPlot=0;app.openEmpire(19);});
+            else if(city!=CityTravelState.City.MUMBAI)app.button(row,"Open "+label(city)+" district",()->{app.regionalPlot=0;app.regionalPortfolioCategory=-1;app.openEmpire(19);});
             else if(CONNECTED)app.button(row,"Open Mumbai expansion",()->app.openEmpire(13));
         }
         app.add(app.content,row,8);
@@ -82,7 +88,11 @@ final class CityTravelPreview {
     private CityTravelState syncMumbai(long now){
         return MumbaiTravelProgress.sync(store,MumbaiDistrictScreen.committedProgress(app),now);
     }
+    static boolean laterCity(CityTravelState.City city){
+        return city==CityTravelState.City.BENGALURU||city==CityTravelState.City.DELHI;
+    }
     private void travel(CityTravelState.City city){
+        if(CONNECTED&&laterCity(city))return;
         long now=System.currentTimeMillis();
         if(CONNECTED){
             CityTravelState state=syncMumbai(now);

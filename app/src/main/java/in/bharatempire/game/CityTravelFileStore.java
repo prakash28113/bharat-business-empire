@@ -39,7 +39,7 @@ final class CityTravelFileStore implements CityTravelState.Store {
                 RegionalDistrict d=RegionalDistrict.decode(city,rows[i]);
                 CityTravelState.Account a=state.account(city);
                 if(city.ordinal()<=last||d==null||!state.available(city)||d.clock>a.activeMillis
-                        ||a.cash!=d.cash||a.investments!=d.assets()||a.obligations!=0||a.luxuries!=0
+                        ||a.cash!=d.cash||a.investments!=d.netWorthAssets()||a.obligations!=d.localObligations()||a.luxuries!=d.localLuxuries()
                         ||a.businesses!=d.opened()||a.prestige!=d.prestige())throw new IllegalArgumentException("Invalid district totals or clock");
                 regions.put(city,d);last=city.ordinal();
             }
@@ -89,7 +89,7 @@ final class CityTravelFileStore implements CityTravelState.Store {
             if(expected==null||d.city!=live.active||d.city!=expected.state.active||!Objects.equals(readRaw(),expected.raw))return false;
             Snapshot old=parse(expected.raw);
             old.regions.put(d.city,d);
-            String next=old.encode(live.withActiveAccount(d.cash,d.assets(),0,d.opened(),d.prestige(),0).encode());
+            String next=old.encode(live.withActiveAccount(d.cash,d.netWorthAssets(),d.localObligations(),d.opened(),d.prestige(),d.localLuxuries()).encode());
             return parse(next)!=null&&write(next);
         }
     }

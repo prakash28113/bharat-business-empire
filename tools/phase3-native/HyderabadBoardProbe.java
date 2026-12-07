@@ -90,12 +90,18 @@ public final class HyderabadBoardProbe extends Instrumentation {
             ui(()->{
                 CityTravelFileStore.Snapshot s=store.snapshot();
                 RegionalDistrict d=s.regions.get(HYDERABAD);
-                // Only valid progression shapes: every later owned shop follows at least level 5.
-                int[] levels={5,5,10};
-                for(int i=0;i<levels.length;i++){d.shops[i].level=levels[i];d.shops[i].stock=i==0?0:RegionalDistrict.STOCK;}
-                ok(store.commitDistrict(s,d,s.state),"later stage fixtures persisted with all predecessor gates");
+                // Use the whole district at level 10 for a maximum-size fit and future-city scope fixture.
+                for(int i=0;i<d.shops.length;i++){
+                    d.shops[i].level=10;d.shops[i].stock=0;
+                    if(i!=1)d.licensedMask|=1<<i; // Leave Vegetable Shop unlicensed in this fixture.
+                }
+                ok(store.commitDistrict(s,d,s.state),"full stage fixtures persisted with all predecessor gates");
+                app.openEmpire(18);
+                ok(find(app.content,"Visit Bengaluru",false)==null,"Bengaluru is not enterable in the Hyderabad combined test");
+                ok(find(app.content,"Visit Delhi",false)==null,"Delhi is not enterable in the Hyderabad combined test");
+                ok(find(app.content,"Not included in this Hyderabad test",false)!=null,"later cities identified as deferred");
                 app.regionalPlot=0;app.openEmpire(19);
-                ok(find(app.content,"Level 5 / 10 · Out of supplies",false)!=null,"warning on empty stock preserved");
+                ok(find(app.content,"Level 10 / 10 · Prestige · Out of supplies",false)!=null,"warning on empty stock preserved");
             });
             waitForIdleSync();SystemClock.sleep(550);
             Bitmap screenshot=captureBoard();
@@ -111,11 +117,56 @@ public final class HyderabadBoardProbe extends Instrumentation {
             }
             tap(160,228);ui(()->ok(app.regionalPlot==16,"lake is not a plot"));
             tap(260,235);ui(()->ok(app.regionalPlot==16,"landmark foreground is not a plot"));
+            tap(RegionalPlotGeometry.centerX(1),RegionalPlotGeometry.centerY(1));
+            ui(()->{
+                RegionalDistrict d=store.snapshot().regions.get(HYDERABAD);
+                ok(d.licenseLocked(1),"unlicensed operating lock persisted");
+                ok(find(app.content,"Level 10 / 10 · Prestige · Licence locked · no sales",false)!=null,"licence reason is visible");
+                long cash=d.cash,price=d.licenseQuote(1);
+                click("Buy QA licence ·");
+                d=store.snapshot().regions.get(HYDERABAD);
+                ok(!d.licenseLocked(1)&&d.cash==cash-price,"licence purchase charges once and releases only its lock");
+                click("Hire all");
+                d=store.snapshot().regions.get(HYDERABAD);
+                ok(d.staffLevel(1,0)==1&&d.staffLevel(1,3)==1&&d.rate(1)>d.baseRate(1),"hire all adds local staff and rate");
+                click("Upgrade all");
+                d=store.snapshot().regions.get(HYDERABAD);
+                ok(d.staffLevel(1,0)==2&&d.staffLevel(1,3)==2,"upgrade all persists capped role levels");
+            });
             tap(RegionalPlotGeometry.centerX(0),RegionalPlotGeometry.centerY(0));
             ui(()->{
+                CityTravelFileStore.Snapshot before=store.snapshot();
+                long cash=before.regions.get(HYDERABAD).cash;
+                click("Deposit ₹1,000");
+                CityTravelFileStore.Snapshot deposited=store.snapshot();
+                RegionalDistrict d=deposited.regions.get(HYDERABAD);
+                ok(d.cash==cash-100_000&&d.savings==100_000,"local deposit committed in exact paise");
+                ok(deposited.state.account(HYDERABAD).netWorth()==before.state.account(HYDERABAD).netWorth(),"no net worth created by bank transfer");
+                ok(deposited.state.account(MUMBAI).cash==before.state.account(MUMBAI).cash,"Mumbai wallet unchanged");
+                click("Withdraw ₹1,000");
+                d=store.snapshot().regions.get(HYDERABAD);
+                ok(d.cash==cash&&d.savings==0,"local withdrawal round trip");
+                click("Close temporarily");
+                ok(store.snapshot().regions.get(HYDERABAD).isClosed(0),"voluntary closure committed");
+                ok(find(app.content,"Level 10 / 10 · Prestige · Closed · no sales",false)!=null,"closure shown and not confused with depletion");
+                click("Reopen");
+                ok(!store.snapshot().regions.get(HYDERABAD).isClosed(0),"reopen committed");
                 click("Restock ·");
                 ok(store.snapshot().regions.get(HYDERABAD).shops[0].stock>0,"ordinary restock committed");
-                ok(find(app.content,"Level 5 / 10 · Out of supplies",false)==null,"warning cleared after restock");
+                ok(find(app.content,"Level 10 / 10 · Prestige · Out of supplies",false)==null,"warning cleared after restock");
+                click("Claim: Open your first Hyderabad business");
+                RegionalDistrict local=store.snapshot().regions.get(HYDERABAD);
+                ok(local.missions.claimed(0)&&local.missions.credits==1,"mission claim credits persisted exactly once");
+                click("Hyderabad investments · QA");
+                ok(find(app.content,"Pearl Basket",false)!=null,"local stock cards opened");
+                click("Cryptocurrency");ok(find(app.content,"Tank Bund Token",false)!=null,"local crypto cards opened");
+                click("Real estate");ok(find(app.content,"Deccan land parcel",false)!=null,"local property cards opened");
+                click("Luxuries");ok(find(app.content,"Ruby roadster",false)!=null,"Prestige luxury desk opened");
+                click("Back to Hyderabad businesses");
+                click("Hyderabad loans and taxes · QA");
+                ok(find(app.content,"Create practice bill",false)!=null,"manual QA tax flow is available");
+                ok(find(app.content,"Borrow ·",false)!=null,"stocked operating shop can see the local loan quote");
+                click("Back to Hyderabad businesses");
             });
             out.putString("stream","\nHYDERABAD_BOARD passed "+checks+" checks\n");finish(Activity.RESULT_OK,out);
         }catch(Throwable t){out.putString("stream","\n"+android.util.Log.getStackTraceString(t)+"\n");finish(Activity.RESULT_CANCELED,out);}

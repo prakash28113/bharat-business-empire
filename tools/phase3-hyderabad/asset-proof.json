@@ -1,5 +1,8 @@
 {
-  "passed": 10,
+  "checked_assets": 20,
+  "nonvacant_stages": 51,
+  "sampled_pair_count": 1224,
+  "opaque_pair_intersections": [],
   "qa_assets": {
     "chai_stage_1.png": {
       "sha256": "c066e940160f399df4473716314ae2fa7af762d8d805f34d582600d325a818d1",
@@ -99,6 +102,444 @@
       ],
       "logical_width": 44.613,
       "ground_contact_mask_max": 0.9
+    },
+    "restaurant_stage_1.png": {
+      "sha256": "68aae37386e07c793c9353139cb86f770062dfcb427641672164049463870f27",
+      "alpha_bbox": [
+        91,
+        122,
+        249,
+        290
+      ],
+      "logical_width": 26.904,
+      "ground_contact_mask_max": 0.9
+    },
+    "restaurant_stage_5.png": {
+      "sha256": "91a2cd480cd140f2ece541bd0be3ee232a179041470acc00212cec8f2a66f064",
+      "alpha_bbox": [
+        67,
+        84,
+        273,
+        290
+      ],
+      "logical_width": 35.077,
+      "ground_contact_mask_max": 0.9
+    },
+    "restaurant_stage_10.png": {
+      "sha256": "d658991cd532a89a708f040e402399d1aec205921977f50ecadaaf7ef89ca80f",
+      "alpha_bbox": [
+        39,
+        35,
+        301,
+        290
+      ],
+      "logical_width": 44.613,
+      "ground_contact_mask_max": 0.9
+    },
+    "clothing_stage_1.png": {
+      "sha256": "9d263c9a1f3ad02cfe929e072ac37224885092aa379a53c28d271a9b930a912f",
+      "alpha_bbox": [
+        91,
+        114,
+        249,
+        290
+      ],
+      "logical_width": 26.904,
+      "ground_contact_mask_max": 0.9
+    },
+    "clothing_stage_5.png": {
+      "sha256": "523e5ed30ff0424f737e16e53da04f7d7949b70cf14a1bd88d5ef53a14066d35",
+      "alpha_bbox": [
+        68,
+        76,
+        272,
+        290
+      ],
+      "logical_width": 34.737,
+      "ground_contact_mask_max": 0.9
+    },
+    "clothing_stage_10.png": {
+      "sha256": "588c10839a7fc3f4a3aba09c01748829a2fb3a1f1d7920017c2981f77e75643b",
+      "alpha_bbox": [
+        39,
+        27,
+        301,
+        290
+      ],
+      "logical_width": 44.613,
+      "ground_contact_mask_max": 0.9
+    },
+    "salon_stage_1.png": {
+      "sha256": "796cc2e6439be3f37af8efa72684488af9a38c49f0e1373e20102be7ec70e0bb",
+      "alpha_bbox": [
+        91,
+        133,
+        249,
+        290
+      ],
+      "logical_width": 26.904,
+      "ground_contact_mask_max": 0.9
+    },
+    "salon_stage_5.png": {
+      "sha256": "f1bcd648dc8b333c64415355a0f100f25663dee21085b8723d9c9a7dba05cd5c",
+      "alpha_bbox": [
+        67,
+        95,
+        273,
+        290
+      ],
+      "logical_width": 35.077,
+      "ground_contact_mask_max": 0.9
+    },
+    "salon_stage_10.png": {
+      "sha256": "d564df1ee6044c5b0f5d54b3ddfa70bd3e01845ca5b6079185442ffd91cdd0fb",
+      "alpha_bbox": [
+        39,
+        46,
+        301,
+        290
+      ],
+      "logical_width": 44.613,
+      "ground_contact_mask_max": 0.9
+    },
+    "district_stages.png": {
+      "sha256": "4fb0485fa299275f918fac925f833a1f3cf774f7dec6e22f15dbd84172e87534",
+      "dimensions": [
+        1620,
+        1026
+      ],
+      "stages": {
+        "6:1": {
+          "alpha_bbox": [
+            48,
+            80,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "6:5": {
+          "alpha_bbox": [
+            36,
+            60,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "6:10": {
+          "alpha_bbox": [
+            21,
+            39,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "7:1": {
+          "alpha_bbox": [
+            48,
+            82,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "7:5": {
+          "alpha_bbox": [
+            36,
+            63,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "7:10": {
+          "alpha_bbox": [
+            21,
+            43,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "8:1": {
+          "alpha_bbox": [
+            48,
+            66,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "8:5": {
+          "alpha_bbox": [
+            36,
+            46,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "8:10": {
+          "alpha_bbox": [
+            21,
+            22,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "9:1": {
+          "alpha_bbox": [
+            48,
+            77,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "9:5": {
+          "alpha_bbox": [
+            36,
+            57,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "9:10": {
+          "alpha_bbox": [
+            21,
+            36,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "10:1": {
+          "alpha_bbox": [
+            48,
+            74,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "10:5": {
+          "alpha_bbox": [
+            36,
+            53,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "10:10": {
+          "alpha_bbox": [
+            21,
+            31,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "11:1": {
+          "alpha_bbox": [
+            48,
+            71,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "11:5": {
+          "alpha_bbox": [
+            36,
+            51,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "11:10": {
+          "alpha_bbox": [
+            21,
+            28,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "12:1": {
+          "alpha_bbox": [
+            48,
+            72,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "12:5": {
+          "alpha_bbox": [
+            36,
+            53,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "12:10": {
+          "alpha_bbox": [
+            21,
+            31,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "13:1": {
+          "alpha_bbox": [
+            48,
+            66,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "13:5": {
+          "alpha_bbox": [
+            36,
+            45,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "13:10": {
+          "alpha_bbox": [
+            21,
+            21,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "14:1": {
+          "alpha_bbox": [
+            48,
+            74,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "14:5": {
+          "alpha_bbox": [
+            36,
+            57,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "14:10": {
+          "alpha_bbox": [
+            21,
+            36,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "15:1": {
+          "alpha_bbox": [
+            48,
+            76,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "15:5": {
+          "alpha_bbox": [
+            36,
+            56,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "15:10": {
+          "alpha_bbox": [
+            21,
+            34,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        },
+        "16:1": {
+          "alpha_bbox": [
+            48,
+            70,
+            132,
+            154
+          ],
+          "logical_width": 27.018,
+          "ground_contact_mask_max": 0.9
+        },
+        "16:5": {
+          "alpha_bbox": [
+            36,
+            51,
+            144,
+            154
+          ],
+          "logical_width": 34.737,
+          "ground_contact_mask_max": 0.9
+        },
+        "16:10": {
+          "alpha_bbox": [
+            21,
+            29,
+            159,
+            154
+          ],
+          "logical_width": 44.386,
+          "ground_contact_mask_max": 0.9
+        }
+      }
     },
     "terrain.png": {
       "sha256": "37402c426d971168d0f2078dd4be4fbdfb865d1210c2b5d38a569d9e660409e7",

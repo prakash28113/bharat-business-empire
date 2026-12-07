@@ -42,6 +42,7 @@ public class RegionalDistrictTest {
                         d.advance(s.due-1);assertEquals(tier-1,s.level);d.advance(s.due);
                     }
                     assertEquals(tier,s.level);
+                    if(d.licenseLocked(shop))assertTrue(d.buyLicense(shop)); // Test-only QA quote.
                     assertEquals(d.encode(),RegionalDistrict.decode(city,d.encode()).encode());
                 }
             }
