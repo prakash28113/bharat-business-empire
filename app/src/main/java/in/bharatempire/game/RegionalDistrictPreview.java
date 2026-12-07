@@ -20,6 +20,27 @@ final class RegionalDistrictPreview {
         this.app=app;this.selected=Math.max(0,Math.min(RegionalPlotGeometry.COUNT-1,selected));
         store=new CityTravelFileStore(app.getFilesDir(),CityTravelPreview.CONNECTED);
     }
+    private void munna(){
+        CityTravelFileStore.Snapshot snap=store.snapshot();
+        if(snap==null||snap.state.active!=CityTravelState.City.HYDERABAD)return;
+        RegionalDistrict current=snap.regions.get(snap.state.active);
+        long active=snap.state.tick(System.currentTimeMillis()).account(snap.state.active).activeMillis;
+        if(current==null)current=new RegionalDistrict(snap.state.active,active);
+        else current.advance(active);
+        HyderabadMunna.Tip tip=HyderabadMunna.choose(current,selected);
+        int saved=app.playerPrefs().getInt("hyderabad_tip_language",0);
+        int choice=saved>=0&&saved<HyderabadMunna.LANGUAGES.length?saved:0;
+        new android.app.AlertDialog.Builder(app).setTitle("Munna · Language")
+                .setSingleChoiceItems(HyderabadMunna.LANGUAGES,choice,(dialog,language)->{
+                    app.playerPrefs().edit().putInt("hyderabad_tip_language",language).apply();
+                    dialog.dismiss();showTip(tip,language);
+                }).setPositiveButton("Show tip",(dialog,which)->showTip(tip,choice))
+                .setNegativeButton("Close",null).show();
+    }
+    private void showTip(HyderabadMunna.Tip tip,int language){
+        new android.app.AlertDialog.Builder(app).setTitle("Munna")
+                .setMessage(HyderabadMunna.text(tip,language)).setPositiveButton("OK",null).show();
+    }
     private String money(long v){return app.money(v/100.0);}
     private static String name(CityTravelState.City c){
         switch(c){case HYDERABAD:return "Hyderabad";case BENGALURU:return "Bengaluru";case DELHI:return "Delhi";default:return "Mumbai";}
@@ -48,6 +69,7 @@ final class RegionalDistrictPreview {
         app.add(card,wallet,6);
         app.add(card,app.gameText(d.catalogue[selected].title,20,app.WHITE,true),5);
         app.add(card,status,8);
+        if(d.hasLocalServices())app.button(card,"Ask Munna · Text tips",this::munna);
         TextView action=app.pillButton("Construction",app.SAFFRON,app.WHITE,()->mutate(0));
         TextView restock=app.pillButton("Restock",app.SAFFRON,app.WHITE,()->mutate(1));
         TextView closeShop=app.pillButton("Close temporarily",app.SAFFRON,app.WHITE,()->mutate(3));

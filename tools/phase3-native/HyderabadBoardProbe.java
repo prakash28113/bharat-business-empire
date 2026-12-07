@@ -80,6 +80,7 @@ public final class HyderabadBoardProbe extends Instrumentation {
                 ok(store.commitDistrict(s,d,s.state),"single early shop fixture persisted");
                 app.regionalPlot=0;app.openEmpire(19);
                 ok(find(app.content,"Level 1 / 10 · Out of supplies",false)!=null,"early shop stock copy preserved");
+                ok(find(app.content,"Ask Munna · Text tips",false)!=null,"local text guidance entry exists");
             });
             waitForIdleSync();SystemClock.sleep(350);
             Bitmap early=captureBoard();ok(early!=null,"early stage captured");

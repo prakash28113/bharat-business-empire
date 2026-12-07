@@ -12,7 +12,7 @@ final class CityTravelPreview {
     CityTravelPreview(MainActivity app){this.app=app;store=new CityTravelFileStore(app.getFilesDir(),CONNECTED);}
 
     void show(){
-        app.add(app.content,app.backTitle("Four-city travel","Back to Menu"),10);
+        app.add(app.content,app.backTitle(CONNECTED?"Mumbai and Hyderabad":"Four-city travel","Back to Menu"),10);
         LinearLayout summary=app.card();
         app.add(summary,app.gameText("Travel lab · QA only",22,app.WHITE,true),6);
         app.add(summary,app.text(CONNECTED?"Travel unlocks from your Mumbai expansion Prestige. Every city keeps its own wallet.":"Travel and prototype districts use a separate save. Real Mumbai progress is unchanged.",13,app.MUTED,false),10);
@@ -42,6 +42,7 @@ final class CityTravelPreview {
             }
         }
         CityTravelState current=old.tick(now);
+        Music.activeCity(current.active);
         CityTravelState.Summary totals=current.summary();
         if(CONNECTED){
             CityTravelState.Account m=current.account(CityTravelState.City.MUMBAI),h=current.account(CityTravelState.City.HYDERABAD);
