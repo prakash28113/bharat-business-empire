@@ -574,7 +574,7 @@ public class MainActivity extends Activity {
         int mapHeight=Math.round(cardW*CityView.ASPECT*CITY_TALL);
         if(guide&&getResources().getConfiguration().orientation!=android.content.res.Configuration.ORIENTATION_LANDSCAPE){
             int room=getResources().getConfiguration().screenHeightDp;
-            mapHeight=dp(Math.max(214,Math.min(600,room-280)));
+            mapHeight=dp(Math.max(168,Math.min(600,room-312-Math.round(72*Math.max(0,getResources().getConfiguration().fontScale-1f)))));
         }
         f.addView(cityView,new android.widget.FrameLayout.LayoutParams(-1,mapHeight));
         advisor(f,munimTip());
