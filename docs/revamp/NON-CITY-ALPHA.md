@@ -44,3 +44,7 @@ After a candidate and evidence exist, run python tools/alpha/preflight.py APP.aa
 In-app cloud conflict/restore dialogs and consent labels now use the selected language. Play-generated auth dialogs still use Google's own locale, and other gameplay pages remain to be localized.
 
 The disposable emulator runner also accepts migration as its final argument. It loads the synthetic Build 20 bytes with the real Android AtomicFile-backed store in the isolated QA package, reopens after a commit, and checks that a cloud restore missing a paid receipt cannot replace the old state. It requires a clean emulator profile for this QA package and does not access a tester's Play save or real receipts.
+
+## Bank and Store language review (draft)
+
+The shared language picker now covers storefront offer cards, fake-store notice, restore-purchase action and storage-failure message, plus the bank's main balances, loan status/terms and borrow/repay sheet in English, Telugu, Hindi and Hinglish. Display-only. Existing in-game credit limits, rates, loan mutations, SKUs, billing prices, pack quantities, and saved ledger history did not change. Some specialty lines, portfolio/tax pages, stored ledger descriptions and provider UI are not covered by this slice.

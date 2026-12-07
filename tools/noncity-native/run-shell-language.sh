@@ -2,7 +2,7 @@
 # Runs only against a disposable emulator and the isolated Phase 3 QA package.
 set -euo pipefail
 if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
-  echo "Usage: ANDROID_SDK_ROOT=... JAVA_HOME=... $0 emulator-PORT QA.apk DEBUG_KEYSTORE [language|receipt|migration]" >&2
+  echo "Usage: ANDROID_SDK_ROOT=... JAVA_HOME=... $0 emulator-PORT QA.apk DEBUG_KEYSTORE [language|receipt|migration|finance]" >&2
   exit 2
 fi
 serial=$1
@@ -12,7 +12,8 @@ case "${4:-language}" in
   language) probe=ShellLanguage; suffix=shelltest; expected=NON_CITY_SHELL ;;
   receipt) probe=PurchaseReplay; suffix=receipttest; expected=PURCHASE_REPLAY ;;
   migration) probe=Build20Replay; suffix=migrationtest; expected=BUILD20_REPLAY ;;
-  *) echo "Use language, receipt, or migration probe mode." >&2; exit 2 ;;
+  finance) probe=FinanceLanguage; suffix=financelocaletest; expected=FINANCE_LANGUAGE ;;
+  *) echo "Use language, receipt, migration, or finance probe mode." >&2; exit 2 ;;
 esac
 [[ "$serial" =~ ^emulator-[0-9]+$ ]] || { echo "A disposable emulator is required; no phone data will be cleared." >&2; exit 2; }
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Set ANDROID_SDK_ROOT}}

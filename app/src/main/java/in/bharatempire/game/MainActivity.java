@@ -466,9 +466,9 @@ public class MainActivity extends Activity {
     private static final String SHELL_LANGUAGE_PREF="revamp_display_language";
     private TextView shellWorthLabel;
     android.app.AlertDialog shellLanguagePicker;
-    String shell(ShellLanguage.Key key){
-        return key.in(ShellLanguage.Language.parse(playerPrefs().getString(SHELL_LANGUAGE_PREF,"en")));
-    }
+    private ShellLanguage.Language shellLanguage(){return ShellLanguage.Language.parse(playerPrefs().getString(SHELL_LANGUAGE_PREF,"en"));}
+    String shell(ShellLanguage.Key key){return key.in(shellLanguage());}
+    String shellFormat(ShellLanguage.Key key,Object... args){return key.format(shellLanguage(),args);}
     void shellLanguageDialog(){
         if(shellLanguagePicker!=null&&shellLanguagePicker.isShowing())return;
         ShellLanguage.Language[] languages=ShellLanguage.Language.values();
@@ -1883,7 +1883,7 @@ public class MainActivity extends Activity {
     static int cardTier(double worth){int t=0;for(int i=0;i<CARD_AT.length;i++)if(worth>=CARD_AT[i])t=i;return t;}
     void bankScreen(){
         settle();flushFlow(null);ledger("Other changes");double credit=simulation.creditLimit(Math.max(0,assets()),level());
-        add(content,backTitle("Bharat Bank","Back to empire"),12);
+        add(content,backTitle(shell(ShellLanguage.Key.BHARAT_BANK),shell(ShellLanguage.Key.BACK)),12);
 
         // Debit-card style balance card
         android.widget.FrameLayout cardFrame=new android.widget.FrameLayout(this);
@@ -1894,15 +1894,15 @@ public class MainActivity extends Activity {
         android.widget.FrameLayout.LayoutParams gl2=new android.widget.FrameLayout.LayoutParams(dp(160),dp(160),Gravity.BOTTOM|Gravity.START);gl2.bottomMargin=-dp(80);gl2.leftMargin=-dp(40);cardFrame.addView(glow2,gl2);
         LinearLayout c=vertical();c.setPadding(dp(20),dp(18),dp(20),dp(18));cardFrame.addView(c,new android.widget.FrameLayout.LayoutParams(-1,-2));
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand=FigmaUi.style(text("BHARAT BANK",13,CARD_ACCENT[tier],true),FigmaUi.Style.LABEL_M);top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView tierTag=FigmaUi.style(text(CARD_NAME[tier].toUpperCase(Locale.US),11,CARD_ACCENT[tier],true),FigmaUi.Style.LABEL_S);tierTag.setLetterSpacing(.18f);LinearLayout.LayoutParams ttl=new LinearLayout.LayoutParams(-2,-2);ttl.rightMargin=dp(10);top.addView(tierTag,ttl);
+        TextView brand=FigmaUi.style(text(shell(ShellLanguage.Key.BHARAT_WORDMARK),13,CARD_ACCENT[tier],true),FigmaUi.Style.LABEL_M);top.addView(brand,new LinearLayout.LayoutParams(0,-2,1));TextView tierTag=FigmaUi.style(text(CARD_NAME[tier].toUpperCase(Locale.US),11,CARD_ACCENT[tier],true),FigmaUi.Style.LABEL_S);tierTag.setLetterSpacing(.18f);LinearLayout.LayoutParams ttl=new LinearLayout.LayoutParams(-2,-2);ttl.rightMargin=dp(10);top.addView(tierTag,ttl);
         View chip=new View(this);GradientDrawable chipBg=shape(tier>=4?0xffd4af37:tier==1||tier==3?0xffd7dbe2:0xffd9a441,6);chip.setBackground(chipBg);top.addView(chip,new LinearLayout.LayoutParams(dp(34),dp(26)));
         add(c,top,18);
-        add(c,FigmaUi.style(text("Bank balance",13,CARD_SOFT[tier],false),FigmaUi.Style.BODY_S),2);
+        add(c,FigmaUi.style(text(shell(ShellLanguage.Key.BANK_BALANCE),13,CARD_SOFT[tier],false),FigmaUi.Style.BODY_S),2);
         TextView bal=FigmaUi.style(text(money(cash),34,Color.WHITE,true),FigmaUi.Style.NUMBER_XL);bal.setTextSize(34);FigmaUi.fitWidth(bal,18);add(c,bal,8);
-        TextView earn=FigmaUi.style(text("Everything you earn lands here · no interest",12,tier==1||tier==2?0xffffffff:0xff3dd68c,true),FigmaUi.Style.LABEL_M);earn.setLetterSpacing(0);add(c,earn,18);
+        TextView earn=FigmaUi.style(text(shell(ShellLanguage.Key.BANK_EARNS),12,tier==1||tier==2?0xffffffff:0xff3dd68c,true),FigmaUi.Style.LABEL_M);earn.setLetterSpacing(0);add(c,earn,18);
         LinearLayout foot=new LinearLayout(this);foot.setGravity(Gravity.BOTTOM);
         LinearLayout holder=vertical();foot.addView(holder,new LinearLayout.LayoutParams(0,-2,1));
-        add(holder,FigmaUi.style(text("ACCOUNT HOLDER",10,CARD_SOFT[tier],true),FigmaUi.Style.LABEL_S),2);
+        add(holder,FigmaUi.style(text(shell(ShellLanguage.Key.ACCOUNT_HOLDER),10,CARD_SOFT[tier],true),FigmaUi.Style.LABEL_S),2);
         add(holder,FigmaUi.style(text(companyName().toUpperCase(Locale.US),14,Color.WHITE,true),FigmaUi.Style.TITLE_S),0);
         TextView num=FigmaUi.style(text("•••• 2026",14,CARD_SOFT[tier],true),FigmaUi.Style.NUMBER_S);foot.addView(num);
         c.addView(foot);
@@ -1911,28 +1911,28 @@ public class MainActivity extends Activity {
 
         // Credit score
         {int sc=simulation.creditScore;LinearLayout cs=vertical();cs.setPadding(dp(16),dp(14),dp(16),dp(14));GradientDrawable csb=shape(PANEL,18);csb.setStroke(dp(1),FigmaDarkTheme.BORDER);cs.setBackground(csb);
-         LinearLayout ch=new LinearLayout(this);ch.setGravity(Gravity.CENTER_VERTICAL);ch.addView(FigmaUi.style(text("CREDIT SCORE",11,GOLD,true),FigmaUi.Style.LABEL_S),new LinearLayout.LayoutParams(0,-2,1));int scCol=sc>=700?GREEN:sc>=600?GOLD:RED;ch.addView(FigmaUi.style(text(sc+" · "+Simulation.Bank.scoreLabel(sc),15,scCol,true),FigmaUi.Style.NUMBER_S));add(cs,ch,8);
+         LinearLayout ch=new LinearLayout(this);ch.setGravity(Gravity.CENTER_VERTICAL);ch.addView(FigmaUi.style(text(shell(ShellLanguage.Key.CREDIT_SCORE),11,GOLD,true),FigmaUi.Style.LABEL_S),new LinearLayout.LayoutParams(0,-2,1));int scCol=sc>=700?GREEN:sc>=600?GOLD:RED;ch.addView(FigmaUi.style(text(sc+" · "+Simulation.Bank.scoreLabel(sc),15,scCol,true),FigmaUi.Style.NUMBER_S));add(cs,ch,8);
          double f=(sc-Simulation.Bank.SCORE_MIN)/(double)(Simulation.Bank.SCORE_MAX-Simulation.Bank.SCORE_MIN);LinearLayout.LayoutParams sbl=new LinearLayout.LayoutParams(-1,dp(6));sbl.bottomMargin=dp(8);cs.addView(new FigmaUi.SegmentBar(this,new double[]{f,1-f},new int[]{scCol,FigmaUi.TINT}),sbl);
          add(cs,FigmaUi.style(text("Borrow up to "+Math.round(Simulation.Bank.creditShare(sc)*100)+"% of what you own. Repay on time: +"+Simulation.Bank.SCORE_ON_TIME+". Late: −"+Simulation.Bank.SCORE_LATE+".",12,MUTED,false),FigmaUi.Style.BODY_S),0);add(content,cs,14);}
         // Quick actions
         LinearLayout actions=new LinearLayout(this);
-        bankAction(actions,"bank","Borrow",FigmaUi.MARKET_SOFT,FigmaUi.MARKET,()->bankSheet(BANK_BORROW,-1));
-        bankAction(actions,"wallet","Repay",FigmaUi.LOSS_SOFT,RED,()->bankSheet(BANK_REPAY,-1));
+        bankAction(actions,"bank",shell(ShellLanguage.Key.BORROW),FigmaUi.MARKET_SOFT,FigmaUi.MARKET,()->bankSheet(BANK_BORROW,-1));
+        bankAction(actions,"wallet",shell(ShellLanguage.Key.REPAY),FigmaUi.LOSS_SOFT,RED,()->bankSheet(BANK_REPAY,-1));
         add(content,actions,16);
 
         // Loans: up to three, each with its own balance and due time
         LinearLayout lh=new LinearLayout(this);lh.setGravity(Gravity.CENTER_VERTICAL);
-        lh.addView(FigmaUi.style(text("Your loans",17,WHITE,true),FigmaUi.Style.TITLE_M),new LinearLayout.LayoutParams(0,-2,1));
-        lh.addView(FigmaUi.style(text(simulation.loanCount()+" of "+Simulation.MAX_LOANS+" used",12,MUTED,true),FigmaUi.Style.LABEL_M));add(content,lh,8);
+        lh.addView(FigmaUi.style(text(shell(ShellLanguage.Key.YOUR_LOANS),17,WHITE,true),FigmaUi.Style.TITLE_M),new LinearLayout.LayoutParams(0,-2,1));
+        lh.addView(FigmaUi.style(text(shellFormat(ShellLanguage.Key.LOAN_USED,simulation.loanCount(),Simulation.MAX_LOANS),12,MUTED,true),FigmaUi.Style.LABEL_M));add(content,lh,8);
         for(int k=0;k<Simulation.MAX_LOANS;k++){
             if(!(simulation.loanAmt[k]>0))continue;final int kk=k;boolean late=simulation.loanOver[k]==1;
             LinearLayout l=vertical();l.setPadding(dp(18),dp(16),dp(18),dp(16));GradientDrawable lb=shape(PANEL,20);lb.setStroke(dp(1),late?RED:FigmaDarkTheme.BORDER);l.setBackground(lb);
-            LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);h.addView(FigmaUi.style(text("LOAN "+(k+1),11,late?RED:GOLD,true),FigmaUi.Style.LABEL_S),new LinearLayout.LayoutParams(0,-2,1));
-            double left=simulation.loanTime[k];String due=late?"OVERDUE":left<=0?"Due now":"Due in "+FigmaUi.duration((long)left);h.addView(FigmaUi.style(text(due,12,late||left<=3600?RED:MUTED,true),FigmaUi.Style.LABEL_M));add(l,h,6);
+            LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);h.addView(FigmaUi.style(text(shellFormat(ShellLanguage.Key.LOAN_INDEX,k+1),11,late?RED:GOLD,true),FigmaUi.Style.LABEL_S),new LinearLayout.LayoutParams(0,-2,1));
+            double left=simulation.loanTime[k];String due=late?shell(ShellLanguage.Key.LOAN_OVERDUE):left<=0?shell(ShellLanguage.Key.DUE_NOW):shellFormat(ShellLanguage.Key.DUE_IN,FigmaUi.duration((long)left));h.addView(FigmaUi.style(text(due,12,late||left<=3600?RED:MUTED,true),FigmaUi.Style.LABEL_M));add(l,h,6);
             TextView owed=FigmaUi.style(text(money(simulation.loanAmt[k]),28,WHITE,true),FigmaUi.Style.NUMBER_M);owed.setTextSize(28);FigmaUi.fitWidth(owed,16);add(l,owed,2);
-            add(l,FigmaUi.style(text(late?"Overdue · 6% interest a day · the bank takes half your income until it is paid":"3% interest a day · pay back any time · late: 5% fee, 6% a day",12,late?RED:MUTED,false),FigmaUi.Style.BODY_S),10);
+            add(l,FigmaUi.style(text(late?shellFormat(ShellLanguage.Key.LOAN_LATE_FEE):shellFormat(ShellLanguage.Key.LOAN_NORMAL_FEE),12,late?RED:MUTED,false),FigmaUi.Style.BODY_S),10);
             double used=late?1:1-Math.max(0,Math.min(1,left/Simulation.Bank.TERM_SECONDS));LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(6));bl.bottomMargin=dp(14);l.addView(new FigmaUi.SegmentBar(this,new double[]{used,1-used},new int[]{RED,FigmaUi.TINT}),bl);
-            TextView rp=pillButton("Pay back",SAFFRON,FigmaUi.ON_ACCENT,()->bankSheet(BANK_REPAY,kk));l.addView(rp,new LinearLayout.LayoutParams(-1,dp(48)));
+            TextView rp=pillButton(shell(ShellLanguage.Key.PAY_BACK),SAFFRON,FigmaUi.ON_ACCENT,()->bankSheet(BANK_REPAY,kk));l.addView(rp,new LinearLayout.LayoutParams(-1,dp(48)));
             add(content,l,10);
         }
         if(simulation.loanCount()<Simulation.MAX_LOANS){
@@ -1943,14 +1943,14 @@ public class MainActivity extends Activity {
             add(oc,FigmaUi.style(text(simulation.loanCount()==0?"PRE-APPROVED LOAN":"ANOTHER LOAN",11,GOLD,true),FigmaUi.Style.LABEL_S),2);
             add(oc,FigmaUi.style(text(room>=1000?"Up to "+money(room):"Grow assets to borrow more",17,WHITE,true),FigmaUi.Style.TITLE_S),2);
             add(oc,FigmaUi.style(text("Total debt stays under half your assets · 3% a day · pay back any time",12,MUTED,false),FigmaUi.Style.BODY_S),0);
-            TextView go=pillButton("Get loan",SAFFRON,FigmaUi.ON_ACCENT,()->bankSheet(BANK_BORROW,-1));go.setMinWidth(dp(84));o.addView(go);
+            TextView go=pillButton(shell(ShellLanguage.Key.GET_LOAN),SAFFRON,FigmaUi.ON_ACCENT,()->bankSheet(BANK_BORROW,-1));go.setMinWidth(dp(84));o.addView(go);
             add(content,o,14);
         }
 
         // Balances bento
         LinearLayout duo=new LinearLayout(this);
         bankStat(duo,"chart","Net worth",money(cash+assets()),false);
-        bankStat(duo,"bolt","Credit left",money(simulation.creditLeft(Math.max(0,assets()),level())),true);
+        bankStat(duo,"bolt",shell(ShellLanguage.Key.CREDIT_LEFT),money(simulation.creditLeft(Math.max(0,assets()),level())),true);
         add(content,duo,8);
         LinearLayout duo2=new LinearLayout(this);
         bankStat(duo2,"arrowdown","Total earned",money(ledgerTotal("ledgerIn")),false);
@@ -1958,7 +1958,7 @@ public class MainActivity extends Activity {
         add(content,duo2,18);
 
         // Transactions: every change to the balance
-        add(content,FigmaUi.style(text("Transactions",17,WHITE,true),FigmaUi.Style.TITLE_M),8);
+        add(content,FigmaUi.style(text(shell(ShellLanguage.Key.YOUR_TX),17,WHITE,true),FigmaUi.Style.TITLE_M),8);
         LinearLayout fr=new LinearLayout(this);String[] fn={"All","Income","Spending","Loans"};
         for(int k=0;k<fn.length;k++){final int kk=k;boolean on=ledgerFilter==k;TextView cv=FigmaUi.style(text(fn[k],12,on?FigmaUi.ON_ACCENT:WHITE,true),FigmaUi.Style.LABEL_M);cv.setLetterSpacing(0);cv.setGravity(Gravity.CENTER);cv.setMinHeight(dp(40));cv.setBackground(shape(on?SAFFRON:PANEL,12));cv.setClickable(true);cv.setContentDescription(fn[k]+" transactions");cv.setOnClickListener(x->{buzz(x);ledgerFilter=kk;ledgerLimit=30;showTab(selectedTab);});LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,1);if(k>0)cl.leftMargin=dp(6);fr.addView(cv,cl);}
         add(content,fr,10);
@@ -1970,7 +1970,7 @@ public class MainActivity extends Activity {
         if(more){TextView mb=pillButton("Show more",PANEL,WHITE,()->{ledgerLimit+=30;showTab(selectedTab);});add(content,mb,18);}
 
         // Statement
-        LinearLayout st=card();add(st,FigmaUi.style(text("Financial statement",15,WHITE,true),FigmaUi.Style.TITLE_S),10);
+        LinearLayout st=card();add(st,FigmaUi.style(text(shell(ShellLanguage.Key.FIN_STATEMENT),15,WHITE,true),FigmaUi.Style.TITLE_S),10);
         breakdownRow(st,"Net operating income",rate(income()),WHITE);
         breakdownRow(st,"Gross receipts",money(simulation.revenueEarned),WHITE);
         breakdownRow(st,"Operating expenses",money(simulation.expensesPaid),RED);
@@ -1978,7 +1978,7 @@ public class MainActivity extends Activity {
         breakdownRow(st,"Loan interest accrued",money(simulation.interestPaid),RED);
         breakdownRow(st,"Net worth",money(cash+assets()),GOLD);
         add(content,st,8);
-        TextView fine=FigmaUi.style(text("Fictional game bank. No real money, loans or financial services.",11,MUTED,false),FigmaUi.Style.BODY_S);fine.setGravity(Gravity.CENTER);add(content,fine,12);
+        TextView fine=FigmaUi.style(text(shell(ShellLanguage.Key.FICTIONAL_BANK),11,MUTED,false),FigmaUi.Style.BODY_S);fine.setGravity(Gravity.CENTER);add(content,fine,12);
     }
 
     void bankAction(LinearLayout row,String icon,String label,int soft,int tint,Runnable action){
@@ -2040,16 +2040,16 @@ public class MainActivity extends Activity {
     /** Bottom sheet with ₹ presets, a live preview and one confirm button. */
     void bankSheet(int kind){bankSheet(kind,-1);}
     /** loan is the loan to pay back (0 to 2), or -1 for the overdue and soonest-due loans first. */
-    void bankSheet(int kind,int loan){
+    android.app.Dialog bankSheet(int kind,int loan){
         settle();flushFlow(null);final boolean borrow=kind==BANK_BORROW;double room=simulation.creditLeft(Math.max(0,assets()),level());
-        if(borrow&&simulation.loanCount()>=Simulation.MAX_LOANS){toast("You already have 3 loans. Pay one back first.");return;}
-        if(!borrow&&simulation.debt<=0){toast("No loan to pay back.");return;}
+        if(borrow&&simulation.loanCount()>=Simulation.MAX_LOANS){toast(shell(ShellLanguage.Key.LOAN_LIMIT) );return null;}
+        if(!borrow&&simulation.debt<=0){toast(shell(ShellLanguage.Key.NO_LOAN) );return null;}
         final boolean one=loan>=0&&loan<Simulation.MAX_LOANS;final double owedNow=one?simulation.loanAmt[loan]:simulation.debt;
-        if(!borrow&&owedNow<=0){toast("That loan is already paid.");return;}
+        if(!borrow&&owedNow<=0){toast(shell(ShellLanguage.Key.ALREADY_PAID) );return null;}
         final double max=borrow?room:Math.min(owedNow,cash);
-        final String verb=borrow?"Borrow":"Repay";
-        String title=borrow?"Take a loan":one?"Pay back loan "+(loan+1):"Pay back loans";
-        String sub=borrow?"You can borrow up to "+money(room)+" · 3% a day · 24 h":"Owed "+money(owedNow)+" · bank balance "+money(cash);
+        final String verb=borrow?shell(ShellLanguage.Key.BORROW):shell(ShellLanguage.Key.REPAY);
+        String title=borrow?shell(ShellLanguage.Key.TAKE_LOAN):one?shellFormat(ShellLanguage.Key.REPAY_INDEX,loan+1):shell(ShellLanguage.Key.REPAY_LOANS);
+        String sub=borrow?shellFormat(ShellLanguage.Key.BORROW_TERMS,money(room)):shellFormat(ShellLanguage.Key.REPAY_TERMS,money(owedNow),money(cash));
         double[] presets=borrow?new double[]{5000,25000,100000}:new double[]{1000,10000,100000};
         // Open on an amount the player can actually use: the first preset within the limit, else the limit itself.
         double start=Math.floor(Math.max(0,max)*100)/100;for(double pv:presets)if(pv<=max+1e-6){start=pv;break;}
@@ -2065,20 +2065,20 @@ public class MainActivity extends Activity {
         final java.util.List<TextView> chipViews=new java.util.ArrayList<>();
         final TextView confirm=pillButton(verb,SAFFRON,FigmaUi.ON_ACCENT,()->{});
         final Runnable refresh=()->{double a=amount[0];boolean ok=a>0&&a<=max+1e-6;big.setText(money(a));
-            String preview=borrow?"Repay ~"+money(a*(1+Simulation.Bank.LOAN_DAILY))+" within 24 h":"Owed after: "+money(Math.max(0,owedNow-a));
-            after.setText(ok?preview:(max<=0?(borrow?"No credit left. Grow your assets":"No cash to pay back with"):"More than available ("+money(max)+")"));after.setTextColor(ok?MUTED:RED);
+            String preview=borrow?shellFormat(ShellLanguage.Key.REPAY_PREVIEW,money(a*(1+Simulation.Bank.LOAN_DAILY))):shellFormat(ShellLanguage.Key.OWED_AFTER,money(Math.max(0,owedNow-a)));
+            after.setText(ok?preview:(max<=0?(borrow?shell(ShellLanguage.Key.NO_CREDIT):shell(ShellLanguage.Key.NO_REPAY_CASH)):shellFormat(ShellLanguage.Key.MAX_AVAILABLE,money(max))));after.setTextColor(ok?MUTED:RED);
             confirm.setText(verb+" "+money(a));confirm.setEnabled(ok);
             for(TextView cv:chipViews){boolean sel=cv.getTag()!=null&&Math.abs((Double)cv.getTag()-a)<0.005;cv.setBackground(shape(sel?SAFFRON:PANEL2,12));cv.setTextColor(sel?FigmaUi.ON_ACCENT:WHITE);cv.setAlpha(cv.getTag()!=null&&(Double)cv.getTag()>max+1e-6?.4f:1f);}};
         java.util.List<Double> values=new java.util.ArrayList<>();java.util.List<String> labels=new java.util.ArrayList<>();
         for(double p:presets){values.add(p);labels.add(money(p));}
-        values.add(Math.floor(Math.max(0,max)*100)/100);labels.add((!borrow&&max>=owedNow-1e-6?"Full ":borrow?"Max ":"All ")+money(Math.max(0,max)));
+        values.add(Math.floor(Math.max(0,max)*100)/100);labels.add(shellFormat(!borrow&&max>=owedNow-1e-6?ShellLanguage.Key.LOAN_FULL:borrow?ShellLanguage.Key.LOAN_MAX:ShellLanguage.Key.LOAN_ALL,money(Math.max(0,max))));
         for(int k=0;k<values.size();k++){final double v=values.get(k);TextView cv=FigmaUi.style(text(labels.get(k),12,WHITE,true),FigmaUi.Style.LABEL_M);cv.setLetterSpacing(0);cv.setGravity(Gravity.CENTER);cv.setSingleLine(true);cv.setMinHeight(dp(40));cv.setPadding(dp(6),0,dp(6),0);cv.setTag(v);FigmaUi.fitWidth(cv,9);
             cv.setClickable(true);cv.setOnClickListener(x->{buzz(x);amount[0]=v;refresh.run();});LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,k==values.size()-1?1.4f:1f);if(k>0)cl.leftMargin=dp(6);chips.addView(cv,cl);chipViews.add(cv);}
         confirm.setOnClickListener(v->{if(!v.isEnabled())return;buzz(v);if(bankDo(kind,amount[0],loan))d.dismiss();});
         LinearLayout.LayoutParams cfl=new LinearLayout.LayoutParams(-1,dp(52));cfl.topMargin=dp(18);s.addView(confirm,cfl);
-        TextView cancel=sheetDismiss("Cancel",d::dismiss);LinearLayout.LayoutParams xl=new LinearLayout.LayoutParams(-1,-2);xl.topMargin=dp(6);s.addView(cancel,xl);
+        TextView cancel=sheetDismiss(shell(ShellLanguage.Key.CANCEL),d::dismiss);LinearLayout.LayoutParams xl=new LinearLayout.LayoutParams(-1,-2);xl.topMargin=dp(6);s.addView(cancel,xl);
         refresh.run();
-        showEnamelSheet(d,s,false);
+        showEnamelSheet(d,s,false);return d;
     }
 
     boolean bankDo(int kind,double amount){return bankDo(kind,amount,-1);}
@@ -2086,8 +2086,8 @@ public class MainActivity extends Activity {
         settle();flushFlow(null);boolean ok;double moved=amount;
         if(kind==BANK_BORROW){int slot=-1;for(int k=0;k<Simulation.MAX_LOANS&&slot<0;k++)if(!(simulation.loanAmt[k]>0))slot=k;ok=simulation.borrow(amount,Math.max(0,assets()),level());if(ok){cash=Simulation.safe(cash+amount);ledger('L',"Loan "+(slot+1)+" received");}}
         else{boolean one=loan>=0&&loan<Simulation.MAX_LOANS;double owe=one?simulation.loanAmt[loan]:simulation.debt;if(amount>=owe*.995-.01)amount=owe;/* 'Full' means the whole loan, including interest that ticked while the sheet was open */moved=one?simulation.repayLoan(loan,amount,cash):simulation.repay(amount,cash);cash=Simulation.safe(cash-moved);ok=moved>0;if(ok)ledger('P',one?"Loan "+(loan+1)+" repayment":"Loan repayment");}
-        if(!ok){toast("Transaction unavailable: check your balance, credit or loan slots.");return false;}
-        Sfx.play(Sfx.COIN);if(kind==BANK_REPAY&&simulation.debt<=0)toast("All loans repaid");
+        if(!ok){toast(shell(ShellLanguage.Key.TX_UNAVAILABLE));return false;}
+        Sfx.play(Sfx.COIN);if(kind==BANK_REPAY&&simulation.debt<=0)toast(shell(ShellLanguage.Key.LOANS_REPAID));
         complete(4);return true;
     }
 
@@ -2777,19 +2777,19 @@ public class MainActivity extends Activity {
         card.setContentDescription(desc);return card;}
 
     // ---- Store (board review): hero offer, Seth Pass, Boosts grid, Tijori grid; one-line benefits ----
-    void shopScreen(){add(content,backTitle("Store","Back to Menu"),12);int fest=festivalNow();double ips=Math.max(0,income());
-        if(Store.FAKE){TextView n=FigmaUi.style(text("Test store · purchases are free in this build",12,GOLD,true),FigmaUi.Style.LABEL_S);n.setLetterSpacing(0);add(content,n,8);}
+    void shopScreen(){add(content,backTitle(shell(ShellLanguage.Key.STORE),shell(ShellLanguage.Key.BACK_MENU)),12);int fest=festivalNow();double ips=Math.max(0,income());
+        if(Store.FAKE){TextView n=FigmaUi.style(text(shell(ShellLanguage.Key.STORE_TEST),12,GOLD,true),FigmaUi.Style.LABEL_S);n.setLetterSpacing(0);add(content,n,8);}
         boolean starter=starterOffer()&&!ent(Shop.STARTER);
-        if(starter){long first=playerPrefs().getLong("firstSeen",System.currentTimeMillis());long left=Math.max(0,first+Shop.STARTER_WINDOW_MS-System.currentTimeMillis());heroOffer(Shop.STARTER,"Starter Pack",FigmaUi.duration(left/1000+1)+" left",new String[]{"2× income · 24 h","+1 hustle slot","Gold avatar frame"},null,0xff4c2a9a,0xff2a1a5e);}
-        heroOffer(Shop.PASS,"Seth Pass",isPremium()?"Active":"Most popular",new String[]{"Tax autopay","12 h offline earnings","Rewards without ads"},"₹99 a month · cancel anytime in Google Play",0xff7a3e0a,0xff4a2508);
-        if(fest>=0)heroOffer(Shop.FESTIVAL,Shop.FESTIVAL_NAMES[fest]+" Bundle","Festival only",new String[]{"+"+money(Shop.cash(Shop.FESTIVAL_H,Shop.FESTIVAL_MIN,ips))+" now","Festive avatar frame"},null,0xffc2410c,0xff9a3412);
-        sectionHeader("Boosts","",null);LinearLayout r1=new LinearLayout(this);r1.setBaselineAligned(false);shopTile(r1,Shop.INCOME_X2,"2× Income","Forever",null,64);shopTile(r1,Shop.REMOVE_ADS,"No Ads",isPremium()?"In Seth Pass":"Skip every video",null,64);add(content,r1,10);
-        LinearLayout r2=new LinearLayout(this);r2.setBaselineAligned(false);shopTile(r2,Shop.SKIPS,"5 Skips","You have "+simulation.skips,null,64);View pad=new View(this);LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(0,1,1);pl.leftMargin=dp(10);r2.addView(pad,pl);add(content,r2,14);
-        sectionHeader("Tijori · cash now","",null);LinearLayout r3=new LinearLayout(this);r3.setBaselineAligned(false);
-        shopTile(r3,Shop.TIJORI_S,"+"+money(Shop.cash(Shop.TIJORI_S_H,Shop.TIJORI_S_MIN,ips)),"4 h income",null,52);shopTile(r3,Shop.TIJORI_M,"+"+money(Shop.cash(Shop.TIJORI_M_H,Shop.TIJORI_M_MIN,ips)),"1 day income","Best value",62);shopTile(r3,Shop.TIJORI_L,"+"+money(Shop.cash(Shop.TIJORI_L_H,Shop.TIJORI_L_MIN,ips)),"4 days income",null,72);add(content,r3,16);
-        TextView restore=FigmaUi.style(text("Restore purchases",15,GOLD,true),FigmaUi.Style.TITLE_S);restore.setGravity(Gravity.CENTER);restore.setMinHeight(dp(48));restore.setOnClickListener(v->{Store.restore();toast("Checking your purchases…");});add(content,restore,4);
-        add(content,FigmaUi.style(text("Prices include taxes. Single-player game: packs never affect other players.",12,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),16);}
-    View priceButton(String id){boolean own=packOwned(id);String label=own?(id.equals(Shop.PASS)?"Active ✓":"Owned ✓"):priceOf(id).replace("/month","");TextView b=pillButton(label,own?PANEL2:SAFFRON,own?GREEN:FigmaUi.ON_ACCENT,()->buyPack(id));b.setMinWidth(dp(96));b.setContentDescription((own?"Owned ":"Buy ")+Shop.NAME[Shop.index(id)]+" "+label);return b;}
+        if(starter){long first=playerPrefs().getLong("firstSeen",System.currentTimeMillis());long left=Math.max(0,first+Shop.STARTER_WINDOW_MS-System.currentTimeMillis());heroOffer(Shop.STARTER,shell(ShellLanguage.Key.STARTER_PACK),shellFormat(ShellLanguage.Key.TIMER_LEFT,FigmaUi.duration(left/1000+1)),new String[]{shell(ShellLanguage.Key.STARTER_INCOME),shell(ShellLanguage.Key.STARTER_HUSTLE),shell(ShellLanguage.Key.GOLD_FRAME)},null,0xff4c2a9a,0xff2a1a5e);}
+        heroOffer(Shop.PASS,shell(ShellLanguage.Key.SETH_PASS),isPremium()?shell(ShellLanguage.Key.OFFER_ACTIVE):shell(ShellLanguage.Key.POPULAR),new String[]{shell(ShellLanguage.Key.AUTO_TAX),shell(ShellLanguage.Key.OFFLINE_12),shell(ShellLanguage.Key.ADLESS_REWARDS)},shell(ShellLanguage.Key.PASS_MONTH),0xff7a3e0a,0xff4a2508);
+        if(fest>=0)heroOffer(Shop.FESTIVAL,shellFormat(ShellLanguage.Key.FEST_BUNDLE,Shop.FESTIVAL_NAMES[fest]),shell(ShellLanguage.Key.FEST_ONLY),new String[]{shellFormat(ShellLanguage.Key.CASH_NOW,money(Shop.cash(Shop.FESTIVAL_H,Shop.FESTIVAL_MIN,ips))),shell(ShellLanguage.Key.FEST_FRAME)},null,0xffc2410c,0xff9a3412);
+        sectionHeader(shell(ShellLanguage.Key.BOOSTS),"",null);LinearLayout r1=new LinearLayout(this);r1.setBaselineAligned(false);shopTile(r1,Shop.INCOME_X2,shell(ShellLanguage.Key.INCOME_X2),shell(ShellLanguage.Key.FOREVER),null,64);shopTile(r1,Shop.REMOVE_ADS,shell(ShellLanguage.Key.NO_ADS),isPremium()?shell(ShellLanguage.Key.IN_PASS):shell(ShellLanguage.Key.SKIP_VIDEO),null,64);add(content,r1,10);
+        LinearLayout r2=new LinearLayout(this);r2.setBaselineAligned(false);shopTile(r2,Shop.SKIPS,shell(ShellLanguage.Key.SKIP_PACK),shellFormat(ShellLanguage.Key.YOU_HAVE,simulation.skips),null,64);View pad=new View(this);LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(0,1,1);pl.leftMargin=dp(10);r2.addView(pad,pl);add(content,r2,14);
+        sectionHeader(shell(ShellLanguage.Key.TIJORI_CASH),"",null);LinearLayout r3=new LinearLayout(this);r3.setBaselineAligned(false);
+        shopTile(r3,Shop.TIJORI_S,"+"+money(Shop.cash(Shop.TIJORI_S_H,Shop.TIJORI_S_MIN,ips)),shell(ShellLanguage.Key.INCOME_4H),null,52);shopTile(r3,Shop.TIJORI_M,"+"+money(Shop.cash(Shop.TIJORI_M_H,Shop.TIJORI_M_MIN,ips)),shell(ShellLanguage.Key.INCOME_1D),shell(ShellLanguage.Key.BEST_VALUE),62);shopTile(r3,Shop.TIJORI_L,"+"+money(Shop.cash(Shop.TIJORI_L_H,Shop.TIJORI_L_MIN,ips)),shell(ShellLanguage.Key.INCOME_4D),null,72);add(content,r3,16);
+        TextView restore=FigmaUi.style(text(shell(ShellLanguage.Key.RESTORE_IAP),15,GOLD,true),FigmaUi.Style.TITLE_S);restore.setGravity(Gravity.CENTER);restore.setMinHeight(dp(48));restore.setOnClickListener(v->{Store.restore();toast(shell(ShellLanguage.Key.CHECK_IAP));});add(content,restore,4);
+        add(content,FigmaUi.style(text(shell(ShellLanguage.Key.STORE_RULES),12,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),16);}
+    View priceButton(String id){boolean own=packOwned(id);String label=own?(id.equals(Shop.PASS)?shell(ShellLanguage.Key.ACTIVE_MARK):shell(ShellLanguage.Key.OWNED_MARK)):priceOf(id).replace("/month","");TextView b=pillButton(label,own?PANEL2:SAFFRON,own?GREEN:FigmaUi.ON_ACCENT,()->buyPack(id));b.setMinWidth(dp(96));b.setContentDescription((own?shellFormat(ShellLanguage.Key.OWN_A11Y,Shop.NAME[Shop.index(id)],label):shellFormat(ShellLanguage.Key.BUY_A11Y,Shop.NAME[Shop.index(id)],label)));return b;}
     void heroOffer(String id,String title,String tag,String[] chips,String foot,int top,int bottom){LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));c.setBackground(gradient(top,bottom,20));
         LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);c.addView(row);row.addView(offerArt(id),new LinearLayout.LayoutParams(dp(104),dp(104)));LinearLayout col=vertical();LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,1);cl.leftMargin=dp(14);row.addView(col,cl);
         TextView tg=gameText(tag,11,0xff3b2414,true);tg.setPadding(dp(8),dp(3),dp(8),dp(4));tg.setBackground(shape(0xffffd66b,8));col.addView(tg,new LinearLayout.LayoutParams(-2,-2));TextView t=gameText(title,22,Color.WHITE,true);LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-2,-2);tl.topMargin=dp(6);col.addView(t,tl);
@@ -2969,7 +2969,7 @@ public class MainActivity extends Activity {
     // ---- Shop ----
     String priceOf(String id){String p=Store.price(id);int i=Shop.index(id);return p!=null?p:i>=0?Shop.FALLBACK_PRICE[i]:"";}
     boolean packOwned(String id){return id.equals(Shop.PASS)?isPremium():Shop.type(id)==Shop.ONE_TIME&&ent(id);}
-    void buyPack(String id){if(packOwned(id)){toast("You already have this");return;}buzz(root);Store.buy(this,id);}
+    void buyPack(String id){if(packOwned(id)){toast(shell(ShellLanguage.Key.ALREADY_OWNED));return;}buzz(root);Store.buy(this,id);}
     final Store.Listener storeListener=new Store.Listener(){
         public void granted(String id,String token){grantPack(id,token);}
         public void owned(java.util.Set<String> ids){android.content.SharedPreferences.Editor e=playerPrefs().edit();for(String id:Shop.IDS)if(Shop.type(id)==Shop.ONE_TIME&&ids.contains(id))e.putBoolean("ent_"+id,true);if(!Store.FAKE||ids.contains(Shop.PASS))e.putBoolean("premium",ids.contains(Shop.PASS));e.apply();if(selectedTab==4&&empireView==8)showTab(4);}
@@ -2997,7 +2997,7 @@ public class MainActivity extends Activity {
         if(token!=null)packTokens=PurchaseTokens.append(packTokens,token);
         // One atomic write holds the reward and its purchase record. If it fails, undo the in-memory reward and do NOT confirm, so Play delivers it again.
         sanitize();boolean saved=!cloudRestoring&&saveStore.save(snapshot(),System.currentTimeMillis());
-        if(!saved){cash=cash0;simulation.runEarned=run0;simulation.skips=skips0;simulation.shopBoostUntil=boost0;packTokens=tokens0;toast("Your purchase could not be saved. Free some storage and reopen the game: it will be delivered again.");return;}
+        if(!saved){cash=cash0;simulation.runEarned=run0;simulation.skips=skips0;simulation.shopBoostUntil=boost0;packTokens=tokens0;toast(shell(ShellLanguage.Key.BACK_SAVE_FAILED));return;}
         e.commit();lastDiskSave=System.currentTimeMillis();recordClock(lastSaved);if(gain>0)ledger("Reward");cloudUpload(false);if(token!=null)Store.confirmGranted(token);Sfx.play(Sfx.FANFARE);buildShell();showTab(selectedTab);
         if(gain>0)rewardReveal("PURCHASE COMPLETE",name,gain,"Thank you, Seth!",CityArt.MUNIM_CHEER);else toast(name+" unlocked. Thank you, Seth!");}
 
