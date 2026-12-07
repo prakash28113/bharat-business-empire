@@ -42,7 +42,7 @@ public final class FullPhaseProbe extends Instrumentation {
    MumbaiDistrict fixture=new MumbaiDistrict();fixture.topUp();
    for(int i=0;i<17;i++){MumbaiDistrict.Shop s=fixture.shops[i];s.level=new int[]{1,5,10}[i%3];s.licence=true;s.stock=600_000;}
    String[] encoded=fixture.serialize().split("\\n");encoded[0]="2"+encoded[0].substring(1);
-   String prior=String.join("\n",Arrays.copyOf(encoded,encoded.length-1));
+   String prior=String.join("\n",Arrays.copyOf(encoded,MumbaiDistrict.SIZE+1));
    getTargetContext().getSharedPreferences("mumbai_phase2_preview",0).edit().putString(MumbaiDistrict.RECORD,prior).commit();
    MainActivity.introOn=false;CityView.animations=false;
    Intent i=new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);a=(MainActivity)startActivitySync(i);
@@ -68,6 +68,16 @@ public final class FullPhaseProbe extends Instrumentation {
     ok(restored!=null&&restored.investments.held[3]==1&&restored.investments.held[8]==1,"portfolio persists independently");
     ok(a.cash==legacy&&Arrays.equals(a.owned,owned)&&receipts.equals(a.packTokens),"legacy wallet, ownership and receipts unchanged");
     click("Back to accounts");click("Back to expansion map");
+    click("Missions and construction credits");
+    click("Claim: Open your first business");
+    ok(d.missions.credits==1&&find(a.content,"Claim: Open your first business")==null,"exactly one milestone reward");
+    Ads.available=false;click("Optional reward test");ok(d.missions.credits==1,"unavailable ad grants nothing");
+    Ads.available=true;click("Optional reward test");ok(d.missions.credits==2&&find(a.content,"Optional reward test")==null,"optional reward only once");
+    click("Back to expansion map");click("Vada Pav Stall. Open expansion plot.");
+    for(int level=2;level<=5;level++)click("Upgrade to level "+level);
+    ok(d.shops[0].target==5,"timed upgrade active");click("Use construction credit");
+    ok(d.shops[0].level==5&&d.missions.credits==1,"credit and completion persist");
+    click("Back to expansion map");
    });
    snapshot("district-painted","Painted Mumbai expansion map.");
    ui(()->{
