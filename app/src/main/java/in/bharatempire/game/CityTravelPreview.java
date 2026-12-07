@@ -1,0 +1,74 @@
+package in.bharatempire.game;
+
+import android.widget.LinearLayout;
+
+/** Isolated visual and save-review entry. Opens no new maps or production accounts. */
+final class CityTravelPreview {
+    private static final String[] LABELS={"Mumbai","Hyderabad","Bengaluru","Delhi"};
+    private final MainActivity app;
+    private final CityTravelFileStore store;
+
+    CityTravelPreview(MainActivity app){this.app=app;store=new CityTravelFileStore(app.getFilesDir());}
+
+    void show(){
+        app.add(app.content,app.backTitle("Four-city travel","Back to Menu"),10);
+        LinearLayout summary=app.card();
+        app.add(summary,app.gameText("Travel lab · QA only",22,app.WHITE,true),6);
+        app.add(summary,app.text("Test city switching and see which timers pause. This uses a separate save and does not read your Mumbai progress.",13,app.MUTED,false),10);
+        app.add(app.content,summary,10);
+        String record=store.read();long now=System.currentTimeMillis();
+        if(record==null){
+            store.replaceIfUnchanged(null,CityTravelState.start(now).encode());
+            record=store.read();
+        }
+        CityTravelState old=CityTravelState.decode(record);
+        if(old==null){
+            app.add(summary,app.text("Travel data could not be opened. Nothing was overwritten.",14,app.MUTED,true),0);
+            return;
+        }
+        CityTravelState current=old.tick(now);
+        CityTravelState.Summary totals=current.summary();
+        app.add(summary,app.gameText("Combined net worth  "+money(totals.combinedNetWorth),18,app.GOLD,true),5);
+        app.add(summary,app.text(totals.businesses+" / "+CityTravelState.ALL_SHOPS+" sample businesses · "+totals.prestige+" Prestige · "+totals.luxuries+" luxuries",13,app.MUTED,false),8);
+        app.add(summary,app.text("Unused test boosters: "+current.unusedBoosters,13,app.MUTED,true),7);
+        if(old.account(CityTravelState.City.MUMBAI).businesses==0)
+            app.button(summary,"Load Mumbai Prestige test fixture",this::seedMumbai);
+        if(current.unusedBoosters>0&&current.account(current.active).boostLeft()==0)
+            app.button(summary,"Start a test booster in "+label(current.active),()->apply(CityTravelState.activateBooster(store,System.currentTimeMillis())));
+        for(CityTravelState.City city:CityTravelState.City.values())addCity(current,city);
+    }
+
+    private void addCity(CityTravelState state,CityTravelState.City city){
+        boolean active=state.active==city;
+        CityTravelState.Account a=state.account(city);
+        LinearLayout row=app.card();
+        app.add(row,app.gameText(label(city)+(active?" · Active":""),17,app.WHITE,true),5);
+        if(!state.available(city)){
+            app.add(row,app.text("Locked until all 17 businesses in "+LABELS[city.ordinal()-1]+" reach Prestige.",13,app.MUTED,false),0);
+        }else{
+            app.add(row,app.text("Net worth "+money(a.netWorth())+" · "+a.prestige+" / 17 Prestige",13,app.MUTED,false),5);
+            String boost=a.boostLeft()>0?" · "+time(a.boostLeft())+" booster left":"";
+            app.add(row,app.text("City clock "+time(a.activeMillis)+(active?" · running":" · paused")+boost,13,app.MUTED,false),7);
+            if(!active)app.button(row,"Visit "+label(city)+" · Free",()->apply(CityTravelState.travel(store,city,System.currentTimeMillis())));
+        }
+        app.add(app.content,row,8);
+    }
+
+    private void seedMumbai(){
+        String before=store.read();CityTravelState old=CityTravelState.decode(before);
+        if(old==null||old.active!=CityTravelState.City.MUMBAI||old.account(old.active).businesses!=0)return;
+        CityTravelState next=old.tick(System.currentTimeMillis()).withActiveAccount(1_000_000,400_000,250_000,17,17,0).withUnusedBoosters(2);
+        if(!store.replaceIfUnchanged(before,next.encode()))app.toast("The test fixture wasn't saved.");
+        app.openEmpire(18);
+    }
+    private void apply(CityTravelState.Action action){
+        if(action.result!=CityTravelState.Result.APPLIED)app.toast("No city or booster change was saved.");
+        app.openEmpire(18);
+    }
+    private String label(CityTravelState.City city){return LABELS[city.ordinal()];}
+    private String money(long p){return app.money(p/100d);}
+    private static String time(long ms){
+        long seconds=ms/1000;
+        return seconds>=3600?(seconds/3600)+"h "+((seconds%3600)/60)+"m":(seconds/60)+"m "+(seconds%60)+"s";
+    }
+}
