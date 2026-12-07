@@ -57,22 +57,28 @@ public class MainActivity extends Activity {
             suppliedShares[j]=supplies.consume(j,owned[j],seconds*open)/seconds;
         }
     }
+    private static final ShellLanguage.Key[] SUPPLY_INPUT_COPY={
+        ShellLanguage.Key.SUPPLY_INPUT_0, ShellLanguage.Key.SUPPLY_INPUT_1, ShellLanguage.Key.SUPPLY_INPUT_2, ShellLanguage.Key.SUPPLY_INPUT_3,
+        ShellLanguage.Key.SUPPLY_INPUT_4, ShellLanguage.Key.SUPPLY_INPUT_5, ShellLanguage.Key.SUPPLY_INPUT_6, ShellLanguage.Key.SUPPLY_INPUT_7,
+        ShellLanguage.Key.SUPPLY_INPUT_8, ShellLanguage.Key.SUPPLY_INPUT_9, ShellLanguage.Key.SUPPLY_INPUT_10, ShellLanguage.Key.SUPPLY_INPUT_11
+    };
+    String supplyInputs(int j){return shell(SUPPLY_INPUT_COPY[j]);}
     boolean buySupplies(int j,double quoted){
         if(!supplyTrial()||owned[j]<=0)return false;
         settle();
         double credits=supplies.refillCredits(j,owned[j]), cost=supplies.refillPrice(j,credits);
-        if(credits<=0){toast("Supplies are full");return false;}
-        if(cost>quoted){toast("Stock changed. Check the new price.");return false;}
-        if(!Economy.canSpend(cash,cost)){toast("Not enough cash. Try a Hustle for a refill.");return false;}
+        if(credits<=0){toast(shell(ShellLanguage.Key.SUPPLY_FULL));return false;}
+        if(cost>quoted){toast(shell(ShellLanguage.Key.SUPPLY_REQUOTED));return false;}
+        if(!Economy.canSpend(cash,cost)){toast(shell(ShellLanguage.Key.SUPPLY_SHORT));return false;}
         cash=Simulation.safe(cash-cost);supplies.refill(j,credits);
         ledger("Supplies: "+NAMES[j]);save();updateHeader();
         return true;
     }
     /** Whole minutes of sales left, rounded up; the popup says "About X min". */
-    static String supplyMinutes(double seconds){
-        if(seconds<=0)return "0 min • No sales";
+    String supplyMinutes(double seconds){
+        if(seconds<=0)return shell(ShellLanguage.Key.SUPPLY_ZERO);
         long m=(long)Math.ceil(seconds/60);
-        return m<=1?"Less than 1 min of sales left":"About "+m+" min of sales left";
+        return m<=1?shell(ShellLanguage.Key.SUPPLY_UNDER_MIN):shellFormat(ShellLanguage.Key.SUPPLY_LEFT,m);
     }
     void supplyPopup(int j){
         if(!supplyTrial()||owned[j]<=0)return;
@@ -88,7 +94,7 @@ public class MainActivity extends Activity {
         head.addView(buildingTile(j,64),new LinearLayout.LayoutParams(dp(64),dp(64)));
         LinearLayout names=vertical();
         names.addView(text(NAMES[j],22,WHITE,true));
-        names.addView(text("Level "+simulation.upgrades[j]+" • "+owned[j]+" unit"+(owned[j]==1?"":"s"),14,MUTED,false));
+        names.addView(text(shellFormat(ShellLanguage.Key.SUPPLY_UNITS,simulation.upgrades[j],owned[j]),14,MUTED,false));
         LinearLayout.LayoutParams nl=new LinearLayout.LayoutParams(0,-2,1);nl.leftMargin=dp(12);head.addView(names,nl);
         add(sheet,head,10);
         // 2. Net sales per minute and 3. status.
@@ -101,26 +107,26 @@ public class MainActivity extends Activity {
         add(sheet,bar,6);
         TextView left=text("",15,WHITE,true);add(sheet,left,8);
         // 5. What the bundle holds.
-        add(sheet,text(BusinessSupplies.INPUTS[j],14,MUTED,false),12);
+        add(sheet,text(supplyInputs(j),14,MUTED,false),12);
         // 6. One primary action, with the new stock time shown before buying.
         TextView after=text("",13,MUTED,false),short_=text("",14,RED,true);
         add(sheet,after,6);add(sheet,short_,6);
         final double[] shownCost={0};
         final Runnable[] refresh={null};
-        TextView refill=gameButton("Refill supplies",true,()->{
-            if(shownCost[0]>0 && buySupplies(j,shownCost[0]))toast("Supplies refilled");
+        TextView refill=gameButton(shell(ShellLanguage.Key.SUPPLY_REFILL),true,()->{
+            if(shownCost[0]>0 && buySupplies(j,shownCost[0]))toast(shell(ShellLanguage.Key.SUPPLY_FILLED));
             refresh[0].run();
         });
         add(sheet,refill,8);
-        TextView earn=pillButton("Earn cash with a Hustle",PANEL2,WHITE,()->{
+        TextView earn=pillButton(shell(ShellLanguage.Key.SUPPLY_HUSTLE),PANEL2,WHITE,()->{
             popup.dismiss();
             if(j==0&&starterAction()==StarterSales.Action.STOCK_ORDER)runChaiRecovery();
             else showStarterHustles();
         });
         add(sheet,earn,8);
         LinearLayout minor=new LinearLayout(this);
-        TextView details=pillButton("Full business details",PANEL2,WHITE,()->{popup.dismiss();openBusinessDetails(j);});
-        TextView close=pillButton("Close",PANEL2,WHITE,popup::dismiss);
+        TextView details=pillButton(shell(ShellLanguage.Key.SUPPLY_DETAIL),PANEL2,WHITE,()->{popup.dismiss();openBusinessDetails(j);});
+        TextView close=pillButton(shell(ShellLanguage.Key.SUPPLY_CLOSE),PANEL2,WHITE,popup::dismiss);
         LinearLayout.LayoutParams ml=new LinearLayout.LayoutParams(0,-2,1);ml.rightMargin=dp(6);minor.addView(details,ml);
         LinearLayout.LayoutParams mr=new LinearLayout.LayoutParams(0,-2,1);mr.leftMargin=dp(6);minor.addView(close,mr);
         add(sheet,minor,0);
@@ -132,21 +138,21 @@ public class MainActivity extends Activity {
             double cost=supplies.refillPrice(j,credits);shownCost[0]=cost;
             boolean closed=taxSuspended(j),selling=remaining>0&&!closed;
             double perSecond=selling?businessNet(j)*prestigeBonus()*Boost.factor(simulation.boostSeconds):0;
-            earnings.setText("Net sales • "+(perSecond>0?rate(perSecond):"₹0/min"));
-            status.setText(closed?"Closed for unpaid taxes":selling?"Selling":"Out of supplies");
+            earnings.setText(shellFormat(ShellLanguage.Key.SUPPLY_NET,rate(Math.max(0,perSecond))));
+            status.setText(closed?shell(ShellLanguage.Key.SUPPLY_CLOSED):selling?shell(ShellLanguage.Key.SUPPLY_SELLING):shell(ShellLanguage.Key.SUPPLY_EMPTY));
             status.setTextColor(closed||!selling?RED:GREEN);
             float frac=(float)Math.max(0,Math.min(1,remaining/BusinessSupplies.MAX_SECONDS));
             ((LinearLayout.LayoutParams)fill.getLayoutParams()).weight=frac;((LinearLayout.LayoutParams)gap.getLayoutParams()).weight=1-frac;
             fill.setBackground(shape(selling?GREEN:RED,6));bar.requestLayout();
             left.setText(supplyMinutes(remaining));
-            after.setText(cost>0?"After refill: about "+Math.round(BusinessSupplies.MAX_SECONDS/60.0)+" min of sales":"Supplies are full");
+            after.setText(cost>0?shellFormat(ShellLanguage.Key.SUPPLY_AFTER,Math.round(BusinessSupplies.MAX_SECONDS/60.0)):shell(ShellLanguage.Key.SUPPLY_FULL));
             boolean afford=cost>0&&Economy.canSpend(cash,cost);
-            refill.setText(cost>0?"Refill supplies • "+money(cost):"Supplies full");
+            refill.setText(cost>0?shellFormat(ShellLanguage.Key.SUPPLY_REFILL_COST,money(cost)):shell(ShellLanguage.Key.SUPPLY_FULL));
             refill.setBackground(gameFace(afford));refill.setTextColor(afford?FigmaUi.ON_ACCENT:0xff6f6a60);refill.setEnabled(afford);
             boolean needMore=cost>0&&!afford;
-            short_.setText(needMore?"Need "+money(Math.max(0,cost-cash))+" more":"");short_.setVisibility(needMore?View.VISIBLE:View.GONE);
+            short_.setText(needMore?shellFormat(ShellLanguage.Key.SUPPLY_NEED,money(Math.max(0,cost-cash))):"");short_.setVisibility(needMore?View.VISIBLE:View.GONE);
             boolean stockOrder=j==0&&needMore&&starterAction()==StarterSales.Action.STOCK_ORDER;
-            earn.setText(stockOrder?chaiRecoveryLabel(System.currentTimeMillis()):"Earn cash with a Hustle");
+            earn.setText(stockOrder?chaiRecoveryLabel(System.currentTimeMillis()):shell(ShellLanguage.Key.SUPPLY_HUSTLE));
             earn.setContentDescription(earn.getText());
             earn.setVisibility(needMore?View.VISIBLE:View.GONE);
             updateHeader();
@@ -164,8 +170,8 @@ public class MainActivity extends Activity {
         supplies.activate(j,owned[j]);
         LinearLayout c=card();
         TextView stock=text("",15,WHITE,true);
-        add(c,stock,8);add(c,text(BusinessSupplies.INPUTS[j],13,MUTED,false),8);
-        TextView buy=gameButton("Refill supplies",true,()->{
+        add(c,stock,8);add(c,text(supplyInputs(j),13,MUTED,false),8);
+        TextView buy=gameButton(shell(ShellLanguage.Key.SUPPLY_REFILL),true,()->{
             double cost=supplies.refillPrice(j,supplies.refillCredits(j,owned[j]));
             if(cost>0 && buySupplies(j,cost))refreshSupplyCards();
         });
@@ -173,9 +179,9 @@ public class MainActivity extends Activity {
         Runnable refresh=()->{
             double seconds=supplies.available(j,owned[j]);
             double price=supplies.refillPrice(j,supplies.refillCredits(j,owned[j]));
-            stock.setText(seconds>0?"Supplies • "+FigmaUi.duration(Math.max(1,(long)Math.ceil(seconds)))+" of sales"
-                :"Out of supplies • No sales");
-            buy.setText(price>0?"Refill supplies • "+money(price):"Supplies full");
+            stock.setText(seconds>0?shellFormat(ShellLanguage.Key.SUPPLY_REMAINING,FigmaUi.duration(Math.max(1,(long)Math.ceil(seconds))))
+                :shell(ShellLanguage.Key.SUPPLY_EMPTY_DETAIL));
+            buy.setText(price>0?shellFormat(ShellLanguage.Key.SUPPLY_REFILL_COST,money(price)):shell(ShellLanguage.Key.SUPPLY_FULL));
             buy.setEnabled(price>0);
         };
         refresh.run();liveTickers.add(refresh);add(content,c,12);
