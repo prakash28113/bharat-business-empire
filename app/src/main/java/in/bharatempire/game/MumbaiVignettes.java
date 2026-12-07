@@ -23,13 +23,28 @@ final class MumbaiVignettes {
         {468,612, 484,607, 495,600} // two pulled-over vehicles and a driver in the south court
     };
     private static final int[] SPRITE = {
-        R.drawable.city_person0, R.drawable.city_person1, R.drawable.city_person2,
-        R.drawable.city_person4, R.drawable.city_person5, R.drawable.fest_stall,
-        R.drawable.taxi_front, R.drawable.city_auto_rear
+        R.drawable.mumbai_npc_vendor,
+        R.drawable.mumbai_npc_customer,
+        R.drawable.mumbai_npc_proposal_a,
+        R.drawable.mumbai_npc_proposal_b,
+        R.drawable.mumbai_npc_bicker_a,
+        R.drawable.mumbai_npc_bicker_b,
+        R.drawable.mumbai_npc_driver,
+        R.drawable.fest_stall,
+        R.drawable.mumbai_veh_taxi_front,
+        R.drawable.mumbai_veh_auto_rear
     };
     private static final int[][] BOX = {
-        {2,18,98,178},{66,11,170,178},{56,4,158,178},{54,28,148,178},{49,19,147,178},
-        {0,0,336,312},{21,9,204,176},{37,51,184,207}
+        {0,0,102,160},
+        {0,0,86,160},
+        {0,0,106,160},
+        {0,0,92,160},
+        {0,0,136,160},
+        {0,0,86,160},
+        {0,0,86,160},
+        {0,0,336,312},
+        {0,0,232,202},
+        {0,0,232,265}
     };
     private final Bitmap[] bitmaps = new Bitmap[SPRITE.length];
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -51,29 +66,29 @@ final class MumbaiVignettes {
             switch (i) {
                 case TEA_VENDOR:
                     actor(canvas, resources, 0, 516,315, 17, false, 0);
-                    actor(canvas, resources, 5, a[0],a[1], 17, false, 0);
-                    actor(canvas, resources, 2, a[2],a[3], 18, true, 0);
+                    actor(canvas, resources, 7, a[0],a[1], 17, false, 0);
+                    actor(canvas, resources, 1, a[2],a[3], 18, true, 0);
                     marks(canvas, x, y - 23 * u, i, cue);
                     break;
                 case MARKET_VENDOR:
-                    actor(canvas, resources, 1, 1033,130, 17, true, 0);
-                    actor(canvas, resources, 5, a[0],a[1], 16, false, 0);
-                    actor(canvas, resources, 3, a[2],a[3], 18, false, 0);
+                    actor(canvas, resources, 0, 1033,130, 17, true, 0);
+                    actor(canvas, resources, 7, a[0],a[1], 16, false, 0);
+                    actor(canvas, resources, 1, a[2],a[3], 18, false, 0);
                     break;
                 case PROPOSAL:
                     actor(canvas, resources, 2, a[0],a[1], 19, true, animate ? cue * 5 : 0);
-                    actor(canvas, resources, 1, a[2],a[3], 19, false, 0);
+                    actor(canvas, resources, 3, a[2],a[3], 19, false, 0);
                     marks(canvas, (a[0]+a[2])*.5f*u, Math.min(a[1],a[3])*v - 22*u, i, cue);
                     break;
                 case BICKER:
-                    actor(canvas, resources, 0, a[0],a[1], 18, true, animate ? cue * 5 : 0);
-                    actor(canvas, resources, 2, a[2],a[3], 18, false, animate ? cue * -5 : 0);
+                    actor(canvas, resources, 4, a[0],a[1], 18, true, animate ? cue * 5 : 0);
+                    actor(canvas, resources, 5, a[2],a[3], 18, false, animate ? cue * -5 : 0);
                     marks(canvas, (a[0]+a[2])*.5f*u, y - 21*u, i, cue);
                     break;
                 case FENDER_BENDER:
-                    actor(canvas, resources, 4, a[4],a[5], 16, false, 0);
-                    actor(canvas, resources, 6, a[0],a[1], 16, true, 0);
-                    actor(canvas, resources, 7, a[2],a[3], 15, true, 0);
+                    actor(canvas, resources, 6, a[4],a[5], 16, false, 0);
+                    actor(canvas, resources, 8, a[0],a[1], 16, true, 0);
+                    actor(canvas, resources, 9, a[2],a[3], 15, true, 0);
                     marks(canvas, (a[0]+a[2])*.5f*u, y - 16*u, i, cue);
                     break;
                 default: throw new AssertionError();
@@ -99,7 +114,8 @@ final class MumbaiVignettes {
         final int save = c.save();
         if (mirror) c.scale(-1f, 1f, x, y);
         if (lean != 0) c.rotate(lean, x, y);
-        rect.set(x - dw * .5f, y - dh, x + dw * .5f, y);
+        float pad = asset == 7 ? 0 : dh * 4f / src.height();
+        rect.set(x - dw * .5f, y - dh + pad, x + dw * .5f, y + pad);
         paint.setAlpha(255);
         c.drawBitmap(b, src, rect, paint);
         c.restoreToCount(save);
