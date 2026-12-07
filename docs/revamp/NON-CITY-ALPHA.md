@@ -48,3 +48,5 @@ The disposable emulator runner also accepts migration as its final argument. It 
 ## Bank and Store language review (draft)
 
 The shared language picker now covers storefront offer cards, fake-store notice, restore-purchase action and storage-failure message, plus the bank's main balances, loan status/terms and borrow/repay sheet in English, Telugu, Hindi and Hinglish. Display-only. Existing in-game credit limits, rates, loan mutations, SKUs, billing prices, pack quantities, and saved ledger history did not change. Some specialty lines, portfolio/tax pages, stored ledger descriptions and provider UI are not covered by this slice.
+
+Tax's main screen, loan-adjacent status copy, per-bill controls, amount errors and paid/reopened notices now use the four selected languages. Existing 5/8/10/12% rates, deadlines and fee math are untouched. Individual bill payment still needs no ad. The Pay All button describes the actual current path for ad-free players, and auto-pay text now states that it needs a sufficient balance.

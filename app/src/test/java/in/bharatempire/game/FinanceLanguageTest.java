@@ -17,6 +17,17 @@ public class FinanceLanguageTest {
             assertTrue(LOAN_USED.format(language,1,3).contains("3"));
         }
     }
+    @Test public void taxTranslationsPreserveKnownChargesAndAdAlternatives(){
+        for(var language:ShellLanguage.Language.values()){
+            String model=TAX_RULES.in(language);
+            assertTrue(model.contains("2%")&&model.contains("0.5%")&&model.contains("24")&&model.contains("72"));
+            assertTrue(TAX_PAY_ALL.format(language,"₹1,250").contains("₹1,250"));
+            assertTrue(TAX_PAY_AD.format(language,"₹1,250").contains("₹1,250"));
+            assertNotEquals(TAX_PAY_ALL.format(language,"₹1,250"),TAX_PAY_AD.format(language,"₹1,250"));
+            assertTrue(TAX_DUE_TIME.format(language,"₹201","2h").contains("₹201"));
+        }
+        assertArrayEquals(new double[]{.05,.08,.10,.12},Tax.RATE,0);
+    }
     @Test public void storeRetainsOfferQuantityAndPurchaseLabels(){
         for(var language:ShellLanguage.Language.values()){
             assertTrue(SKIP_PACK.in(language).contains("5"));
