@@ -199,6 +199,7 @@ public class MainActivity extends Activity {
     boolean cloudReconciled,cloudBusy,cloudRestoring;long cloudLastUpload;
     byte[] cloudExpected;
     private CloudConflictChoice pendingCloudChoice;
+    private boolean chosenProviderCopy;
     double awayEarned,awayBusinesses,awayRent,awayDividends;long awaySeconds;boolean awayDismissed=true;
     int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
@@ -464,22 +465,26 @@ public class MainActivity extends Activity {
             public void unavailable(){toast("No ad available right now. Try again in a minute.");}});}
     private static final String SHELL_LANGUAGE_PREF="revamp_display_language";
     private TextView shellWorthLabel;
+    android.app.AlertDialog shellLanguagePicker;
     String shell(ShellLanguage.Key key){
         return key.in(ShellLanguage.Language.parse(playerPrefs().getString(SHELL_LANGUAGE_PREF,"en")));
     }
     void shellLanguageDialog(){
+        if(shellLanguagePicker!=null&&shellLanguagePicker.isShowing())return;
         ShellLanguage.Language[] languages=ShellLanguage.Language.values();
         CharSequence[] labels=new CharSequence[languages.length];
         for(int i=0;i<labels.length;i++)labels[i]=languages[i].label;
         int selected=ShellLanguage.Language.parse(playerPrefs().getString(SHELL_LANGUAGE_PREF,"en")).ordinal();
-        new android.app.AlertDialog.Builder(this).setTitle(shell(ShellLanguage.Key.LANGUAGE))
+        android.app.AlertDialog picker=new android.app.AlertDialog.Builder(this).setTitle(shell(ShellLanguage.Key.LANGUAGE))
             .setSingleChoiceItems(labels,selected,(dialog,which)->{
                 if(which!=selected&&playerPrefs().edit().putString(SHELL_LANGUAGE_PREF,languages[which].id).commit()){
                     if(shellWorthLabel!=null)shellWorthLabel.setText(shell(ShellLanguage.Key.NET_WORTH));
                     showTab(4);
                 }
                 dialog.dismiss();
-            }).setNegativeButton(shell(ShellLanguage.Key.CANCEL),null).show();
+            }).setNegativeButton(shell(ShellLanguage.Key.CANCEL),null).create();
+        picker.setOnDismissListener(dialog->{if(shellLanguagePicker==picker)shellLanguagePicker=null;});
+        shellLanguagePicker=picker;picker.show();
     }
     void settingsScreen(){add(content,backTitle(shell(ShellLanguage.Key.SETTINGS),shell(ShellLanguage.Key.BACK)),12);
         LinearLayout language=card();
@@ -500,7 +505,7 @@ public class MainActivity extends Activity {
     /** Review the cloud revision before any uploads; a different device's progress is never silently replaced. */
     void cloudReconcile(boolean manual){
         if(!CloudSave.available()||cloudBusy||cloudRestoring||recoveryBlocked)return;
-        cloudReconciled=false;cloudBusy=true;
+        cloudReconciled=false;chosenProviderCopy=false;cloudBusy=true;
         CloudSave.check(this,new CloudSave.Result<Boolean>(){
             public void ok(Boolean signed){if(!signed){cloudBusy=false;if(manual)toast("Sign in to Google Play Games first");return;}cloudDownload(manual);}
             public void fail(String why){cloudBusy=false;if(manual)toast("Could not reach Google Play Games");}
@@ -514,12 +519,12 @@ public class MainActivity extends Activity {
                     java.util.Map<String,String> local=SaveCodec.normalize(snapshot(),now);
                     java.util.Map<String,String> cloud=bytes==null?null:SaveCodec.decode(bytes,now);
                     cloudBusy=false;cloudExpected=bytes;
-                    switch(CloudMerge.decide(local,cloud,cloudSyncedRev())){
+                    switch(chosenProviderCopy?CloudMerge.afterChoosingCloudVersion(local,cloud):CloudMerge.decide(local,cloud,cloudSyncedRev())){
                         case UPLOAD:
                             if(cloud!=null){rewardMask=CloudMerge.mergedRewardMask(local,cloud);save();}
                             cloudReconciled=true;cloudLastUpload=0;cloudUpload(true);break;
                         case SAME:cloudReconciled=true;if(cloud!=null&&CloudMerge.rev(cloud)!=0)setCloudSyncedRev(CloudMerge.rev(cloud));if(manual)toast("Cloud save is up to date");break;
-                        default:cloudAskRestore(local,cloud);
+                        default:if(cloud!=null)cloudAskRestore(local,cloud);else if(manual)toast("The selected cloud copy could not be read");
                     }
                 }catch(java.io.IOException|RuntimeException e){
                     // A cloud save from a newer game version or a damaged one is left untouched: nothing is uploaded over it.
@@ -542,7 +547,7 @@ public class MainActivity extends Activity {
                 .setTitle("Pick one cloud copy to keep")
                 .setSingleChoiceItems(options,-1,(d,i)->{selected[0]=i;((android.app.AlertDialog)d).getButton(-1).setEnabled(true);})
                 .setNegativeButton("Not now",null)
-                .setPositiveButton("Keep only selected copy",(d,i)->choice.select(selected[0]))
+                .setPositiveButton("Keep only selected copy",(d,i)->{chosenProviderCopy=true;choice.select(selected[0]);})
                 .create();
             // Closing the dialog without choosing leaves both cloud copies untouched.
             pendingCloudChoice=choice;
@@ -1780,7 +1785,7 @@ public class MainActivity extends Activity {
     /** Dark status / navigation bar icons over the light game theme. */
     @SuppressWarnings("deprecation") void lightSystemBars(){getWindow().getDecorView();if(android.os.Build.VERSION.SDK_INT>=30){android.view.WindowInsetsController c=getWindow().getDecorView().getWindowInsetsController();if(c!=null)c.setSystemBarsAppearance(android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);}else{int f=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;if(android.os.Build.VERSION.SDK_INT>=26)f|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;getWindow().getDecorView().setSystemUiVisibility(getWindow().getDecorView().getSystemUiVisibility()|f);}}
     void buzz(View v){if(playerPrefs().getBoolean("haptics",true))v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);}
-    @Override protected void onDestroy(){if(pendingCloudChoice!=null){pendingCloudChoice.cancel();pendingCloudChoice=null;}super.onDestroy();if(isFinishing())Sfx.release();}
+    @Override protected void onDestroy(){if(shellLanguagePicker!=null)shellLanguagePicker.dismiss();if(pendingCloudChoice!=null){pendingCloudChoice.cancel();pendingCloudChoice=null;}super.onDestroy();if(isFinishing())Sfx.release();}
     /** Game-styled confirmation (replaces the grey system dialog). */
     void confirm(String title,String description,Runnable action){android.widget.FrameLayout tile=iconTile("check",SAFFRON,FigmaUi.PRIMARY_SOFT,64,30,20);tile.setLayoutParams(new LinearLayout.LayoutParams(dp(64),dp(64)));confirmSheet(tile,title,description,new String[0],new String[0],new int[0],"Confirm",true,SAFFRON,action);}
     /** In-game message strip just above the bottom bar (system toasts covered buttons and sheets). */

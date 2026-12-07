@@ -44,6 +44,13 @@ public class CloudMergeTest {
   assertTrue(CloudMerge.matchesExpected(null,new byte[0]));
   assertTrue(CloudMerge.matchesExpected(new byte[0],null));
  }
+ @Test public void choosingTheProviderVersionNeverTriggersAnAutomaticLocalUpload(){
+  Map<String,String> chosen=save(0,T,T), local=save(1,T+1000,0);
+  assertEquals(CloudMerge.Decision.UPLOAD,CloudMerge.decide(local,chosen,T)); // ordinary acknowledged write
+  assertEquals(CloudMerge.Decision.ASK_RESTORE,CloudMerge.afterChoosingCloudVersion(local,chosen));
+  assertEquals(CloudMerge.Decision.ASK_RESTORE,CloudMerge.afterChoosingCloudVersion(local,null));
+  assertEquals(CloudMerge.Decision.SAME,CloudMerge.afterChoosingCloudVersion(chosen,chosen));
+ }
  @Test public void purchaseTokensAndRevisionSurviveTheCodec()throws Exception{
   Map<String,Object> m=new HashMap<>();m.put("packTokens","|abc.DEF-1|zz|");m.put("rev",42L);
   Map<String,String> back=SaveCodec.decode(SaveCodec.encode(m,T),T);

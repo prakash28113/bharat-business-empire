@@ -42,6 +42,11 @@ final class CloudMerge {
         return Decision.ASK_RESTORE;
     }
 
+    /** The provider choice is not permission to overwrite the chosen copy with this phone. */
+    static Decision afterChoosingCloudVersion(Map<String,String> local,Map<String,String> chosen){
+        return chosen!=null&&equivalent(local,chosen)?Decision.SAME:Decision.ASK_RESTORE;
+    }
+
     static long rev(Map<String, String> s) { return num(s, "rev"); }
 
     /** Ignore storage timestamps, but keep cash, debts, items, purchases, and all game state. */

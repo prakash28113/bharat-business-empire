@@ -3,12 +3,13 @@ package in.bharatempire.game;
 import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.Context;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.ListView;
 import android.widget.TextView;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -29,18 +30,19 @@ public final class ShellLanguageProbe extends Instrumentation {
         }}
         return null;
     }
-    private boolean clickDialog(CharSequence name){
-        for(int i=0;i<25;i++){
-            AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
-            if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByText(name.toString())){
-                if(name.equals(node.getText())){
-                    AccessibilityNodeInfo button=node.isClickable()?node:node.getParent();
-                    if(button!=null&&button.performAction(AccessibilityNodeInfo.ACTION_CLICK))return true;
-                }
-            }
-            SystemClock.sleep(200);
-        }
-        return false;
+    private boolean clickDialog(ShellLanguage.Language language) throws Exception{
+        waitForIdleSync();SystemClock.sleep(280);
+        AtomicReference<Boolean> selected=new AtomicReference<>(false);
+        ui(()->{
+            AlertDialog dialog=app.shellLanguagePicker;
+            if(dialog==null||!dialog.isShowing())return;
+            ListView list=dialog.getListView();
+            int index=language.ordinal();
+            if(list==null||index>=list.getCount()||!language.label.contentEquals(list.getItemAtPosition(index).toString()))return;
+            View row=list.getChildAt(index-list.getFirstVisiblePosition());
+            if(row!=null)selected.set(list.performItemClick(row,index,list.getItemIdAtPosition(index)));
+        });
+        return selected.get();
     }
     @Override public void onStart(){
         Bundle result=new Bundle();
@@ -57,7 +59,7 @@ public final class ShellLanguageProbe extends Instrumentation {
                     String label=ShellLanguage.Key.LANGUAGE.in(ShellLanguage.Language.parse(previous))+" · "+ShellLanguage.Language.parse(previous).label;
                     View action=find(app.content,label);ok(action!=null&&action.performClick(),"language control visible: "+label);
                 });
-                ok(clickDialog(language.label),"tapped "+language.label);
+                ok(clickDialog(language),"selected shown language row "+language.label);
                 waitForIdleSync();
                 ui(()->{
                     ok(language.id.equals(app.playerPrefs().getString("revamp_display_language","en")),"persisted "+language.id);
