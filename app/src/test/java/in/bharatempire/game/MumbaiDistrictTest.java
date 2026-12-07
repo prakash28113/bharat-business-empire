@@ -53,7 +53,7 @@ public class MumbaiDistrictTest {
         MumbaiDistrict d=MumbaiDistrict.fromPilot(old);
         assertEquals(1,d.shops[0].target);assertEquals(1850000,d.wallet());
         assertEquals(old.due,d.shops[0].due);assertTrue(d.shops[0].licence);
-        String[] rows=d.serialize().split("\\n");Collections.reverse(Arrays.asList(rows).subList(1,rows.length));
+        String[] rows=d.serialize().split("\\n");Collections.reverse(Arrays.asList(rows).subList(1,MumbaiDistrict.SIZE+1));
         assertEquals(d.serialize(),MumbaiDistrict.read(String.join("\n",rows)).serialize());
         rows[1]=rows[2];assertNull(MumbaiDistrict.read(String.join("\n",rows)));
         assertNull(MumbaiDistrict.read("garbage"));
@@ -85,7 +85,7 @@ public class MumbaiDistrictTest {
 
     @Test public void migratesExistingDistrictRecordWithoutChangingBusinessState(){
         MumbaiDistrict d=new MumbaiDistrict();assertTrue(d.license(0));assertTrue(d.buy(0,START));
-        String[] lines=d.serialize().split("\n");
+        String[] lines=Arrays.copyOf(d.serialize().split("\n"),MumbaiDistrict.SIZE+1);
         String[] header=lines[0].split("\\|");header[0]="1";lines[0]=String.join("|",Arrays.copyOf(header,5));
         for(int i=1;i<lines.length;i++)lines[i]=String.join("|",Arrays.copyOf(lines[i].split("\\|"),12));
         assertEquals(d.serialize(),MumbaiDistrict.read(String.join("\n",lines)).serialize());

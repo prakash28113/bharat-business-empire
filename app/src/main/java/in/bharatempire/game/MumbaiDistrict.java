@@ -24,6 +24,11 @@ final class MumbaiDistrict {
     final Shop[] shops=new Shop[SIZE];
     long funds=START, earned, spent, clock, borrowed;
     final long[] loans=new long[3];
+    final MumbaiDistrictInvestments investments=new MumbaiDistrictInvestments();
+    long taxDebt(){long tax=0;for(Shop s:shops)tax+=s.tax;return tax;}
+    long operatingAssets(){long n=0;for(int i=0;i<SIZE;i++)for(int l=0;l<shops[i].level;l++)n+=paise(MumbaiDistrictData.ROWS[i].cost[l]);return n;}
+    long worth(){return wallet()+investments.assets()+operatingAssets()-debt()-taxDebt();}
+    boolean allPrestige(){for(Shop s:shops)if(s.level<10)return false;return true;}
     long debt(){return loans[0]+loans[1]+loans[2];}
     boolean borrow(){
         if(borrowed>LIMIT-TEST_LOAN)return false;
@@ -38,7 +43,7 @@ final class MumbaiDistrict {
     }
     boolean payBill(int i){Shop s=shops[i];if(s.tax==0||!expense(s.tax))return false;s.tax=s.taxDue=0;return true;}
     MumbaiDistrict(){for(int i=0;i<SIZE;i++)shops[i]=new Shop();}
-    long wallet(){return funds+earned+borrowed-spent;}
+    long wallet(){return funds+earned+borrowed+investments.proceeds+investments.rent-spent;}
     static long paise(long rupees){return rupees*100L;}
     boolean eligible(int i){
         return i==0||shops[i-1].level>=MumbaiDistrictData.ROWS[i].gate;
@@ -66,11 +71,33 @@ final class MumbaiDistrict {
         Shop s=shops[i];if(k<0||k>=capacity(i)||s.staff[k]>=10||!expense(staffQuote(i,k)))return false;
         s.staff[k]++;return true;
     }
+    long bulkStaffQuote(int i,boolean train){
+        long quote=0;
+        for(int j=0;j<capacity(i);j++){
+            int l=shops[i].staff[j];
+            if(train?l>0&&l<10:l==0)quote+=staffQuote(i,j);
+        }
+        return quote;
+    }
+    boolean bulkStaff(int i,boolean train){
+        long quote=bulkStaffQuote(i,train);
+        if(quote<=0||!expense(quote))return false;
+        for(int j=0;j<capacity(i);j++){
+            int l=shops[i].staff[j];
+            if(train?l>0&&l<10:l==0)shops[i].staff[j]++;
+        }
+        return true;
+    }
+    boolean dismissStaff(int i,int slot){
+        if(slot<0||slot>=capacity(i)||shops[i].staff[slot]==0)return false;
+        shops[i].staff[slot]=0;return true;
+    }
     boolean completeQaTimer(int i,long now){
         if(shops[i].target==0||now<clock||now<=0)return false;
         shops[i].due=now;advance(now,false);return true;
     }
-    void advance(long now,boolean offline){
+    void advance(long now,boolean offline){advance(now,offline,false);}
+    void advance(long now,boolean offline,boolean marketActive){
         if(now<=0||now<clock)return;
         long start=clock==0?now:Math.max(clock,now-WINDOW);
         for(int i=0;i<SIZE;i++){
@@ -84,6 +111,7 @@ final class MumbaiDistrict {
             }
             credit(i,salesFrom,now,offline);
         }
+        investments.advance(now-start,offline,marketActive);
         clock=now;
     }
     private void credit(int i,long start,long end,boolean offline){
@@ -104,19 +132,20 @@ final class MumbaiDistrict {
         return out;
     }
     String serialize(){
-        StringBuilder b=new StringBuilder("2|").append(clock).append('|').append(funds).append('|').append(earned).append('|').append(spent).append('|').append(borrowed);
+        StringBuilder b=new StringBuilder("3|").append(clock).append('|').append(funds).append('|').append(earned).append('|').append(spent).append('|').append(borrowed);
         for(long loan:loans)b.append('|').append(loan);
         for(int i=0;i<SIZE;i++){
             Shop s=shops[i];b.append('\n').append(MumbaiDistrictData.ROWS[i].id).append('|').append(s.level).append('|').append(s.target).append('|').append(s.due)
              .append('|').append(s.stock).append('|').append(s.remainder).append('|').append(s.licence?1:0).append('|').append(s.closed?1:0);
             for(int staff:s.staff)b.append('|').append(staff); b.append('|').append(s.licenseHold?1:0).append('|').append(s.tax).append('|').append(s.taxDue);
-        }return b.toString();
+        }return b.append('\n').append(investments.encode()).toString();
     }
     static MumbaiDistrict read(String raw){
         if(raw==null||raw.length()>10_000)return null;
         try{
-            String[] lines=raw.split("\\n",-1);if(lines.length!=SIZE+1)return null;
-            String[] t=lines[0].split("\\|",-1);boolean v1=t.length==5&&"1".equals(t[0]);if(!v1&&(t.length!=9||!"2".equals(t[0])))return null;
+            String[] lines=raw.split("\\n",-1);if(lines.length!=SIZE+1&&lines.length!=SIZE+2)return null;
+            String[] t=lines[0].split("\\|",-1);boolean v1=t.length==5&&"1".equals(t[0]), v2=t.length==9&&"2".equals(t[0]), v3=t.length==9&&"3".equals(t[0]);
+            if(!v1&&!v2&&!v3 || lines.length!=SIZE+(v3?2:1))return null;
             MumbaiDistrict out=new MumbaiDistrict();out.clock=number(t[1],Long.MAX_VALUE);
             out.funds=number(t[2],LIMIT);out.earned=number(t[3],LIMIT);
             if(!v1){out.borrowed=number(t[5],LIMIT);for(int j=0;j<3;j++){
@@ -124,9 +153,10 @@ final class MumbaiDistrict {
                 if(out.loans[j]!=0&&out.loans[j]!=TEST_LOAN_DUE)return null;
             }}
             if(out.borrowed<out.debt()/TEST_LOAN_DUE*TEST_LOAN)return null;
-            out.spent=number(t[4],out.funds+out.earned+out.borrowed);
+            if(v3)out.investments.decode(lines[SIZE+1]);
+            out.spent=number(t[4],out.funds+out.earned+out.borrowed+out.investments.proceeds+out.investments.rent);
             Map<String,Integer> ids=new HashMap<>();for(int i=0;i<SIZE;i++)ids.put(MumbaiDistrictData.ROWS[i].id,i);
-            for(int k=1;k<lines.length;k++){
+            for(int k=1;k<=SIZE;k++){
                 String[] p=lines[k].split("\\|",-1);if(p.length!=(v1?12:15))return null;
                 Integer idx=ids.remove(p[0]);if(idx==null)return null;
                 Shop s=out.shops[idx];s.level=(int)number(p[1],10);s.target=(int)number(p[2],10);s.due=number(p[3],Long.MAX_VALUE);
@@ -143,5 +173,5 @@ final class MumbaiDistrict {
             return out;
         }catch(RuntimeException e){return null;}
     }
-    private static long number(String s,long max){long n=Long.parseLong(s);if(n<0||n>max)throw new IllegalArgumentException();return n;}
+    static long number(String s,long max){long n=Long.parseLong(s);if(n<0||n>max)throw new IllegalArgumentException();return n;}
 }

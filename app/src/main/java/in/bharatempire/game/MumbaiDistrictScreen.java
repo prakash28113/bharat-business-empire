@@ -2,6 +2,10 @@ package in.bharatempire.game;
 
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.RectF;
+import java.util.Arrays;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.view.MotionEvent;
@@ -15,7 +19,7 @@ final class MumbaiDistrictScreen {
     private final MumbaiCatalogue.Entry[] entries=MumbaiCatalogue.entries();
     private MumbaiDistrict district;
     private boolean loaded;
-    private int active;
+    private int active, assetCategory;
     private long storedAt;
     private TextView headline;
     private int previousLevel,previousTarget;
@@ -37,10 +41,10 @@ final class MumbaiDistrictScreen {
         return ok;
     }
     void resume(long now){load();if(district!=null){district.advance(now,true);store(now);}}
-    void pause(long now){if(district!=null){district.advance(now,false);store(now);}}
+    void pause(long now){if(district!=null){district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=16);store(now);}}
     void tick(long now){
         if(district==null)return;
-        district.advance(now,false);
+        district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=16);
         if(now-storedAt>=15_000)store(now);
         if(app.selectedTab==4&&app.empireView==14&&headline!=null){
             MumbaiDistrict.Shop s=district.shops[active];
@@ -69,8 +73,9 @@ final class MumbaiDistrictScreen {
         if(invalid())return;
         LinearLayout info=app.card();
         app.add(info,app.gameText("17 reserved business plots",19,app.WHITE,true),8);
-        app.add(info,app.text("QA district. The original city, its plots and money are unchanged. Select a plot or business below.",13,app.MUTED,false),8);
+        app.add(info,app.text("QA district. Tap a painted plot or choose from the list. The original city stays unchanged.",13,app.MUTED,false),8);
         app.add(info,app.gameText("QA wallet: "+money(district.wallet()),18,app.GOLD,true),7);
+        app.add(info,app.text("District net worth: "+money(district.worth()),13,app.MUTED,false),6);
         app.add(info,app.text("Funding "+money(district.funds)+" • Sales "+money(district.earned)+" • Spent "+money(district.spent),13,app.MUTED,false),8);
         app.button(info,"District accounts (QA)",()->app.openEmpire(15));
         app.button(info,"Add sandbox test funds",()->change(7,0));
@@ -98,7 +103,7 @@ final class MumbaiDistrictScreen {
         previousLevel=s.level;previousTarget=s.target;
         LinearLayout c=app.card();
         app.add(c,app.gameText("Expansion plot "+(i+1),17,app.GOLD,true),5);
-        if(i<3)app.add(c,new MumbaiVadaScreen.PlotArt(app,s.art(),s.target!=0,i,entries[i].title),8);
+        if(MumbaiDistrictArt.resource(app,i,1)!=0)app.add(c,new MumbaiVadaScreen.PlotArt(app,s.art(),s.target!=0,i,entries[i].title),8);
         else app.add(c,app.text(entries[i].sector+" · Level "+s.level+" of 10 · building art pending",13,app.MUTED,false),8);
         headline=app.gameText(status(i,System.currentTimeMillis()),15,app.WHITE,true);app.add(c,headline,8);
         app.add(c,app.text("QA wallet: "+money(district.wallet())+"    Stock: "+BusinessStatus.remainingTime(s.stock),13,app.MUTED,false),8);
@@ -115,10 +120,13 @@ final class MumbaiDistrictScreen {
             if(s.tax>0){app.add(c,app.text("Sample tax bill: "+money(s.tax)+(s.taxSuspended(System.currentTimeMillis())?" · overdue":" · within grace"),13,app.MUTED,false),5);app.button(c,"Pay sample tax bill",()->change(12,0));}
             else app.button(c,"Issue sample tax bill (QA)",()->change(11,0));
             app.add(c,app.gameText("Staff · "+s.count()+" / "+district.capacity(i),15,app.WHITE,true),6);
+            if(district.bulkStaffQuote(i,false)>0)app.button(c,"Hire all · "+money(district.bulkStaffQuote(i,false)),()->change(16,0));
+            if(district.bulkStaffQuote(i,true)>0)app.button(c,"Train all · "+money(district.bulkStaffQuote(i,true)),()->change(17,0));
             for(int j=0;j<district.capacity(i);j++){
                 final int role=j;int l=s.staff[j];
                 if(l<10)app.button(c,(l==0?"Hire ":"Train ") + role(i,j)+(l>0?" Lv "+(l+1):"")+" · "+money(district.staffQuote(i,j)),()->change(4,role));
                 else app.add(c,app.text(role(i,j)+" · Level 10",13,app.MUTED,false),5);
+                if(l>0)app.button(c,"Dismiss "+role(i,j),()->app.confirm("Dismiss "+role(i,role)+"?","This QA action has no refund.",()->change(18,role)));
             }
         }
         app.add(app.content,c,10);
@@ -131,10 +139,43 @@ final class MumbaiDistrictScreen {
         app.add(c,app.gameText("Wallet: "+money(district.wallet()),18,app.GOLD,true),6);
         app.add(c,app.text("Funding "+money(district.funds)+" • Sales "+money(district.earned)+" • Loan principal "+money(district.borrowed)+" • Spent "+money(district.spent),13,app.MUTED,false),10);
         app.add(c,app.gameText("Loan obligations: "+money(district.debt()),16,app.WHITE,true),7);
+        app.add(c,app.text("Asset sale credits "+money(district.investments.proceeds)+" • Rent "+money(district.investments.rent)+" • Tax owed "+money(district.taxDebt()),13,app.MUTED,false),9);
+        app.add(c,app.gameText("Net worth: "+money(district.worth()),17,app.GOLD,true),8);
+        app.button(c,"Open Investments",()->app.openEmpire(16));
         app.add(c,app.text("Test terms only: borrow "+money(MumbaiDistrict.TEST_LOAN)+", repay "+money(MumbaiDistrict.TEST_LOAN_DUE)+". Maximum three simultaneous test loans.",13,app.MUTED,false),10);
         app.button(c,"Take sample loan (QA)",()->change(8,0));
         for(int n=0;n<district.loans.length;n++)if(district.loans[n]>0){final int loan=n;app.button(c,"Repay loan "+(n+1)+" · "+money(district.loans[n]),()->change(9,loan));}
         app.add(app.content,c,12);
+    }
+    void investments(){
+        app.add(app.content,app.backTitle("District investments (QA)","Back to Menu"),10);
+        app.button(app.content,"Back to accounts",()->app.openEmpire(15));
+        if(invalid())return;
+        String[] categories={"Stocks","Crypto","Properties","Luxuries"};
+        LinearLayout summary=app.card();
+        app.add(summary,app.gameText("Wallet: "+money(district.wallet()),18,app.GOLD,true),5);
+        app.add(summary,app.text("District net worth: "+money(district.worth())+" • Fictional QA prices only.",13,app.MUTED,false),8);
+        for(int n=0;n<categories.length;n++){final int j=n;app.button(summary,categories[n],()->{assetCategory=j;app.showTab(4);});}
+        app.add(app.content,summary,10);
+        MumbaiDistrictInvestments x=district.investments;
+        int start=x.range(assetCategory),end=x.range(assetCategory+1);
+        for(int i=start;i<end;i++){
+            final int j=i;
+            final long buyQuote=x.price(i),sellQuote=x.sellQuote(i);
+            LinearLayout c=app.card();
+            app.add(c,app.gameText(MumbaiDistrictInvestments.NAMES[i],17,app.WHITE,true),5);
+            app.add(c,app.text("Quote "+money(x.price(i))+" · Owned "+x.held[i],13,app.MUTED,false),6);
+            if(i>=MumbaiDistrictInvestments.PROPERTY&&i<MumbaiDistrictInvestments.LUXURY)
+                app.add(c,app.text("Amenity level "+x.amenity[i-MumbaiDistrictInvestments.PROPERTY]+" • district rent "+money(x.rentRate())+"/min",12,app.MUTED,false),6);
+            if(i>=MumbaiDistrictInvestments.LUXURY&&!district.allPrestige())app.add(c,app.text("All 17 businesses must reach Prestige.",13,app.MUTED,false),7);
+            else if(i<MumbaiDistrictInvestments.PROPERTY||x.held[i]==0)app.button(c,"Buy "+MumbaiDistrictInvestments.NAMES[i],()->trade(13,j,buyQuote));
+            if(i<MumbaiDistrictInvestments.LUXURY&&x.held[i]>0){
+                app.button(c,"Sell "+MumbaiDistrictInvestments.NAMES[i],()->trade(14,j,sellQuote));
+                if(i>=MumbaiDistrictInvestments.PROPERTY&&x.amenity[i-MumbaiDistrictInvestments.PROPERTY]<3)
+                    app.button(c,"Improve amenities · "+money(x.amenityCost(i)),()->change(15,j));
+            }
+            app.add(app.content,c,8);
+        }
     }
     private String role(int i,int j){
         String sector=entries[i].sector;
@@ -148,10 +189,19 @@ final class MumbaiDistrictScreen {
         }
         return new String[]{"","Service assistant","Stock assistant","Floor supervisor"}[j];
     }
+    private void trade(int action,int arg,long quoted){
+        if(district==null)return;
+        long now=System.currentTimeMillis();
+        district.advance(now,false,true);
+        if((action==13?district.investments.price(arg):district.investments.sellQuote(arg))!=quoted){
+            app.toast("The quote changed. Review the new amount.");app.showTab(4);return;
+        }
+        change(action,arg);
+    }
     private void change(int action,int arg){
         if(district==null)return;
         long now=System.currentTimeMillis();
-        district.advance(now,false);
+        if(action!=13&&action!=14)district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=16);
         String before=district.serialize();
         boolean changed;
         switch(action){
@@ -167,6 +217,12 @@ final class MumbaiDistrictScreen {
             case 10:changed=district.licenceHold(active);break;
             case 11:changed=district.sampleBill(active,now);break;
             case 12:changed=district.payBill(active);break;
+            case 13:changed=district.investments.buy(district,arg);break;
+            case 14:changed=district.investments.sell(district,arg);break;
+            case 15:changed=district.investments.improve(district,arg);break;
+            case 16:changed=district.bulkStaff(active,false);break;
+            case 17:changed=district.bulkStaff(active,true);break;
+            case 18:changed=district.dismissStaff(active,arg);break;
             default:changed=false;
         }
         if(!changed){app.toast("Not available or not enough QA funds.");return;}
@@ -175,29 +231,57 @@ final class MumbaiDistrictScreen {
     }
 
     private final class Board extends View {
-        final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        final Path path=new Path();
-        Board(){super(app);setContentDescription("Seventeen numbered expansion plots. Accessible list follows.");}
-        @Override protected void onMeasure(int w,int h){int width=MeasureSpec.getSize(w);setMeasuredDimension(width,width*390/350);}
-        float x(int i){return 63+(i%3)*110+(i/3%2)*10;}
-        float y(int i){return 40+(i/3)*62;}
-        void diamond(Canvas c,float x,float y,int color){path.reset();path.moveTo(x,y-24);path.lineTo(x+47,y);path.lineTo(x,y+24);path.lineTo(x-47,y);path.close();paint.setColor(color);c.drawPath(path,paint);}
+        final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+        final RectF rect=new RectF();
+        final Bitmap plate;
+        final Bitmap[] buildings=new Bitmap[MumbaiDistrict.SIZE];
+        final MumbaiSpriteRenderer[] painters=new MumbaiSpriteRenderer[MumbaiDistrict.SIZE];
+        final Integer[] z=new Integer[MumbaiDistrict.SIZE];
+        Board(){
+            super(app);setContentDescription("Painted Mumbai expansion map. Seventeen selectable business plots. Accessible list follows.");
+            int res=app.getResources().getIdentifier("mumbai_district_overview","drawable",app.getPackageName());
+            if(res==0)res=R.drawable.city_map_mumbai;
+            BitmapFactory.Options opt=new BitmapFactory.Options();opt.inSampleSize=2;
+            plate=BitmapFactory.decodeResource(app.getResources(),res,opt);
+            for(int i=0;i<z.length;i++){
+                z[i]=i;int stage=district.shops[i].art(),sprite=MumbaiDistrictArt.resource(app,i,stage);
+                if(sprite!=0){buildings[i]=BitmapFactory.decodeResource(app.getResources(),sprite,opt);painters[i]=new MumbaiSpriteRenderer(MumbaiSpriteProjection.of(i,stage));}
+            }
+            Arrays.sort(z,(a,b)->Float.compare(MumbaiDistrictLayout.y(a),MumbaiDistrictLayout.y(b)));
+        }
+        @Override protected void onMeasure(int w,int h){int width=MeasureSpec.getSize(w);setMeasuredDimension(width,width*MumbaiDistrictLayout.HEIGHT/MumbaiDistrictLayout.WIDTH);}
         @Override protected void onDraw(Canvas c){
-            float scale=getWidth()/350f;c.save();c.scale(scale,scale);
-            paint.setColor(0xffded3b8);c.drawRoundRect(0,0,350,390,14,14,paint);
-            for(int i=0;i<entries.length;i++){
-                MumbaiDistrict.Shop s=district.shops[i];float x=x(i),y=y(i);
-                diamond(c,x,y+4,0xffac865c);diamond(c,x,y,s.level>0?0xff32856a:s.target>0?0xffb77e37:0xff6c8b4b);
-                paint.setColor(0xffffffff);paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(15);
-                c.drawText((i+1)+(s.level>0?" · "+s.level:""),x,y+5,paint);
-            }c.restore();
+            c.save();float s=getWidth()/(float)MumbaiDistrictLayout.WIDTH;c.scale(s,s);
+            rect.set(0,0,MumbaiDistrictLayout.WIDTH,MumbaiDistrictLayout.HEIGHT);
+            if(plate!=null)c.drawBitmap(plate,null,rect,paint);
+            for(int i:z)if(buildings[i]!=null){
+                float x=MumbaiDistrictLayout.x(i)-MumbaiSpriteProjection.PIN_X*MumbaiDistrictLayout.SIZE;
+                float y=MumbaiDistrictLayout.y(i)-MumbaiSpriteProjection.PIN_Y*MumbaiDistrictLayout.SIZE;
+                rect.set(x,y,x+MumbaiSpriteProjection.WIDTH*MumbaiDistrictLayout.SIZE,y+MumbaiSpriteProjection.HEIGHT*MumbaiDistrictLayout.SIZE);
+                paint.setColor(0xffffffff);
+                painters[i].draw(c,buildings[i],rect,paint);
+            }
+            paint.setTextAlign(Paint.Align.CENTER);paint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);paint.setTextSize(45);
+            for(int i:z){
+                MumbaiDistrict.Shop shop=district.shops[i];
+                float x=MumbaiDistrictLayout.x(i),y=MumbaiDistrictLayout.y(i)+(buildings[i]!=null?100:0);
+                paint.setColor(shop.target>0?0xff85511f:0xee3b3228);
+                c.drawRoundRect(x-42,y-33,x+42,y+33,18,18,paint);paint.setColor(0xffffffff);c.drawText(""+(i+1),x,y+16,paint);
+            }
+            c.restore();
         }
         @Override public boolean onTouchEvent(MotionEvent e){
             if(e.getActionMasked()==MotionEvent.ACTION_DOWN)return true;
             if(e.getActionMasked()!=MotionEvent.ACTION_UP)return super.onTouchEvent(e);
-            float s=getWidth()/350f;
-            for(int i=0;i<entries.length;i++)if(Math.abs(e.getX()/s-x(i))/47+Math.abs(e.getY()/s-y(i))/24<=1f){performClick();open(i);return true;}
-            return true;
+            float unit=getWidth()/(float)MumbaiDistrictLayout.WIDTH;float x=e.getX()/unit,y=e.getY()/unit;
+            int i=MumbaiDistrictLayout.hit(x,y);
+            if(i<0)for(int k=z.length-1;k>=0;k--){
+                int slot=z[k];if(buildings[slot]==null)continue;
+                float left=MumbaiDistrictLayout.x(slot)-MumbaiSpriteProjection.PIN_X*MumbaiDistrictLayout.SIZE;
+                float top=MumbaiDistrictLayout.y(slot)-MumbaiSpriteProjection.PIN_Y*MumbaiDistrictLayout.SIZE;
+                if(x>=left&&x<=left+MumbaiSpriteProjection.WIDTH*MumbaiDistrictLayout.SIZE&&y>=top&&y<=top+MumbaiSpriteProjection.HEIGHT*MumbaiDistrictLayout.SIZE){i=slot;break;}
+            }
+            if(i>=0){performClick();open(i);}return true;
         }
         @Override public boolean performClick(){return super.performClick();}
     }

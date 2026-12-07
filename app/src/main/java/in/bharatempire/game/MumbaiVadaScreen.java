@@ -92,7 +92,9 @@ final class MumbaiVadaScreen {
     /** Visual QA inset using the exact Mumbai plate; not an assigned live city plot. */
     static final class PlotArt extends View {
         private static final int WIDTH = 512, HEIGHT = 421;
-        private static final float GROUND_X = 256f, GROUND_Y = 288f;
+        private static Bitmap districtPlate;
+        private final float groundX,groundY;
+        private final android.graphics.Rect clip;
         private static final float PIN_X = 240f, PIN_Y = 486f, SCALE = .48f;
         private final int stage;
         private final boolean busy;
@@ -103,13 +105,18 @@ final class MumbaiVadaScreen {
         PlotArt(MainActivity context,int stage,boolean busy){this(context,stage,busy,0,"Vada Pav");}
         PlotArt(MainActivity context,int stage,boolean busy,int shop,String name){
             super(context);this.stage=stage;this.busy=busy;
-            plot=BitmapFactory.decodeResource(getResources(),R.drawable.mumbai_vada_plot_preview);
-            int res=0;
-            if (stage>0) {
-                if(shop==0)res=stage==1?R.drawable.mumbai_vada_stage_1:stage==5?R.drawable.mumbai_vada_stage_5:R.drawable.mumbai_vada_stage_10;
-                if(shop==1)res=stage==1?R.drawable.mumbai_bhaji_stage_1:stage==5?R.drawable.mumbai_bhaji_stage_5:R.drawable.mumbai_bhaji_stage_10;
-                if(shop==2)res=stage==1?R.drawable.mumbai_fish_stage_1:stage==5?R.drawable.mumbai_fish_stage_5:R.drawable.mumbai_fish_stage_10;
+            if(districtPlate==null){
+                int districtMap=getResources().getIdentifier("mumbai_district_overview","drawable",context.getPackageName());
+                districtPlate=BitmapFactory.decodeResource(getResources(),districtMap==0?R.drawable.city_map_mumbai:districtMap);
             }
+            plot=districtPlate;
+            float px=MumbaiDistrictLayout.x(shop),py=MumbaiDistrictLayout.y(shop);
+            int x=Math.max(0,Math.min(MumbaiDistrictLayout.WIDTH-WIDTH,Math.round(px-256)));
+            int y=Math.max(0,Math.min(MumbaiDistrictLayout.HEIGHT-HEIGHT,Math.round(py-288)));
+            groundX=px-x;groundY=py-y;
+            float bx=plot.getWidth()/(float)MumbaiDistrictLayout.WIDTH,by=plot.getHeight()/(float)MumbaiDistrictLayout.HEIGHT;
+            clip=new android.graphics.Rect(Math.round(x*bx),Math.round(y*by),Math.round((x+WIDTH)*bx),Math.round((y+HEIGHT)*by));
+            int res=MumbaiDistrictArt.resource(context,shop,stage);
             building=res!=0?BitmapFactory.decodeResource(getResources(),res):null;
             render=building!=null?new MumbaiSpriteRenderer(MumbaiSpriteProjection.of(shop,stage)):null;
             setContentDescription(stage==0?"Reserved "+name+" expansion plot preview":name+" painted stage "+stage+" on a Mumbai plot preview");
@@ -122,17 +129,17 @@ final class MumbaiVadaScreen {
             float scale=Math.min(getWidth()/(float)WIDTH,getHeight()/(float)HEIGHT);
             c.translate((getWidth()-WIDTH*scale)*.5f,(getHeight()-HEIGHT*scale)*.5f);
             c.scale(scale,scale);dest.set(0,0,WIDTH,HEIGHT);
-            if(plot!=null)c.drawBitmap(plot,null,dest,p);
+            if(plot!=null)c.drawBitmap(plot,clip,dest,p);
             if(building!=null){
-                float x=GROUND_X-PIN_X*SCALE,y=GROUND_Y-PIN_Y*SCALE;
+                float x=groundX-PIN_X*SCALE,y=groundY-PIN_Y*SCALE;
                 dest.set(x,y,x+building.getWidth()*SCALE,y+building.getHeight()*SCALE);
                 render.draw(c,building,dest,p);
             }
             if(busy&&stage==0){
                 p.setColor(0xffffd786);
-                c.drawRoundRect(GROUND_X-30,GROUND_Y-6,GROUND_X+30,GROUND_Y+6,5,5,p);
+                c.drawRoundRect(groundX-30,groundY-6,groundX+30,groundY+6,5,5,p);
                 p.setColor(0xffa75c29);
-                for(int i=0;i<4;i++)c.drawRect(GROUND_X-24+i*15,GROUND_Y-5,GROUND_X-18+i*15,GROUND_Y+5,p);
+                for(int i=0;i<4;i++)c.drawRect(groundX-24+i*15,groundY-5,groundX-18+i*15,groundY+5,p);
                 p.setColor(0xffffffff);
             }
             c.restore();
