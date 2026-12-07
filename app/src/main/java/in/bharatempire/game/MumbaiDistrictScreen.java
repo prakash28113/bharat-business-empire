@@ -95,7 +95,7 @@ final class MumbaiDistrictScreen {
         previousLevel=s.level;previousTarget=s.target;
         LinearLayout c=app.card();
         app.add(c,app.gameText("Expansion plot "+(i+1),17,app.GOLD,true),5);
-        if(i==0)app.add(c,new MumbaiVadaScreen.PlotArt(app,s.art(),s.target!=0),8);
+        if(i<3)app.add(c,new MumbaiVadaScreen.PlotArt(app,s.art(),s.target!=0,i,entries[i].title),8);
         else app.add(c,app.text(entries[i].sector+" · Level "+s.level+" of 10 · building art pending",13,app.MUTED,false),8);
         headline=app.gameText(status(i,System.currentTimeMillis()),15,app.WHITE,true);app.add(c,headline,8);
         app.add(c,app.text("QA wallet: "+money(district.wallet())+"    Stock: "+BusinessStatus.remainingTime(s.stock),13,app.MUTED,false),8);

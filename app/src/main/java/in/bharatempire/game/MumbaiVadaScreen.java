@@ -99,12 +99,18 @@ final class MumbaiVadaScreen {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF dest = new RectF();
         private final Bitmap plot, building;
-        PlotArt(MainActivity context,int stage,boolean busy){
+        PlotArt(MainActivity context,int stage,boolean busy){this(context,stage,busy,0,"Vada Pav");}
+        PlotArt(MainActivity context,int stage,boolean busy,int shop,String name){
             super(context);this.stage=stage;this.busy=busy;
             plot=BitmapFactory.decodeResource(getResources(),R.drawable.mumbai_vada_plot_preview);
-            int res=stage==1?R.drawable.mumbai_vada_stage_1:stage==5?R.drawable.mumbai_vada_stage_5:stage==10?R.drawable.mumbai_vada_stage_10:0;
+            int res=0;
+            if (stage>0) {
+                if(shop==0)res=stage==1?R.drawable.mumbai_vada_stage_1:stage==5?R.drawable.mumbai_vada_stage_5:R.drawable.mumbai_vada_stage_10;
+                if(shop==1)res=stage==1?R.drawable.mumbai_bhaji_stage_1:stage==5?R.drawable.mumbai_bhaji_stage_5:R.drawable.mumbai_bhaji_stage_10;
+                if(shop==2)res=stage==1?R.drawable.mumbai_fish_stage_1:stage==5?R.drawable.mumbai_fish_stage_5:R.drawable.mumbai_fish_stage_10;
+            }
             building=res!=0?BitmapFactory.decodeResource(getResources(),res):null;
-            setContentDescription(stage==0?"Reserved Vada Pav expansion plot preview":"Vada Pav painted stage "+stage+" on a Mumbai plot preview");
+            setContentDescription(stage==0?"Reserved "+name+" expansion plot preview":name+" painted stage "+stage+" on a Mumbai plot preview");
         }
         @Override protected void onMeasure(int w,int h){
             int width=MeasureSpec.getSize(w);setMeasuredDimension(width,Math.round(width*(float)HEIGHT/WIDTH));
