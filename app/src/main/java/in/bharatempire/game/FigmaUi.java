@@ -102,63 +102,23 @@ final class FigmaUi {
         });
     }
 
-    /** Outline icons drawn on a 24-unit grid, matching the Figma icon set's stroke style. */
+    /** Shared original Mumbai painted glyph, including the compact 14dp UI sizes. */
     static final class Icon extends View {
-        final String name; int color; final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final String name;
+        int color;
+        private MumbaiGlyph glyph;
         Icon(Context context, String name, int color) {
             super(context); this.name = name; this.color = color;
-            stroke.setStyle(Paint.Style.STROKE); stroke.setStrokeCap(Paint.Cap.ROUND); stroke.setStrokeJoin(Paint.Join.ROUND);
+            glyph = new MumbaiGlyph(name, color, false);
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
-        void setColor(int value) { color = value; invalidate(); }
+        void setColor(int value) {
+            if (color == value) return;
+            color = value; glyph = new MumbaiGlyph(name, color, false);
+            invalidate();
+        }
         @Override protected void onDraw(Canvas canvas) {
-            float s = Math.min(getWidth(), getHeight()) / 24f;
-            canvas.save(); canvas.translate((getWidth() - 24 * s) / 2, (getHeight() - 24 * s) / 2); canvas.scale(s, s);
-            stroke.setColor(color); stroke.setStrokeWidth(1.8f); fill.setColor(color);
-            Path p = new Path();
-            switch (name) {
-                case "home": p.moveTo(3, 11); p.lineTo(12, 3.5f); p.lineTo(21, 11); p.moveTo(5, 9.5f); p.lineTo(5, 20.5f); p.lineTo(19, 20.5f); p.lineTo(19, 9.5f); p.moveTo(10, 20.5f); p.lineTo(10, 15); p.lineTo(14, 15); p.lineTo(14, 20.5f); break;
-                case "briefcase": p.addRoundRect(new RectF(3, 7, 21, 20), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(9, 7); p.lineTo(9, 4.5f); p.lineTo(15, 4.5f); p.lineTo(15, 7); p.moveTo(3, 12.5f); p.lineTo(21, 12.5f); break;
-                case "chart": p.moveTo(4, 4); p.lineTo(4, 20); p.lineTo(20, 20); p.moveTo(7, 15.5f); p.lineTo(11, 11); p.lineTo(14, 13.5f); p.lineTo(19.5f, 7.5f); break;
-                case "building": p.addRect(new RectF(4.5f, 3, 14.5f, 21), Path.Direction.CW); p.moveTo(14.5f, 9); p.lineTo(19.5f, 9); p.lineTo(19.5f, 21); p.moveTo(3, 21); p.lineTo(21, 21); for (int y = 7; y <= 15; y += 4) { p.moveTo(7.5f, y); p.lineTo(11.5f, y); } break;
-                case "crown": p.moveTo(3.5f, 17); p.lineTo(3, 7.5f); p.lineTo(8, 11.5f); p.lineTo(12, 5); p.lineTo(16, 11.5f); p.lineTo(21, 7.5f); p.lineTo(20.5f, 17); p.close(); p.moveTo(4, 20.5f); p.lineTo(20, 20.5f); break;
-                case "wallet": p.addRoundRect(new RectF(3, 6, 21, 19.5f), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(15, 10); p.lineTo(21, 10); p.lineTo(21, 15.5f); p.lineTo(15, 15.5f); p.close(); p.moveTo(5.5f, 6); p.lineTo(15.5f, 3); p.lineTo(16.5f, 6); break;
-                case "bolt": p.moveTo(13, 2.5f); p.lineTo(4.5f, 13.5f); p.lineTo(11.5f, 13.5f); p.lineTo(10.5f, 21.5f); p.lineTo(19.5f, 10.5f); p.lineTo(12.5f, 10.5f); p.close(); break;
-                case "gift": p.addRect(new RectF(4.5f, 11, 19.5f, 21), Path.Direction.CW); p.addRect(new RectF(3, 7.5f, 21, 11), Path.Direction.CW); p.moveTo(12, 7.5f); p.lineTo(12, 21); p.moveTo(12, 7.5f); p.cubicTo(9, 7.5f, 6.5f, 3, 9.2f, 3); p.cubicTo(11, 3, 12, 5.5f, 12, 7.5f); p.cubicTo(12, 5.5f, 13, 3, 14.8f, 3); p.cubicTo(17.5f, 3, 15, 7.5f, 12, 7.5f); break;
-                case "target": p.addCircle(12, 12, 9, Path.Direction.CW); p.addCircle(12, 12, 5.5f, Path.Direction.CW); p.addCircle(12, 12, 2, Path.Direction.CW); break;
-                case "bank": p.moveTo(3, 9.5f); p.lineTo(12, 3.5f); p.lineTo(21, 9.5f); p.close(); for (int x = 6; x <= 18; x += 4) { p.moveTo(x, 12); p.lineTo(x, 17.5f); } p.moveTo(3, 20.5f); p.lineTo(21, 20.5f); break;
-                case "users": p.addCircle(9, 8, 3.5f, Path.Direction.CW); p.moveTo(2.5f, 20); p.cubicTo(2.5f, 14.5f, 15.5f, 14.5f, 15.5f, 20); p.addCircle(17, 8.5f, 2.6f, Path.Direction.CW); p.moveTo(16.5f, 14); p.cubicTo(19.5f, 14, 21.5f, 16, 21.5f, 19.5f); break;
-                case "trophy": p.moveTo(7, 4); p.lineTo(17, 4); p.lineTo(17, 9); p.cubicTo(17, 12, 15, 14, 12, 14); p.cubicTo(9, 14, 7, 12, 7, 9); p.close(); p.moveTo(7, 6); p.lineTo(4, 6); p.cubicTo(4, 9, 5.5f, 10, 7, 10); p.moveTo(17, 6); p.lineTo(20, 6); p.cubicTo(20, 9, 18.5f, 10, 17, 10); p.moveTo(12, 14); p.lineTo(12, 18); p.moveTo(8, 20.5f); p.lineTo(16, 20.5f); p.moveTo(9.5f, 18); p.lineTo(14.5f, 18); break;
-                case "pin": p.moveTo(12, 21); p.cubicTo(8, 16.5f, 5, 13, 5, 9.5f); p.cubicTo(5, 5.6f, 8.1f, 2.5f, 12, 2.5f); p.cubicTo(15.9f, 2.5f, 19, 5.6f, 19, 9.5f); p.cubicTo(19, 13, 16, 16.5f, 12, 21); p.close(); p.addCircle(12, 9.5f, 2.5f, Path.Direction.CW); break;
-                case "coin": p.addCircle(12, 12, 9, Path.Direction.CW); break;
-                case "chevron": p.moveTo(9, 6); p.lineTo(15, 12); p.lineTo(9, 18); break;
-                case "truck": p.addRoundRect(new RectF(2.5f, 6, 14.5f, 16.5f), 1.5f, 1.5f, Path.Direction.CW); p.moveTo(14.5f, 9.5f); p.lineTo(18.5f, 9.5f); p.lineTo(21.5f, 13); p.lineTo(21.5f, 16.5f); p.lineTo(14.5f, 16.5f); p.addCircle(7, 18, 2, Path.Direction.CW); p.addCircle(17.5f, 18, 2, Path.Direction.CW); break;
-                case "chip": p.addRoundRect(new RectF(6, 6, 18, 18), 2, 2, Path.Direction.CW); p.addRect(new RectF(9.5f, 9.5f, 14.5f, 14.5f), Path.Direction.CW); for (int k = 9; k <= 15; k += 3) { p.moveTo(k, 3); p.lineTo(k, 6); p.moveTo(k, 18); p.lineTo(k, 21); p.moveTo(3, k); p.lineTo(6, k); p.moveTo(18, k); p.lineTo(21, k); } break;
-                case "fork": p.moveTo(7, 3); p.lineTo(7, 21); p.moveTo(4.5f, 3); p.lineTo(4.5f, 8); p.cubicTo(4.5f, 10, 9.5f, 10, 9.5f, 8); p.lineTo(9.5f, 3); p.moveTo(17, 21); p.lineTo(17, 3); p.cubicTo(14, 4.5f, 13.5f, 9, 13.5f, 13); p.lineTo(17, 13); break;
-                case "store": p.moveTo(3.5f, 9); p.lineTo(5, 4); p.lineTo(19, 4); p.lineTo(20.5f, 9); p.close(); p.moveTo(5, 9); p.lineTo(5, 20.5f); p.lineTo(19, 20.5f); p.lineTo(19, 9); p.moveTo(9.5f, 20.5f); p.lineTo(9.5f, 14); p.lineTo(14.5f, 14); p.lineTo(14.5f, 20.5f); break;
-                case "factory": p.moveTo(3, 20.5f); p.lineTo(3, 10); p.lineTo(8.5f, 13); p.lineTo(8.5f, 10); p.lineTo(14, 13); p.lineTo(14, 4); p.lineTo(18.5f, 4); p.lineTo(18.5f, 20.5f); p.close(); p.moveTo(18.5f, 20.5f); p.lineTo(21, 20.5f); break;
-                case "sun": p.addCircle(12, 12, 4, Path.Direction.CW); for (int k = 0; k < 8; k++) { double a = Math.PI * k / 4; p.moveTo(12 + (float) Math.cos(a) * 7, 12 + (float) Math.sin(a) * 7); p.lineTo(12 + (float) Math.cos(a) * 9.5f, 12 + (float) Math.sin(a) * 9.5f); } break;
-                case "pill": p.addRoundRect(new RectF(3, 8.5f, 21, 15.5f), 3.5f, 3.5f, Path.Direction.CW); p.moveTo(12, 8.5f); p.lineTo(12, 15.5f); break;
-                case "car": p.moveTo(3, 16.5f); p.lineTo(3, 12); p.lineTo(5.5f, 7); p.lineTo(18.5f, 7); p.lineTo(21, 12); p.lineTo(21, 16.5f); p.close(); p.moveTo(3, 12); p.lineTo(21, 12); p.addCircle(7.5f, 17.5f, 1.8f, Path.Direction.CW); p.addCircle(16.5f, 17.5f, 1.8f, Path.Direction.CW); break;
-                case "search": p.addCircle(10.5f, 10.5f, 6.5f, Path.Direction.CW); p.moveTo(15.5f, 15.5f); p.lineTo(20.5f, 20.5f); break;
-                case "trend": p.moveTo(3, 17); p.lineTo(9, 11); p.lineTo(13, 15); p.lineTo(21, 7); p.moveTo(15.5f, 7); p.lineTo(21, 7); p.lineTo(21, 12.5f); break;
-                case "back": p.moveTo(15, 5); p.lineTo(8, 12); p.lineTo(15, 19); break;
-                case "gear": p.addCircle(12, 12, 3.2f, Path.Direction.CW); for (int k = 0; k < 8; k++) { double a = Math.PI * k / 4, w = .26; float r1 = 6.4f, r2 = 9.4f; p.moveTo(12 + (float) (Math.cos(a - w) * r1), 12 + (float) (Math.sin(a - w) * r1)); p.lineTo(12 + (float) (Math.cos(a - w * .7) * r2), 12 + (float) (Math.sin(a - w * .7) * r2)); p.lineTo(12 + (float) (Math.cos(a + w * .7) * r2), 12 + (float) (Math.sin(a + w * .7) * r2)); p.lineTo(12 + (float) (Math.cos(a + w) * r1), 12 + (float) (Math.sin(a + w) * r1)); } p.addCircle(12, 12, 6.4f, Path.Direction.CW); break;
-case "arrowdown": p.moveTo(12, 4); p.lineTo(12, 18.5f); p.moveTo(6, 12.5f); p.lineTo(12, 18.5f); p.lineTo(18, 12.5f); break;
-                case "arrowup": p.moveTo(12, 20); p.lineTo(12, 5.5f); p.moveTo(6, 11.5f); p.lineTo(12, 5.5f); p.lineTo(18, 11.5f); break;
-case "check": p.moveTo(5, 12.5f); p.lineTo(10, 17.5f); p.lineTo(19.5f, 7); break;
-                case "play": p.addCircle(12, 12, 9, Path.Direction.CW); p.moveTo(10, 8.5f); p.lineTo(15.5f, 12); p.lineTo(10, 15.5f); p.close(); break;
-                case "clock": p.addCircle(12, 12, 9, Path.Direction.CW); p.moveTo(12, 7); p.lineTo(12, 12); p.lineTo(15.5f, 14); break;
-                case "star": p.moveTo(12, 3); p.lineTo(14.6f, 9); p.lineTo(21, 9.5f); p.lineTo(16, 13.7f); p.lineTo(17.6f, 20); p.lineTo(12, 16.6f); p.lineTo(6.4f, 20); p.lineTo(8, 13.7f); p.lineTo(3, 9.5f); p.lineTo(9.4f, 9); p.close(); break;
-                case "cart": p.moveTo(2.5f, 4); p.lineTo(5.5f, 4); p.lineTo(8, 15.5f); p.lineTo(18.5f, 15.5f); p.lineTo(20.5f, 7.5f); p.lineTo(6.3f, 7.5f); p.addCircle(9.5f, 19.5f, 1.5f, Path.Direction.CW); p.addCircle(17, 19.5f, 1.5f, Path.Direction.CW); break;
-                case "crane": p.moveTo(6, 21); p.lineTo(6, 4); p.lineTo(20, 4); p.moveTo(3, 7); p.lineTo(20, 7); p.moveTo(6, 4); p.lineTo(9, 7); p.moveTo(17, 7); p.lineTo(17, 12); p.addRect(new RectF(15, 12, 19, 15), Path.Direction.CW); p.moveTo(3, 21); p.lineTo(10, 21); break;
-                case "doc": p.moveTo(6, 3); p.lineTo(14, 3); p.lineTo(19, 8); p.lineTo(19, 21); p.lineTo(6, 21); p.close(); p.moveTo(14, 3); p.lineTo(14, 8); p.lineTo(19, 8); p.moveTo(9, 12.5f); p.lineTo(16, 12.5f); p.moveTo(9, 16.5f); p.lineTo(14, 16.5f); break;
-                case "lock": p.addRoundRect(new RectF(5, 10.5f, 19, 20.5f), 2, 2, Path.Direction.CW); p.moveTo(8, 10.5f); p.lineTo(8, 7.5f); p.cubicTo(8, 2.5f, 16, 2.5f, 16, 7.5f); p.lineTo(16, 10.5f); break;
-                default: p.addCircle(12, 12, 8, Path.Direction.CW);
-            }
-            canvas.drawPath(p, stroke);
-            if (name.equals("coin")) { fill.setTextAlign(Paint.Align.CENTER); fill.setTextSize(12); fill.setTypeface(extraBold()); canvas.drawText("₹", 12, 16.3f, fill); }
-            canvas.restore();
+            glyph.setBounds(0, 0, getWidth(), getHeight()); glyph.draw(canvas);
         }
     }
 

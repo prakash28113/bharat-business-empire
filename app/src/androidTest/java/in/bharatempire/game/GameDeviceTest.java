@@ -31,6 +31,7 @@ public class GameDeviceTest {
  static View findContains(View view,String part){if(view instanceof TextView&&((TextView)view).getText().toString().contains(part))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findContains(g.getChildAt(i),part);if(f!=null)return f;}}return null;}
  static View findDescStarts(View view,String p){CharSequence d=view.getContentDescription();if(d!=null&&d.toString().startsWith(p))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDescStarts(g.getChildAt(i),p);if(f!=null)return f;}}return null;}
  static View findDesc(View view,String desc){if(desc.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup g=(ViewGroup)view;for(int i=0;i<g.getChildCount();i++){View f=findDesc(g.getChildAt(i),desc);if(f!=null)return f;}}return null;}
+ static View findByDescription(View view,String label){if(label.contentEquals(view.getContentDescription()==null?"":view.getContentDescription()))return view;if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++){View found=findByDescription(group.getChildAt(i),label);if(found!=null)return found;}}return null;}
  static void click(MainActivity app,String prefix){View target=find(app.root,prefix);assertNotNull("Missing control "+prefix,target);assertTrue("Control did nothing: "+prefix,target.performClick());}
  void chooseDialogItem(String prefix,String label)throws Exception{
   try{
@@ -175,13 +176,13 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.cash=1000000;app.save();app.showTab(2);
     long now=System.currentTimeMillis();Market24 fresh=new Market24(GameContent.STOCK_BASE);fresh.advanceTo(now);
     assertEquals("App prices follow the deterministic 24/7 market",fresh.livePrice(0,now),app.market.livePrice(0,now),0);
-    assertNotNull(find(app.root,"YOUR PORTFOLIO · 0 STOCKS"));assertNotNull(find(app.root,"INVESTED"));assertNotNull(find(app.root,"TOTAL EARNED"));assertNull("Bharat index card is gone",find(app.root,"BHARAT 50 · SIMULATED INDEX"));assertNotNull(find(app.root,"All"));assertTrue("50+ fictional companies",GameContent.STOCK_NAMES.length>=50&&GameContent.STOCK_SECTOR.length==GameContent.STOCK_NAMES.length&&GameContent.STOCK_SYMBOLS.length==GameContent.STOCK_NAMES.length&&GameContent.STOCK_BASE.length==GameContent.STOCK_NAMES.length);});
+    assertNotNull(find(app.root,"Your shares"));assertNotNull(find(app.root,"No shares yet."));assertNull("No repeating market ticker",findByDescription(app.root,"Live price ticker"));assertNull("Bharat index card is gone",find(app.root,"BHARAT 50 · SIMULATED INDEX"));assertNotNull(find(app.root,"All stocks"));assertNotNull(find(app.root,"Watchlist"));assertTrue("50+ fictional companies",GameContent.STOCK_NAMES.length>=50&&GameContent.STOCK_SECTOR.length==GameContent.STOCK_NAMES.length&&GameContent.STOCK_SYMBOLS.length==GameContent.STOCK_NAMES.length&&GameContent.STOCK_BASE.length==GameContent.STOCK_NAMES.length);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-markets-9-2");
-   scenario.onActivity(app->{app.openStock(0);assertNotNull(find(app.root,"Key stats"));assertEquals(View.VISIBLE,app.actionBar.getVisibility());});
+   scenario.onActivity(app->{app.openStock(0);assertNotNull(find(app.root,"Price per share"));View dividend=find(app.root,"Daily dividend");assertNotNull(dividend);assertEquals(View.GONE,((View)dividend.getParent().getParent()).getVisibility());click(app,"Stock details");assertEquals(View.VISIBLE,((View)dividend.getParent().getParent()).getVisibility());click(app,"Stock details");assertEquals(View.GONE,((View)dividend.getParent().getParent()).getVisibility());assertEquals(View.VISIBLE,app.actionBar.getVisibility());});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-stock-detail-19-143");
    scenario.onActivity(app->{quote[0]=app.prices[0];click(app,"Buy");});
    chooseDialogItem("Buy 10 shares","order-sheet-19-270");
-   scenario.onActivity(app->{assertEquals("Order sheet bought 10 shares",10,app.shares[0]);assertTrue(app.simulation.basis[0]>0);assertEquals(0,app.stockDetail);assertNotNull("Position card",find(app.root,"YOUR POSITION"));
+   scenario.onActivity(app->{assertEquals("Order sheet bought 10 shares",10,app.shares[0]);assertTrue(app.simulation.basis[0]>0);assertEquals(0,app.stockDetail);assertNotNull("Ownership card",find(app.root,"Your shares"));assertNotNull(find(app.root,"Avg. paid"));
     app.onBackPressed();assertEquals(-1,app.stockDetail);app.marketFilter=4;app.showTab(2);assertNotNull("Holdings filter lists owned stock",find(app.root,GameContent.STOCK_SYMBOLS[0]));});
    scenario.recreate();scenario.onActivity(app->assertEquals(10,app.shares[0]));
   }
@@ -424,8 +425,6 @@ public class GameDeviceTest {
      android.graphics.RectF r=c.lotRectOf(biz);float tw=c.getWidth()*CityView.TWU,th=tw/2;
      System.out.println("QA_AUDIT biz="+biz+" plot="+pl+" widthRatio="+(r.width()/tw)+" heightRatio="+(r.height()/tw)+" bottomOff="+((r.bottom-y)/th)+" centreOff="+((r.centerX()-x)/tw));});}
    for(int k=0;k<3;k++){final int kk=k;scenario.onActivity(app->{CityView c=app.cityView;c.panToWorldX(c.worldWidth()*(.2f+.3f*kk));});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("city-all-"+k);}
-   CityView.forceDay=true;try{scenario.onActivity(app->app.cityView.set(app.owned,new boolean[CityView.LOTS],false));
-    for(int k=0;k<3;k++){final int kk=k;scenario.onActivity(app->{CityView c=app.cityView;c.set(app.owned,new boolean[CityView.LOTS],false);c.panToWorldX(c.worldWidth()*(.2f+.3f*kk));});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("city-day-"+k);}}finally{CityView.forceDay=false;}
   }
  }
  @Test public void cityCrowdGrowsWithEmpireAndStaff()throws Exception {
@@ -451,9 +450,9 @@ public class GameDeviceTest {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.playerPrefs().edit().remove("tradeLog").commit();app.owned[0]=5;app.owned[1]=5;double q=app.prices[0];assertTrue(app.executeTrade(0,true,10,q));assertTrue(app.executeTrade(0,false,4,q*1.1));
     String log=app.playerPrefs().getString("tradeLog","");assertEquals("Two trades logged",2,log.split(";").length);assertTrue("Newest first: the sale",log.split(";")[0].split("\\|")[2].equals("S"));
-    app.marketFilter=5;app.showTab(2);assertNotNull(find(app.root,"Transaction history"));assertNotNull(find(app.root,"Realised from these sales"));});
+    app.marketFilter=5;app.showTab(2);assertNotNull(find(app.root,"Transaction history"));assertNotNull(find(app.root,"Net profit or loss on these sales"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("markets-history");
-   scenario.onActivity(app->{app.marketFilter=0;app.showTab(2);long now=System.currentTimeMillis();long step=now/Market24.STEP;app.marketEventBanner(new long[]{Market24.EVENT_RALLY,0,step},now);assertNotNull(find(app.root,"RALLY"));app.marketEventBanner(new long[]{Market24.EVENT_CRASH,-1,step},now);assertNotNull(find(app.root,"CRASH"));assertNotNull(find(app.root,"Live · ends in "));app.scroll.post(()->app.scroll.fullScroll(View.FOCUS_DOWN));});
+   scenario.onActivity(app->{app.marketFilter=0;app.showTab(2);long now=System.currentTimeMillis();long step=now/Market24.STEP;app.marketEventBanner(new long[]{Market24.EVENT_RALLY,0,step},now);assertNotNull(find(app.root,GameContent.STOCK_NAMES[0]+" is rising"));app.marketEventBanner(new long[]{Market24.EVENT_CRASH,-1,step},now);assertNotNull(find(app.root,"Most stocks are falling"));assertNotNull(find(app.root,"Ends in "));app.scroll.post(()->app.scroll.fullScroll(View.FOCUS_DOWN));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("markets-rally-crash");
    scenario.onActivity(app->{app.stockDetail=0;app.showTab(2);assertNotNull(find(app.root,"Your trades"));});
   }
@@ -510,7 +509,7 @@ public class GameDeviceTest {
  }
  @Test public void hugeCurrencyFitsHeader()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e100;app.xp=1e100;app.showTab(0);});UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();scenario.onActivity(app->{assertFalse(app.moneyView.getText().toString().contains("Infinity"));assertTrue(app.moneyView.getLayout().getLineWidth(0)<=app.moneyView.getWidth()+1);});screenshot("large-numbers");}}
 
- @Test public void marketTickKeepsPortfolioCardAndShowsInvestedAndEarned(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e9;app.shares[0]=10;app.simulation.basis[0]=app.prices[0]*10*.5;app.save();app.showTab(2);android.widget.TextView value=app.portfolioView;assertNotNull(value);assertNotNull(find(app.root,"YOUR PORTFOLIO · 1 STOCK"));app.marketMove();assertSame("Live tick keeps the portfolio view",value,app.portfolioView);assertEquals(app.money(app.stockValue()),value.getText().toString());assertNotNull("invested shown",find(app.root,app.money(app.simulation.basis[0])));});}}
+ @Test public void marketTickKeepsValueAndShareTotalsAreAvailable(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.cash=1e9;app.shares[0]=10;app.simulation.basis[0]=app.prices[0]*10*.5;app.save();app.showTab(2);android.widget.TextView value=app.portfolioView;assertNotNull(value);assertNotNull(find(app.root,"Your shares"));app.marketMove();assertSame("Live tick keeps the portfolio view",value,app.portfolioView);assertEquals(app.money(app.stockValue()),value.getText().toString());click(app,"See my stocks");assertEquals(4,app.marketFilter);assertNotNull(find(app.root,"Share totals"));click(app,"Share totals");assertTrue("Amount paid is available",find(app.root,"Paid for shares you own").isShown());assertNotNull(find(app.root,app.money(app.simulation.basis[0])));});}}
  @Test public void movedStockQuoteCannotChargePlayer()throws Exception{fixture();final double[] initial=new double[1];try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
   scenario.onActivity(app->{initial[0]=app.cash;app.tradeStock(0,true);app.prices[0]*=1.01;});chooseDialogItem("Confirm","moved stock quote");
   scenario.onActivity(app->{assertEquals(0,app.shares[0]);assertEquals("Stale quote cannot debit cash",initial[0],app.cash,0);});

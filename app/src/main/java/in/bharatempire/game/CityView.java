@@ -14,6 +14,9 @@ import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.SystemClock;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
 import android.view.MotionEvent;
 import android.view.View;
 import java.util.ArrayList;
@@ -118,25 +121,26 @@ final class CityView extends View {
         {0.4976f,0.7459f,0.4146f,0.8609f,0.5157f,0.9889f,0.5988f,0.8739f},
     };
     static final float[][] MAP_PLOTS = {
-            {0.6098f, 0.5116f},
-            {0.5076f, 0.3688f},
-            {0.3062f, 0.5965f},
-            {0.7017f, 0.3843f},
-            {0.3118f, 0.3472f},
-            {0.7126f, 0.6412f},
-            {0.2189f, 0.4537f},
-            {0.8026f, 0.5340f},
-            {0.4124f, 0.7307f},
-            {0.5985f, 0.2500f},
-            {0.1161f, 0.5687f},
-            {0.8843f, 0.4090f},
-            {0.7907f, 0.2840f},
-            {0.1333f, 0.3326f},
-            {0.1885f, 0.7315f},
-            {0.9024f, 0.6705f},
-            {0.2235f, 0.2323f},
-            {0.8046f, 0.7824f},
-            {0.5023f, 0.8619f}};
+        {0.605885f,0.522794f}, // plot 0
+        {0.506583f,0.374615f}, // plot 1
+        {0.310527f,0.603347f}, // plot 2
+        {0.704860f,0.394943f}, // plot 3
+        {0.311591f,0.349595f}, // plot 4
+        {0.706483f,0.665200f}, // plot 5
+        {0.220730f,0.463575f}, // plot 6
+        {0.805406f,0.540530f}, // plot 7
+        {0.409384f,0.747305f}, // plot 8
+        {0.603611f,0.261325f}, // plot 9
+        {0.115390f,0.583949f}, // plot 10
+        {0.889702f,0.417990f}, // plot 11
+        {0.792924f,0.286662f}, // plot 12
+        {0.131346f,0.340551f}, // plot 13
+        {0.198386f,0.736917f}, // plot 14
+        {0.906116f,0.682926f}, // plot 15
+        {0.220502f,0.237279f}, // plot 16
+        {0.803250f,0.809392f}, // plot 17
+        {0.512025f,0.868292f}, // plot 18
+    };
     /** Layout of the 27 map cells by distance from the centre: P plot, H house, M shopping complex, T park (non-plot types are shuffled per city). */
     private static final String PATTERN = "PPHPPHPPHPPHPPHMPHPTHPTMHTP";
     static final long BUBBLE_MIN_MS = 25_000, BUBBLE_SPREAD_MS = 20_000, BOUNCE_MS = 320;
@@ -157,6 +161,8 @@ final class CityView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint chatPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    private final StaticLayout[] chatLayout = new StaticLayout[CityView.BUBBLES];
     private final Paint dash = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final RectF rect = new RectF();
@@ -704,7 +710,7 @@ final class CityView extends View {
     private void drawLot(Canvas canvas, int j, long now) {
         if (!occupied(j)) return;
         float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
-        {   // the painted lawn has a dotted outline and a plus: once a building stands here, cover them with plain lawn so the plot reads as built on
+        if (mapDay == null) {   // Only the procedural fallback needs an occupied ground fill. Mumbai already has clean painted grass.
             float in = .035f;
             quad(u0 + in, v0 + in, u0 + 1 - in, v0 + in, u0 + 1 - in, v0 + 1 - in, u0 + in, v0 + 1 - in);
             paint.setColorFilter(null); paint.setStyle(Paint.Style.FILL); paint.setColor(night ? 0xff9ab527 : 0xffaecb1c);
@@ -789,14 +795,18 @@ final class CityView extends View {
     }
 
     private void closedChip(Canvas canvas, float x, float y) {
-        label.setTextSize(11.5f * density);
+        float u = density / zoom;
+        label.setTextSize(11.5f * u);
         String t = "CLOSED · TAX";
-        float w = label.measureText(t) + 16 * density, h = 22 * density;
+        float w = label.measureText(t) + 16 * u, h = 22 * u;
+        if (!mapLabelVisible(x,y)) return;
+        x = mapLabelX(x,w/2,u);
+        y = mapLabelCenterY(y,h/2,u);
         rect.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
         paint.setStyle(Paint.Style.FILL); paint.setColor(0xffc33a33);
         canvas.drawRoundRect(rect, h / 2, h / 2, paint);
         label.setColor(0xffffffff);
-        canvas.drawText(t, x, y + 4f * density, label);
+        canvas.drawText(t, x, y - (label.ascent() + label.descent()) * .5f, label);
         label.setColor(INK);
     }
 
@@ -832,14 +842,18 @@ final class CityView extends View {
     boolean isClosed(int j) { return j >= 0 && j < LOTS && closed[j]; }
 
     private void chip(Canvas canvas, String text, float x, float y, int fill, boolean plus) {
-        label.setTextSize(11.5f * density);
+        float u = density / zoom;
+        label.setTextSize(11.5f * u);
         String shown = plus ? "+ " + text : text;
-        float w = label.measureText(shown) + 16 * density, h = 22 * density;
+        float w = label.measureText(shown) + 16 * u, h = 22 * u;
+        if (!mapLabelVisible(x,y)) return;
+        x = mapLabelX(x,w/2,u);
+        y = mapLabelCenterY(y,h/2,u);
         rect.set(x - w / 2, y - h / 2, x + w / 2, y + h / 2);
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(fill); canvas.drawRoundRect(rect, h / 2, h / 2, paint);
         label.setColor(INK);
-        canvas.drawText(shown, x, y + 4f * density, label);
+        canvas.drawText(shown, x, y - (label.ascent() + label.descent()) * .5f, label);
     }
 
     /** Visible stretch {lo, hi} of a road line inside the town (axis 0: along v at fixed u; axis 1: along u at fixed v). */
@@ -1139,35 +1153,72 @@ final class CityView extends View {
         canvas.restore();
     }
 
+    // An anchor tracks its building or speaker. The text stays in screen dp.
+    private boolean mapLabelVisible(float x,float y) {
+        float px = x * zoom + panX, py = y * zoom + panY;
+        return px >= 0 && px <= getWidth() && py >= 0 && py <= getHeight();
+    }
+
+    private float mapLabelX(float x,float halfWidth,float u) {
+        float min = -panX / zoom + halfWidth + 4 * u;
+        float max = (getWidth() - panX) / zoom - halfWidth - 4 * u;
+        return max >= min ? Math.max(min,Math.min(max,x)) : (getWidth() / 2f - panX) / zoom;
+    }
+
+    private float mapLabelCenterY(float y,float halfHeight,float u) {
+        float min = -panY / zoom + halfHeight + 4 * u;
+        float max = (getHeight() - panY) / zoom - halfHeight - 4 * u;
+        return max >= min ? Math.max(min,Math.min(max,y)) : y;
+    }
+
     private void drawBubbles(Canvas canvas, long now) {
         if (host == null) return;
         for (int j = 0; j < LOTS; j++) {
+            bubbleRect[j].setEmpty();
             if (owned[j] <= 0 || closed[j]) { bubble[j] = false; continue; }
             if (!bubble[j] && nextBubble[j] > 0 && now >= nextBubble[j]) bubble[j] = true;
             if (!bubble[j]) continue;
             String text = "Tip +" + host.money(host.bubbleValue(j));
-            label.setTextSize(13.5f * density);
-            float bob = (float) Math.sin(now / 260.0 + j) * 3 * density;
+            // The world anchor follows the plot; the readable plaque stays in screen dp.
+            float u = density / zoom;
+            label.setTextSize(12.5f * u);
+            float bob = (float) Math.sin(now / 260.0 + j) * 2 * u;
             float x = lotRect[j].centerX(), y = lotRect[j].top + th * .25f + bob;
-            float coin = 20 * density, w = label.measureText(text) + coin + 22 * density, h = 28 * density;
+            float coin = 15 * u, w = label.measureText(text) + coin + 15 * u, h = 23 * u;
+            if (!mapLabelVisible(x, y)) continue;
+            float anchorX = x;
+            x = mapLabelX(x,w/2,u);
+            y = mapLabelCenterY(y-h/2,h/2,u)+h/2;
             bubbleRect[j].set(x - w / 2, y - h, x + w / 2, y);
             RectF r = bubbleRect[j];
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(CREAM); canvas.drawRoundRect(r, h / 2, h / 2, paint);
-            drawCoin(canvas, r.left + 4 * density + coin / 2, r.centerY(), coin / 2);
-            label.setColor(INK); label.setTextAlign(Paint.Align.LEFT);
-            canvas.drawText(text, r.left + coin + 9 * density, r.centerY() + 4.8f * density, label);
+            paint.setColor(0xfffff6e2); canvas.drawRoundRect(r, h / 2, h / 2, paint);
+            float tail = Math.max(r.left + 9 * u,Math.min(r.right - 9 * u,anchorX));
+            path.reset(); path.moveTo(tail - 4 * u, y - .5f * u); path.lineTo(tail + 4 * u, y - .5f * u);
+            path.lineTo(tail, y + 4 * u); path.close(); canvas.drawPath(path, paint);
+            float coinX = r.left + 4.5f * u + coin / 2, coinY = r.centerY();
+            paint.setColor(GOLD); canvas.drawCircle(coinX, coinY, coin / 2, paint);
+            stroke.setColor(0xff8a5500); stroke.setStrokeWidth(1.1f * u); canvas.drawCircle(coinX, coinY, coin / 2, stroke);
+            stroke.setColor(0xffe0a21b); stroke.setStrokeWidth(.8f * u); canvas.drawCircle(coinX, coinY, coin * .31f, stroke);
+            label.setColor(ART_INK); label.setTextAlign(Paint.Align.LEFT);
+            canvas.drawText(text, r.left + coin + 7.5f * u, r.centerY() - (label.ascent() + label.descent()) * .5f, label);
             label.setTextAlign(Paint.Align.CENTER);
-            path.reset(); path.moveTo(x - 6 * density, y - 1); path.lineTo(x + 6 * density, y - 1); path.lineTo(x, y + 6 * density); path.close();
-            paint.setColor(CREAM); canvas.drawPath(path, paint);
         }
     }
 
     private void drawCoin(Canvas canvas, float x, float y, float r) {
+        drawCoin(canvas, x, y, r, density, 255);
+    }
+
+    private void drawCoin(Canvas canvas, float x, float y, float r, float u, int opacity) {
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(GOLD); canvas.drawCircle(x, y, r, paint);
-        stroke.setColor(0xff8a5500); stroke.setStrokeWidth(1.6f * density); canvas.drawCircle(x, y, r, stroke);
-        stroke.setColor(0xffe0a21b); stroke.setStrokeWidth(1.2f * density); canvas.drawCircle(x, y, r * .62f, stroke);
+        paint.setColor(GOLD); paint.setAlpha(opacity); canvas.drawCircle(x, y, r, paint);
+        stroke.setColor(0xff8a5500); stroke.setStrokeWidth(1.6f * u); stroke.setAlpha(opacity);
+        canvas.drawCircle(x, y, r, stroke);
+        stroke.setColor(0xffe0a21b); stroke.setStrokeWidth(1.2f * u); stroke.setAlpha(opacity);
+        canvas.drawCircle(x, y, r * .62f, stroke);
+        paint.setAlpha(255);
+        stroke.setAlpha(255);
     }
 
     private void drawParticles(Canvas canvas, float dt) {
@@ -1180,7 +1231,10 @@ final class CityView extends View {
             p[8] += dt * 360;
             float a = 1 - p[4] / p[5];
             if (p[7] == 0) {
-                paint.setAlpha((int) (255 * a)); drawCoin(canvas, p[0], p[1], 8 * density); paint.setAlpha(255);
+                // Keep the trail anchored to the scene, without enlarging the coin with the map.
+                // setColor resets a Paint's alpha; apply fade after each pigment is set.
+                float u = density / zoom;
+                drawCoin(canvas, p[0], p[1], 5.5f * u, u, Math.round(255 * a));
             } else if (p[7] == 2) {
                 paint.setStyle(Paint.Style.FILL); paint.setColor(0xffe9dfcf); paint.setAlpha((int) (200 * a));
                 canvas.drawCircle(p[0], p[1], (6 + 22 * (p[4] / p[5])) * density, paint); paint.setAlpha(255);
@@ -1216,6 +1270,12 @@ final class CityView extends View {
                 float x = (e.getX() - panX) / zoom, y = (e.getY() - panY) / zoom;
                 for (int k = 0; k < LOTS; k++) if (bubble[k] && bubbleRect[k].contains(x, y)) { collect(k); performClick(); return true; }
                 int hit = lotAt(e.getX(), e.getY());
+                // Only the visible tip takes priority over a business. The extra 48dp
+                // touch area helps when the player taps just outside it on the map.
+                if (hit < 0) {
+                    int tip = nearestTipTarget(x, y);
+                    if (tip >= 0) { collect(tip); performClick(); return true; }
+                }
                 if (hit < 0 && tapPerson(x, y, SystemClock.uptimeMillis() / 1000f)) { performClick(); return true; }
                 if (hit >= 0) tapLot(hit);
                 else { int pl = plotAt(e.getX(), e.getY()); if (pl >= 0) tapPlot(pl); }
@@ -1249,6 +1309,21 @@ final class CityView extends View {
         invalidate();
         final int plot = p;
         postDelayed(() -> { if (host != null) host.plotTapped(plot); }, 140);
+    }
+
+    private int nearestTipTarget(float x, float y) {
+        float half = 24 * density / zoom;
+        int best = -1;
+        float bestDistance = Float.POSITIVE_INFINITY;
+        for (int j = 0; j < LOTS; j++) {
+            RectF r = bubbleRect[j];
+            if (!bubble[j] || r.isEmpty()) continue;
+            float dx = x - r.centerX(), dy = y - r.centerY();
+            float distance = dx * dx + dy * dy;
+            if (Math.abs(dx) <= Math.max(half, r.width() * .5f) && Math.abs(dy) <= half
+                    && distance < bestDistance) { best = j; bestDistance = distance; }
+        }
+        return best;
     }
 
     boolean hasBubble(int j) { return j >= 0 && j < LOTS && bubble[j]; }
@@ -1342,7 +1417,7 @@ final class CityView extends View {
         a.addUpdateListener(v -> zoomAround(1 + .28f * (float) v.getAnimatedValue(), c[0], c[1])); a.start();
     }
 
-    private void say(String text, float u, float v, long now) { int k = chatSlot++ % BUBBLES; chatText[k] = text; chatU[k] = u; chatV[k] = v; chatUntil[k] = now + 2800; invalidate(); }
+    private void say(String text, float u, float v, long now) { int k = chatSlot++ % BUBBLES; chatText[k] = text; chatLayout[k] = null; chatU[k] = u; chatV[k] = v; chatUntil[k] = now + 2800; invalidate(); }
 
     private void chatter(float t, long now) {
         if (lowPower || now < nextChat) return;
@@ -1383,17 +1458,36 @@ final class CityView extends View {
     }
 
     private void drawBubble(Canvas canvas, int k, long now) {
-        String chatText = this.chatText[k]; long chatUntil = this.chatUntil[k];
-        if (chatText == null || now > chatUntil) return;
-        float a = Math.min(1, (chatUntil - now) / 300f);
-        float x = sx(chatU[k], chatV[k]), y = sy(chatU[k], chatV[k]) - 40 * density;
-        label.setTextSize(12 * density);
-        float w = label.measureText(chatText) + 18 * density, h = 24 * density;
-        rect.set(x - w / 2, y - h, x + w / 2, y);
-        paint.setStyle(Paint.Style.FILL); paint.setColor(0xffffffff); paint.setAlpha((int) (240 * a));
-        canvas.drawRoundRect(rect, h / 2, h / 2, paint);
-        Path tail = new Path(); tail.moveTo(x - 5 * density, y - 1); tail.lineTo(x + 5 * density, y - 1); tail.lineTo(x, y + 6 * density); tail.close(); canvas.drawPath(tail, paint);
-        label.setColor(INK); label.setAlpha((int) (255 * a)); canvas.drawText(chatText, x, y - h / 2 + 4.3f * density, label); label.setAlpha(255);
+        String line = chatText[k]; long until = chatUntil[k];
+        if (line == null || now > until) return;
+        float a = Math.min(1, (until - now) / 300f);
+        StaticLayout layout = chatLayout[k];
+        if (layout == null) {
+            chatPaint.setTextSize(12 * density);
+            int width = Math.max(1, (int) Math.ceil(Math.min(124 * density, chatPaint.measureText(line))));
+            layout = StaticLayout.Builder.obtain(line, 0, line.length(), chatPaint, width)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER).setIncludePad(false).build();
+            chatLayout[k] = layout;
+        }
+        float anchorX = sx(chatU[k], chatV[k]), u = density / zoom;
+        float anchorY = sy(chatU[k], chatV[k]);
+        if (!mapLabelVisible(anchorX,anchorY)) return;
+        float y = anchorY - 32 * u;
+        float w = layout.getWidth() + 14 * density, h = layout.getHeight() + 8 * density;
+        float radius = 9 * density;
+        float x = mapLabelX(anchorX,w/2/zoom,u);
+        y = mapLabelCenterY(y-h/2/zoom,h/2/zoom,u)+h/2/zoom;
+        float tail = Math.max(-w/2+9*density,Math.min(w/2-9*density,(anchorX-x)*zoom));
+        // Keep the speaker in world-space and give the text a fixed screen size.
+        canvas.save(); canvas.translate(x, y); canvas.scale(1 / zoom, 1 / zoom);
+        rect.set(-w / 2, -h, w / 2, 0);
+        paint.setStyle(Paint.Style.FILL); paint.setColor(0xfffffbf1); paint.setAlpha((int) (246 * a));
+        canvas.drawRoundRect(rect, radius, radius, paint);
+        path.reset(); path.moveTo(tail-4 * density, -.5f * density); path.lineTo(tail+4 * density, -.5f * density);
+        path.lineTo(tail, 4 * density); path.close(); canvas.drawPath(path, paint);
+        canvas.translate(-layout.getWidth() / 2f, -h + 4 * density);
+        chatPaint.setColor(ART_INK); chatPaint.setAlpha((int) (255 * a)); layout.draw(canvas);
+        canvas.restore();
         paint.setAlpha(255);
     }
 
@@ -1427,11 +1521,14 @@ final class CityView extends View {
             if (openedAt2[j] == 0 || age > 2600 || owned[j] <= 0) continue;
             float pop = Math.min(1, age / 250f), fade = Math.min(1, (2600 - age) / 400f);
             String text = "GRAND OPENING!";
-            label.setTextSize(13 * density * (.6f + .4f * pop));
-            float w = label.measureText(text) + 24 * density, h = 28 * density, x = lotRect[j].centerX(), y = lotRect[j].top - 6 * density;
+            float u = density / zoom;
+            label.setTextSize(13 * u * (.6f + .4f * pop));
+            float w = label.measureText(text) + 24 * u, h = 28 * u, x = lotRect[j].centerX(), y = lotRect[j].top - 6 * u;
+            if (!mapLabelVisible(x,y)) continue;
+            x = mapLabelX(x,w/2,u);y = mapLabelCenterY(y-h/2,h/2,u)+h/2;
             rect.set(x - w / 2, y - h, x + w / 2, y);
-            paint.setStyle(Paint.Style.FILL); paint.setColor(0xffe8407a); paint.setAlpha((int) (255 * fade)); canvas.drawRoundRect(rect, 8 * density, 8 * density, paint);
-            label.setColor(0xffffffff); label.setAlpha((int) (255 * fade)); canvas.drawText(text, x, y - h / 2 + 4.6f * density, label); label.setAlpha(255); paint.setAlpha(255);
+            paint.setStyle(Paint.Style.FILL); paint.setColor(0xffe8407a); paint.setAlpha((int) (255 * fade)); canvas.drawRoundRect(rect, 8 * u, 8 * u, paint);
+            label.setColor(0xffffffff); label.setAlpha((int) (255 * fade)); canvas.drawText(text, x, y - h / 2 + 4.6f * u, label); label.setAlpha(255); paint.setAlpha(255);
         }
     }
 
