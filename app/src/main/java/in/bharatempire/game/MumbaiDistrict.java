@@ -124,6 +124,13 @@ final class MumbaiDistrict {
         earned+=Math.min(LIMIT-earned,value/DEN);
         s.remainder=value%DEN;
     }
+    static MumbaiDistrict freshHyderabadReview(long now){
+        MumbaiDistrict fixture=new MumbaiDistrict();
+        fixture.clock=now;
+        fixture.funds=LIMIT;
+        for(Shop shop:fixture.shops){shop.level=10;shop.licence=true;}
+        return fixture;
+    }
     static MumbaiDistrict fromPilot(MumbaiVadaPav v){
         MumbaiDistrict out=new MumbaiDistrict();
         if(v!=null&&v.active()){

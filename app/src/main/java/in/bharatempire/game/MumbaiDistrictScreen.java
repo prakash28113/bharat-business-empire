@@ -27,8 +27,19 @@ final class MumbaiDistrictScreen {
     private static SharedPreferences districtPrefs(MainActivity app){return app.getSharedPreferences("mumbai_phase2_preview",0);}
     private SharedPreferences prefs(){return districtPrefs(app);}
     static String committedProgress(MainActivity app){return districtPrefs(app).getString(MumbaiDistrict.RECORD,null);}
+    static boolean canPrepareFreshHyderabadReview(MainActivity app){
+        if(!CityTravelPreview.CONNECTED)return false;
+        SharedPreferences save=districtPrefs(app);
+        return !save.contains(MumbaiDistrict.RECORD)&&!save.contains(MumbaiVadaPav.ID);
+    }
+    static boolean prepareFreshHyderabadReview(MainActivity app,long now){
+        if(!canPrepareFreshHyderabadReview(app))return false;
+        return districtPrefs(app).edit().putString(MumbaiDistrict.RECORD,
+                MumbaiDistrict.freshHyderabadReview(now).serialize()).commit();
+    }
     private void load(){
-        if(loaded)return;
+        // The explicit first-run travel fixture can create a previously absent QA shop record.
+        if(loaded&&(district!=null||!prefs().contains(MumbaiDistrict.RECORD)))return;
         loaded=true;
         if(prefs().contains(MumbaiDistrict.RECORD))district=MumbaiDistrict.read(prefs().getString(MumbaiDistrict.RECORD,""));
         else{

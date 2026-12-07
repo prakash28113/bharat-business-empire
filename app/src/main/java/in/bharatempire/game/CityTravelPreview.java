@@ -42,6 +42,10 @@ final class CityTravelPreview {
             }
         }
         CityTravelState current=old.tick(now);
+        if(canPrepareReview(current,snapshot)){
+            app.add(summary,app.text("Fresh QA install only: load a sample completed Mumbai district to try Hyderabad now. Existing saves are not overwritten.",13,app.MUTED,false),7);
+            app.button(summary,"Prepare fresh Hyderabad test",this::prepareReview);
+        }
         Music.activeCity(current.active);
         CityTravelState.Summary totals=current.summary();
         if(CONNECTED){
@@ -104,6 +108,19 @@ final class CityTravelPreview {
             }
         }
         apply(CityTravelState.travel(store,city,now));
+    }
+    private boolean canPrepareReview(CityTravelState state,CityTravelFileStore.Snapshot snapshot){
+        return CONNECTED&&state.active==CityTravelState.City.MUMBAI
+                &&state.account(state.active).businesses==0&&snapshot!=null&&snapshot.regions.isEmpty()
+                &&MumbaiDistrictScreen.canPrepareFreshHyderabadReview(app);
+    }
+    private void prepareReview(){
+        CityTravelFileStore.Snapshot snapshot=store.snapshot();
+        if(snapshot==null||!canPrepareReview(snapshot.state,snapshot)
+                ||!MumbaiDistrictScreen.prepareFreshHyderabadReview(app,System.currentTimeMillis())){
+            app.toast("This fixture is only available on a fresh test install. Nothing was replaced.");
+        }
+        app.openEmpire(18);
     }
     private void seedMumbai(){
         if(CONNECTED)return;

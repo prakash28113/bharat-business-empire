@@ -63,15 +63,18 @@ public final class HyderabadBoardProbe extends Instrumentation {
         try{
             Context c=getTargetContext();
             ok(CityTravelPreview.CONNECTED&&c.getPackageName().equals("in.gullytycoon.game.qa.phase3travel"),"disposable connected QA package");
-            MumbaiDistrict m=new MumbaiDistrict();m.clock=System.currentTimeMillis();m.funds=MumbaiDistrict.LIMIT;
-            for(MumbaiDistrict.Shop shop:m.shops){shop.level=10;shop.licence=true;}
-            ok(c.getSharedPreferences("mumbai_phase2_preview",0).edit().putString(MumbaiDistrict.RECORD,m.serialize()).commit(),"disposable Mumbai fixture");
+            ok(!c.getSharedPreferences("mumbai_phase2_preview",0).contains(MumbaiDistrict.RECORD),"fresh QA installation");
             c.getSharedPreferences("bbe_profile",0).edit().putString("company","Hyderabad QA").putInt("tutStep",99).commit();
             MainActivity.introOn=false;CityView.animations=false;
             app=(MainActivity)startActivitySync(new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             store=new CityTravelFileStore(app.getFilesDir(),true);
             ui(()->{
-                app.openEmpire(0);click("Four-city travel lab");click("Visit Hyderabad");
+                app.openEmpire(0);click("Four-city travel lab");
+                ok(find(app.content,"Visit Hyderabad",false)==null,"natural Mumbai Prestige gate stays locked");
+                click("Prepare fresh Hyderabad test");
+                ok(find(app.content,"Prepare fresh Hyderabad test",false)==null,"setup is not offered for a saved district");
+                ok(!MumbaiDistrictScreen.prepareFreshHyderabadReview(app,System.currentTimeMillis()),"fixture cannot overwrite Mumbai progress");
+                click("Visit Hyderabad");
                 CityTravelFileStore.Snapshot s=store.snapshot();
                 ok(s.state.active==HYDERABAD,"opened Hyderabad through connected travel");
                 RegionalDistrict d=new RegionalDistrict(HYDERABAD,s.state.account(HYDERABAD).activeMillis);
