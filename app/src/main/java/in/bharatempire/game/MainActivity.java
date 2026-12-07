@@ -1427,7 +1427,7 @@ public class MainActivity extends Activity {
     static final double[] EMPIRE_TIER_AT={0,1e6,1e8,1e9,1e10,1e11,1e12};
     void openEmpire(int view){empireView=view;showTab(4);}
     int totalStaff(){int n=0;for(int s:simulation.staff)n+=s;return n;}
-    void profile(){if(empireView==1)featureTip("luxury","Luxury","What is luxury for?");if(empireView==6)featureTip("tax","Taxes","How do taxes work?");if(empireView==7)featureTip("bank","Bharat Bank","How does the bank work?");if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missionsBento();return;}if(empireView==7){bankScreen();return;}if(empireView==8){shopScreen();return;}if(empireView==9){licenceScreen();return;}if(empireView==10){roadmapScreen();return;}if(empireView==11){empireHQ();return;}if(empireView==12){activityMenu();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
+    void profile(){if(empireView==1)featureTip("luxury","Luxury","What is luxury for?");if(empireView==6)featureTip("tax","Taxes","How do taxes work?");if(empireView==7)featureTip("bank","Bharat Bank","How does the bank work?");if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missionsBento();return;}if(empireView==7){bankScreen();return;}if(empireView==8){shopScreen();return;}if(empireView==9){licenceScreen();return;}if(empireView==10){roadmapScreen();return;}if(empireView==11){empireHQ();return;}if(empireView==12){activityMenu();return;}if(empireView==13&&supplyTrial()){mumbaiCatalogueScreen();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
         revampMenu();}
     void revampMenu(){
         heading("Menu","Run your businesses and manage your empire.");
@@ -1459,9 +1459,37 @@ public class MainActivity extends Activity {
             add(content,strip,8);
         }
         spacer(content,5);
+        if(supplyTrial())button(content,"Mumbai expansion preview",()->openEmpire(13));
         if(operating)button(content,"Hustles & extras",()->openEmpire(12));
         spacer(content,7);button(content,"Headquarters",()->openEmpire(11));
         spacer(content,7);button(content,"Settings",()->openEmpire(5));
+    }
+    void mumbaiCatalogueScreen(){
+        add(content,backTitle("Mumbai expansion","Back to Menu"),10);
+        LinearLayout intro=card();intro.setBackground(IvoryEnamel.sheet(this,FigmaDarkTheme.dark));
+        add(intro,gameText("17 upcoming businesses",19,WHITE,true),5);
+        add(intro,text("Preview only. Your current shops and plots are unchanged.",13,MUTED,false),0);
+        add(content,intro,14);
+        sectionHeader("Business catalogue","Mumbai",null);
+        for(MumbaiCatalogue.Entry entry:MumbaiCatalogue.entries()){
+            LinearLayout row=card();row.setOrientation(LinearLayout.HORIZONTAL);row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(dp(68));
+            row.addView(iconTile(entry.icon,SAFFRON,PANEL2,42,24,12),new LinearLayout.LayoutParams(dp(42),dp(42)));
+            LinearLayout labels=vertical();LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=dp(10);
+            row.addView(labels,lp);add(labels,gameText(entry.title,16,WHITE,true),2);
+            add(labels,text(entry.sector,12,MUTED,false),0);
+            row.addView(text("›",24,GOLD,true),new LinearLayout.LayoutParams(dp(22),-2));
+            row.setFocusable(true);row.setContentDescription(entry.title+". "+entry.sector+". View expansion preview.");
+            row.setOnClickListener(v->mumbaiCatalogueDetail(entry));
+            add(content,row,8);
+        }
+    }
+    void mumbaiCatalogueDetail(MumbaiCatalogue.Entry entry){
+        actionSheet(iconTile(entry.icon,SAFFRON,PANEL2,72,37,15),entry.title,
+            entry.sector+" · Mumbai preview · Not yet available to open",
+            new String[]{"Business levels","Building looks","Timed upgrades","Prestige badge"},
+            new String[]{""+MumbaiCatalogue.LEVEL_CAP,"1 / 5 / 10","4 → 5 and 9 → 10","Level 10 · no reset"},
+            new int[]{WHITE,WHITE,GOLD,GREEN},new String[0],new boolean[0],new Runnable[0]);
     }
     void activityMenu(){
         add(content,backTitle("Hustles & extras","Back to Menu"),12);
