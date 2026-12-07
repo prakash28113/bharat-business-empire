@@ -86,14 +86,15 @@ final class Store {
         if ((!legacy&&!verifiedConsumables.contains(token))||!consuming.add(token)) return;
         try{
             client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(),(result,returned)->{
-                consuming.remove(token);
-                int code=result.getResponseCode();
-                if(code==BillingClient.BillingResponseCode.OK
-                    || (legacy&&code==BillingClient.BillingResponseCode.ITEM_NOT_OWNED)){
-                    verifiedConsumables.remove(token);
-                    if(legacy)pending.edit().remove(token).commit();
-                }
-                // An unconsumed new receipt remains queryable from Play after a crash or retry.
+                try{
+                    int code=result.getResponseCode();
+                    if(code==BillingClient.BillingResponseCode.OK
+                        || (legacy&&code==BillingClient.BillingResponseCode.ITEM_NOT_OWNED)){
+                        verifiedConsumables.remove(token);
+                        if(legacy)pending.edit().remove(token).commit();
+                    }
+                    // An unconsumed new receipt remains queryable from Play after a crash or retry.
+                }finally{consuming.remove(token);}
             });
         }catch(RuntimeException error){consuming.remove(token);}
     }
