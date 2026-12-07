@@ -41,10 +41,10 @@ final class MumbaiDistrictScreen {
         return ok;
     }
     void resume(long now){load();if(district!=null){district.advance(now,true);store(now);}}
-    void pause(long now){if(district!=null){district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=16);store(now);}}
+    void pause(long now){if(district!=null){district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);store(now);}}
     void tick(long now){
         if(district==null)return;
-        district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=16);
+        district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
         if(now-storedAt>=15_000)store(now);
         if(app.selectedTab==4&&app.empireView==14&&headline!=null){
             MumbaiDistrict.Shop s=district.shops[active];
@@ -78,6 +78,7 @@ final class MumbaiDistrictScreen {
         app.add(info,app.text("District net worth: "+money(district.worth()),13,app.MUTED,false),6);
         app.add(info,app.text("Funding "+money(district.funds)+" • Sales "+money(district.earned)+" • Spent "+money(district.spent),13,app.MUTED,false),8);
         app.button(info,"District accounts (QA)",()->app.openEmpire(15));
+        app.button(info,"Missions and construction credits",()->app.openEmpire(17));
         app.button(info,"Add sandbox test funds",()->change(7,0));
         app.add(app.content,info,10);
         app.add(app.content,new Board(),10);
@@ -112,7 +113,10 @@ final class MumbaiDistrictScreen {
             app.button(c,i==0?"Approve starter license":"Buy license · "+money(district.licence(i)),()->change(0,0));
         if(s.licence&&s.target==0&&s.level<10)
             app.button(c,(s.level==0?"Build":"Upgrade to level "+(s.level+1))+" · "+money(district.quote(i)),()->change(1,0));
-        if(s.target!=0)app.button(c,"Finish timer (QA only)",()->change(6,0));
+        if(s.target!=0){
+            if(district.missions.credits>0)app.button(c,"Use construction credit · "+district.missions.credits+" available",()->change(19,0));
+            app.button(c,"Finish timer (QA only)",()->change(6,0));
+        }
         if(s.level>0){
             app.button(c,"Restock · "+money(district.restockQuote(i)),()->change(2,0));
             app.button(c,s.closed?"Reopen":"Close temporarily",()->change(3,0));
@@ -139,7 +143,7 @@ final class MumbaiDistrictScreen {
         app.add(c,app.gameText("Wallet: "+money(district.wallet()),18,app.GOLD,true),6);
         app.add(c,app.text("Funding "+money(district.funds)+" • Sales "+money(district.earned)+" • Loan principal "+money(district.borrowed)+" • Spent "+money(district.spent),13,app.MUTED,false),10);
         app.add(c,app.gameText("Loan obligations: "+money(district.debt()),16,app.WHITE,true),7);
-        app.add(c,app.text("Asset sale credits "+money(district.investments.proceeds)+" • Rent "+money(district.investments.rent)+" • Tax owed "+money(district.taxDebt()),13,app.MUTED,false),9);
+        app.add(c,app.text("Asset sale credits "+money(district.investments.proceeds)+" • Rent "+money(district.investments.rent)+" • Test mission rewards "+money(district.missions.rewards)+" • Tax owed "+money(district.taxDebt()),13,app.MUTED,false),9);
         app.add(c,app.gameText("Net worth: "+money(district.worth()),17,app.GOLD,true),8);
         app.button(c,"Open Investments",()->app.openEmpire(16));
         app.add(c,app.text("Test terms only: borrow "+money(MumbaiDistrict.TEST_LOAN)+", repay "+money(MumbaiDistrict.TEST_LOAN_DUE)+". Maximum three simultaneous test loans.",13,app.MUTED,false),10);
@@ -177,6 +181,30 @@ final class MumbaiDistrictScreen {
             app.add(app.content,c,8);
         }
     }
+    void missions(){
+        app.add(app.content,app.backTitle("District missions (QA)","Back to Menu"),10);
+        app.button(app.content,"Back to expansion map",()->app.openEmpire(13));
+        if(invalid())return;
+        LinearLayout c=app.card();
+        app.add(c,app.gameText("Construction credits: "+district.missions.credits,18,app.GOLD,true),6);
+        app.add(c,app.text("Earn credits through goals and use them on construction timers. Optional test rewards are not required.",13,app.MUTED,false),9);
+        for(int i=0;i<MumbaiDistrictMissions.NAMES.length;i++){
+            final int goal=i;String title=MumbaiDistrictMissions.NAMES[i];
+            if(district.missions.ready(district,i))app.button(c,"Claim: "+title,()->change(20,goal));
+            else app.add(c,app.text(title+((district.missions.claimed&(1<<i))!=0?" ✓":" · In progress"),13,app.MUTED,false),8);
+        }
+        if(district.missions.lastAdDay<System.currentTimeMillis()/86_400_000L)
+            app.button(c,"Optional reward test (+1 credit)",this::optionalTestReward);
+        else app.add(c,app.text("Optional test reward already claimed today.",13,app.MUTED,false),8);
+        app.add(app.content,c,10);
+    }
+    private void optionalTestReward(){
+        if(!BuildConfig.MUMBAI_PHASE2_BUILD||!Ads.TEST_MODE||district==null)return;
+        Ads.show(app,new Ads.Reward(){
+            public void granted(){change(21,0);}
+            public void unavailable(){app.toast("Optional reward unavailable. No changes made.");}
+        });
+    }
     private String role(int i,int j){
         String sector=entries[i].sector;
         if(j==0){
@@ -201,7 +229,7 @@ final class MumbaiDistrictScreen {
     private void change(int action,int arg){
         if(district==null)return;
         long now=System.currentTimeMillis();
-        if(action!=13&&action!=14)district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=16);
+        if(action!=13&&action!=14)district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
         String before=district.serialize();
         boolean changed;
         switch(action){
@@ -223,6 +251,9 @@ final class MumbaiDistrictScreen {
             case 16:changed=district.bulkStaff(active,false);break;
             case 17:changed=district.bulkStaff(active,true);break;
             case 18:changed=district.dismissStaff(active,arg);break;
+            case 19:changed=district.missions.useCredit(district,active,now);break;
+            case 20:changed=district.missions.claim(district,arg);break;
+            case 21:changed=district.missions.optionalTestReward(now/86_400_000L);break;
             default:changed=false;
         }
         if(!changed){app.toast("Not available or not enough QA funds.");return;}

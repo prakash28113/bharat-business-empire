@@ -25,6 +25,7 @@ final class MumbaiDistrict {
     long funds=START, earned, spent, clock, borrowed;
     final long[] loans=new long[3];
     final MumbaiDistrictInvestments investments=new MumbaiDistrictInvestments();
+    final MumbaiDistrictMissions missions=new MumbaiDistrictMissions();
     long taxDebt(){long tax=0;for(Shop s:shops)tax+=s.tax;return tax;}
     long operatingAssets(){long n=0;for(int i=0;i<SIZE;i++)for(int l=0;l<shops[i].level;l++)n+=paise(MumbaiDistrictData.ROWS[i].cost[l]);return n;}
     long worth(){return wallet()+investments.assets()+operatingAssets()-debt()-taxDebt();}
@@ -43,7 +44,7 @@ final class MumbaiDistrict {
     }
     boolean payBill(int i){Shop s=shops[i];if(s.tax==0||!expense(s.tax))return false;s.tax=s.taxDue=0;return true;}
     MumbaiDistrict(){for(int i=0;i<SIZE;i++)shops[i]=new Shop();}
-    long wallet(){return funds+earned+borrowed+investments.proceeds+investments.rent-spent;}
+    long wallet(){return funds+earned+borrowed+investments.proceeds+investments.rent+missions.rewards-spent;}
     static long paise(long rupees){return rupees*100L;}
     boolean eligible(int i){
         return i==0||shops[i-1].level>=MumbaiDistrictData.ROWS[i].gate;
@@ -132,20 +133,20 @@ final class MumbaiDistrict {
         return out;
     }
     String serialize(){
-        StringBuilder b=new StringBuilder("3|").append(clock).append('|').append(funds).append('|').append(earned).append('|').append(spent).append('|').append(borrowed);
+        StringBuilder b=new StringBuilder("4|").append(clock).append('|').append(funds).append('|').append(earned).append('|').append(spent).append('|').append(borrowed);
         for(long loan:loans)b.append('|').append(loan);
         for(int i=0;i<SIZE;i++){
             Shop s=shops[i];b.append('\n').append(MumbaiDistrictData.ROWS[i].id).append('|').append(s.level).append('|').append(s.target).append('|').append(s.due)
              .append('|').append(s.stock).append('|').append(s.remainder).append('|').append(s.licence?1:0).append('|').append(s.closed?1:0);
             for(int staff:s.staff)b.append('|').append(staff); b.append('|').append(s.licenseHold?1:0).append('|').append(s.tax).append('|').append(s.taxDue);
-        }return b.append('\n').append(investments.encode()).toString();
+        }return b.append('\n').append(investments.encode()).append('\n').append(missions.encode()).toString();
     }
     static MumbaiDistrict read(String raw){
         if(raw==null||raw.length()>10_000)return null;
         try{
-            String[] lines=raw.split("\\n",-1);if(lines.length!=SIZE+1&&lines.length!=SIZE+2)return null;
-            String[] t=lines[0].split("\\|",-1);boolean v1=t.length==5&&"1".equals(t[0]), v2=t.length==9&&"2".equals(t[0]), v3=t.length==9&&"3".equals(t[0]);
-            if(!v1&&!v2&&!v3 || lines.length!=SIZE+(v3?2:1))return null;
+            String[] lines=raw.split("\\n",-1);if(lines.length<SIZE+1||lines.length>SIZE+3)return null;
+            String[] t=lines[0].split("\\|",-1);boolean v1=t.length==5&&"1".equals(t[0]), v2=t.length==9&&"2".equals(t[0]), v3=t.length==9&&"3".equals(t[0]), v4=t.length==9&&"4".equals(t[0]);
+            if(!v1&&!v2&&!v3&&!v4 || lines.length!=SIZE+(v4?3:v3?2:1))return null;
             MumbaiDistrict out=new MumbaiDistrict();out.clock=number(t[1],Long.MAX_VALUE);
             out.funds=number(t[2],LIMIT);out.earned=number(t[3],LIMIT);
             if(!v1){out.borrowed=number(t[5],LIMIT);for(int j=0;j<3;j++){
@@ -153,8 +154,9 @@ final class MumbaiDistrict {
                 if(out.loans[j]!=0&&out.loans[j]!=TEST_LOAN_DUE)return null;
             }}
             if(out.borrowed<out.debt()/TEST_LOAN_DUE*TEST_LOAN)return null;
-            if(v3)out.investments.decode(lines[SIZE+1]);
-            out.spent=number(t[4],out.funds+out.earned+out.borrowed+out.investments.proceeds+out.investments.rent);
+            if(v3||v4)out.investments.decode(lines[SIZE+1]);
+            if(v4)out.missions.decode(lines[SIZE+2]);
+            out.spent=number(t[4],out.funds+out.earned+out.borrowed+out.investments.proceeds+out.investments.rent+out.missions.rewards);
             Map<String,Integer> ids=new HashMap<>();for(int i=0;i<SIZE;i++)ids.put(MumbaiDistrictData.ROWS[i].id,i);
             for(int k=1;k<=SIZE;k++){
                 String[] p=lines[k].split("\\|",-1);if(p.length!=(v1?12:15))return null;

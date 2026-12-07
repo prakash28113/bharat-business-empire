@@ -59,7 +59,9 @@ public final class FullPhaseProbe extends Instrumentation {
     click("Improve amenities");ok(d.investments.amenity[0]==1,"property amenities");
     click("Luxuries");ok(find(a.content,"Buy Touring Car")==null,"prestige luxury gate");
     int[] old=new int[17];for(int j=0;j<17;j++){old[j]=d.shops[j].level;d.shops[j].level=10;}
-    a.showTab(4);long worth=d.worth();click("Buy Touring Car");ok(d.investments.held[8]==1&&d.worth()<=worth-MumbaiDistrictInvestments.BASE[8]+100000,"luxuries don't add net worth");
+    a.showTab(4);long spent=d.spent;click("Buy Touring Car");ok(d.investments.held[8]==1&&d.spent-spent==MumbaiDistrictInvestments.BASE[8],"luxury cash debit");
+    long nonLuxuryAssets=d.investments.price(3)+d.investments.assetValue(5);
+    ok(d.worth()==d.wallet()+d.operatingAssets()+nonLuxuryAssets-d.debt()-d.taxDebt(),"luxuries don't add net worth");
     ok(find(a.content,"Sell Touring Car")==null,"no resale of luxury");
     for(int j=0;j<17;j++)d.shops[j].level=old[j];
     MumbaiDistrict restored=MumbaiDistrict.read(a.getSharedPreferences("mumbai_phase2_preview",0).getString(MumbaiDistrict.RECORD,""));
