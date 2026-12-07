@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # Runs only against a disposable emulator and the isolated Phase 3 QA package.
 set -euo pipefail
-if [ "$#" != 3 ]; then
-  echo "Usage: ANDROID_SDK_ROOT=... JAVA_HOME=... $0 emulator-PORT QA.apk DEBUG_KEYSTORE" >&2
+if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
+  echo "Usage: ANDROID_SDK_ROOT=... JAVA_HOME=... $0 emulator-PORT QA.apk DEBUG_KEYSTORE [language|receipt]" >&2
   exit 2
 fi
 serial=$1
 apk=$(realpath "$2")
 keystore=$(realpath "$3")
+case "${4:-language}" in
+  language) probe=ShellLanguage; suffix=shelltest; expected=NON_CITY_SHELL ;;
+  receipt) probe=PurchaseReplay; suffix=receipttest; expected=PURCHASE_REPLAY ;;
+  *) echo "Use language or receipt probe mode." >&2; exit 2 ;;
+esac
 [[ "$serial" =~ ^emulator-[0-9]+$ ]] || { echo "A disposable emulator is required; no phone data will be cleared." >&2; exit 2; }
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Set ANDROID_SDK_ROOT}}
 bt="$sdk/build-tools/${BUILD_TOOLS_VERSION:-35.0.0}"
@@ -27,10 +32,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/classes" "$work/dex"
 android="$sdk/platforms/android-36/android.jar"
-"$j/javac" -source 8 -target 8 -cp "$android:$classes" -d "$work/classes" "$src/ShellLanguageProbe.java"
+"$j/javac" -source 8 -target 8 -cp "$android:$classes" -d "$work/classes" "$src/${probe}Probe.java"
 mapfile -t class_files < <(find "$work/classes" -name '*.class')
 JAVA_HOME="${JAVA_HOME}" "$bt/d8" --min-api 24 --lib "$android" --output "$work/dex" "${class_files[@]}"
-"$bt/aapt2" link -I "$android" --manifest "$src/ShellLanguageAndroidManifest.xml" -o "$work/raw.apk"
+"$bt/aapt2" link -I "$android" --manifest "$src/${probe}AndroidManifest.xml" -o "$work/raw.apk"
 (cd "$work/dex" && zip -q "$work/raw.apk" classes.dex)
 "$bt/zipalign" -f 4 "$work/raw.apk" "$work/aligned.apk"
 "$bt/apksigner" sign --ks "$keystore" --ks-pass pass:android --out "$work/probe.apk" "$work/aligned.apk"
@@ -44,6 +49,6 @@ for item in "$apk" "$work/probe.apk"; do
   device shell rm "$name"
 done
 device shell pm clear "$pkg"
-device shell am instrument -w -r "$pkg.shelltest/in.bharatempire.game.ShellLanguageProbe" | tee "$work/result.txt"
-grep -q 'NON_CITY_SHELL passed' "$work/result.txt"
+device shell am instrument -w -r "$pkg.$suffix/in.bharatempire.game.${probe}Probe" | tee "$work/result.txt"
+grep -Fq "$expected passed" "$work/result.txt"
 grep -q 'INSTRUMENTATION_CODE: -1' "$work/result.txt"

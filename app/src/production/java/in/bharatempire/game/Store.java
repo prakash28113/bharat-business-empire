@@ -23,7 +23,7 @@ import java.util.Set;
 
 /**
  * Google Play Billing. Product ids come from {@link Shop}; they must exist in Play Console.
- * Consumables are granted after Play confirms the consume; one-time packs and the Seth Pass after acknowledgement.
+ * Persist consumable rewards before consuming; restored PURCHASED receipts retry delivery or consumption.
  * The game is offline and single-player, so purchases are checked on the device (no server).
  */
 final class Store {
@@ -37,8 +37,11 @@ final class Store {
     private static Listener listener;
     private static Activity host;
     private static boolean connected, connecting;
-    /** Paid consumables are written here BEFORE Play consumes them, so a crash between consume and grant cannot lose the pack. */
+    /** Only existing journals from older builds remain. They may already have been consumed. */
     private static android.content.SharedPreferences pending;
+    private static final Set<String> verifiedConsumables=Collections.synchronizedSet(new HashSet<>());
+    private static final Set<String> consuming=Collections.synchronizedSet(new HashSet<>());
+
     private static final Map<String, ProductDetails> details = new HashMap<>();
     private Store() {}
 
@@ -68,14 +71,31 @@ final class Store {
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             for (Map.Entry<String, ?> e : new HashMap<>(pending.getAll()).entrySet()) {
                 final String token = e.getKey(); final String id = String.valueOf(e.getValue());
-                post(() -> listener.granted(id, token));
+                if (PurchaseTokens.valid(token)&&isConsumable(id)) post(() -> listener.granted(id, token));
             }
         }, 4000);
     }
 
-    /** Called by the game once the grant is saved to disk. */
+    private static boolean isConsumable(String id){return Shop.index(id)>=0&&Shop.type(id)==Shop.CONSUMABLE;}
+
+    /** Only a saved grant (or its durable replay) authorizes consumption. */
     static void confirmGranted(String token) {
-        if (pending != null && token != null) pending.edit().remove(token).commit();
+        if (!PurchaseTokens.valid(token)||!connected||client==null) return;
+        Object older=pending==null?null:pending.getAll().get(token);
+        boolean legacy=older instanceof String&&isConsumable((String)older);
+        if ((!legacy&&!verifiedConsumables.contains(token))||!consuming.add(token)) return;
+        try{
+            client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(),(result,returned)->{
+                consuming.remove(token);
+                int code=result.getResponseCode();
+                if(code==BillingClient.BillingResponseCode.OK
+                    || (legacy&&code==BillingClient.BillingResponseCode.ITEM_NOT_OWNED)){
+                    verifiedConsumables.remove(token);
+                    if(legacy)pending.edit().remove(token).commit();
+                }
+                // An unconsumed new receipt remains queryable from Play after a crash or retry.
+            });
+        }catch(RuntimeException error){consuming.remove(token);}
     }
 
     private static void connect() {
@@ -85,7 +105,7 @@ final class Store {
             @Override public void onBillingSetupFinished(BillingResult result) {
                 connecting = false;
                 connected = result.getResponseCode() == BillingClient.BillingResponseCode.OK;
-                if (connected) { queryDetails(); restore(); }
+                if (connected) { queryDetails(); restore(); replayPending(); }
             }
             @Override public void onBillingServiceDisconnected() { connected = false; connecting = false; }
         });
@@ -167,12 +187,14 @@ final class Store {
         if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) { if (fresh) post(() -> listener.message("Payment pending. Your pack arrives as soon as it's confirmed.")); return; }
         if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
         final String token = p.getPurchaseToken();
+        if (!PurchaseTokens.valid(token)) return;
         for (String id : p.getProducts()) {
-            if (Shop.type(id) == Shop.CONSUMABLE) {
-                if (pending != null) pending.edit().putString(token, id).commit();
-                client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(), (result, t) -> {
-                    if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) post(() -> listener.granted(id, token));
-                });
+            if (Shop.index(id)<0) continue;
+            if (isConsumable(id)) {
+                // This catalogue has one product/one quantity per purchase. Do not consume an unexpected bundle.
+                if(p.getProducts().size()!=1||p.getQuantity()!=1)return;
+                verifiedConsumables.add(token);
+                post(() -> listener.granted(id, token));
             } else if (!p.isAcknowledged()) {
                 client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build(), result -> {
                     if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) post(() -> listener.granted(id, token));

@@ -2955,8 +2955,10 @@ public class MainActivity extends Activity {
         public void message(String text){toast(text);}};
     /** Play purchase tokens already granted. They are written inside the save file, in the same atomic write as the reward they paid for. */
     String packTokens="";
-    boolean tokenSeen(String t){return t!=null&&(packTokens.contains("|"+t+"|")||playerPrefs().getString("packTokens","").contains("|"+t+"|"));}
-    void grantPack(String id,String token){if(tokenSeen(token)){Store.confirmGranted(token);return;}
+    boolean tokenSeen(String t){return PurchaseTokens.seen(packTokens,t)||PurchaseTokens.seen(playerPrefs().getString("packTokens",""),t);}
+    void grantPack(String id,String token){
+        if(Shop.index(id)<0||(token!=null&&!PurchaseTokens.valid(token)))return;
+        if(tokenSeen(token)){Store.confirmGranted(token);return;}
         settle();long now=System.currentTimeMillis();double ips=Math.max(0,income());int i=Shop.index(id);String name=i>=0?Shop.NAME[i]:"Pack";double gain=0;
         final double cash0=cash,run0=simulation.runEarned;final int skips0=simulation.skips;final long boost0=simulation.shopBoostUntil;final String tokens0=packTokens;
         android.content.SharedPreferences.Editor e=playerPrefs().edit();
@@ -2971,7 +2973,7 @@ public class MainActivity extends Activity {
             case Shop.SKIPS:simulation.skips+=Shop.SKIPS_PER_PACK;break;
             default:return;}
         if(gain>0){cash=Simulation.safe(cash+gain);simulation.runEarned=Simulation.safe(simulation.runEarned+gain);}
-        if(token!=null){String seen=packTokens;if(seen.length()>8000||seen.isEmpty())seen="|";packTokens=seen+token+"|";}
+        if(token!=null)packTokens=PurchaseTokens.append(packTokens,token);
         // One atomic write holds the reward and its purchase record. If it fails, undo the in-memory reward and do NOT confirm, so Play delivers it again.
         sanitize();boolean saved=!cloudRestoring&&saveStore.save(snapshot(),System.currentTimeMillis());
         if(!saved){cash=cash0;simulation.runEarned=run0;simulation.skips=skips0;simulation.shopBoostUntil=boost0;packTokens=tokens0;toast("Your purchase could not be saved. Free some storage and reopen the game: it will be delivered again.");return;}
