@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="gold" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffeeb2"/><stop offset=".32" stop-color="#ffd35a"/><stop offset=".78" stop-color="#e88c19"/><stop offset="1" stop-color="#ba5f1d"/></linearGradient>
+<linearGradient id="teal" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#79e4ca"/><stop offset=".40" stop-color="#268f81"/><stop offset="1" stop-color="#12504c"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffb178"/><stop offset=".48" stop-color="#e36b43"/><stop offset="1" stop-color="#9c392b"/></linearGradient>
+<linearGradient id="skin" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffdcb1"/><stop offset=".58" stop-color="#dc9a67"/><stop offset="1" stop-color="#ac553e"/></linearGradient>
+<linearGradient id="paper" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff9e6"/><stop offset="1" stop-color="#ead3a5"/></linearGradient>
+</defs><ellipse cx="32" cy="58" rx="26" ry="4" fill="#684133" opacity=".15"/><path d="M5 54Q4 42 16 38h19q13 3 13 16z" fill="url(#red)" stroke="#73372b" stroke-width="2.4"/>
+<ellipse cx="24" cy="26" rx="10" ry="11" fill="url(#skin)" stroke="#9a583b" stroke-width="2"/>
+<path d="M13 25Q13 10 25 10t11 15" fill="url(#gold)" stroke="#99551e" stroke-width="2.2"/><path d="M11 25q11 3 26 0" fill="none" stroke="#e9a23a" stroke-width="3"/>
+<path d="M24 57q0-16 15-19h8q13 3 15 19-20 5-38 0z" fill="url(#teal)" stroke="#174c45" stroke-width="2.4"/>
+<ellipse cx="43" cy="28" rx="10" ry="11" fill="url(#skin)" stroke="#93573a" stroke-width="2"/>
+<path d="M31 27q0-15 12-15 12 0 12 15z" fill="url(#gold)" stroke="#a06525" stroke-width="2"/>
+<path d="M30 27q12 2 26 0M42 15l-2 9" fill="none" stroke="#fff19c" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M39 32q4 4 8 0" stroke="#874732" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path d="M33 48l-2 7m19-7 2 7" stroke="#84ddbd" stroke-width="2" stroke-linecap="round"/></svg>

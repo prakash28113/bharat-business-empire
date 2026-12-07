@@ -764,7 +764,7 @@ public class MainActivity extends Activity {
         TextView t=FigmaUi.style(text("",13,WHITE,true),FigmaUi.Style.NUMBER_S);t.setText(b);t.setSingleLine(true);t.setEllipsize(android.text.TextUtils.TruncateAt.MARQUEE);t.setMarqueeRepeatLimit(-1);t.setHorizontallyScrolling(true);t.setSelected(CityView.animations);t.setPadding(dp(12),dp(8),dp(12),dp(8));t.setBackground(shape(PANEL,12));t.setContentDescription("Live price ticker");add(content,t,12);}
     /** Rally / crash banner: bold colour block, pulsing arrow and time left. */
     void marketEventBanner(long[] event,long now){boolean rally=event[0]==Market24.EVENT_RALLY;long ends=(event[2]+Market24.EVENT_STEPS)*Market24.STEP;LinearLayout ev=new LinearLayout(this);ev.setGravity(Gravity.CENTER_VERTICAL);ev.setPadding(dp(10),dp(8),dp(10),dp(8));ev.setBackground(IvoryEnamel.inset(this,FigmaDarkTheme.dark));
-        FigmaUi.Icon arrow=new FigmaUi.Icon(this,"trend",rally?GREEN:RED);if(!rally)arrow.setScaleY(-1);LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(dp(24),dp(24));al.rightMargin=dp(8);ev.addView(arrow,al);
+        FigmaUi.Icon arrow=new FigmaUi.Icon(this,rally?"arrowup":"arrowdown",rally?GREEN:RED);LinearLayout.LayoutParams al=new LinearLayout.LayoutParams(dp(24),dp(24));al.rightMargin=dp(8);ev.addView(arrow,al);
         LinearLayout ec=vertical();ev.addView(ec,new LinearLayout.LayoutParams(0,-2,1));TextView headline=gameText(rally?STOCKS[(int)event[1]]+" is rising":"Most stocks are falling",14,WHITE,true);add(ec,headline,2);
         add(ec,text("Ends in "+FigmaUi.duration(Math.max(0,(ends-now)/1000)),12,MUTED,false),0);
         ev.setContentDescription((rally?"Market rally: ":"Market crash: ")+"ends in "+FigmaUi.duration(Math.max(0,(ends-now)/1000)));add(content,ev,14);
@@ -1432,7 +1432,7 @@ public class MainActivity extends Activity {
     void revampMenu(){
         heading("Menu","Run your businesses and manage your empire.");
         String[] names={"Bank","Stocks","Real Estate","Luxuries","Missions","Store","Business Licenses","Cryptocurrency","Taxes"};
-        String[] icons={"bank","chart","home","crown","mission","shop","license","market","tax"};
+        String[] icons={"bank","chart","home","gem","mission","shop","license","crypto","tax"};
         int stage=revealStage();boolean operating=typesOwned()>=1;
         String[] locked={stage>=2?null:"Unlocks at ₹1 lakh net worth",tabUnlocked(2)?null:unlockHint(2),
                 tabUnlocked(3)?null:unlockHint(3),stage>=3?null:"Unlocks at ₹10 lakh net worth",
@@ -1447,7 +1447,9 @@ public class MainActivity extends Activity {
                 LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);
                 tile.setPadding(dp(4),dp(9),dp(4),dp(9));tile.setMinimumHeight(dp(100));
                 GradientDrawable bg=shape(PANEL,16);bg.setStroke(dp(1),FigmaDarkTheme.BORDER);tile.setBackground(bg);
-                tile.addView(new FigmaUi.Icon(this,locked[i]!=null?"lock":icons[i],locked[i]!=null?MUTED:0xff573322),new LinearLayout.LayoutParams(dp(37),dp(37)));
+                FigmaUi.Icon menuArt=new FigmaUi.Icon(this,icons[i],0xff573322);
+                if(locked[i]!=null)menuArt.setAlpha(.62f);
+                tile.addView(menuArt,new LinearLayout.LayoutParams(dp(37),dp(37)));
                 TextView label=gameText(names[i],13,WHITE,true);label.setGravity(Gravity.CENTER);label.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
                 label.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);tile.addView(label,new LinearLayout.LayoutParams(-1,-2));
                 String reason=locked[i];
@@ -2331,7 +2333,14 @@ public class MainActivity extends Activity {
 
 
     // ===== v0.9 board review: illustrated icons, Munim-ji portrait, bottom tutorial bubble, store redesign =====
-    android.widget.ImageView art(String name){android.widget.ImageView iv=new android.widget.ImageView(this);android.graphics.drawable.Drawable painted=PlayfulMumbaiIcons.painted(this,name);if(painted==null)painted=MumbaiGlyph.art(name);if(painted!=null)iv.setImageDrawable(painted);else iv.setImageResource(CityArt.icon(name));iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);return iv;}
+    android.widget.ImageView offerArt(String product){
+        android.widget.ImageView iv=new android.widget.ImageView(this);
+        iv.setImageDrawable(PlayfulMumbaiIcons.drawable(this,PlayfulMumbaiIcons.product(product)));
+        iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return iv;
+    }
+    android.widget.ImageView art(String name){android.widget.ImageView iv=new android.widget.ImageView(this);android.graphics.drawable.Drawable painted=PlayfulMumbaiIcons.painted(this,name);if(painted!=null)iv.setImageDrawable(painted);else iv.setImageResource(CityArt.icon(name));iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);return iv;}
     /** Round head-and-shoulders portrait of Munim-ji. */
     /** Munim-ji's face for the next portrait: munim_head (happy), munim_think (a tip), munim_worried (a warning). */
     String munimMood="munim_head";
@@ -2591,28 +2600,28 @@ public class MainActivity extends Activity {
         card.setContentDescription(desc);return card;}
 
     // ---- Store (board review): hero offer, Seth Pass, Boosts grid, Tijori grid; one-line benefits ----
-    void shopScreen(){add(content,backTitle("Shop","Back to empire"),12);int fest=festivalNow();double ips=Math.max(0,income());
+    void shopScreen(){add(content,backTitle("Store","Back to Menu"),12);int fest=festivalNow();double ips=Math.max(0,income());
         if(Store.FAKE){TextView n=FigmaUi.style(text("Test store · purchases are free in this build",12,GOLD,true),FigmaUi.Style.LABEL_S);n.setLetterSpacing(0);add(content,n,8);}
         boolean starter=starterOffer()&&!ent(Shop.STARTER);
-        if(starter){long first=playerPrefs().getLong("firstSeen",System.currentTimeMillis());long left=Math.max(0,first+Shop.STARTER_WINDOW_MS-System.currentTimeMillis());heroOffer(Shop.STARTER,"ic_starter","Starter Pack",FigmaUi.duration(left/1000+1)+" left",new String[]{"2× income · 24 h","+1 hustle slot","Gold avatar frame"},null,0xff4c2a9a,0xff2a1a5e);}
-        heroOffer(Shop.PASS,"ic_pass","Seth Pass",isPremium()?"Active":"Most popular",new String[]{"Tax autopay","12 h offline earnings","Rewards without ads"},"₹99 a month · cancel anytime in Google Play",0xff7a3e0a,0xff4a2508);
-        if(fest>=0)heroOffer(Shop.FESTIVAL,"ic_festival",Shop.FESTIVAL_NAMES[fest]+" Bundle","Festival only",new String[]{"+"+money(Shop.cash(Shop.FESTIVAL_H,Shop.FESTIVAL_MIN,ips))+" now","Festive avatar frame"},null,0xffc2410c,0xff9a3412);
-        sectionHeader("Boosts","",null);LinearLayout r1=new LinearLayout(this);r1.setBaselineAligned(false);shopTile(r1,Shop.INCOME_X2,"ic_income2x","2× Income","Forever",null,64);shopTile(r1,Shop.REMOVE_ADS,"ic_noads","No Ads",isPremium()?"In Seth Pass":"Skip every video",null,64);add(content,r1,10);
-        LinearLayout r2=new LinearLayout(this);r2.setBaselineAligned(false);shopTile(r2,Shop.SKIPS,"ic_skips","5 Skips","You have "+simulation.skips,null,64);View pad=new View(this);LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(0,1,1);pl.leftMargin=dp(10);r2.addView(pad,pl);add(content,r2,14);
+        if(starter){long first=playerPrefs().getLong("firstSeen",System.currentTimeMillis());long left=Math.max(0,first+Shop.STARTER_WINDOW_MS-System.currentTimeMillis());heroOffer(Shop.STARTER,"Starter Pack",FigmaUi.duration(left/1000+1)+" left",new String[]{"2× income · 24 h","+1 hustle slot","Gold avatar frame"},null,0xff4c2a9a,0xff2a1a5e);}
+        heroOffer(Shop.PASS,"Seth Pass",isPremium()?"Active":"Most popular",new String[]{"Tax autopay","12 h offline earnings","Rewards without ads"},"₹99 a month · cancel anytime in Google Play",0xff7a3e0a,0xff4a2508);
+        if(fest>=0)heroOffer(Shop.FESTIVAL,Shop.FESTIVAL_NAMES[fest]+" Bundle","Festival only",new String[]{"+"+money(Shop.cash(Shop.FESTIVAL_H,Shop.FESTIVAL_MIN,ips))+" now","Festive avatar frame"},null,0xffc2410c,0xff9a3412);
+        sectionHeader("Boosts","",null);LinearLayout r1=new LinearLayout(this);r1.setBaselineAligned(false);shopTile(r1,Shop.INCOME_X2,"2× Income","Forever",null,64);shopTile(r1,Shop.REMOVE_ADS,"No Ads",isPremium()?"In Seth Pass":"Skip every video",null,64);add(content,r1,10);
+        LinearLayout r2=new LinearLayout(this);r2.setBaselineAligned(false);shopTile(r2,Shop.SKIPS,"5 Skips","You have "+simulation.skips,null,64);View pad=new View(this);LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(0,1,1);pl.leftMargin=dp(10);r2.addView(pad,pl);add(content,r2,14);
         sectionHeader("Tijori · cash now","",null);LinearLayout r3=new LinearLayout(this);r3.setBaselineAligned(false);
-        shopTile(r3,Shop.TIJORI_S,"ic_tijori_s","+"+money(Shop.cash(Shop.TIJORI_S_H,Shop.TIJORI_S_MIN,ips)),"4 h income",null,52);shopTile(r3,Shop.TIJORI_M,"ic_tijori_m","+"+money(Shop.cash(Shop.TIJORI_M_H,Shop.TIJORI_M_MIN,ips)),"1 day income","Best value",62);shopTile(r3,Shop.TIJORI_L,"ic_tijori_l","+"+money(Shop.cash(Shop.TIJORI_L_H,Shop.TIJORI_L_MIN,ips)),"4 days income",null,72);add(content,r3,16);
+        shopTile(r3,Shop.TIJORI_S,"+"+money(Shop.cash(Shop.TIJORI_S_H,Shop.TIJORI_S_MIN,ips)),"4 h income",null,52);shopTile(r3,Shop.TIJORI_M,"+"+money(Shop.cash(Shop.TIJORI_M_H,Shop.TIJORI_M_MIN,ips)),"1 day income","Best value",62);shopTile(r3,Shop.TIJORI_L,"+"+money(Shop.cash(Shop.TIJORI_L_H,Shop.TIJORI_L_MIN,ips)),"4 days income",null,72);add(content,r3,16);
         TextView restore=FigmaUi.style(text("Restore purchases",15,GOLD,true),FigmaUi.Style.TITLE_S);restore.setGravity(Gravity.CENTER);restore.setMinHeight(dp(48));restore.setOnClickListener(v->{Store.restore();toast("Checking your purchases…");});add(content,restore,4);
         add(content,FigmaUi.style(text("Prices include taxes. Single-player game: packs never affect other players.",12,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),16);}
     View priceButton(String id){boolean own=packOwned(id);String label=own?(id.equals(Shop.PASS)?"Active ✓":"Owned ✓"):priceOf(id).replace("/month","");TextView b=pillButton(label,own?PANEL2:SAFFRON,own?GREEN:FigmaUi.ON_ACCENT,()->buyPack(id));b.setMinWidth(dp(96));b.setContentDescription((own?"Owned ":"Buy ")+Shop.NAME[Shop.index(id)]+" "+label);return b;}
-    void heroOffer(String id,String icon,String title,String tag,String[] chips,String foot,int top,int bottom){LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));c.setBackground(gradient(top,bottom,20));
-        LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);c.addView(row);row.addView(art(icon),new LinearLayout.LayoutParams(dp(104),dp(104)));LinearLayout col=vertical();LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,1);cl.leftMargin=dp(14);row.addView(col,cl);
+    void heroOffer(String id,String title,String tag,String[] chips,String foot,int top,int bottom){LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));c.setBackground(gradient(top,bottom,20));
+        LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);c.addView(row);row.addView(offerArt(id),new LinearLayout.LayoutParams(dp(104),dp(104)));LinearLayout col=vertical();LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,1);cl.leftMargin=dp(14);row.addView(col,cl);
         TextView tg=gameText(tag,11,0xff3b2414,true);tg.setPadding(dp(8),dp(3),dp(8),dp(4));tg.setBackground(shape(0xffffd66b,8));col.addView(tg,new LinearLayout.LayoutParams(-2,-2));TextView t=gameText(title,22,Color.WHITE,true);LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-2,-2);tl.topMargin=dp(6);col.addView(t,tl);
         for(String ch:chips){TextView cv=FigmaUi.style(text("✓  "+ch,14,Color.WHITE,true),FigmaUi.Style.BODY_S);cv.setTextColor(0xf2ffffff);LinearLayout.LayoutParams vl=new LinearLayout.LayoutParams(-2,-2);vl.topMargin=dp(3);col.addView(cv,vl);}
         View b=priceButton(id);LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(52));bl.topMargin=dp(14);c.addView(b,bl);
         if(foot!=null){TextView fv=FigmaUi.style(text(foot,12,Color.WHITE,false),FigmaUi.Style.BODY_S);fv.setTextColor(0xccffffff);fv.setGravity(Gravity.CENTER);LinearLayout.LayoutParams fl=new LinearLayout.LayoutParams(-1,-2);fl.topMargin=dp(8);c.addView(fv,fl);}
         c.setContentDescription(title+". "+String.join(", ",chips));add(content,c,12);}
-    void shopTile(LinearLayout row,String id,String icon,String title,String line,String badge,int artDp){android.widget.FrameLayout f=new android.widget.FrameLayout(this);GradientDrawable g=shape(PANEL,20);g.setStroke(dp(badge!=null?2:1),badge!=null?0xff16a34a:FigmaDarkTheme.BORDER);f.setBackground(g);
-        LinearLayout c=vertical();c.setGravity(Gravity.CENTER_HORIZONTAL);c.setPadding(dp(10),dp(14),dp(10),dp(12));android.widget.FrameLayout artBox=new android.widget.FrameLayout(this);artBox.addView(art(icon),new android.widget.FrameLayout.LayoutParams(dp(artDp),dp(artDp),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));c.addView(artBox,new LinearLayout.LayoutParams(-1,dp(76)));
+    void shopTile(LinearLayout row,String id,String title,String line,String badge,int artDp){android.widget.FrameLayout f=new android.widget.FrameLayout(this);GradientDrawable g=shape(PANEL,20);g.setStroke(dp(badge!=null?2:1),badge!=null?0xff16a34a:FigmaDarkTheme.BORDER);f.setBackground(g);
+        LinearLayout c=vertical();c.setGravity(Gravity.CENTER_HORIZONTAL);c.setPadding(dp(10),dp(14),dp(10),dp(12));android.widget.FrameLayout artBox=new android.widget.FrameLayout(this);artBox.addView(offerArt(id),new android.widget.FrameLayout.LayoutParams(dp(artDp),dp(artDp),Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL));c.addView(artBox,new LinearLayout.LayoutParams(-1,dp(76)));
         TextView t=gameText(title,16,WHITE,true);t.setGravity(Gravity.CENTER);t.setSingleLine(true);FigmaUi.fitWidth(t,11);LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,-2);tl.topMargin=dp(6);c.addView(t,tl);TextView l=FigmaUi.style(text(line,12,MUTED,false),FigmaUi.Style.BODY_S);l.setGravity(Gravity.CENTER);l.setSingleLine(true);FigmaUi.fitWidth(l,10);c.addView(l,new LinearLayout.LayoutParams(-1,-2));
         View b=priceButton(id);LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(44));bl.topMargin=dp(10);c.addView(b,bl);f.addView(c,new android.widget.FrameLayout.LayoutParams(-1,-2));
         if(badge!=null){TextView bd=gameText(badge,11,Color.WHITE,true);bd.setPadding(dp(8),dp(3),dp(8),dp(4));bd.setBackground(shape(0xff16a34a,8));android.widget.FrameLayout.LayoutParams bdl=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL);bdl.topMargin=dp(6);f.addView(bd,bdl);}
@@ -2813,14 +2822,14 @@ public class MainActivity extends Activity {
         e.commit();lastDiskSave=System.currentTimeMillis();recordClock(lastSaved);if(gain>0)ledger("Reward");cloudUpload(false);if(token!=null)Store.confirmGranted(token);Sfx.play(Sfx.FANFARE);buildShell();showTab(selectedTab);
         if(gain>0)rewardReveal("PURCHASE COMPLETE",name,gain,"Thank you, Seth!",CityArt.MUNIM_CHEER);else toast(name+" unlocked. Thank you, Seth!");}
 
-    void shopScreenOld(){add(content,backTitle("Shop","Back to empire"),12);int fest=festivalNow();double ips=Math.max(0,income());
+    void shopScreenOld(){add(content,backTitle("Store","Back to Menu"),12);int fest=festivalNow();double ips=Math.max(0,income());
         if(Store.FAKE){LinearLayout n=card();add(n,FigmaUi.style(text("TEST STORE · purchases are free in this build",11,GOLD,true),FigmaUi.Style.LABEL_S),0);add(content,n,10);}
         for(String id:Shop.IDS){if(id.equals(Shop.STARTER)&&!starterOffer()&&!ent(Shop.STARTER))continue;if(id.equals(Shop.FESTIVAL)&&fest<0)continue;shopCard(id,fest,ips);}
         TextView restore=FigmaUi.style(text("Restore purchases",14,GOLD,true),FigmaUi.Style.TITLE_S);restore.setGravity(Gravity.CENTER);restore.setMinHeight(dp(48));restore.setOnClickListener(v->{Store.restore();toast("Checking your purchases…");});add(content,restore,4);
         add(content,FigmaUi.style(text("Prices include taxes. The Seth Pass renews every month until you cancel it in Google Play. Packs never affect other players: Gully Tycoon is single-player.",11,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),16);}
     void shopCard(String id,int fest,double ips){int i=Shop.index(id);boolean owned1=packOwned(id),hero=id.equals(Shop.STARTER)||id.equals(Shop.PASS)||id.equals(Shop.FESTIVAL);
         LinearLayout c=card();c.setPadding(dp(14),dp(14),dp(14),dp(14));if(hero){GradientDrawable bg=shape(FigmaUi.PRIMARY_SOFT,18);bg.setStroke(dp(1),SAFFRON);c.setBackground(bg);}
-        LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);c.addView(r);LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(48),dp(48));il.rightMargin=dp(12);r.addView(iconTile(Shop.ICON[i],SAFFRON,FigmaUi.PRIMARY_SOFT,48,24,14),il);
+        LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);c.addView(r);LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(48),dp(48));il.rightMargin=dp(12);r.addView(offerArt(id),il);
         LinearLayout col=vertical();r.addView(col,new LinearLayout.LayoutParams(0,-2,1));String title=id.equals(Shop.FESTIVAL)&&fest>=0?Shop.FESTIVAL_NAMES[fest]+" Bundle":Shop.NAME[i];add(col,FigmaUi.style(text(title,15,WHITE,true),FigmaUi.Style.TITLE_S),2);
         String desc=Shop.DESC[i];if(id.equals(Shop.TIJORI_S))desc="+"+money(Shop.cash(Shop.TIJORI_S_H,Shop.TIJORI_S_MIN,ips))+" now · 4 hours of income";else if(id.equals(Shop.TIJORI_M))desc="+"+money(Shop.cash(Shop.TIJORI_M_H,Shop.TIJORI_M_MIN,ips))+" now · 1 day of income";else if(id.equals(Shop.TIJORI_L))desc="+"+money(Shop.cash(Shop.TIJORI_L_H,Shop.TIJORI_L_MIN,ips))+" now · 4 days of income";else if(id.equals(Shop.SKIPS))desc=desc+" You have "+simulation.skips+".";
         TextView dv=FigmaUi.style(text(desc,12,MUTED,false),FigmaUi.Style.BODY_S);add(col,dv,0);
