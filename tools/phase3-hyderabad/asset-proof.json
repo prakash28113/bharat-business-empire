@@ -1,0 +1,111 @@
+{
+  "passed": 10,
+  "qa_assets": {
+    "chai_stage_1.png": {
+      "sha256": "c066e940160f399df4473716314ae2fa7af762d8d805f34d582600d325a818d1",
+      "alpha_bbox": [
+        91,
+        113,
+        249,
+        290
+      ],
+      "logical_width": 26.904,
+      "ground_contact_mask_max": 0.9
+    },
+    "chai_stage_5.png": {
+      "sha256": "0663a38101b8f752cb751851ee1870c89fa172db64b6ef2025b33b5d8bfcc46d",
+      "alpha_bbox": [
+        67,
+        75,
+        273,
+        290
+      ],
+      "logical_width": 35.077,
+      "ground_contact_mask_max": 0.9
+    },
+    "chai_stage_10.png": {
+      "sha256": "fe858df6bc05965bbd74bbbd719335ae0317595ca505ce0a7877ac5a8895ce58",
+      "alpha_bbox": [
+        39,
+        26,
+        301,
+        290
+      ],
+      "logical_width": 44.613,
+      "ground_contact_mask_max": 0.9
+    },
+    "vegetable_stage_1.png": {
+      "sha256": "4aa2ee14a3ab493a82d49a53f7311e3e63d48477494d79a4dd2ba97ca7ec23fb",
+      "alpha_bbox": [
+        91,
+        118,
+        249,
+        290
+      ],
+      "logical_width": 26.904,
+      "ground_contact_mask_max": 0.9
+    },
+    "vegetable_stage_5.png": {
+      "sha256": "c34c95c14212c8b7df19698be3d0fd9eaa5816b42ec23665ef43b062d2cdff9d",
+      "alpha_bbox": [
+        68,
+        80,
+        272,
+        290
+      ],
+      "logical_width": 34.737,
+      "ground_contact_mask_max": 0.9
+    },
+    "vegetable_stage_10.png": {
+      "sha256": "053d840cee709bfe4a0f985d00f5a80d035814595bfaaae401a32e7d02cd5c0a",
+      "alpha_bbox": [
+        39,
+        31,
+        301,
+        290
+      ],
+      "logical_width": 44.613,
+      "ground_contact_mask_max": 0.9
+    },
+    "kirana_stage_1.png": {
+      "sha256": "5b0f8e33d7695484d2ccbf98197e2af85abc8859cb8036458e345b04a5eb4239",
+      "alpha_bbox": [
+        91,
+        108,
+        249,
+        290
+      ],
+      "logical_width": 26.904,
+      "ground_contact_mask_max": 0.9
+    },
+    "kirana_stage_5.png": {
+      "sha256": "8351921f461c1100e0b1d22fb657fe7f00faeaf09b4712e1c469446b7ab3df1e",
+      "alpha_bbox": [
+        67,
+        70,
+        273,
+        290
+      ],
+      "logical_width": 35.077,
+      "ground_contact_mask_max": 0.9
+    },
+    "kirana_stage_10.png": {
+      "sha256": "6826f7f86e9897c376b539ffae1fc0c3529208dd17e7c55cef48d8480c429fbd",
+      "alpha_bbox": [
+        39,
+        21,
+        301,
+        290
+      ],
+      "logical_width": 44.613,
+      "ground_contact_mask_max": 0.9
+    },
+    "terrain.png": {
+      "sha256": "37402c426d971168d0f2078dd4be4fbdfb865d1210c2b5d38a569d9e660409e7",
+      "dimensions": [
+        900,
+        530
+      ]
+    }
+  }
+}
