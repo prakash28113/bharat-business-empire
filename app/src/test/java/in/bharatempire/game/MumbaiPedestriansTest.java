@@ -7,7 +7,7 @@ import static org.junit.Assert.*;
 public class MumbaiPedestriansTest {
     @Test public void movementIsContinuousAndMirrorMatchesTravel() {
         float[] a = new float[3], b = new float[3];
-        assertEquals(11, MumbaiPedestrians.routeCount());
+        assertEquals(15, MumbaiPedestrians.routeCount());
         for (int route = 0; route < MumbaiPedestrians.routeCount(); route++) {
             int checks = 0, turns = 0;
             MumbaiPedestrians.sample(route, 0f, true, a);
@@ -29,6 +29,19 @@ public class MumbaiPedestriansTest {
             assertTrue(checks > 2100);
             assertTrue(turns > 10);
         }
+    }
+
+    @Test public void starterStreetsHaveReadablePeopleWithoutOwningBusinesses() {
+        assertEquals(8, MumbaiPedestrians.visiblePopulation(0, false));
+        assertEquals(6, MumbaiPedestrians.visiblePopulation(0, true));
+        assertEquals(14, MumbaiPedestrians.visiblePopulation(12, false));
+        for (float density : new float[]{1, 2, 3})
+            for (float zoom : new float[]{1, 1.25f, 2, 2.4f}) {
+                float natural = .105f * .355f * 328 * density;
+                float rendered = MumbaiPedestrians.figureHeight(natural, density, zoom) * zoom;
+                assertTrue(rendered >= 18 * density - .001f);
+                assertTrue(rendered >= natural * zoom - .001f);
+            }
     }
 
     @Test public void reducedMotionMaintainsSameGroundContactAndFacing() {

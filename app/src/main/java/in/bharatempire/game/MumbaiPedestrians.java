@@ -6,13 +6,17 @@ final class MumbaiPedestrians {
 
     private static final float SURVEY_W = 1200f, SURVEY_H = 756f;
     // Survey coordinates on a normalized 1200x756 copy of the exact painted map.
-    // Promenade, Gateway approach, the junction curb and a nearby stall block are first:
-    // these are occupied even in a new city. Do not extend to roads/intersections/planters.
+    // The first six cover sidewalks near the starting plot and the Gateway. These
+    // routes are populated before the player owns a business, even in low-power mode.
     private static final int[][] ROUTES = {
-        {635, 116, 655, 108}, // promenade, between the lamps
+        {768, 305, 796, 325}, // storefront-side sidewalk east of the starter plot
+        {678, 300, 690, 290}, // opposite corner of the starter junction
+        {659, 512, 671, 512}, // south curb of the planted island
+        {766, 518, 794, 538}, // sidewalk southeast of the starter plot
         {450, 191, 480, 197}, // Gateway’s flat landing, not the steps
-        {612, 349, 650, 320}, // central junction, interior sidewalk
         {355, 148, 382, 169}, // Gateway west flare
+        {635, 116, 655, 108}, // promenade, between the lamps
+        {612, 349, 650, 320}, // central junction, interior sidewalk
         {796, 143, 813, 158}, // northeast storefront sidewalk
         {263, 79, 294, 99},   // west promenade
         {695, 91, 712, 81},   // east promenade, before the palm
@@ -35,6 +39,16 @@ final class MumbaiPedestrians {
 
     static float footX(int sprite) { return FOOT_X[sprite]; }
     static float footY(int sprite) { return FOOT_Y[sprite]; }
+
+    static int visiblePopulation(int ownedTypes, boolean lowPower) {
+        return Math.min(routeCount(), Math.min(lowPower ? 6 : 14, 8 + Math.max(0, ownedTypes)));
+    }
+
+    // In the standard map card the old proportional height drops to 12dp or less.
+    // Keep the silhouette readable without scaling up its ground location or shadow pivot.
+    static float figureHeight(float proportional, float density, float zoom) {
+        return Math.max(proportional, 18f * density / Math.max(1f, zoom));
+    }
 
     static int routeCount() { return ROUTES.length; }
 

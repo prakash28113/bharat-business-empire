@@ -893,15 +893,15 @@ final class CityView extends View {
     private void ensureWalkers() {
         int types = 0; for (int n : owned) if (n > 0) types++;
         int want = Math.min(lowPower ? 6 : 14, 4 + types);
-        if (painted()) want = Math.min(want, MumbaiPedestrians.routeCount());
+        if (painted()) want = MumbaiPedestrians.visiblePopulation(types, lowPower);
         if (want == walkerSeed) return;
         walkerSeed = want; walkers.clear();
         Random r = new Random(42);
         // Each walker owns a stretch of sidewalk along a road near the middle of the town: {axis, fixed, start, speed, sprite, phase, lo, hi}.
         if (painted()) {
-            // Painted map: each walker owns one edge of a pad's pavement (the pad quad pushed ~18% outwards onto the sidewalk) and paces along it.
+            // Authored sidewalk routes, with a distinct costume for each starter walker.
             for (int k = 0; k < want; k++)
-                walkers.add(new float[]{2, k, 0, 0, r.nextInt(CityArt.PEOPLE.length), r.nextFloat() * 6, 0, 0});
+                walkers.add(new float[]{2, k, 0, 0, (k * 3 + 2) % CityArt.PEOPLE.length, r.nextFloat() * 6, 0, 0});
             return;
         }
         for (int k = 0; k < want; k++) {
@@ -1043,12 +1043,15 @@ final class CityView extends View {
         float x = sx(u, v), y = sy(u, v);
         if (painted()) {
             float screenY = y * zoom + panY;
-            if (screenY < -th || screenY > getHeight() + th) return;
+            float screenX = x * zoom + panX;
+            if (screenY < -th || screenY > getHeight() + th ||
+                    screenX < -th || screenX > getWidth() + th) return;
         } else if (y < skyH * .6f || y > getHeight() + th) return;
         // Draw by the visible figure, not the bitmap: every person is PERSON_H tall, centred on the point and with the feet exactly on it.
         float[] box = CityArt.PEOPLE_BOX[si];
         float footY = painted() ? MumbaiPedestrians.footY(si) : box[3];
-        float dh = tw * PERSON_H, bh = dh / Math.max(.2f, footY - box[2]), bw = bh * b.getWidth() / b.getHeight(), dw = bw * (box[1] - box[0]);
+        float dh = painted() ? MumbaiPedestrians.figureHeight(tw * PERSON_H, density, zoom) : tw * PERSON_H;
+        float bh = dh / Math.max(.2f, footY - box[2]), bw = bh * b.getWidth() / b.getHeight(), dw = bw * (box[1] - box[0]);
         float step = painted() ? 0 : walking ? (float) Math.abs(Math.sin(phase)) * -.035f * dh : (float) Math.sin(phase) * .012f * dh;
         canvas.save();
         if (mirror) canvas.scale(-1, 1, x, y);
