@@ -43,7 +43,7 @@ public final class SupplyRuntimeProbe extends Instrumentation {
             String pkg=context.getPackageName();
             ok("in.gullytycoon.game.qa.supply".equals(pkg)&&Store.FAKE&&Ads.TEST_MODE&&!CloudSave.available(),"isolated QA with fake services");
             Bundle flags=context.getPackageManager().getApplicationInfo(pkg,PackageManager.GET_META_DATA).metaData;
-            String prefix=pkg+".flags.";
+            String prefix="in.gullytycoon.game.flags.";
             ok(flags.getBoolean(prefix+"SUPPLY_TRIAL_BUILD",false),"supply marker");
             ok(flags.getBoolean(prefix+"GATE_TEST_BUILD",false),"QA marker");
             for(String flag:new String[]{"MUMBAI_PHASE2_BUILD","MUMBAI_PHASE3_BUILD"})
