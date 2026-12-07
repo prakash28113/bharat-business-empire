@@ -11,6 +11,11 @@ import xml.etree.ElementTree as ET
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 PACKAGE = "in.gullytycoon.game"
+# Release contract checked against Google Play's December 2026 submission rules.
+MIN_TARGET_SDK = 36
+MIN_BILLING_MAJOR = 8
+BILLING_METADATA = "com.google.android.play.billingclient.version"
+BILLING_PERMISSION = "com.android.vending.BILLING"
 FLAG_PREFIX = PACKAGE + ".flags."
 FLAGS = ("GATE_TEST_BUILD", "SUPPLY_TRIAL_BUILD", "MUMBAI_PHASE2_BUILD", "MUMBAI_PHASE3_BUILD")
 CHECKS = (
@@ -69,10 +74,21 @@ def validate_manifest(body, maximum, flags):
     version = int(version)
     require(maximum < version <= 2100000000, "Version code does not exceed the verified highest Play code")
     require(root.get(ANDROID + "versionCodeMajor", "0") == "0", "Unsupported versionCodeMajor")
+    sdk = root.find("uses-sdk")
+    target = sdk.get(ANDROID + "targetSdkVersion", "") if sdk is not None else ""
+    require(re.fullmatch(r"[0-9]{1,4}", target) and int(target) >= MIN_TARGET_SDK,
+            f"Target SDK must be at least API {MIN_TARGET_SDK}")
+    require(any(p.get(ANDROID + "name") == BILLING_PERMISSION for p in root.findall("uses-permission")),
+            "Store bundle lacks the Play Billing permission")
     app = root.find("application")
     require(app is not None, "Missing application declaration")
     for field in ("debuggable", "testOnly"):
         require(app.get(ANDROID + field, "false") == "false", f"Rejected {field} bundle")
+    billing = [tag.get(ANDROID + "value","") for tag in app.findall("meta-data")
+               if tag.get(ANDROID + "name") == BILLING_METADATA]
+    require(len(billing) == 1 and re.fullmatch(r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}", billing[0])
+            and int(billing[0].split(".")[0]) >= MIN_BILLING_MAJOR,
+            f"Packaged Play Billing Library must be version {MIN_BILLING_MAJOR} or higher")
     declared = {}
     for tag in app.findall("meta-data"):
         name = tag.get(ANDROID + "name", "")

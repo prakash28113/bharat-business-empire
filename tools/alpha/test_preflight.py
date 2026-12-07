@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from preflight import CHECKS, FLAGS, FLAG_PREFIX, validate_manifest, validate_record
+from preflight import BILLING_METADATA, BILLING_PERMISSION, CHECKS, FLAGS, FLAG_PREFIX, validate_manifest, validate_record
 
 A = "a" * 64
 B = "b" * 64
@@ -11,9 +11,13 @@ def verified():
             "expected_build_flags": dict(OFF),
             "verified_checks": {key: "synthetic evidence reference" for key in CHECKS}}
 
-def manifest(package="in.gullytycoon.game", version=21, attrs="", flags=OFF):
+def manifest(package="in.gullytycoon.game", version=21, attrs="", flags=OFF, target=36, billing="8.0.0", billing_permission=True):
     metadata = "".join(f'<meta-data android:name="{FLAG_PREFIX}{key}" android:value="{str(value).lower()}"/>' for key, value in flags.items())
-    return f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{package}" android:versionCode="{version}"><application {attrs}>{metadata}</application></manifest>'
+    sdk = f'<uses-sdk android:targetSdkVersion="{target}"/>' if target is not None else ""
+    permission = f'<uses-permission android:name="{BILLING_PERMISSION}"/>' if billing_permission else ""
+    if billing is not None:
+        metadata += f'<meta-data android:name="{BILLING_METADATA}" android:value="{billing}"/>'
+    return f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{package}" android:versionCode="{version}">{sdk}{permission}<application {attrs}>{metadata}</application></manifest>' 
 
 class PreflightTest(unittest.TestCase):
     def test_accepts_only_bound_record(self):
@@ -61,6 +65,18 @@ class PreflightTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "MUMBAI_PHASE3_BUILD differs"):
             validate_manifest(manifest(flags=dict(OFF, MUMBAI_PHASE3_BUILD=True)), 20, OFF)
         self.assertEqual(21, validate_manifest(manifest(flags=reviewed_supply), 20, reviewed_supply))
+
+    def test_rejects_missing_or_outdated_target_sdk(self):
+        for target in (None, 35, "next"):
+            with self.assertRaisesRegex(ValueError,"Target SDK"):
+                validate_manifest(manifest(target=target),20,OFF)
+
+    def test_rejects_missing_or_ineligible_billing(self):
+        with self.assertRaisesRegex(ValueError,"Billing permission"):
+            validate_manifest(manifest(billing_permission=False),20,OFF)
+        for billing in (None,"7.1.1","unknown"):
+            with self.assertRaisesRegex(ValueError,"Packaged Play Billing"):
+                validate_manifest(manifest(billing=billing),20,OFF)
 
     def test_rejects_equal_or_rollback_version(self):
         for version in (19,20):
