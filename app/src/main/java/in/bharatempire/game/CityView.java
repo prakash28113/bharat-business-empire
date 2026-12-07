@@ -1152,8 +1152,8 @@ final class CityView extends View {
         Paint p = officerPaint;
         p.setColor(0x4e2d251e); canvas.drawOval(x-w*.26f,y-h*.04f,x+w*.26f,y+h*.035f,p);
         p.setColor(0xffffffff);
-        float footMargin=h*4f/character.getHeight();
-        rect.set(x-w/2,y-h+footMargin,x+w/2,y+footMargin);
+        float left=x-w*MumbaiVignettes.OFFICER_X,top=y-h*MumbaiVignettes.OFFICER_Y;
+        rect.set(left,top,left+w,top+h);
         canvas.drawBitmap(character,null,rect,p);
         float markerX=x+w*.55f, markerY=y-h*.41f, radius=Math.max(1f,h*.080f);
         p.setColor(0xfff8e4b5); canvas.drawCircle(markerX,markerY,radius*1.28f,p);
