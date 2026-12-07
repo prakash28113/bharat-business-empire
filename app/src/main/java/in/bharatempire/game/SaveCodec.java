@@ -19,6 +19,12 @@ final class SaveCodec {
         out.put("saved",Long.toString(longValue(input.get("saved"),now,0,Long.MAX_VALUE)));
         out.put("market",Long.toString(longValue(input.get("market"),now,0,Long.MAX_VALUE)));
         for(int i=0;i<Simulation.BUSINESSES;i++)putInt(out,input,"b"+i,0,1000000,0);
+        for(int i=0;i<Simulation.BUSINESSES;i++){
+            if(longValue(input.get("suInit"+i),0,0,1)==1){
+                out.put("suInit"+i,"1");
+                putBits(out,"su"+i,BusinessSupplies.clean(bits(input,"su"+i,0)));
+            }
+        }
         for(int i=0;i<Simulation.PROPERTIES;i++)putInt(out,input,"r"+i,0,1000000,0);
         double[] base=GameContent.STOCK_BASE;
         for(int i=0;i<base.length;i++){putInt(out,input,"s"+i,0,1000000,0);putBits(out,"p"+i,Economy.stock(bits(input,"p"+i,base[i]),base[i]));}
