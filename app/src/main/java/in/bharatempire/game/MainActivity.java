@@ -108,7 +108,7 @@ public class MainActivity extends Activity {
             refresh[0].run();
         });
         add(sheet,refill,8);
-        TextView earn=pillButton("Earn cash with a Hustle",PANEL2,WHITE,()->{popup.dismiss();if(preKirana()){homePanel=0;showTab(0);}else openEmpire(12);});
+        TextView earn=pillButton("Earn cash with a Hustle",PANEL2,WHITE,()->{popup.dismiss();showStarterHustles();});
         add(sheet,earn,8);
         LinearLayout minor=new LinearLayout(this);
         TextView details=pillButton("Full business details",PANEL2,WHITE,()->{popup.dismiss();openBusinessDetails(j);});
@@ -369,9 +369,11 @@ public class MainActivity extends Activity {
         if(!named()){welcomePage();return;}
         cityCard();listedBanner();
         if(preKirana()){
-            if(!tutorialActive())goalCard();
+            if(!tutorialActive()){
+                if(starterSupplyGoal())add(content,kiranaSupplyGoal(false),10);else goalCard();
+            }
             homeDock();
-            supplyCard(0);
+            if(!starterSupplyGoal())supplyCard(0);
         }
         awayCard();
     }
@@ -574,7 +576,7 @@ public class MainActivity extends Activity {
         int mapHeight=Math.round(cardW*CityView.ASPECT*CITY_TALL);
         if(guide&&getResources().getConfiguration().orientation!=android.content.res.Configuration.ORIENTATION_LANDSCAPE){
             int room=getResources().getConfiguration().screenHeightDp;
-            mapHeight=dp(Math.max(168,Math.min(600,room-312-Math.round(72*Math.max(0,getResources().getConfiguration().fontScale-1f)))));
+            mapHeight=dp(Math.max(168,Math.min(600,room-(starterSupplyGoal()?378:312)-Math.round(84*Math.max(0,getResources().getConfiguration().fontScale-1f)))));
         }
         f.addView(cityView,new android.widget.FrameLayout.LayoutParams(-1,mapHeight));
         advisor(f,munimTip());
@@ -586,7 +588,7 @@ public class MainActivity extends Activity {
         LinearLayout zc=vertical();zc.setGravity(Gravity.END);fullBtn=new android.widget.ImageView(this);mapSizeIcon();fullBtn.setBackground(shape(G_CREAM,22));fullBtn.setAlpha(.9f);fullBtn.setPadding(dp(9),dp(9),dp(9),dp(9));fullBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);fullBtn.setOnClickListener(v->{buzz(v);if(fullMapLayer==null)enterFullMap();else exitFullMap(true);});zc.addView(fullBtn,new LinearLayout.LayoutParams(dp(40),dp(40)));
         android.widget.FrameLayout.LayoutParams zlp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);zlp.setMargins(0,0,dp(12),dp(12));f.addView(zc,zlp);
         if(edge){LinearLayout.LayoutParams flp=new LinearLayout.LayoutParams(-1,-2);flp.leftMargin=-dp(16);flp.rightMargin=-dp(16);flp.topMargin=-dp(13);flp.bottomMargin=dp(10);content.addView(f,flp);}else add(content,f,guide?9:16);
-        if(guide)add(content,tutorialStep()==0?chaiMission():firstSessionCard(true),10);
+        if(guide)add(content,tutorialStep()==0?chaiMission():starterSupplyGoal()?kiranaSupplyGoal(true):firstSessionCard(true),10);
         // Celebrate buildings that reached a new look since the city was last seen.
         int[] seen=cityStages();boolean changed=false;int opening=0;for(int j=0;j<owned.length&&j<CityView.LOTS;j++)if(seen[j]==0&&CityArt.stage(owned[j])>0)opening++;final boolean single=opening==1;for(int j=0;j<owned.length&&j<CityView.LOTS;j++){int st=CityArt.stage(owned[j]);if(st>seen[j]){final int b=j,old=seen[j];seen[j]=st;changed=true;cityView.post(()->{if(old==0){if(single)cityView.grandOpening(b);else cityView.markBuilt(b);Sfx.play(Sfx.FANFARE);toast("Your "+NAMES[b]+" is open for business!");}else{cityView.celebrate(b);Sfx.play(Sfx.FANFARE);toast(CityArt.STAGE_NAMES[b][Math.max(0,old-1)]+" grew into a "+CityArt.stageName(b,owned[b])+"!");}});}else if(st<seen[j]){seen[j]=st;changed=true;}}
         if(changed)playerPrefs().edit().putString("cityStages",joinInts(seen)).apply();}
@@ -1851,7 +1853,7 @@ public class MainActivity extends Activity {
 
     /** Home dock: four big game buttons; Hustles and Earn open their panel right below. */
     void homeDock(){hustleTickers.clear();if(totalOwned()<1&&!building(0))return;if(!preKirana())festivalBanner();
-        LinearLayout dock=new LinearLayout(this);dock.setGravity(Gravity.CENTER);dock.setPadding(dp(4),dp(10),dp(4),dp(8));GradientDrawable db=shape(PANEL,20);db.setStroke(dp(1),FigmaDarkTheme.BORDER);dock.setBackground(db);
+        LinearLayout dock=new LinearLayout(this);dock.setTag("firstSessionHustles");dock.setGravity(Gravity.CENTER);dock.setPadding(dp(4),dp(10),dp(4),dp(8));GradientDrawable db=shape(PANEL,20);db.setStroke(dp(1),FigmaDarkTheme.BORDER);dock.setBackground(db);
         int vids=videosUsedToday()<VIDEO_PER_DAY&&videoWaitMs()==0?1:0;
         View hb=dockButton(dock,"ic_hustles","Hustles",readyHustles(),0xffff8a3d,homePanel==0,()->{homePanel=0;showTab(0);});
         if(!preKirana())dockButton(dock,"ic_earn","Earn",vids+(starterOffer()?1:0),0xff22b573,homePanel==1,()->{homePanel=1;showTab(0);});
@@ -2156,6 +2158,76 @@ public class MainActivity extends Activity {
         if(skip){TextView sk=FigmaUi.style(text("Skip",14,0xff8a8068,true),FigmaUi.Style.LABEL_M);sk.setLetterSpacing(0);sk.setGravity(Gravity.CENTER);sk.setMinWidth(dp(48));sk.setMinHeight(dp(48));sk.setContentDescription("Skip the tutorial");sk.setOnClickListener(v->{playerPrefs().edit().putInt("tutStep",99).apply();toast("Tutorial skipped");showTab(0);});card.addView(sk);}
         if(action!=null){card.setClickable(true);card.setOnClickListener(v->{buzz(v);action.run();});}
         card.setContentDescription((title!=null?title+". ":"")+line);return card;}
+    boolean starterSupplyGoal(){return supplyTrial()&&preKirana()&&owned[0]>0;}
+    StarterSales.Action starterAction(){
+        return StarterSales.next(cash,kiranaPrice(),supplies.available(0,owned[0]),
+            supplies.refillPrice(0,supplies.refillCredits(0,owned[0])),taxSuspended(0));
+    }
+    void showStarterHustles(){
+        if(!preKirana()){openEmpire(12);return;}
+        homePanel=0;
+        if(selectedTab!=0||content.findViewWithTag("firstSessionHustles")==null)showTab(0);
+        scroll.post(()->{
+            if(selectedTab!=0)return;
+            View to=content.findViewWithTag("firstSessionHustles");
+            if(to!=null){scroll.smoothScrollTo(0,Math.max(0,to.getTop()-dp(6)));}
+        });
+    }
+    /** Live stock, progress and one next action. These are display-only checks; purchases still
+     * go through the normal economy, licence, durable save and construction paths. */
+    View kiranaSupplyGoal(boolean showSkip){
+        boolean dark=FigmaDarkTheme.dark;
+        int ink=dark?0xffffedd2:IvoryEnamel.COCOA,soft=dark?0xffd9b991:IvoryEnamel.COCOA_SOFT;
+        LinearLayout panel=vertical();panel.setPadding(dp(12),dp(6),dp(12),dp(10));
+        GradientDrawable face=gradient(dark?0xff43372c:0xfffffbef,dark?0xff2e2823:0xffffedcf,18);
+        face.setStroke(dp(1),dark?0xff856a4b:0xffd8af75);panel.setBackground(face);panel.setElevation(dp(2));
+        LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout title=vertical();row.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView tag=text("NEXT BUSINESS",9,soft,true);tag.setLetterSpacing(.08f);add(title,tag,1);
+        add(title,gameText("Open your Kirana Shop",17,ink,true),0);
+        if(showSkip){
+            TextView skip=text("Skip",13,soft,true);skip.setGravity(Gravity.CENTER);skip.setMinWidth(dp(48));skip.setMinHeight(dp(48));
+            skip.setContentDescription("Skip the tutorial");skip.setFocusable(true);
+            skip.setOnClickListener(v->{playerPrefs().edit().putInt("tutStep",99).apply();showTab(0);});row.addView(skip);
+        }
+        add(panel,row,3);
+        TextView remaining=gameText("",13,ink,true);add(panel,remaining,4);
+        FigmaUi.SegmentBar progress=new FigmaUi.SegmentBar(this,new double[]{0,1},new int[]{0xff579945,0xffe4c99e});
+        progress.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        panel.addView(progress,new LinearLayout.LayoutParams(-1,dp(5)));spacer(panel,3);
+        TextView stock=text("",13,soft,true);stock.setMinHeight(dp(46));stock.setGravity(Gravity.CENTER_VERTICAL);
+        stock.setFocusable(true);stock.setOnClickListener(v->{buzz(v);supplyPopup(0);});add(panel,stock,1);
+        TextView go=gameButton("Go to Hustles",true,()->{
+            switch(starterAction()){
+                case OPEN_KIRANA:buyUnits(1,1,kiranaPrice());break;
+                case RESTOCK:supplyPopup(0);break;
+                case TAXES:openEmpire(6);break;
+                default:showStarterHustles();break;
+            }
+        });
+        add(panel,go,0);
+        Runnable refresh=()->{
+            if(!starterSupplyGoal())return;
+            final double price=kiranaPrice(),left=supplies.available(0,owned[0]);
+            final boolean tax=taxSuspended(0), ready=Economy.canSpend(cash,price);
+            final String state=tax?"Chai Stall closed · Taxes due":left<=0?"Chai Stall out of stock · Sales paused":
+                    "Chai selling · "+(left<60?"Under 1 min":Math.round(Math.ceil(left/60))+" min")+" of stock";
+            stock.setText(state+"  ›");stock.setContentDescription(state+". View supplies.");
+            stock.setTextColor(tax||left<=0?(dark?0xfff6b78c:0xff8b431d):soft);
+            remaining.setText(ready?"You have enough cash":money(Math.ceil(Math.max(0,price-cash)))+" more to open Kirana");
+            final double part=Math.max(0,Math.min(1,cash/price));
+            progress.values[0]=part;progress.values[1]=1-part;progress.invalidate();
+            String cta;
+            switch(starterAction()){
+                case OPEN_KIRANA:cta="Open Kirana • "+money(price);break;
+                case RESTOCK:cta="Review Chai Supplies";break;
+                case TAXES:cta="Review taxes";break;
+                default:cta="Go to Hustles";break;
+            }
+            go.setText(cta);go.setContentDescription(cta);
+        };
+        refresh.run();liveTickers.add(refresh);return panel;
+    }
     /** Dock the first objective below the map. The plot stays visible and tappable. */
     View chaiMission(){
         boolean dark=FigmaDarkTheme.dark;
@@ -2265,7 +2337,7 @@ public class MainActivity extends Activity {
         int phase=owned[0]==0&&!building(0)?0:owned[0]==0?1:2;
         String title,line=null;
         if(phase==0){title="Build your Chai Stall";line="Tap the glowing plot or the button.";}
-        else if(phase==1){title="Your Chai Stall is opening";line="Opens in "+FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[0],simulation.buildUntil[0],now)/1000+1))+". It will earn on its own.";}
+        else if(phase==1){title="Your Chai Stall is opening";line="Opens in "+FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[0],simulation.buildUntil[0],now)/1000+1))+(supplyTrial()?". Starter stock is included.":". It will earn on its own.");}
         else{title="Chai Stall earns "+money(Math.max(0,businessNet(0))*60)+" a minute";line=null;}
         LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);col.addView(head);
         TextView tt=gameText(title,16,ink,true);tt.setMaxLines(2);head.addView(tt,new LinearLayout.LayoutParams(0,-2,1));
