@@ -28,6 +28,16 @@ public class FinanceLanguageTest {
         }
         assertArrayEquals(new double[]{.05,.08,.10,.12},Tax.RATE,0);
     }
+    @Test public void tradeWordingPreservesQuoteQuantityAndFictionalDisclosure(){
+        for(var language:ShellLanguage.Language.values()){
+            String label=TRADE_ORDER.format(language,BUY_ACTION.in(language),SHARES_COUNT.format(language,19),"₹7,600");
+            assertTrue(label.contains("19")&&label.contains("₹7,600")&&label.contains(BUY_ACTION.in(language)));
+            assertTrue(SHARE_ONE.format(language,1).contains("1"));
+            assertTrue(QUOTE_MOVED.format(language,"₹400").contains("₹400"));
+            assertTrue(NO_SYMBOL_OWNED.format(language,"CHAI").contains("CHAI"));
+            assertFalse(MARKET_SIMULATED.in(language).isBlank());
+        }
+    }
     @Test public void storeRetainsOfferQuantityAndPurchaseLabels(){
         for(var language:ShellLanguage.Language.values()){
             assertTrue(SKIP_PACK.in(language).contains("5"));
