@@ -89,38 +89,44 @@ final class MumbaiVadaScreen {
         app.showTab(4);
     }
 
-    /** Original test-stage art: a common plot and ground origin, three business silhouettes. */
+    /** Visual QA inset using the exact Mumbai plate; not an assigned live city plot. */
     private static final class PlotArt extends View {
+        private static final int WIDTH = 512, HEIGHT = 421;
+        private static final float GROUND_X = 256f, GROUND_Y = 288f;
+        private static final float PIN_X = 240f, PIN_Y = 486f, SCALE = .48f;
         private final int stage;
         private final boolean busy;
-        private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path=new Path();
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final RectF dest = new RectF();
+        private final Bitmap plot, building;
         PlotArt(MainActivity context,int stage,boolean busy){
             super(context);this.stage=stage;this.busy=busy;
-            setContentDescription(stage==0?"Reserved Vada Pav expansion plot":"Vada Pav stage "+stage);
+            plot=BitmapFactory.decodeResource(getResources(),R.drawable.mumbai_vada_plot_preview);
+            int res=stage==1?R.drawable.mumbai_vada_stage_1:stage==5?R.drawable.mumbai_vada_stage_5:stage==10?R.drawable.mumbai_vada_stage_10:0;
+            building=res!=0?BitmapFactory.decodeResource(getResources(),res):null;
+            setContentDescription(stage==0?"Reserved Vada Pav expansion plot preview":"Vada Pav painted stage "+stage+" on a Mumbai plot preview");
         }
-        @Override protected void onMeasure(int w,int h){int width=MeasureSpec.getSize(w);setMeasuredDimension(width,Math.round(width*.51f));}
-        void shape(Canvas c,int color,float... xy){p.setColor(color);path.reset();path.moveTo(xy[0],xy[1]);for(int k=2;k<xy.length;k+=2)path.lineTo(xy[k],xy[k+1]);path.close();c.drawPath(path,p);}
+        @Override protected void onMeasure(int w,int h){
+            int width=MeasureSpec.getSize(w);setMeasuredDimension(width,Math.round(width*(float)HEIGHT/WIDTH));
+        }
         @Override protected void onDraw(Canvas c){
-            c.save();float s=Math.min(getWidth()/320f,getHeight()/164f);c.translate((getWidth()-320*s)/2f,0);c.scale(s,s);
-            p.setColor(0xfff8e8c8);c.drawRoundRect(0,0,320,164,16,16,p);
-            shape(c,0xffc89d66,160,61,278,111,160,161,42,111);
-            shape(c,0xff87b859,160,58,272,108,160,156,48,108);
-            if(stage==0){if(busy){for(int k=0;k<5;k++)shape(c,0xffbb722e,87+k*28,112+k*2,95+k*28,108+k*2,102+k*28,112+k*2,94+k*28,116+k*2);}c.restore();return;}
-            float w=stage==10?78:stage==5?66:53,h=stage==10?63:stage==5?48:36, lean=w*.44f;
-            float x=160,y=107,front=y+lean,back=y-lean;
-            shape(c,0xff4e7650,x-w+9,y+6,x,back+6,x+w+10,y+7,x,front+8);
-            shape(c,0xfff8c567,x-w,y,x,front,x,front-h,x-w,y-h);
-            shape(c,0xffca6b43,x,front,x+w,y,x+w,y-h,x,front-h);
-            shape(c,0xff984b31,x-w,y-h,x,back-h,x+w,y-h,x,front-h);
-            shape(c,stage==10?0xffbf623b:0xffe98142,x-w-4,y-h-5,x,back-h-5,x+w+4,y-h-5,x,front-h-4);
-            shape(c,0xff664131,x-w+9,y-9,x-9,front-11,x-9,front-h+8,x-w+9,y-h+9);
-            shape(c,0xffec9634,x-w+5,y-7,x-7,front-9,x-7,front-5,x-w+5,y-3);
-            shape(c,0xff26664a,x-w+4,y-h-1,x-6,front-h-3,x-6,front-h+5,x-w+4,y-h+7);
-            shape(c,0xff85beb1,x+12,front-14,x+w-12,y-12,x+w-12,y-h+12,x+12,front-h+13);
-            p.setColor(0xffffd26a);c.drawCircle(x-w*.52f,y+lean*.47f-13,3.5f,p);
-            if(stage>=5){shape(c,0xffffebb2,x-w-2,y-h-9,x,front-h-10,x,front-h-5,x-w-2,y-h-4);}
-            if(stage==10){p.setColor(0xffe8bf45);c.drawCircle(160,back-h-1,7,p);}
+            c.save();
+            float scale=Math.min(getWidth()/(float)WIDTH,getHeight()/(float)HEIGHT);
+            c.translate((getWidth()-WIDTH*scale)*.5f,(getHeight()-HEIGHT*scale)*.5f);
+            c.scale(scale,scale);dest.set(0,0,WIDTH,HEIGHT);
+            if(plot!=null)c.drawBitmap(plot,null,dest,p);
+            if(building!=null){
+                float x=GROUND_X-PIN_X*SCALE,y=GROUND_Y-PIN_Y*SCALE;
+                dest.set(x,y,x+building.getWidth()*SCALE,y+building.getHeight()*SCALE);
+                c.drawBitmap(building,null,dest,p);
+            }
+            if(busy&&stage==0){
+                p.setColor(0xffffd786);
+                c.drawRoundRect(GROUND_X-30,GROUND_Y-6,GROUND_X+30,GROUND_Y+6,5,5,p);
+                p.setColor(0xffa75c29);
+                for(int i=0;i<4;i++)c.drawRect(GROUND_X-24+i*15,GROUND_Y-5,GROUND_X-18+i*15,GROUND_Y+5,p);
+                p.setColor(0xffffffff);
+            }
             c.restore();
         }
     }
