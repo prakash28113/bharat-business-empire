@@ -68,10 +68,15 @@ public class MainActivity extends Activity {
         settle();
         double credits=supplies.refillCredits(j,owned[j]), cost=supplies.refillPrice(j,credits);
         if(credits<=0){toast(shell(ShellLanguage.Key.SUPPLY_FULL));return false;}
-        if(cost>quoted){toast(shell(ShellLanguage.Key.SUPPLY_REQUOTED));return false;}
+        if(!Double.isFinite(quoted)||cost>quoted){toast(shell(ShellLanguage.Key.SUPPLY_REQUOTED));return false;}
         if(!Economy.canSpend(cash,cost)){toast(shell(ShellLanguage.Key.SUPPLY_SHORT));return false;}
-        cash=Simulation.safe(cash-cost);supplies.refill(j,credits);
-        ledger("Supplies: "+NAMES[j]);save();updateHeader();
+        double remainingCash=Simulation.safe(cash-cost);
+        long now=System.currentTimeMillis();
+        if(cloudRestoring||!supplies.persistRefill(snapshot(),j,credits,remainingCash,state->saveStore.save(state,now))){
+            toast(shell(ShellLanguage.Key.SUPPLY_SAVE_FAILED));return false;
+        }
+        cash=remainingCash;supplies.refill(j,credits);ledger("Supplies: "+NAMES[j]);
+        lastDiskSave=now;recordClock(lastSaved);saveFailureShown=false;cloudUpload(false);updateHeader();
         return true;
     }
     /** Whole minutes of sales left, rounded up; the popup says "About X min". */

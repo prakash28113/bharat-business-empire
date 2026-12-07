@@ -1,5 +1,6 @@
 package in.bharatempire.game;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /** Closed-test stock ledger. One credit runs one owned unit for one second. */
@@ -46,6 +47,18 @@ final class BusinessSupplies {
     }
     void refill(int j, double credits) {
         stock[j] = clean(stock[j] + clean(credits));
+    }
+    interface Writer { boolean save(Map<String,Object> state); }
+
+    /** Stage the debit and stock together. Update the live model only after the writer succeeds. */
+    boolean persistRefill(Map<String,Object> before,int j,double credits,double remainingCash,Writer writer) {
+        if(j<0||j>=stock.length||!started[j]||!Double.isFinite(credits)||credits<=0
+            ||!Double.isFinite(remainingCash)||remainingCash<0)return false;
+        Map<String,Object> next=new HashMap<>(before);
+        next.put("cash",Double.doubleToRawLongBits(remainingCash));
+        next.put("suInit"+j,1);
+        next.put("su"+j,Double.doubleToRawLongBits(clean(stock[j]+clean(credits))));
+        return writer.save(next);
     }
     void load(Map<String, String> values) {
         for (int j = 0; j < stock.length; j++) {

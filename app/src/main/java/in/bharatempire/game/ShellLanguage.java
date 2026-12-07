@@ -310,6 +310,7 @@ final class ShellLanguage {
         AWAY_WATCH("Watch ad for %s bonus", "%s బోనస్ కోసం ప్రకటన చూడండి", "%s बोनस के लिए विज्ञापन देखें", "%s bonus ke liye ad dekho"),
         AWAY_MANAGER("+15% income from stocked sales", "సరుకులున్నప్పుడు అమ్మకాల ఆదాయం +15%", "स्टॉक वाली बिक्री की आय +15%", "Stock wali sales se +15% income"),
         STOCK_OPERATIONS("Businesses sell only while stocked. Properties still earn rent separately.", "సరుకులున్నప్పుడే వ్యాపారాల్లో అమ్మకాలు జరుగుతాయి. ఆస్తుల అద్దె వేరుగా వస్తుంది.", "कारोबार में स्टॉक होने पर ही बिक्री होती है। प्रॉपर्टी का किराया अलग मिलता है।", "Business mein stock ho tabhi sales hoti hain. Property ka rent alag milta hai."),
+        SUPPLY_SAVE_FAILED("Refill could not be saved. No cash was charged.", "సరుకుల నింపుదల సేవ్ కాలేదు. డబ్బు తీసుకోలేదు.", "सामान भरने का रिकॉर्ड सेव नहीं हुआ। पैसे नहीं कटे।", "Refill save nahi hua. Paise nahi kate."),
         SUPPLY_REFILL("Refill supplies", "సరుకులు నింపండి", "सामान भरें", "Stock bharo"),
         SUPPLY_REFILL_COST("Refill supplies • %s", "సరుకులు నింపండి • %s", "सामान भरें • %s", "Stock bharo • %s"),
         SUPPLY_FULL("Supplies full", "సరుకులు నిండాయి", "स्टॉक पूरा है", "Stock bhara hai"),
