@@ -175,6 +175,7 @@ final class CityView extends View {
     private float tw, th, cx, y0, skyH;
     private int groundDay = 0xffe6cfa6, groundNight = 0xff5d5168;
     private long lastFrame;
+    private final MumbaiVignettes streetVignettes = new MumbaiVignettes();
     private final Integer[] order = new Integer[320];
     private final float[] depth = new float[320];
     /** Walkers: {axis (0 = along v, 1 = along u), fixed coordinate, start, speed, sprite, phase}. */
@@ -467,6 +468,10 @@ final class CityView extends View {
         }
         drawRoads(canvas, w, h, now);
         float tFest = now / 1000f; drawFestivalBack(canvas, w, tFest, dt, now);
+        if (painted()) {
+            streetVignettes.draw(canvas, getResources(), ww, ww * MAP_RATIO, tFest, animations);
+            drawTrafficOfficer(canvas);
+        }
         // Depth-sorted scene: businesses, houses, park props, vehicles and people.
         refreshOpen();
         int count = 0;
@@ -476,7 +481,13 @@ final class CityView extends View {
         for (int d = 0; d < shown; d++) { float[] pp = parkProps.get(d); float px = sx(pp[0], pp[1]); if (px < vx0 || px > vx1) continue; order[count] = 100 + d; depth[count++] = pp[0] + pp[1]; }
         float t = now / 1000f;
         float[] vehicleDepth = vehicles(t, dt);
-        for (int k = 0; k < VEHICLES; k++) { if (vehicleAlpha(k) <= 0) continue; order[count] = 200 + k; depth[count++] = vehicleDepth[k]; }
+        int visibleFleet = painted() ? MumbaiTraffic.COUNT : VEHICLES;
+        for (int k = 0; k < visibleFleet; k++) {
+            if (vehicleAlpha(k) <= 0) continue;
+            float px = sx(vu[k], vv[k]);
+            if (px < vx0 || px > vx1) continue;
+            order[count] = 200 + k; depth[count++] = vehicleDepth[k];
+        }
         ensureWalkers();
         for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); order[count] = 300 + k; depth[count++] = p[0] + p[1]; }
         for (int j = 0; j < LOTS && count < order.length - 40; j++) { if (!occupied(j)) continue; int n = customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], plotU[plotOf[j]] + plotV[plotOf[j]] + 1f) + .02f + c * .001f; } }
@@ -1066,15 +1077,19 @@ final class CityView extends View {
     static final float ART_WIDE = 376f;
     static final int VEHICLES = 5;
     private static final float[][] VEH = {{0, -1, .32f, .55f, 0}, {1, 0, .5f, .38f, 1}, {0, 2, .32f, .47f, 0}, {1, -2, .32f, .5f, 0}, {0, 1, .5f, .34f, 1}};
-    private final float[] vpos = new float[VEHICLES], vu = new float[VEHICLES], vv = new float[VEHICLES], vlo = new float[VEHICLES], vhi = new float[VEHICLES];
+    private final float[] vpos = new float[VEHICLES], vlo = new float[VEHICLES], vhi = new float[VEHICLES];
+    private final float[] vu = new float[MumbaiTraffic.COUNT], vv = new float[MumbaiTraffic.COUNT];
+    private final float[] paintedAlpha = new float[MumbaiTraffic.COUNT], paintedDepth = new float[MumbaiTraffic.COUNT];
+    private final int[] trafficKind = new int[MumbaiTraffic.COUNT];
+    private final MumbaiTraffic.Pose trafficPose = new MumbaiTraffic.Pose();
+    private float streetClock;
+    private final Paint officerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int[] vehRoad = new int[VEHICLES];
     private boolean vehInit;
     private float laneOf(int k) { return vehRoad[k] * S - ROAD / 2f + .05f; }
     private static float roadStart(int i) { return i * S - ROAD; }
-    float vehicleAlpha(int k) { if (painted()) return 1; return vehicleAlphaRoad(k); }
-    private final boolean[] vmir = new boolean[VEHICLES], vrear = new boolean[VEHICLES];
-    /** Pads whose lane loops carry traffic: no two are neighbours, so loops never share a road or a junction and vehicles can never overlap. */
-    private static final int[] VEH_PAD = {0, 17, 13, 2, 11};
+    float vehicleAlpha(int k) { return painted() ? paintedAlpha[k] : vehicleAlphaRoad(k); }
+    private final boolean[] vmir = new boolean[MumbaiTraffic.COUNT], vrear = new boolean[MumbaiTraffic.COUNT];
     private float vehicleAlphaRoad(int k) { return Math.max(0, Math.min(1, Math.min((vpos[k] - vlo[k]) / .6f, (vhi[k] - vpos[k]) / .6f))); }
 
     /** Advances traffic: a vehicle waits before a crossing while another is inside it (or about to enter with priority). */
@@ -1107,37 +1122,61 @@ final class CityView extends View {
         return d;
     }
 
-    /** Painted map: each vehicle loops round one pad's block in the left-hand lane measured from the map. */
+    /** Ground pins from independent surveyed circuits. Reduced motion keeps the same pin positions. */
     private float[] paintedVehicles(float dt) {
-        float[] d = new float[VEHICLES];
+        if (animations) streetClock += dt;
         float mh = ww * MAP_RATIO;
-        for (int k = 0; k < VEHICLES; k++) {
-            float[] q = ROAD_QUADS[VEH_PAD[k] % PLOTS];
-            // Constant screen speed: step by distance along the current edge, not by edge count.
-            float avg = 0;
-            for (int i = 0; i < 4; i++) { int j = (i + 1) % 4; avg += (float) Math.hypot((q[j * 2] - q[i * 2]) * ww, (q[j * 2 + 1] - q[i * 2 + 1]) * mh); }
-            avg /= 4;
-            if (vpos[k] == 0) vpos[k] = k * .9f + .05f;
-            int e = (int) vpos[k] % 4, f = (e + 1) % 4;
-            float ax = q[e * 2], ay = q[e * 2 + 1], bx = q[f * 2], by = q[f * 2 + 1];
-            float len = Math.max(1f, (float) Math.hypot((bx - ax) * ww, (by - ay) * mh));
-            if (animations) vpos[k] = (vpos[k] + VEH[k][3] * .3f * dt * avg / len) % 4f;
-            e = (int) vpos[k] % 4; f = (e + 1) % 4; float s = vpos[k] - (int) vpos[k];
-            ax = q[e * 2]; ay = q[e * 2 + 1]; bx = q[f * 2]; by = q[f * 2 + 1];
-            float x = (ax + (bx - ax) * s) * ww, y = (ay + (by - ay) * s) * mh;
+        for (int k = 0; k < MumbaiTraffic.COUNT; k++) {
+            MumbaiTraffic.sample(k, streetClock, trafficPose);
+            float x = trafficPose.x * ww, y = trafficPose.y * mh;
             float a = 2 * (y - y0) / th, b = 2 * (x - cx) / tw;
-            vu[k] = (a + b) / 2; vv[k] = (a - b) / 2; vmir[k] = bx - ax > 0; vrear[k] = by - ay < 0;   // heading up the screen: show the rear view
-            d[k] = vu[k] + vv[k];
+            vu[k] = (a + b) / 2; vv[k] = (a - b) / 2;
+            vmir[k] = trafficPose.right; vrear[k] = trafficPose.rear;
+            paintedAlpha[k] = trafficPose.alpha;
+            trafficKind[k] = trafficPose.kind;
+            paintedDepth[k] = vu[k] + vv[k];
         }
-        return d;
+        return paintedDepth;
+    }
+
+    /** Painted miniature at the waterfront crossing; the raised paddle is synced with fountain traffic. */
+    private void drawTrafficOfficer(Canvas canvas) {
+        float x = MumbaiTraffic.POLICE_X * ww, y = MumbaiTraffic.POLICE_Y * ww * MAP_RATIO;
+        float scale = tw * .13f / 19f;
+        if (scale <= 0 || x * zoom + panX < -24 || x * zoom + panX > getWidth() + 24) return;
+        boolean hold = animations && MumbaiTraffic.policeHolding(streetClock);
+        Paint p = officerPaint;
+        canvas.save(); canvas.translate(x, y); canvas.scale(scale, scale);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0x450d1725); canvas.drawOval(-4.4f, -1f, 6f, 1.6f, p);
+        p.setColor(0xff1f2c43); canvas.drawRoundRect(-2.8f,-8f,-.4f,-.2f,1f,1f,p); canvas.drawRoundRect(.5f,-8f,3f,-.2f,1f,1f,p);
+        p.setColor(0xff323c4a); canvas.drawOval(-3.5f,-1.25f,.4f,.25f,p); canvas.drawOval(.1f,-1.25f,4f,.25f,p);
+        p.setColor(0xffe5d8b4); canvas.drawRoundRect(-4.5f,-14.2f,3.8f,-6.7f,2f,2f,p);
+        p.setColor(0xffa88857); canvas.drawRect(-3.2f,-8.4f,3f,-7.1f,p);
+        p.setColor(0xff81523b); canvas.drawOval(-3.2f,-18.1f,2.7f,-12.2f,p);
+        p.setColor(0xfff5e7cd); canvas.drawOval(-4f,-19.4f,3.8f,-15.8f,p);
+        p.setColor(0xff242e47); canvas.drawRoundRect(-4.3f,-17.4f,4.3f,-15.7f,.7f,.7f,p);
+        p.setColor(0xffc69b49); canvas.drawCircle(-1.15f,-11.3f,.85f,p);
+        p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(2.2f);
+        p.setColor(0xffe8d9b6); canvas.drawLine(-3.3f,-12.8f,-4.4f,-8.5f,p);
+        canvas.drawLine(2.6f,-12.6f,hold?7.3f:4.8f,hold?-13.4f:-8.7f,p);
+        p.setColor(0xff7f5544); canvas.drawCircle(hold?7.6f:5.1f,hold?-13.5f:-8.5f,1f,p);
+        p.setStrokeWidth(1f); p.setColor(0xff5f4b38);
+        canvas.drawLine(hold?7.6f:5.1f,hold?-13.4f:-8.5f,hold?8.2f:5.5f,hold?-17.8f:-5f,p);
+        p.setColor(0xfffaf2d7); canvas.drawCircle(hold?8.2f:5.5f,hold?-18.7f:-4.6f,2.25f,p);
+        p.setColor(hold?0xffd94333:0xff398d64); canvas.drawCircle(hold?8.2f:5.5f,hold?-18.7f:-4.6f,1.7f,p);
+        canvas.restore();
     }
 
     private void drawVehicle(Canvas canvas, int k, float t) {
-        boolean bus = VEH[k][4] == 1;
-        Bitmap b = bitmap(painted() && vrear[k] ? (bus ? CityArt.BUS_REAR : CityArt.AUTO_REAR) : (bus ? CityArt.BUS : CityArt.AUTO));
+        int kind = painted() ? trafficKind[k] : (int) VEH[k][4];
+        boolean bus = kind == MumbaiTraffic.BUS, taxi = kind == MumbaiTraffic.TAXI;
+        boolean rear = painted() && vrear[k];
+        Bitmap b = bitmap(taxi ? (rear ? R.drawable.taxi_rear : R.drawable.taxi_front)
+                : rear ? (bus ? CityArt.BUS_REAR : CityArt.AUTO_REAR) : (bus ? CityArt.BUS : CityArt.AUTO));
         if (b == null) return;
         float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]);
-        float dw = tw * (bus ? VEHICLE_BUS_W : VEHICLE_AUTO_W), dh = dw * b.getHeight() / b.getWidth();
+        float dw = tw * (bus ? VEHICLE_BUS_W : taxi ? .132f : VEHICLE_AUTO_W), dh = dw * b.getHeight() / b.getWidth();
         float bob = animations ? (float) Math.sin(t * 9 + k) * dh * .008f : 0;
         int alpha = Math.round(255 * vehicleAlpha(k));
         // Wheels touch the lane point; the contact shadow sits right under them so the vehicle never hovers.

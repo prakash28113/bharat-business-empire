@@ -582,9 +582,12 @@ public class MainActivity extends Activity {
         cityView.setFill(true);int cardW=getResources().getDisplayMetrics().widthPixels-dp(32);
         boolean guide=tutorialActive();
         int mapHeight=Math.round(cardW*CityView.ASPECT*CITY_TALL);
-        if(guide&&getResources().getConfiguration().orientation!=android.content.res.Configuration.ORIENTATION_LANDSCAPE){
-            int room=getResources().getConfiguration().screenHeightDp;
-            mapHeight=dp(Math.max(168,Math.min(600,room-(starterSupplyGoal()?378:312)-Math.round(84*Math.max(0,getResources().getConfiguration().fontScale-1f)))));
+        final android.content.res.Configuration config=getResources().getConfiguration();
+        final boolean stockGoal=starterSupplyGoal();
+        if((guide||stockGoal)&&config.orientation!=android.content.res.Configuration.ORIENTATION_LANDSCAPE){
+            // The stock objective is still visible when players skip the tutorial or rejoin an old save.
+            int budget=(stockGoal?402:312)+Math.round((stockGoal?112:84)*Math.max(0,config.fontScale-1f));
+            mapHeight=dp(Math.max(stockGoal?140:168,Math.min(600,config.screenHeightDp-budget)));
         }
         f.addView(cityView,new android.widget.FrameLayout.LayoutParams(-1,mapHeight));
         advisor(f,munimTip());

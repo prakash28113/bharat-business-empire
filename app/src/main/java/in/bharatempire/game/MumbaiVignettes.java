@@ -1,0 +1,136 @@
+package in.bharatempire.game;
+
+import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Rect;
+import android.graphics.RectF;
+
+/** Background-only street cameos. The coordinates are surveyed ground contacts on the
+ * painted Mumbai plate; they do not read plot ownership or participate in input or traffic. */
+final class MumbaiVignettes {
+    static final int TEA_VENDOR = 0, MARKET_VENDOR = 1, PROPOSAL = 2, BICKER = 3, FENDER_BENDER = 4;
+    private static final float REF_W = 1512f, REF_H = 648f;
+    // Baseline artwork contact points, in reference pixels. Same projection as the map.
+    static final int[][] ANCHORS = {
+        {522,317, 507,314}, // hawker and patron on the fountain's northwest pedestrian island
+        {1040,137, 1054,141}, // striped storefront apron
+        {827,104, 842,100}, // seafront promenade
+        {801,428, 816,436}, // edge of the southeast pedestrian island
+        {468,612, 484,607, 495,600} // two pulled-over vehicles and a driver in the south court
+    };
+    private static final int[] SPRITE = {
+        R.drawable.city_person0, R.drawable.city_person1, R.drawable.city_person2,
+        R.drawable.city_person4, R.drawable.city_person5, R.drawable.fest_stall,
+        R.drawable.taxi_front, R.drawable.city_auto_rear
+    };
+    private static final int[][] BOX = {
+        {2,18,98,178},{66,11,170,178},{56,4,158,178},{54,28,148,178},{49,19,147,178},
+        {0,0,336,312},{21,9,204,176},{37,51,184,207}
+    };
+    private final Bitmap[] bitmaps = new Bitmap[SPRITE.length];
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Path badge = new Path();
+    private final Rect clip = new Rect(), src = new Rect();
+    private final RectF rect = new RectF();
+    private float u, v;
+
+    void draw(Canvas canvas, Resources resources, float width, float height, float seconds, boolean animate) {
+        if (width <= 0 || height <= 0 || !canvas.getClipBounds(clip)) return;
+        u = width / REF_W;
+        v = height / REF_H;
+        for (int i = 0; i < ANCHORS.length; i++) {
+            int[] a = ANCHORS[i];
+            float x = a[0] * u, y = a[1] * v;
+            if (x + 55 * u < clip.left || x - 48 * u > clip.right ||
+                    y + 18 * v < clip.top || y - 52 * v > clip.bottom) continue;
+            final float cue = cue(i, seconds, animate);
+            switch (i) {
+                case TEA_VENDOR:
+                    actor(canvas, resources, 0, 516,315, 17, false, 0);
+                    actor(canvas, resources, 5, a[0],a[1], 17, false, 0);
+                    actor(canvas, resources, 2, a[2],a[3], 18, true, 0);
+                    marks(canvas, x, y - 23 * u, i, cue);
+                    break;
+                case MARKET_VENDOR:
+                    actor(canvas, resources, 1, 1033,130, 17, true, 0);
+                    actor(canvas, resources, 5, a[0],a[1], 16, false, 0);
+                    actor(canvas, resources, 3, a[2],a[3], 18, false, 0);
+                    break;
+                case PROPOSAL:
+                    actor(canvas, resources, 2, a[0],a[1], 19, true, animate ? cue * 5 : 0);
+                    actor(canvas, resources, 1, a[2],a[3], 19, false, 0);
+                    marks(canvas, (a[0]+a[2])*.5f*u, Math.min(a[1],a[3])*v - 22*u, i, cue);
+                    break;
+                case BICKER:
+                    actor(canvas, resources, 0, a[0],a[1], 18, true, animate ? cue * 5 : 0);
+                    actor(canvas, resources, 2, a[2],a[3], 18, false, animate ? cue * -5 : 0);
+                    marks(canvas, (a[0]+a[2])*.5f*u, y - 21*u, i, cue);
+                    break;
+                case FENDER_BENDER:
+                    actor(canvas, resources, 4, a[4],a[5], 16, false, 0);
+                    actor(canvas, resources, 6, a[0],a[1], 16, true, 0);
+                    actor(canvas, resources, 7, a[2],a[3], 15, true, 0);
+                    marks(canvas, (a[0]+a[2])*.5f*u, y - 16*u, i, cue);
+                    break;
+                default: throw new AssertionError();
+            }
+        }
+    }
+
+    private void actor(Canvas c, Resources r, int asset, int ax, int ay, float height, boolean mirror, float lean) {
+        Bitmap b = bitmaps[asset];
+        if (b == null) {
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inScaled = false;
+            b = BitmapFactory.decodeResource(r, SPRITE[asset], opts);
+            if (b == null) return;
+            bitmaps[asset] = b;
+        }
+        int[] crop = BOX[asset];
+        src.set(crop[0], crop[1], crop[2], crop[3]);
+        final float x = ax * u, y = ay * v, dh = height * u, dw = dh * src.width() / src.height();
+        // Cast a tiny contact shadow under the feet/wheels. No floating idle translation.
+        paint.setColor(0x4a36291a);
+        c.drawOval(x - dw * .43f, y - dh * .08f, x + dw * .43f, y + dh * .045f, paint);
+        final int save = c.save();
+        if (mirror) c.scale(-1f, 1f, x, y);
+        if (lean != 0) c.rotate(lean, x, y);
+        rect.set(x - dw * .5f, y - dh, x + dw * .5f, y);
+        paint.setAlpha(255);
+        c.drawBitmap(b, src, rect, paint);
+        c.restoreToCount(save);
+    }
+
+    private void marks(Canvas c, float x, float y, int kind, float cue) {
+        if (cue <= 0) return;
+        // Hand-painted warm accent colours; symbols only, no text labels or tap targets.
+        paint.setColor(kind == PROPOSAL ? 0xffe86176 : kind == BICKER ? 0xffe48c28 : 0xfff6ca55);
+        paint.setAlpha(Math.round(235 * cue));
+        badge.reset();
+        if (kind == PROPOSAL) {
+            badge.moveTo(x, y + 3*u);
+            badge.cubicTo(x-10*u,y-4*u,x-4*u,y-8*u,x,y-4*u);
+            badge.cubicTo(x+4*u,y-8*u,x+10*u,y-4*u,x,y+3*u);
+        } else if (kind == TEA_VENDOR) {
+            c.drawCircle(x-3*u,y+u,u,paint); c.drawCircle(x,y-u,u,paint); c.drawCircle(x+3*u,y-3*u,u,paint);
+            return;
+        } else {
+            badge.moveTo(x-u,y+5*u);badge.lineTo(x+.5f*u,y);
+            badge.lineTo(x-3*u,y);badge.lineTo(x+2*u,y-5*u);badge.lineTo(x+u,y-u);
+            badge.lineTo(x+4*u,y-u);
+        }
+        badge.close();
+        c.drawPath(badge, paint);
+    }
+
+    static float cue(int scene, float seconds, boolean animate) {
+        if (!animate || !Float.isFinite(seconds)) return .85f;
+        final float phase = (((seconds + scene * 3.7f) % 17f) + 17f) % 17f;
+        if (phase > 4.6f) return 0;
+        return Math.min(1f, Math.min(phase * 2, (4.6f-phase) * 2));
+    }
+}
