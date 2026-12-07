@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older: the save file and profile settings are backed up; the clock guard and market cache belong to one phone's boot session and must not be restored onto another. -->
+<!-- Android 11 and older: the save file and profile settings are backed up; the clock guard, market cache and cloud revision acknowledgment belong to one phone's boot session and must not be restored onto another. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="bbe_clock.xml"/>
     <exclude domain="sharedpref" path="bbe_market.xml"/>
+    <exclude domain="sharedpref" path="bbe_cloud.xml"/>
 </full-backup-content>

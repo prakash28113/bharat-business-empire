@@ -4,8 +4,7 @@ import java.util.Map;
 
 /**
  * Rules for choosing between this phone's save and the cloud save. No Android dependencies, so it is host-testable.
- * Both inputs are normalized maps from {@link SaveCodec}. A cloud save is never replaced unless this phone is
- * clearly ahead, and this phone's save is never replaced unless the player says so.
+ * Both inputs are normalized maps from {@link SaveCodec}. Never infer authority from XP or wall time.
  */
 final class CloudMerge {
     enum Decision { UPLOAD, SAME, ASK_RESTORE }
@@ -31,31 +30,37 @@ final class CloudMerge {
         return xa > xb ? 1 : -1;
     }
 
-    /** What to do on this launch. A missing cloud save means upload; a cloud save that is ahead means ask first. */
+    static final String CHANGED = "cloud changed";
+
+    /** Only an empty slot or our last acknowledged cloud revision can be uploaded silently. */
     static Decision decide(Map<String, String> local, Map<String, String> cloud, long syncedRev) {
         if (cloud == null) return Decision.UPLOAD;
-        int c = compare(local, cloud);
-        if (c < 0) return Decision.ASK_RESTORE;
-        if (c > 0) return Decision.UPLOAD;
-        // Same XP and prestige. The "saved" time is refreshed every time the game opens, so it says nothing about
-        // which phone changed what. Only this phone's own last upload (same revision stamp) may be replaced silently.
-        long cloudRev = rev(cloud);
-        boolean ownUpload = cloudRev != 0 && cloudRev == syncedRev;
-        if (ownUpload) return saved(local) > saved(cloud) + 60_000L ? Decision.UPLOAD : Decision.SAME;
-        // The cloud save came from another phone (or an older build): never upload over it without asking.
-        return fingerprint(local).equals(fingerprint(cloud)) ? Decision.SAME : Decision.ASK_RESTORE;
+        if (equivalent(local, cloud)) return Decision.SAME;
+        if (rev(cloud) != 0 && rev(cloud) == syncedRev) {
+            return compare(local, cloud) < 0 ? Decision.ASK_RESTORE : Decision.UPLOAD;
+        }
+        return Decision.ASK_RESTORE;
     }
 
     static long rev(Map<String, String> s) { return num(s, "rev"); }
 
-    /** What the player owns, ignoring clocks and cash, so two phones that differ only in time compare equal. */
-    static String fingerprint(Map<String, String> s) {
-        StringBuilder b = new StringBuilder();
-        for (int i = 0; i < Simulation.BUSINESSES; i++) b.append(num(s, "b" + i)).append(',').append(num(s, "bu" + i)).append(',').append(num(s, "m" + i)).append(';');
-        for (int i = 0; i < Simulation.PROPERTIES; i++) b.append(num(s, "r" + i)).append(',').append(num(s, "pu" + i)).append(';');
-        for (int i = 0; i < GameContent.STOCK_BASE.length; i++) b.append(num(s, "s" + i)).append(';');
-        for (int i = 0; i < Luxury.COUNT; i++) b.append(num(s, "lux" + i));
-        return b.append('|').append(num(s, "prestige")).append(',').append(num(s, "founderShares")).append(',').append(num(s, "skips")).toString();
+    /** Ignore storage timestamps, but keep cash, debts, items, purchases, and all game state. */
+    static boolean equivalent(Map<String, String> a, Map<String, String> b) {
+        for (Map.Entry<String, String> e : a.entrySet()) {
+            String key = e.getKey();
+            if (!"saved".equals(key) && !"rev".equals(key) && !java.util.Objects.equals(e.getValue(), b.get(key))) return false;
+        }
+        for (String key : b.keySet()) {
+            if (!"saved".equals(key) && !"rev".equals(key) && !a.containsKey(key)) return false;
+        }
+        return true;
+    }
+
+    /** Write only over the exact bytes read at reconciliation. Null/empty mean the same empty slot. */
+    static boolean matchesExpected(byte[] expected, byte[] actual) {
+        boolean emptyExpected = expected == null || expected.length == 0;
+        boolean emptyActual = actual == null || actual.length == 0;
+        return emptyExpected ? emptyActual : !emptyActual && java.util.Arrays.equals(expected, actual);
     }
 
     /** Reward claims are one-way: a claim made on either phone stays claimed. */
@@ -70,7 +75,7 @@ final class CloudMerge {
         return out;
     }
 
-    /** Monotonic number Play Games uses to pick the better of two uploads made at the same time on different phones. */
+    /** A progress hint for the Play Games display, never used here to resolve a conflict automatically. */
     static long progressValue(Map<String, String> s) {
         return prestige(s) * 1000L + (long) (Math.max(0, Math.log10(Math.max(0, xp(s)) + 1)) * 10);
     }

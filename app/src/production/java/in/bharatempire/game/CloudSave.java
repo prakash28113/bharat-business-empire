@@ -38,7 +38,7 @@ final class CloudSave {
     /** Reads the cloud save bytes; null when no cloud save exists yet. */
     static void download(Activity activity, Result<byte[]> result) {
         SnapshotsClient client = PlayGames.getSnapshotsClient(activity);
-        client.open(SLOT, true, SnapshotsClient.RESOLUTION_POLICY_HIGHEST_PROGRESS).addOnCompleteListener(task -> {
+        client.open(SLOT, true, SnapshotsClient.RESOLUTION_POLICY_MANUAL).addOnCompleteListener(task -> {
             try {
                 if (!task.isSuccessful() || task.getResult() == null) { result.fail("open failed"); return; }
                 SnapshotsClient.DataOrConflict<Snapshot> opened = task.getResult();
@@ -53,21 +53,33 @@ final class CloudSave {
         });
     }
 
-    /** Writes the cloud save. Offline writes are kept by Play Games and sent when the phone is back online. */
-    static void upload(Activity activity, byte[] data, String description, long progress, Result<Boolean> result) {
+    /** Re-read the opened slot and refuse a write over anything newer than the reviewed bytes. */
+    static void upload(Activity activity, byte[] expected, byte[] data, String description, long progress, Result<Boolean> result) {
         SnapshotsClient client = PlayGames.getSnapshotsClient(activity);
-        client.open(SLOT, true, SnapshotsClient.RESOLUTION_POLICY_HIGHEST_PROGRESS).addOnCompleteListener(task -> {
+        client.open(SLOT, true, SnapshotsClient.RESOLUTION_POLICY_MANUAL).addOnCompleteListener(task -> {
+            Snapshot snapshot = null;
             try {
                 if (!task.isSuccessful() || task.getResult() == null) { result.fail("open failed"); return; }
                 SnapshotsClient.DataOrConflict<Snapshot> opened = task.getResult();
                 if (opened.isConflict() || opened.getData() == null) { result.fail("conflict"); return; }
-                Snapshot snapshot = opened.getData();
-                snapshot.getSnapshotContents().writeBytes(data);
+                snapshot = opened.getData();
+                byte[] current = snapshot.getSnapshotContents().readFully();
+                if (!CloudMerge.matchesExpected(expected, current)) {
+                    client.discardAndClose(snapshot);
+                    result.fail(CloudMerge.CHANGED);
+                    return;
+                }
+                if (!snapshot.getSnapshotContents().writeBytes(data)) {
+                    client.discardAndClose(snapshot);
+                    result.fail("write failed");
+                    return;
+                }
                 SnapshotMetadataChange change = new SnapshotMetadataChange.Builder().setDescription(description).setProgressValue(progress).build();
                 client.commitAndClose(snapshot, change).addOnCompleteListener(done -> {
                     if (done.isSuccessful()) result.ok(true); else result.fail("save failed");
                 });
-            } catch (RuntimeException e) {
+            } catch (java.io.IOException | RuntimeException e) {
+                if (snapshot != null) client.discardAndClose(snapshot);
                 result.fail("write failed");
             }
         });

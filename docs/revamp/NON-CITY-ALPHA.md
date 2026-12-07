@@ -1,0 +1,18 @@
+# Non-city review and closed Alpha gate
+
+Scope: keep Mumbai and Hyderabad unchanged. Other cities are post-release, not a gate. Do not run a Play upload or merge until the non-city revamp is actually complete and verified. The owner authorized closed Alpha only once those conditions are met, not general availability.
+
+## This change
+
+- Cloud: a device with higher XP or Prestige can no longer automatically replace a different revision. Compare the actual saved game (exclude storage timestamp and revision), not just holdings. Immediately before writing, verify that the opened remote bytes still match the reviewed bytes. A changed slot reopens reconciliation; Google SDK conflicts are not automatically resolved. Exclude device-local cloud acknowledgments from Android backup/transfer. Nothing here is evidence that these flows have been tested on two signed-in real phones; server-side conflict handling remains a separate test and UX requirement.
+- Text: add persisted English, Telugu, Hindi and Hinglish choices for navigation, net worth, the primary Menu, and selected Settings. These choices do not change amount formatting, route or plot IDs, or save encoding. A Settings note explicitly says this is not whole-app translation.
+- Trust copy: distinguish local reset, Android backup, Play Games backup, AdMob choices and Play purchases. This is not an account-deletion feature or a complete Play disclosure audit.
+
+## Gate before uploading any bundle
+
+| Area | Evidence needed |
+|---|---|
+| Rest of revamp | Finish the art and interaction audit outside city work; translate remaining gameplay, finance, account, errors, confirmation dialogs and notifications. Validate written Telugu/Hindi, large text, control fit and TalkBack on real phones. |
+| Economy and migration | Lock the final terms for supply, offline payout, loans, taxes, closure/refunds, existing saves and paid perks. Do not import appendix sample values. Prove upgrade from the live Alpha save without losing cash, property, Founder Shares, preserved IDs, purchases or progress. |
+| Play services | Use two licence-test accounts/devices for exactly-once item grants, pending/cancel/restart and two-phone restore, stale and conflicting sessions, account switching, delete controls, optional ads and no-ad recovery. Keep paid products, live accounts and test users separate. |
+| Private rollout | Verify an unused code in Play Console, existing app package and accepted upload key, and that the signed store variant actually contains the scoped revamp. The previously shared `.qa.phase3travel` debug APK is not an upload candidate. Check closed **Alpha** only; verify its resulting review/availability status and leave Production untouched. |

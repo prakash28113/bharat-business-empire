@@ -21,16 +21,21 @@ public class CloudChecks {
 
         ok(CloudMerge.decide(mid, null, SYNC) == CloudMerge.Decision.UPLOAD, "No cloud save: upload this phone");
         ok(CloudMerge.decide(fresh, mid, SYNC) == CloudMerge.Decision.ASK_RESTORE, "New phone, cloud ahead: ask, never silent");
-        ok(CloudMerge.decide(mid, fresh, SYNC) == CloudMerge.Decision.UPLOAD, "This phone ahead: upload");
+        ok(CloudMerge.decide(mid, fresh, SYNC) == CloudMerge.Decision.ASK_RESTORE, "XP alone is not permission to upload");
         ok(CloudMerge.decide(mid, later, SYNC) == CloudMerge.Decision.ASK_RESTORE, "Higher prestige beats more experience");
-        ok(CloudMerge.decide(later, mid, SYNC) == CloudMerge.Decision.UPLOAD, "Prestige is checked first");
+        ok(CloudMerge.decide(later, mid, SYNC) == CloudMerge.Decision.ASK_RESTORE, "Prestige alone is not permission to upload");
 
         // Equal progress is only pushed silently over this phone's own earlier upload (same revision stamp).
         mid.put("rev", "7"); SYNC = 7;
         Map<String, String> same = save(0, 5000, t, 0, 3), sameLater = save(0, 5000, t + 120_000L, 0, 3), sameSoon = save(0, 5000, t + 30_000L, 0, 3);
         ok(CloudMerge.decide(same, mid, SYNC) == CloudMerge.Decision.SAME, "Equal saves: nothing to do");
-        ok(CloudMerge.decide(sameLater, mid, SYNC) == CloudMerge.Decision.UPLOAD, "Equal progress, clearly newer: upload");
+        ok(CloudMerge.decide(sameLater, mid, SYNC) == CloudMerge.Decision.SAME, "A later storage timestamp alone does not warrant an upload");
         ok(CloudMerge.decide(sameSoon, mid, SYNC) == CloudMerge.Decision.SAME, "Equal progress, saved within a minute: leave it");
+
+        Map<String,String> changed = save(0,5000,t+1000,0,4);
+        ok(CloudMerge.decide(changed,mid,SYNC) == CloudMerge.Decision.UPLOAD,"Reviewed revision can accept genuine local changes");
+        ok(!CloudMerge.matchesExpected(new byte[]{1},new byte[]{2}),"Writes must reject newly changed remote bytes");
+        ok(CloudMerge.matchesExpected(null,new byte[0]),"Empty slots are equivalent");
 
         SYNC = 0;
         // Another phone saved the same progress with different holdings: ask, never upload.

@@ -197,6 +197,7 @@ public class MainActivity extends Activity {
     double ledgerMark,pendingFlow;long pendingSince;int ledgerFilter,ledgerLimit=30;
     boolean recoveryBlocked=false;
     boolean cloudReconciled,cloudBusy,cloudRestoring;long cloudLastUpload;
+    byte[] cloudExpected;
     double awayEarned,awayBusinesses,awayRent,awayDividends;long awaySeconds;boolean awayDismissed=true;
     int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
@@ -295,19 +296,19 @@ public class MainActivity extends Activity {
         iconLp.setMarginEnd(dp(8));worth.addView(worthIcon,iconLp);
         LinearLayout value=vertical();value.setGravity(Gravity.CENTER_VERTICAL);
         worth.addView(value,new LinearLayout.LayoutParams(0,-2,1));
-        TextView worthLabel=text("NET WORTH",10,uiSoft,true);worthLabel.setLetterSpacing(.09f);worthLabel.setSingleLine(!phase3);
-        add(value,worthLabel,0);
+        shellWorthLabel=text(shell(ShellLanguage.Key.NET_WORTH),10,uiSoft,true);shellWorthLabel.setLetterSpacing(.09f);shellWorthLabel.setSingleLine(!phase3);
+        add(value,shellWorthLabel,0);
         moneyView=FigmaUi.style(text("",23,uiInk,true),FigmaUi.Style.NUMBER_M);moneyView.setTextColor(uiInk);
         moneyView.setSingleLine(true);moneyView.setTextSize(23);add(value,moneyView,0);
         worth.setFocusable(true);worth.setOnClickListener(v->{buzz(v);netWorthSheet();});
         value.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->fitMoney());
         updateHeader();scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));content=vertical();content.setPadding(dp(16),dp(landscape?6:13),dp(16),dp(landscape?12:30));if(landscape){LinearLayout body=vertical();body.addView(header);body.addView(content);scroll.addView(body);}else scroll.addView(content);actionBar=new LinearLayout(this);actionBar.setVisibility(View.GONE);root.addView(actionBar);root.setFocusableInTouchMode(true);root.requestFocus();View navRule=new View(this);navRule.setBackgroundColor(FigmaDarkTheme.BORDER);root.addView(navRule,new LinearLayout.LayoutParams(-1,1));nav=new LinearLayout(this);nav.setPadding(dp(4),0,dp(4),0);nav.setBackgroundColor(PANEL);root.addView(nav);}
-    void drawNav(){nav.removeAllViews();boolean landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;String[] icons={"business","empire","menu"};String[] tabs={"Businesses","My Empire","Menu"};int[] ids={1,0,4};
+    void drawNav(){nav.removeAllViews();boolean landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;String[] icons={"business","empire","menu"};String[] tabs={shell(ShellLanguage.Key.BUSINESSES),shell(ShellLanguage.Key.MY_EMPIRE),shell(ShellLanguage.Key.MENU)};int[] ids={1,0,4};
         for(int k=0;k<tabs.length;k++){final int i=ids[k];final int idx=i;boolean on=selectedTab==i||(i==4&&(selectedTab==2||selectedTab==3));boolean locked=!tabUnlocked(i)&&!on;LinearLayout cell=vertical();if(locked)cell.setAlpha(.55f);cell.setGravity(Gravity.CENTER);cell.setPadding(dp(1),dp(landscape?3:8),dp(1),dp(landscape?3:8));cell.setMinimumHeight(dp(landscape?48:64));
             android.widget.FrameLayout pill=new android.widget.FrameLayout(this);if(on){GradientDrawable selected=shape(0xffe8f3cf,13);selected.setStroke(dp(1),0xffa0b67a);pill.setBackground(selected);}pill.addView(new FigmaUi.Icon(this,locked?"lock":icons[k],0xff573322),new android.widget.FrameLayout.LayoutParams(dp(landscape?24:32),dp(landscape?24:32),Gravity.CENTER));
             LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(56),dp(landscape?27:36));pp.gravity=Gravity.CENTER_HORIZONTAL;pp.bottomMargin=dp(landscape?2:4);cell.addView(pill,pp);
             TextView label=FigmaUi.style(text(tabs[k],11,on?0xff285733:FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S);label.setLetterSpacing(0);label.setSingleLine(true);label.setGravity(Gravity.CENTER);FigmaUi.fitWidth(label,6);cell.addView(label,new LinearLayout.LayoutParams(-1,-2));
-            nav.addView(cell,new LinearLayout.LayoutParams(0,-2,1));cell.setFocusable(true);cell.setContentDescription(tabs[k]+(on?", selected":locked?", locked":""));cell.setOnClickListener(v->{if(!tabUnlocked(idx)&&selectedTab!=idx){toast(unlockHint(idx));return;}if(idx==1)detailBusiness=-1;if(idx==2)stockDetail=-1;if(idx==3){propertyDetail=-1;propertyUpgradeView=false;}if(idx==4)empireView=0;showTab(idx);});}}
+            nav.addView(cell,new LinearLayout.LayoutParams(0,-2,1));cell.setFocusable(true);cell.setContentDescription(tabs[k]+(on?", "+shell(ShellLanguage.Key.SELECTED):locked?", "+shell(ShellLanguage.Key.LOCKED):""));cell.setOnClickListener(v->{if(!tabUnlocked(idx)&&selectedTab!=idx){toast(unlockHint(idx));return;}if(idx==1)detailBusiness=-1;if(idx==2)stockDetail=-1;if(idx==3){propertyDetail=-1;propertyUpgradeView=false;}if(idx==4)empireView=0;showTab(idx);});}}
     /** Display only; existing unlock, credit and legacy save valuations remain unchanged. */
     double[] worthParts(long now){
         double businesses=0,holdings=0,property=0;
@@ -333,10 +334,10 @@ public class MainActivity extends Activity {
     }
     void netWorthSheet(){
         double[] parts=worthParts(System.currentTimeMillis());
-        String[] labels={"Cash","Bank savings","Businesses","Real estate","Stocks","Loans due","Tax bills due"};
+        String[] labels={shell(ShellLanguage.Key.CASH),shell(ShellLanguage.Key.SAVINGS),shell(ShellLanguage.Key.BUSINESSES),shell(ShellLanguage.Key.REAL_ESTATE),shell(ShellLanguage.Key.STOCKS),shell(ShellLanguage.Key.LOANS_DUE),shell(ShellLanguage.Key.TAX_DUE)};
         android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         LinearLayout sheet=vertical();sheet.setPadding(dp(20),dp(19),dp(20),dp(22));
-        add(sheet,gameText("Net Worth",25,WHITE,true),4);
+        add(sheet,gameText(shell(ShellLanguage.Key.NET_WORTH_DETAIL),25,WHITE,true),4);
         TextView total=gameText(money(sumWorth(parts)),27,WHITE,true);add(sheet,total,10);
         LinearLayout rows=vertical();rows.setBackground(shape(PANEL2,14));rows.setPadding(dp(12),dp(9),dp(12),dp(9));
         for(int i=0;i<labels.length;i++)breakdownRow(rows,labels[i],money(parts[i]),parts[i]<0?RED:WHITE);
@@ -460,22 +461,45 @@ public class MainActivity extends Activity {
     void doubleAway(){if(awayDoubled||awayEarned<1)return;if(!adReady()){toast("No ad available right now. Try again in a minute.");return;}
         showAd(new Ads.Reward(){public void granted(){if(awayDoubled||awayEarned<1)return;double extra=awayEarned;awayDoubled=true;cash=Simulation.safe(cash+extra);ledger("Doubled away earnings");simulation.runEarned=Simulation.safe(simulation.runEarned+extra);awayEarned=Simulation.safe(awayEarned+extra);save();showTab(0);floatText(moneyView,"+"+money(extra),GREEN);toast("Doubled! +"+money(extra));}
             public void unavailable(){toast("No ad available right now. Try again in a minute.");}});}
-    void settingsScreen(){add(content,backTitle("Settings","Back to empire"),12);
-        LinearLayout c=card();add(c,FigmaUi.style(text("GAME",11,GOLD,true),FigmaUi.Style.LABEL_S),6);toggleRow(c,"Sound effects","Coins, purchases and milestones","sound");toggleRow(c,"Music","Calm tanpura and bansuri loop","music",false);toggleRow(c,"City ambience","Soft street sounds","ambience",false);toggleRow(c,"Haptics","A light buzz on taps","haptics");toggleRow(c,"Reminders","Full tijori, daily gift, tax bills, loans, festivals","reminders",true);if(playerPrefs().getBoolean("reminders",true)){if(!Reminders.allowed(this)){line(c,"Notifications are switched off for this game on your phone, so no reminder can arrive.",RED);TextView on=pillButton("TURN ON NOTIFICATIONS",SAFFRON,FigmaUi.ON_ACCENT,this::openNotificationSettings);LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-1,dp(46));ol.topMargin=dp(6);c.addView(on,ol);}TextView test=pillButton("SEND A TEST REMINDER",PANEL2,WHITE,()->{if(Reminders.allowed(this))Reminders.test(this);else{askNotifications();toast("Allow notifications first");}});LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,dp(46));tl.topMargin=dp(6);c.addView(test,tl);}toggleRow(c,"Battery saver graphics","Fewer people, 20 fps city; on automatically in power saver","lowPower",false);toggleRow(c,"Reduce motion","Fewer celebrations and no camera moves","reduceMotion",false);add(content,c,12);cloudCard();
-        LinearLayout ap=card();add(ap,FigmaUi.style(text("APPEARANCE",11,GOLD,true),FigmaUi.Style.LABEL_S),8);LinearLayout seg=new LinearLayout(this);String[] modes={"System","Light","Dark"};int cur=themeChoice();for(int m=0;m<3;m++){final int v=m;TextView o=pillButton(modes[m],m==cur?SAFFRON:PANEL2,m==cur?FigmaUi.ON_ACCENT:WHITE,()->chooseAppearance(v));o.setContentDescription(modes[m]+" theme"+(m==cur?", selected":""));LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(0,dp(46),1);if(m>0)ol.leftMargin=dp(8);seg.addView(o,ol);}ap.addView(seg);add(content,ap,12);
+    private static final String SHELL_LANGUAGE_PREF="revamp_display_language";
+    private TextView shellWorthLabel;
+    String shell(ShellLanguage.Key key){
+        return key.in(ShellLanguage.Language.parse(playerPrefs().getString(SHELL_LANGUAGE_PREF,"en")));
+    }
+    void shellLanguageDialog(){
+        ShellLanguage.Language[] languages=ShellLanguage.Language.values();
+        CharSequence[] labels=new CharSequence[languages.length];
+        for(int i=0;i<labels.length;i++)labels[i]=languages[i].label;
+        int selected=ShellLanguage.Language.parse(playerPrefs().getString(SHELL_LANGUAGE_PREF,"en")).ordinal();
+        new android.app.AlertDialog.Builder(this).setTitle(shell(ShellLanguage.Key.LANGUAGE))
+            .setSingleChoiceItems(labels,selected,(dialog,which)->{
+                if(which!=selected&&playerPrefs().edit().putString(SHELL_LANGUAGE_PREF,languages[which].id).commit()){
+                    if(shellWorthLabel!=null)shellWorthLabel.setText(shell(ShellLanguage.Key.NET_WORTH));
+                    showTab(4);
+                }
+                dialog.dismiss();
+            }).setNegativeButton(shell(ShellLanguage.Key.CANCEL),null).show();
+    }
+    void settingsScreen(){add(content,backTitle(shell(ShellLanguage.Key.SETTINGS),shell(ShellLanguage.Key.BACK)),12);
+        LinearLayout language=card();
+        button(language,shell(ShellLanguage.Key.LANGUAGE)+" · "+ShellLanguage.Language.parse(playerPrefs().getString(SHELL_LANGUAGE_PREF,"en")).label,this::shellLanguageDialog);
+        add(language,text(shell(ShellLanguage.Key.LANGUAGE_SCOPE),12,MUTED,false),9);
+        add(content,language,12);
+        LinearLayout c=card();add(c,FigmaUi.style(text(shell(ShellLanguage.Key.GAME),11,GOLD,true),FigmaUi.Style.LABEL_S),6);toggleRow(c,shell(ShellLanguage.Key.SFX),shell(ShellLanguage.Key.SFX_SUB),"sound");toggleRow(c,shell(ShellLanguage.Key.MUSIC),shell(ShellLanguage.Key.MUSIC_SUB),"music",false);toggleRow(c,shell(ShellLanguage.Key.AMBIENCE),shell(ShellLanguage.Key.AMBIENCE_SUB),"ambience",false);toggleRow(c,shell(ShellLanguage.Key.HAPTICS),shell(ShellLanguage.Key.HAPTICS_SUB),"haptics");toggleRow(c,shell(ShellLanguage.Key.REMINDERS),shell(ShellLanguage.Key.REMINDERS_SUB),"reminders",true);if(playerPrefs().getBoolean("reminders",true)){if(!Reminders.allowed(this)){line(c,"Notifications are switched off for this game on your phone, so no reminder can arrive.",RED);TextView on=pillButton("TURN ON NOTIFICATIONS",SAFFRON,FigmaUi.ON_ACCENT,this::openNotificationSettings);LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-1,dp(46));ol.topMargin=dp(6);c.addView(on,ol);}TextView test=pillButton("SEND A TEST REMINDER",PANEL2,WHITE,()->{if(Reminders.allowed(this))Reminders.test(this);else{askNotifications();toast("Allow notifications first");}});LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,dp(46));tl.topMargin=dp(6);c.addView(test,tl);}toggleRow(c,shell(ShellLanguage.Key.POWER),shell(ShellLanguage.Key.POWER_SUB),"lowPower",false);toggleRow(c,shell(ShellLanguage.Key.MOTION),shell(ShellLanguage.Key.MOTION_SUB),"reduceMotion",false);add(content,c,12);cloudCard();
+        LinearLayout ap=card();add(ap,FigmaUi.style(text(shell(ShellLanguage.Key.APPEARANCE),11,GOLD,true),FigmaUi.Style.LABEL_S),8);LinearLayout seg=new LinearLayout(this);String[] modes={shell(ShellLanguage.Key.SYSTEM),shell(ShellLanguage.Key.LIGHT),shell(ShellLanguage.Key.DARK)};int cur=themeChoice();for(int m=0;m<3;m++){final int v=m;TextView o=pillButton(modes[m],m==cur?SAFFRON:PANEL2,m==cur?FigmaUi.ON_ACCENT:WHITE,()->chooseAppearance(v));o.setContentDescription(modes[m]+" theme"+(m==cur?", selected":""));LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(0,dp(46),1);if(m>0)ol.leftMargin=dp(8);seg.addView(o,ol);}ap.addView(seg);add(content,ap,12);
         LinearLayout n=card();add(n,FigmaUi.style(text("COMPANY NAME",11,GOLD,true),FigmaUi.Style.LABEL_S),8);android.widget.EditText field=new android.widget.EditText(this);field.setSingleLine(true);field.setText(companyName());field.setTextColor(WHITE);field.setTextSize(16);field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(28)});field.setBackground(shape(FigmaUi.TINT,12));field.setPadding(dp(14),dp(12),dp(14),dp(12));n.addView(avatarPicker(),new LinearLayout.LayoutParams(-1,-2));n.addView(field,new LinearLayout.LayoutParams(-1,-2));
         TextView save=pillButton("SAVE NAME",SAFFRON,FigmaUi.ON_ACCENT,()->{String v=field.getText().toString().trim();if(v.isEmpty()){toast("Enter a name");return;}playerPrefs().edit().putString("company",v).apply();toast("Renamed to "+v);showTab(4);});save.setBackground(shape(SAFFRON,12));LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(-1,dp(46));sl.topMargin=dp(10);n.addView(save,sl);add(content,n,12);
-        LinearLayout a=card();add(a,FigmaUi.style(text("ABOUT",11,GOLD,true),FigmaUi.Style.LABEL_S),6);breakdownRow(a,"Version",BuildConfig.VERSION_NAME,WHITE);breakdownRow(a,"Ads","Optional rewarded ads"+(Ads.TEST_MODE?" (test)":""),MUTED);line(a,"Your progress is saved on this phone. Sign in under Cloud save to back it up to your Google account; without it, uninstalling the game deletes it. Companies, stocks and prices are fictional. Rewarded ads are optional and served by Google AdMob in the store build.",MUTED);add(content,a,12);LinearLayout h=card();add(h,FigmaUi.style(text("HELP & LEGAL",11,GOLD,true),FigmaUi.Style.LABEL_S),6);for(int i=0;i<INFO_TITLES.length;i++){final int k=i;TextView r=FigmaUi.style(text(INFO_TITLES[i]+"  ›",15,WHITE,true),FigmaUi.Style.TITLE_S);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinHeight(dp(52));r.setClickable(true);r.setOnClickListener(v->infoPage(k));h.addView(r,new LinearLayout.LayoutParams(-1,-2));}if(Ads.privacyOptionsRequired()){TextView r=FigmaUi.style(text("Ad privacy choices  ›",15,WHITE,true),FigmaUi.Style.TITLE_S);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinHeight(dp(52));r.setClickable(true);r.setOnClickListener(v->Ads.showPrivacyOptions(this));h.addView(r,new LinearLayout.LayoutParams(-1,-2));}add(content,h,12);
+        LinearLayout a=card();add(a,FigmaUi.style(text(shell(ShellLanguage.Key.ABOUT),11,GOLD,true),FigmaUi.Style.LABEL_S),6);breakdownRow(a,"Version",BuildConfig.VERSION_NAME,WHITE);breakdownRow(a,"Ads","Optional rewarded ads"+(Ads.TEST_MODE?" (test)":""),MUTED);line(a,"Your progress is saved on this phone. Android may back it up or transfer it depending on your device settings. In the store build, Google Play Games can also back up progress. Companies, stocks and prices are fictional. Rewarded ads are optional.",MUTED);add(content,a,12);LinearLayout h=card();add(h,FigmaUi.style(text(shell(ShellLanguage.Key.HELP),11,GOLD,true),FigmaUi.Style.LABEL_S),6);for(int i=0;i<INFO_TITLES.length;i++){final int k=i;TextView r=FigmaUi.style(text(INFO_TITLES[i]+"  ›",15,WHITE,true),FigmaUi.Style.TITLE_S);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinHeight(dp(52));r.setClickable(true);r.setOnClickListener(v->infoPage(k));h.addView(r,new LinearLayout.LayoutParams(-1,-2));}if(Ads.privacyOptionsRequired()){TextView r=FigmaUi.style(text("Ad privacy choices  ›",15,WHITE,true),FigmaUi.Style.TITLE_S);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinHeight(dp(52));r.setClickable(true);r.setOnClickListener(v->Ads.showPrivacyOptions(this));h.addView(r,new LinearLayout.LayoutParams(-1,-2));}add(content,h,12);
         LinearLayout ng=card();add(ng,FigmaUi.style(text("START OVER",11,RED,true),FigmaUi.Style.LABEL_S),6);line(ng,"Begin a fresh empire from the first hustle. Your purchases (Seth Pass, Remove Ads, packs) and settings are kept.",MUTED);TextView reset=pillButton("START A NEW GAME",PANEL2,RED,this::confirmNewGame);LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(-1,dp(48));rl.topMargin=dp(10);ng.addView(reset,rl);add(content,ng,12);}
     /** Two confirmations, then the save files are removed (purchases and settings stay) and the game restarts at the intro. */
     void confirmNewGame(){new android.app.AlertDialog.Builder(this).setTitle("Start a new game?").setMessage("Your businesses, money, stocks, properties and progress on this phone will be erased. Purchases and settings are kept.").setNegativeButton("Keep playing",null).setPositiveButton("Continue",(d,w)->new android.app.AlertDialog.Builder(this).setTitle("Are you sure?").setMessage("This cannot be undone.").setNegativeButton("Cancel",null).setPositiveButton("Erase and start over",(d2,w2)->startNewGame()).show()).show();}
     static final String[] PROGRESS_PREFS={"company","avatar","tutStep","streak","streakDay","firstSeen","licences"};
     // ---- Cloud save (Google Play Games saved games; store build only) ----
     java.text.DateFormat cloudDate(){return java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT);}
-    /** Compares this phone with the cloud once per launch. Uploads only when this phone is ahead or the cloud is empty; asks before anything is replaced. */
+    /** Review the cloud revision before any uploads; a different device's progress is never silently replaced. */
     void cloudReconcile(boolean manual){
         if(!CloudSave.available()||cloudBusy||cloudRestoring||recoveryBlocked)return;
-        cloudBusy=true;
+        cloudReconciled=false;cloudBusy=true;
         CloudSave.check(this,new CloudSave.Result<Boolean>(){
             public void ok(Boolean signed){if(!signed){cloudBusy=false;if(manual)toast("Sign in to Google Play Games first");return;}cloudDownload(manual);}
             public void fail(String why){cloudBusy=false;if(manual)toast("Could not reach Google Play Games");}
@@ -488,12 +512,11 @@ public class MainActivity extends Activity {
                     long now=System.currentTimeMillis();
                     java.util.Map<String,String> local=SaveCodec.normalize(snapshot(),now);
                     java.util.Map<String,String> cloud=bytes==null?null:SaveCodec.decode(bytes,now);
-                    cloudBusy=false;
+                    cloudBusy=false;cloudExpected=bytes;
                     switch(CloudMerge.decide(local,cloud,cloudSyncedRev())){
                         case UPLOAD:
-                            cloudReconciled=true;
                             if(cloud!=null){rewardMask=CloudMerge.mergedRewardMask(local,cloud);save();}
-                            cloudLastUpload=0;cloudUpload(true);if(manual)toast("Cloud save updated");break;
+                            cloudReconciled=true;cloudLastUpload=0;cloudUpload(true);break;
                         case SAME:cloudReconciled=true;if(cloud!=null&&CloudMerge.rev(cloud)!=0)setCloudSyncedRev(CloudMerge.rev(cloud));if(manual)toast("Cloud save is up to date");break;
                         default:cloudAskRestore(local,cloud);
                     }
@@ -525,13 +548,19 @@ public class MainActivity extends Activity {
     void cloudUpload(boolean force){
         if(!CloudSave.available()||!CloudSave.signedIn()||!cloudReconciled||cloudBusy||cloudRestoring||recoveryBlocked)return;
         long now=System.currentTimeMillis();
-        if(now-cloudLastUpload<(force?30000L:300000L))return;
+        if(!force&&now-cloudLastUpload<300000L)return;
         try{
             java.util.Map<String,String> mine=SaveCodec.normalize(snapshot(),now);mine.put("rev",Long.toString(now));
             byte[] data=SaveCodec.encode(mine,now);
-            cloudLastUpload=now;final long stamp=now;
-            CloudSave.upload(this,data,CloudMerge.summary(mine,cloudDate()),CloudMerge.progressValue(mine),new CloudSave.Result<Boolean>(){public void ok(Boolean v){setCloudSyncedRev(stamp);}public void fail(String why){cloudLastUpload=0;}});
-        }catch(java.io.IOException|RuntimeException e){cloudLastUpload=0;}
+            cloudLastUpload=now;cloudBusy=true;final long stamp=now;
+            CloudSave.upload(this,cloudExpected,data,CloudMerge.summary(mine,cloudDate()),CloudMerge.progressValue(mine),new CloudSave.Result<Boolean>(){
+                public void ok(Boolean v){cloudBusy=false;cloudExpected=data;setCloudSyncedRev(stamp);if(force)toast("Cloud save updated");}
+                public void fail(String why){cloudBusy=false;cloudReconciled=false;
+                    if(CloudMerge.CHANGED.equals(why)){cloudReconcile(true);}
+                    else if(force)toast("Cloud save not updated. Try Sync Now to check again.");
+                }
+            });
+        }catch(java.io.IOException|RuntimeException e){cloudBusy=false;cloudReconciled=false;}
     }
     long cloudSyncedRev(){return getSharedPreferences("bbe_cloud",MODE_PRIVATE).getLong("syncedRev",0);}
     void setCloudSyncedRev(long r){if(r>0)getSharedPreferences("bbe_cloud",MODE_PRIVATE).edit().putLong("syncedRev",r).commit();}
@@ -1464,14 +1493,14 @@ public class MainActivity extends Activity {
     void profile(){if(BuildConfig.MUMBAI_PHASE3_BUILD&&empireView==19){new RegionalDistrictPreview(this,regionalPlot).show();return;}if(BuildConfig.MUMBAI_PHASE3_BUILD&&empireView==18){new CityTravelPreview(this).show();return;}if(empireView==1)featureTip("luxury","Luxury","What is luxury for?");if(empireView==6)featureTip("tax","Taxes","How do taxes work?");if(empireView==7)featureTip("bank","Bharat Bank","How does the bank work?");if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missionsBento();return;}if(empireView==7){bankScreen();return;}if(empireView==8){shopScreen();return;}if(empireView==9){licenceScreen();return;}if(empireView==10){roadmapScreen();return;}if(empireView==11){empireHQ();return;}if(empireView==12){activityMenu();return;}if(empireView==17&&BuildConfig.MUMBAI_PHASE2_BUILD){vadaTrial.missions();return;}if(empireView==16&&BuildConfig.MUMBAI_PHASE2_BUILD){vadaTrial.investments();return;}if(empireView==15&&BuildConfig.MUMBAI_PHASE2_BUILD){vadaTrial.accounts();return;}if(empireView==14&&BuildConfig.MUMBAI_PHASE2_BUILD){vadaTrial.detail();return;}if(empireView==13&&BuildConfig.MUMBAI_PHASE2_BUILD){vadaTrial.map();return;}if(empireView==13&&(supplyTrial()||BuildConfig.MUMBAI_PHASE2_BUILD)){mumbaiCatalogueScreen();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
         revampMenu();}
     void revampMenu(){
-        heading("Menu","Run your businesses and manage your empire.");
-        String[] names={"Bank","Stocks","Real Estate","Luxuries","Missions","Store","Business Licenses","Cryptocurrency","Taxes"};
+        heading(shell(ShellLanguage.Key.MENU),shell(ShellLanguage.Key.MENU_SUB));
+        String[] names={shell(ShellLanguage.Key.BANK),shell(ShellLanguage.Key.STOCKS),shell(ShellLanguage.Key.REAL_ESTATE),shell(ShellLanguage.Key.LUXURIES),shell(ShellLanguage.Key.MISSIONS),shell(ShellLanguage.Key.STORE),shell(ShellLanguage.Key.LICENCES),shell(ShellLanguage.Key.CRYPTO),shell(ShellLanguage.Key.TAXES)};
         String[] icons={"bank","chart","home","gem","mission","shop","license","crypto","tax"};
         int stage=revealStage();boolean operating=typesOwned()>=1;
-        String[] locked={stage>=2?null:"Unlocks at ₹1 lakh net worth",tabUnlocked(2)?null:unlockHint(2),
-                tabUnlocked(3)?null:unlockHint(3),stage>=3?null:"Unlocks at ₹10 lakh net worth",
-                operating?null:"Open your first business",null,operating?null:"Open your first business",
-                "Cryptocurrency is not available in this build",operating?null:"Open your first business"};
+        String[] locked={stage>=2?null:shell(ShellLanguage.Key.ONE_LAKH),tabUnlocked(2)?null:unlockHint(2),
+                tabUnlocked(3)?null:unlockHint(3),stage>=3?null:shell(ShellLanguage.Key.TEN_LAKH),
+                operating?null:shell(ShellLanguage.Key.OPEN_FIRST),null,operating?null:shell(ShellLanguage.Key.OPEN_FIRST),
+                shell(ShellLanguage.Key.CRYPTO_OFF),operating?null:shell(ShellLanguage.Key.OPEN_FIRST)};
         Runnable[] routes={()->banking(),()->{stockDetail=-1;showTab(2);},()->{propertyDetail=-1;propertyUpgradeView=false;showTab(3);},
                 ()->openEmpire(1),()->openEmpire(3),()->openEmpire(8),()->openEmpire(9),()->{},()->openEmpire(6)};
         for(int row=0;row<3;row++){
@@ -1487,7 +1516,7 @@ public class MainActivity extends Activity {
                 TextView label=gameText(names[i],13,WHITE,true);label.setGravity(Gravity.CENTER);label.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
                 label.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);tile.addView(label,new LinearLayout.LayoutParams(-1,-2));
                 String reason=locked[i];
-                if(reason!=null){TextView state=text(i==7?"Coming soon":"Locked",11,MUTED,false);state.setGravity(Gravity.CENTER);tile.addView(state);}
+                if(reason!=null){TextView state=text(i==7?shell(ShellLanguage.Key.COMING_SOON):shell(ShellLanguage.Key.LOCKED),11,MUTED,false);state.setGravity(Gravity.CENTER);tile.addView(state);}
                 tile.setContentDescription(names[i]+(reason==null?"":". "+reason));
                 tile.setFocusable(true);tile.setOnClickListener(v->{buzz(v);if(reason!=null)toast(reason);else routes[i].run();});
                 LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);if(col>0)lp.leftMargin=dp(7);strip.addView(tile,lp);
@@ -1499,7 +1528,7 @@ public class MainActivity extends Activity {
         if(BuildConfig.MUMBAI_PHASE3_BUILD){spacer(content,8);button(content,"Four-city travel lab",()->openEmpire(18));}
         if(operating)button(content,"Hustles & extras",()->openEmpire(12));
         spacer(content,7);button(content,"Headquarters",()->openEmpire(11));
-        spacer(content,7);button(content,"Settings",()->openEmpire(5));
+        spacer(content,7);button(content,shell(ShellLanguage.Key.SETTINGS),()->openEmpire(5));
     }
     void mumbaiCatalogueScreen(){
         add(content,backTitle("Mumbai expansion","Back to Menu"),10);
@@ -2349,7 +2378,7 @@ public class MainActivity extends Activity {
     static final String[] INFO_TITLES={"How to play","Privacy policy","Terms of use","Credits"};
     static final String[] INFO_BODY={
         "1. Tap a hustle to earn your first rupees.\n2. Open a business on an empty lot. Shops build for a short while, then earn on their own.\n3. Upgrade shops and hire a manager so they keep earning while you are away (up to the tijori limit).\n4. Pay your GST and income tax on time; a good record raises your reputation.\n5. Higher reputation unlocks licences for bigger businesses, new cities and the stock market.\n6. Grow your net worth to move up from Chai Tapri to Crorepati and beyond.",
-        "Gully Tycoon is a single-player game. Your progress is stored only on this phone; we run no game server and do not collect your name, company name, contacts or location.\n\nReminders are optional and created on the phone itself; turning them off stops them.\n\nIn the store build, optional rewarded ads are served by Google AdMob, which may use your device's advertising ID as described in Google's privacy policy; you will be asked for consent where the law requires it. Purchases are handled by Google Play; we never see your payment details.\n\nUninstalling the game deletes your saved progress.",
+        "Gully Tycoon is a single-player game. The game keeps progress and local profile settings on your device. Android may back up or transfer that app data depending on your device settings. In the store build, if you are signed in to Google Play Games, the game can save a copy of your progress in Play Games so it can be restored on another phone.\n\nReminders are created locally. Optional rewarded ads in the store build are served by Google AdMob; your ad privacy choices are available in Settings where applicable. Purchases are handled by Google Play. The game receives purchase records to deliver items, not payment card details.\n\nStart a new game resets local progress and keeps purchases and settings. It is not a request to erase Google Play Games backups or purchases. Uninstalling does not delete copies already backed up.",
         "Gully Tycoon is a game. All companies, stocks, prices and taxes in it are fictional and are not financial, investment or tax advice. In-game money has no real value and cannot be exchanged for real money.\n\nPurchases are processed by Google Play under its terms; the Seth Pass renews monthly until you cancel it in Google Play. Packs are delivered once per purchase.\n\nWe may update or rebalance the game to keep it fair and fun.",
         "Gully Tycoon\nDesign and direction: Prakash\nBuilt with Claude\nIllustrations: generated and hand-edited for this game\nFont and icons: see the store listing\n\nGully se Empire tak!"};
     void infoPage(int k){android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);LinearLayout box=vertical();box.setPadding(dp(20),dp(20),dp(20),dp(16));box.setBackground(IvoryEnamel.sheet(this,FigmaDarkTheme.dark));add(box,FigmaUi.style(text(INFO_TITLES[k],20,WHITE,true),FigmaUi.Style.TITLE_M),12);android.widget.ScrollView sv=new android.widget.ScrollView(this);TextView body=FigmaUi.style(text(INFO_BODY[k],14,WHITE,false),FigmaUi.Style.BODY_S);body.setTextSize(14);body.setLineSpacing(dp(3),1f);sv.addView(body);box.addView(sv,new LinearLayout.LayoutParams(-1,0,1));TextView ok=pillButton("CLOSE",SAFFRON,FigmaUi.ON_ACCENT,d::dismiss);LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-1,dp(48));ol.topMargin=dp(14);box.addView(ok,ol);d.setContentView(box);if(d.getWindow()!=null){d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));d.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels-dp(32),dp(440)),(int)(getResources().getDisplayMetrics().heightPixels*0.72f));}d.show();}
