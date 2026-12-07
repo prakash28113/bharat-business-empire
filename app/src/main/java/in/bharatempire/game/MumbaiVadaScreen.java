@@ -99,6 +99,7 @@ final class MumbaiVadaScreen {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF dest = new RectF();
         private final Bitmap plot, building;
+        private final MumbaiSpriteRenderer render;
         PlotArt(MainActivity context,int stage,boolean busy){this(context,stage,busy,0,"Vada Pav");}
         PlotArt(MainActivity context,int stage,boolean busy,int shop,String name){
             super(context);this.stage=stage;this.busy=busy;
@@ -110,6 +111,7 @@ final class MumbaiVadaScreen {
                 if(shop==2)res=stage==1?R.drawable.mumbai_fish_stage_1:stage==5?R.drawable.mumbai_fish_stage_5:R.drawable.mumbai_fish_stage_10;
             }
             building=res!=0?BitmapFactory.decodeResource(getResources(),res):null;
+            render=building!=null?new MumbaiSpriteRenderer(MumbaiSpriteProjection.of(shop,stage)):null;
             setContentDescription(stage==0?"Reserved "+name+" expansion plot preview":name+" painted stage "+stage+" on a Mumbai plot preview");
         }
         @Override protected void onMeasure(int w,int h){
@@ -124,7 +126,7 @@ final class MumbaiVadaScreen {
             if(building!=null){
                 float x=GROUND_X-PIN_X*SCALE,y=GROUND_Y-PIN_Y*SCALE;
                 dest.set(x,y,x+building.getWidth()*SCALE,y+building.getHeight()*SCALE);
-                c.drawBitmap(building,null,dest,p);
+                render.draw(c,building,dest,p);
             }
             if(busy&&stage==0){
                 p.setColor(0xffffd786);
