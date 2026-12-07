@@ -84,6 +84,17 @@ final class CityTravelState {
         copy[active.ordinal()]=account(active).elapsed(now-lastWallMillis);
         return new CityTravelState(active,now,unusedBoosters,copy);
     }
+    /** Epoch-compatible city clock: wall time, minus elapsed time spent in all other cities. */
+    long virtualWall(City city,long now) {
+        CityTravelState live=tick(now);
+        long result=live.lastWallMillis;
+        for(City other:CITIES)if(other!=city){
+            long elapsed=live.account(other).activeMillis;
+            if(elapsed>result)return -1;
+            result-=elapsed;
+        }
+        return result;
+    }
     /** Active-city account adapter. The next implementation is responsible for supplying reconciled totals. */
     CityTravelState withActiveAccount(long cash,long investments,long obligations,int owned,int prestige,int luxuries){
         Account old=account(active);

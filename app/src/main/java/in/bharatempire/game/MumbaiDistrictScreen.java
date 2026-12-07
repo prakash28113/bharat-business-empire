@@ -42,16 +42,38 @@ final class MumbaiDistrictScreen {
         if(ok)storedAt=now;
         return ok;
     }
-    void resume(long now){load();if(district!=null){district.advance(now,true);store(now);}}
-    void pause(long now){if(district!=null){district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);store(now);}}
+    private long districtNow(long wall){return CityTravelPreview.mumbaiTime(app,wall);}
+    private long districtNow(){return districtNow(System.currentTimeMillis());}
+    void resume(long wall){
+        long now=districtNow(wall);
+        if(now<0)return;
+        load();if(district!=null){district.advance(now,true);store(wall);}
+    }
+    void pause(long wall){
+        long now=districtNow(wall);
+        if(district!=null&&now>=0){district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);store(wall);}
+    }
+    boolean settleForDeparture(long wall){
+        long now=districtNow(wall);
+        if(now<0)return false;
+        load();
+        if(district==null)return false;
+        String original=district.serialize();
+        district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
+        if(store(wall))return true;
+        district=MumbaiDistrict.read(original);
+        return false;
+    }
     private Board activeBoard;
     private static boolean suppliesOut(MumbaiDistrict.Shop s,long now){
         return s.level>0&&s.target==0&&!s.closed&&!s.licenseHold&&!s.taxSuspended(now)&&s.stock<=0;
     }
-    void tick(long now){
+    void tick(long wall){
         if(district==null)return;
+        long now=districtNow(wall);
+        if(now<0)return;
         district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
-        if(now-storedAt>=15_000)store(now);
+        if(wall-storedAt>=15_000)store(wall);
         if(app.selectedTab==4&&app.empireView==13&&activeBoard!=null)activeBoard.refreshWarnings(now);
         if(app.selectedTab==4&&app.empireView==14&&headline!=null){
             MumbaiDistrict.Shop s=district.shops[active];
@@ -71,6 +93,11 @@ final class MumbaiDistrictScreen {
         return "Open · "+money(district.rate(i))+" per minute";
     }
     private boolean invalid(){
+        if(districtNow()<0){
+            app.add(app.content,app.text("Return to Mumbai to manage this district.",14,app.MUTED,false),8);
+            app.button(app.content,"Open city travel",()->app.openEmpire(18));
+            return true;
+        }
         load();
         if(district!=null)return false;
         app.add(app.content,app.text("QA district data is not recognized. Nothing was overwritten.",14,app.MUTED,false),12);return true;
@@ -89,7 +116,7 @@ final class MumbaiDistrictScreen {
         app.button(info,"Add sandbox test funds",()->change(7,0));
         app.add(app.content,info,10);
         activeBoard=new Board();app.add(app.content,activeBoard,10);
-        long now=System.currentTimeMillis();
+        long now=districtNow();
         for(int i=0;i<entries.length;i++){
             final int n=i;
             MumbaiDistrict.Shop s=district.shops[i];
@@ -116,7 +143,7 @@ final class MumbaiDistrictScreen {
         app.add(c,app.gameText("Expansion plot "+(i+1),17,app.GOLD,true),5);
         if(MumbaiDistrictArt.resource(app,i,1)!=0)app.add(c,new MumbaiVadaScreen.PlotArt(app,s.art(),s.target!=0,i,entries[i].title),8);
         else app.add(c,app.text(entries[i].sector+" · Level "+s.level+" of 10 · building art pending",13,app.MUTED,false),8);
-        headline=app.gameText(status(i,System.currentTimeMillis()),15,app.WHITE,true);app.add(c,headline,8);
+        headline=app.gameText(status(i,districtNow()),15,app.WHITE,true);app.add(c,headline,8);
         app.add(c,app.text("QA wallet: "+money(district.wallet())+"    Stock: "+BusinessStatus.remainingTime(s.stock),13,app.MUTED,false),8);
         if(s.level==10)app.add(c,app.gameText("Prestige ★",18,app.GOLD,true),8);
         if(!s.licence&&district.eligible(i))
@@ -131,7 +158,7 @@ final class MumbaiDistrictScreen {
             app.button(c,"Restock · "+money(district.restockQuote(i)),()->change(2,0));
             app.button(c,s.closed?"Reopen":"Close temporarily",()->change(3,0));
             app.button(c,s.licenseHold?"Clear license hold (QA)":"Simulate license hold (QA)",()->change(10,0));
-            if(s.tax>0){app.add(c,app.text("Sample tax bill: "+money(s.tax)+(s.taxSuspended(System.currentTimeMillis())?" · overdue":" · within grace"),13,app.MUTED,false),5);app.button(c,"Pay sample tax bill",()->change(12,0));}
+            if(s.tax>0){app.add(c,app.text("Sample tax bill: "+money(s.tax)+(s.taxSuspended(districtNow())?" · overdue":" · within grace"),13,app.MUTED,false),5);app.button(c,"Pay sample tax bill",()->change(12,0));}
             else app.button(c,"Issue sample tax bill (QA)",()->change(11,0));
             app.add(c,app.gameText("Staff · "+s.count()+" / "+district.capacity(i),15,app.WHITE,true),6);
             if(district.bulkStaffQuote(i,false)>0)app.button(c,"Hire all · "+money(district.bulkStaffQuote(i,false)),()->change(16,0));
@@ -203,7 +230,7 @@ final class MumbaiDistrictScreen {
             if(district.missions.ready(district,i))app.button(c,"Claim: "+title,()->change(20,goal));
             else app.add(c,app.text(title+((district.missions.claimed&(1<<i))!=0?" ✓":" · In progress"),13,app.MUTED,false),8);
         }
-        if(district.missions.lastAdDay<System.currentTimeMillis()/86_400_000L)
+        if(district.missions.lastAdDay<districtNow()/86_400_000L)
             app.button(c,"Optional reward test (+1 credit)",this::optionalTestReward);
         else app.add(c,app.text("Optional test reward already claimed today.",13,app.MUTED,false),8);
         app.add(app.content,c,10);
@@ -229,7 +256,7 @@ final class MumbaiDistrictScreen {
     }
     private void trade(int action,int arg,long quoted){
         if(district==null)return;
-        long now=System.currentTimeMillis();
+        long now=districtNow();
         district.advance(now,false,true);
         if((action==13?district.investments.price(arg):district.investments.sellQuote(arg))!=quoted){
             app.toast("The quote changed. Review the new amount.");app.showTab(4);return;
@@ -238,7 +265,9 @@ final class MumbaiDistrictScreen {
     }
     private void change(int action,int arg){
         if(district==null)return;
-        long now=System.currentTimeMillis();
+        long wall=System.currentTimeMillis();
+        long now=districtNow(wall);
+        if(now<0){app.toast("Return to Mumbai to change this district.");return;}
         if(action!=13&&action!=14)district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
         String before=district.serialize();
         boolean changed;
@@ -267,7 +296,7 @@ final class MumbaiDistrictScreen {
             default:changed=false;
         }
         if(!changed){app.toast("Not available or not enough QA funds.");return;}
-        if(!store(now)){district=MumbaiDistrict.read(before);app.toast("The district change could not be saved.");return;}
+        if(!store(wall)){district=MumbaiDistrict.read(before);app.toast("The district change could not be saved.");return;}
         app.showTab(4);
     }
 

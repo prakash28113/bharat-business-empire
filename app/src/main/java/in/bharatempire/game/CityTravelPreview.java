@@ -71,12 +71,27 @@ final class CityTravelPreview {
         app.add(app.content,row,8);
     }
 
+    static long mumbaiTime(MainActivity app,long wall){
+        if(!CONNECTED)return wall;
+        String persisted=new CityTravelFileStore(app.getFilesDir(),true).read();
+        if(persisted==null)return wall;
+        CityTravelState state=CityTravelState.decode(persisted);
+        return state==null||state.active!=CityTravelState.City.MUMBAI?-1
+                :state.virtualWall(CityTravelState.City.MUMBAI,wall);
+    }
     private CityTravelState syncMumbai(long now){
         return MumbaiTravelProgress.sync(store,MumbaiDistrictScreen.committedProgress(app),now);
     }
     private void travel(CityTravelState.City city){
         long now=System.currentTimeMillis();
-        if(CONNECTED&&syncMumbai(now)==null){app.toast("Mumbai progress could not be verified.");return;}
+        if(CONNECTED){
+            CityTravelState state=syncMumbai(now);
+            if(state==null){app.toast("Mumbai progress could not be verified.");return;}
+            if(state.active==CityTravelState.City.MUMBAI&&city!=state.active
+                    &&(!app.settleMumbaiForTravel(now)||syncMumbai(now)==null)){
+                app.toast("Mumbai could not be saved. You stayed in Mumbai.");return;
+            }
+        }
         apply(CityTravelState.travel(store,city,now));
     }
     private void seedMumbai(){
