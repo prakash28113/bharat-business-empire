@@ -695,6 +695,12 @@ final class CityView extends View {
     }
     private final RectF isoDst = new RectF();
 
+    // Keep tap feedback inside the idle sprite footprint on every frame.
+    static float buildingTapScale(long ageMs) {
+        if (ageMs <= 0 || ageMs >= BOUNCE_MS) return 1f;
+        return 1f - .045f * (float) Math.sin(Math.PI * ageMs / BOUNCE_MS);
+    }
+
     private void drawLot(Canvas canvas, int j, long now) {
         if (!occupied(j)) return;
         float u0 = plotU[plotOf[j]], v0 = plotV[plotOf[j]];
@@ -723,8 +729,7 @@ final class CityView extends View {
                 canvas.drawCircle(mx, my, tw * .7f, paint);
                 paint.setShader(null);
             }
-            float age = now - bounceAt[j];
-            float s = age >= 0 && age < BOUNCE_MS ? 1 + .12f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
+            float s = buildingTapScale(now - bounceAt[j]);
             long ba = now - builtAt[j];
             if (builtAt[j] > 0 && ba < BUILD_MS) { float t = ba / (float) BUILD_MS, c = 1.7f; float back = 1 + (c + 1) * (float) Math.pow(t - 1, 3) + c * (float) Math.pow(t - 1, 2); s *= .15f + .85f * back; }
             canvas.save();
