@@ -410,7 +410,15 @@ final class CityView extends View {
         skyH = w * 960f / 1440f;
         y0 = 0f;   // the painted map starts at the top of the view
         placePlots();
-        if (!panInit && w > 0) { panX = -(ww - w) / 2f; panInit = true; } else clampPan();
+        if (!panInit && w > 0) {
+            panX = -(ww - w) / 2f;
+            if (highlightPlot>=0 && highlightPlot<PLOTS) {
+                float u=plotU[highlightPlot]+.5f, v=plotV[highlightPlot]+.5f;
+                panX=w*.50f-sx(u,v)*zoom;panY=h*.54f-sy(u,v)*zoom;
+            }
+            panInit=true;
+        }
+        clampPan();
         resetPeople();
         groundDay = sampleBottom(CityArt.SKY_DAY, groundDay);
         groundNight = sampleBottom(CityArt.SKY_NIGHT, groundNight);
@@ -612,7 +620,7 @@ final class CityView extends View {
         long age = now - plotBounce[p];
         float pop = age >= 0 && age < BOUNCE_MS ? 1 + .06f * (float) Math.sin(Math.PI * age / BOUNCE_MS) : 1;
         if (painted()) {   // the painted pad already shows the outline and the plus; glow it when something can be built
-            if (canBuildAny && (!focusFirst || p == freePlot())) {   // outline of the exact footprint diamond, so the preview matches where the building will stand
+            if (canBuildAny && p!=highlightPlot && (!focusFirst || p == freePlot())) {   // outline of the exact footprint diamond, so the preview matches where the building will stand
                 float in = .07f;
                 quad(u0 + in, v0 + in, u0 + 1 - in, v0 + in, u0 + 1 - in, v0 + 1 - in, u0 + in, v0 + 1 - in);
                 canvas.save(); canvas.scale(pop, pop, sx(u0 + .5f, v0 + .5f), sy(u0 + .5f, v0 + .5f));
@@ -1558,12 +1566,17 @@ final class CityView extends View {
         else if (j >= 0 && j < LOTS && occupied(j)) { p = plotOf[j]; built = owned[j] > 0 && lotRect[j].height() > 0; }
         else return;
         float u0 = plotU[p], v0 = plotV[p], x = sx(u0 + .5f, v0 + .5f), y = sy(u0 + .5f, v0 + .5f);
-        float k = 1 + .08f * (float) Math.sin(t * 5);
-        paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(4 * density); paint.setColor(SAFFRON);
-        rect.set(x - tw * .55f * k, y - th * .55f * k, x + tw * .55f * k, y + th * .55f * k); canvas.drawOval(rect, paint);
+        // Trace the reserved parcel, not a circle that spills onto the road.
+        float in=.16f;
+        quad(u0+in,v0+in,u0+1-in,v0+in,u0+1-in,v0+1-in,u0+in,v0+1-in);
+        paint.setColor(0x42573212);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(6*density/zoom);
+        canvas.drawPath(path,paint);
+        paint.setColor(0xffffed9f);paint.setStrokeWidth(3*density/zoom);canvas.drawPath(path,paint);
         paint.setStyle(Paint.Style.FILL);
-        float ay = (built ? lotRect[j].top : y - th * 1.4f) - 10 * density + (float) Math.sin(t * 6) * 6 * density;
-        Path arrow = new Path(); arrow.moveTo(x - 12 * density, ay - 14 * density); arrow.lineTo(x + 12 * density, ay - 14 * density); arrow.lineTo(x, ay); arrow.close();
-        paint.setColor(0xffe8407a); canvas.drawPath(arrow, paint);
+        float d=density/zoom, ay=(built?lotRect[j].top:y)-25*d;
+        paint.setColor(0xfff3ae34);canvas.drawCircle(x,ay,13*d,paint);
+        paint.setColor(0xfffffae8);
+        canvas.drawRoundRect(x-6*d,ay-1.25f*d,x+6*d,ay+1.25f*d,1.25f*d,1.25f*d,paint);
+        canvas.drawRoundRect(x-1.25f*d,ay-6*d,x+1.25f*d,ay+6*d,1.25f*d,1.25f*d,paint);
     }
 }

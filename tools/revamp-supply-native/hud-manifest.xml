@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.gullytycoon.game.supplyprobe">
+ <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="32" />
+ <application android:debuggable="true" android:label="Local Mumbai HUD probe" />
+ <instrumentation android:name="in.bharatempire.game.HudProbe" android:functionalTest="true" android:targetPackage="in.gullytycoon.game.qa.supply"/>
+</manifest>
