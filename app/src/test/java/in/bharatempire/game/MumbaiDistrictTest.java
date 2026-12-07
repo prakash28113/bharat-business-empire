@@ -58,4 +58,36 @@ public class MumbaiDistrictTest {
         rows[1]=rows[2];assertNull(MumbaiDistrict.read(String.join("\n",rows)));
         assertNull(MumbaiDistrict.read("garbage"));
     }
+    @Test public void loansReconcileAndEnforceThreeSlots(){
+        MumbaiDistrict d=new MumbaiDistrict();
+        for(int i=0;i<3;i++)assertTrue(d.borrow());
+        assertFalse(d.borrow());assertEquals(3*MumbaiDistrict.TEST_LOAN_DUE,d.debt());
+        assertEquals(MumbaiDistrict.START+3*MumbaiDistrict.TEST_LOAN,d.wallet());
+        assertTrue(d.repay(1));assertFalse(d.repay(1));assertTrue(d.borrow());
+        assertEquals(d.funds+d.earned+d.borrowed-d.spent,d.wallet());
+        assertEquals(d.serialize(),MumbaiDistrict.read(d.serialize()).serialize());
+    }
+
+    @Test public void clearingTaxNeverClearsOtherSuspensions(){
+        MumbaiDistrict d=new MumbaiDistrict();assertTrue(d.license(0));assertTrue(d.buy(0,START));assertTrue(d.completeQaTimer(0,START));
+        MumbaiDistrict.Shop s=d.shops[0];
+        assertTrue(d.sampleBill(0,START));assertFalse(d.sampleBill(0,START));
+        s.taxDue=START+30_000;
+        d.advance(START+60_000,false);assertEquals(500,d.earned);
+        assertTrue(s.taxSuspended(START+60_000));assertFalse(s.selling(START+60_000));
+        assertTrue(d.close(0));assertTrue(d.licenceHold(0));
+        assertTrue(d.payBill(0));assertFalse(d.payBill(0));
+        assertFalse(s.taxSuspended(START+60_000));assertTrue(s.closed&&s.licenseHold);
+        assertTrue(d.close(0));assertFalse(s.selling(START+60_000));
+        assertTrue(d.licenceHold(0));assertTrue(s.selling(START+60_000));
+        assertEquals(d.serialize(),MumbaiDistrict.read(d.serialize()).serialize());
+    }
+
+    @Test public void migratesExistingDistrictRecordWithoutChangingBusinessState(){
+        MumbaiDistrict d=new MumbaiDistrict();assertTrue(d.license(0));assertTrue(d.buy(0,START));
+        String[] lines=d.serialize().split("\n");
+        String[] header=lines[0].split("\\|");header[0]="1";lines[0]=String.join("|",Arrays.copyOf(header,5));
+        for(int i=1;i<lines.length;i++)lines[i]=String.join("|",Arrays.copyOf(lines[i].split("\\|"),12));
+        assertEquals(d.serialize(),MumbaiDistrict.read(String.join("\n",lines)).serialize());
+    }
 }

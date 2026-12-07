@@ -54,6 +54,8 @@ final class MumbaiDistrictScreen {
         if(s.target>0)return (s.level==0?"Building":"Upgrading to level "+s.target)+" · "+BusinessStatus.remainingTime(s.due-now);
         if(s.level==0)return district.eligible(i)?s.licence?"Ready to build":"License required":"Requires "+entries[i-1].title+" level "+MumbaiDistrictData.ROWS[i].gate;
         if(s.closed)return "Closed · no sales";
+        if(s.licenseHold)return "License hold · no sales";
+        if(s.taxSuspended(now))return "Tax overdue · no sales";
         if(s.stock<=0)return "Out of supplies · no sales";
         return "Open · "+money(district.rate(i))+" per minute";
     }
@@ -70,6 +72,7 @@ final class MumbaiDistrictScreen {
         app.add(info,app.text("QA district. The original city, its plots and money are unchanged. Select a plot or business below.",13,app.MUTED,false),8);
         app.add(info,app.gameText("QA wallet: "+money(district.wallet()),18,app.GOLD,true),7);
         app.add(info,app.text("Funding "+money(district.funds)+" • Sales "+money(district.earned)+" • Spent "+money(district.spent),13,app.MUTED,false),8);
+        app.button(info,"District accounts (QA)",()->app.openEmpire(15));
         app.button(info,"Add sandbox test funds",()->change(7,0));
         app.add(app.content,info,10);
         app.add(app.content,new Board(),10);
@@ -108,6 +111,9 @@ final class MumbaiDistrictScreen {
         if(s.level>0){
             app.button(c,"Restock · "+money(district.restockQuote(i)),()->change(2,0));
             app.button(c,s.closed?"Reopen":"Close temporarily",()->change(3,0));
+            app.button(c,s.licenseHold?"Clear license hold (QA)":"Simulate license hold (QA)",()->change(10,0));
+            if(s.tax>0){app.add(c,app.text("Sample tax bill: "+money(s.tax)+(s.taxSuspended(System.currentTimeMillis())?" · overdue":" · within grace"),13,app.MUTED,false),5);app.button(c,"Pay sample tax bill",()->change(12,0));}
+            else app.button(c,"Issue sample tax bill (QA)",()->change(11,0));
             app.add(c,app.gameText("Staff · "+s.count()+" / "+district.capacity(i),15,app.WHITE,true),6);
             for(int j=0;j<district.capacity(i);j++){
                 final int role=j;int l=s.staff[j];
@@ -116,6 +122,19 @@ final class MumbaiDistrictScreen {
             }
         }
         app.add(app.content,c,10);
+    }
+    void accounts(){
+        app.add(app.content,app.backTitle("District accounts (QA)","Back to Menu"),10);
+        app.button(app.content,"Back to expansion map",()->app.openEmpire(13));
+        if(invalid())return;
+        LinearLayout c=app.card();
+        app.add(c,app.gameText("Wallet: "+money(district.wallet()),18,app.GOLD,true),6);
+        app.add(c,app.text("Funding "+money(district.funds)+" • Sales "+money(district.earned)+" • Loan principal "+money(district.borrowed)+" • Spent "+money(district.spent),13,app.MUTED,false),10);
+        app.add(c,app.gameText("Loan obligations: "+money(district.debt()),16,app.WHITE,true),7);
+        app.add(c,app.text("Test terms only: borrow "+money(MumbaiDistrict.TEST_LOAN)+", repay "+money(MumbaiDistrict.TEST_LOAN_DUE)+". Maximum three simultaneous test loans.",13,app.MUTED,false),10);
+        app.button(c,"Take sample loan (QA)",()->change(8,0));
+        for(int n=0;n<district.loans.length;n++)if(district.loans[n]>0){final int loan=n;app.button(c,"Repay loan "+(n+1)+" · "+money(district.loans[n]),()->change(9,loan));}
+        app.add(app.content,c,12);
     }
     private String role(int i,int j){
         String sector=entries[i].sector;
@@ -143,6 +162,11 @@ final class MumbaiDistrictScreen {
             case 4:changed=district.staff(active,arg);break;
             case 6:changed=district.completeQaTimer(active,now);break;
             case 7:changed=district.topUp();break;
+            case 8:changed=district.borrow();break;
+            case 9:changed=district.repay(arg);break;
+            case 10:changed=district.licenceHold(active);break;
+            case 11:changed=district.sampleBill(active,now);break;
+            case 12:changed=district.payBill(active);break;
             default:changed=false;
         }
         if(!changed){app.toast("Not available or not enough QA funds.");return;}
