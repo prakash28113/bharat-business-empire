@@ -15,8 +15,8 @@ final class MunimBrain {
     /** A snapshot of the player's game, taken when the question is asked. */
     static final class Facts {
         double cash, savings, debt, nextCost, worth;
-        int level = 1, typesOwned, totalTypes = 12, taxDue, taxOverdue, taxClosed, managers, creditScore = 650;
-        boolean canAffordNext, boostActive, tutorialDone = true;
+        int level = 1, typesOwned, totalTypes = 12, taxDue, taxOverdue, taxClosed, managers, creditScore = 650, offlineHours = 8;
+        boolean canAffordNext, boostActive, stockedSales, adFree, tutorialDone = true;
         /** How much of the game is open: 0 shops, 1 +market, 2 +properties and bank, 3 +luxury, 4 +listing. Default 9 = everything. */
         int stage = 9;
         String city = "your city", nextName = "";
@@ -163,7 +163,9 @@ final class MunimBrain {
     }
 
     private static Answer deeper(String topic, Facts f, Money m, Session ses) {
-        String[] tips = TIPS.get(topic);
+        String[] tips = f.stockedSales&&topic.equals("offline")?new String[]{
+            "Only the time covered by stock counts. The clock stops after "+f.offlineHours+" hours even if supplies remain.",
+            "Managers still lift each stocked sale by 15%. An empty shop does not sell."}:TIPS.get(topic);
         if (tips == null || ses.lastDepth >= tips.length) {
             ses.lastDepth = 0; ses.last = "";
             return new Answer("That is everything I know on this one, Seth. Pick something else and I will tell you more.", null, null).with("", CHIPS[(topic.length() + 1) % CHIPS.length], CHIPS[(topic.length() + 3) % CHIPS.length], CHIPS[(topic.length() + 5) % CHIPS.length]);
@@ -261,8 +263,13 @@ final class MunimBrain {
             case "prestige": return new Answer("When you list on the Bharat Exchange you restart your businesses and cash, but keep properties, shares, luxury, savings and XP. In return you get Founder Shares: each ₹1 crore of value earns a share, and every share gives +2% income forever. List when growth has slowed down.", "empire:4", "Open Empire");
             case "earn": return earn(f, m);
             case "build": return new Answer("Tap a green plot with a + on the map and choose a business. A new business takes time to build, and bigger ones need a higher level and a licence (reputation). Place them where you like — the map is wide, so swipe left and right to find empty plots." + (!f.nextName.isEmpty() ? " Next on your list: " + f.nextName + (f.nextCost > 0 ? " for " + m.of(f.nextCost) + "." : ".") : ""), "tab:0", "Go Home");
-            case "upgrade": return new Answer("Buy more units to earn more from the same business. Upgrades and staff raise income further, and a manager makes your shop earn 80% (instead of 60%) while you are away. Upgrade the business that pays back fastest — the detail page shows \"Pays back in\".", "tab:1", "Open Business");
-            case "offline": return new Answer("While you are away your shops keep earning — 60% of the normal rate, or 80% if the shop has a manager — for up to 8 hours. Open the app to collect. Taxes keep building up in the meantime, so check them when you return.", null, null);
+            case "upgrade": if(f.stockedSales)return new Answer("Upgrades and managers improve each stocked sale. Managers add 15% to income, and supplies set how long sales continue.", "tab:1", "Open Business");
+                return new Answer("Buy more units to earn more from the same business. Upgrades and staff raise income further, and a manager makes your shop earn 80% (instead of 60%) while you are away. Upgrade the business that pays back fastest — the detail page shows \"Pays back in\".", "tab:1", "Open Business");
+            case "offline": if(f.stockedSales)return new Answer(
+                "Stocked businesses pay 30% automatically for up to "+f.offlineHours+" hours. "+
+                (f.adFree?"Claim the remaining 70% with no ad.":"Watch an optional ad for the remaining 70%.")+
+                " Empty shops don't sell; property rent and dividends are separate.", null, null);
+                return new Answer("While you are away your shops keep earning — 60% of the normal rate, or 80% if the shop has a manager — for up to 8 hours. Open the app to collect. Taxes keep building up in the meantime, so check them when you return.", null, null);
             case "boost": return new Answer("A boost doubles your income for 30 minutes per video, stacking up to 4 hours, up to " + Boost.PER_DAY + " times a day. Use it when you will play for a while, or before you go away.", "tab:0", "Go Home");
             case "missions": return new Answer("Missions refresh daily and pay cash; awards (milestones) pay once. Log in every day to keep your streak — a longer streak pays a bigger daily reward. Claim them from the Empire tab.", "empire:3", "Open Missions");
             case "cities": return new Answer("New cities are coming in a later update, Seth. For now you grow your empire in one city, and once Properties open you will find homes and flats across Pune, Hyderabad, Bengaluru, Delhi and Mumbai.", null, null);
@@ -275,7 +282,8 @@ final class MunimBrain {
             case "licence2": return new Answer("Bigger businesses need two things: enough level and a licence, which comes from reputation. Pay taxes on time, finish missions and hustles, and buy luxury later to raise it. The Licences card in Empire shows exactly what the next one needs.", "empire:9", "Open Licences");
             case "networth": return new Answer("Net worth is your cash plus everything you own: shops, properties, shares and luxury. It decides what opens next — Properties and the Bank at ₹1 lakh, Luxury at ₹10 lakh, the Exchange listing at ₹1 crore." + (f.worth > 0 ? " You are at " + m.of(f.worth) + "." : ""), null, null);
             case "payback": return new Answer("Always look at \"Pays back in\" on the business page and buy the shortest one first. Cheap upgrades on a business you already own usually beat a brand-new expensive shop early on." + (!f.nextName.isEmpty() ? " Your next new business is " + f.nextName + "." : ""), "tab:1", "Open Business");
-            case "manager2": return new Answer("A manager runs the shop while you are away: offline earnings rise from 60% to 80%. Buy one for the businesses that earn the most, once you can spare the money." + (f.managers > 0 ? " You already have " + f.managers + "." : ""), "tab:1", "Open Business");
+            case "manager2": if(f.stockedSales)return new Answer("A manager adds 15% to stocked sales, but does not stretch stock or change the offline split.", "tab:1", "Open Business");
+                return new Answer("A manager runs the shop while you are away: offline earnings rise from 60% to 80%. Buy one for the businesses that earn the most, once you can spare the money." + (f.managers > 0 ? " You already have " + f.managers + "." : ""), "tab:1", "Open Business");
             case "hurdle": return new Answer("Money can leave too: taxes, late fees, loan interest, luxury sell-back loss and shops closed for unpaid tax. Keep a cash reserve, pay bills on time and do not borrow for luxury. Most losses in this game are avoidable.", "empire:6", "Open Taxes");
             case "slow": return new Answer("Growth feels slow when money sits idle. Spend on the shortest payback first, collect the coin bubbles, use a boost while you play, and keep taxes paid. Come back a few times a day — offline earnings add up to 8 hours each time.", "tab:1", "Open Business");
             case "sell": return new Answer("You can sell a business, property or luxury item, but you lose part of its value — luxury returns 70%. Selling is rarely better than upgrading, so only do it if you need cash for tax.", null, null);

@@ -305,6 +305,11 @@ final class ShellLanguage {
         MARKET_SIMULATED("Simulated market. No real money or securities involved.", "ఇది గేమ్ మార్కెట్. నిజమైన డబ్బు లేదా సెక్యూరిటీలు లేవు.", "यह खेल का बाज़ार है। असली पैसा या प्रतिभूतियाँ नहीं हैं।", "Yeh game ka market hai. Asli paise ya securities nahi hain."),
         MAX_SHARES("Maximum shares reached", "షేర్ల గరిష్ఠ పరిమితి చేరింది", "शेयरों की अधिकतम सीमा पूरी हुई", "Shares ki max limit poori hui"),
         NOT_ENOUGH_SHARES("Not enough shares", "షేర్లు సరిపోవు", "पर्याप्त शेयर नहीं हैं", "Shares kaafi nahi hain"),
+        AWAY_STOCK_TERMS("Stocked businesses: 30%% automatically for up to %1$d h. Claim the remaining 70%% as an optional bonus.", "సరుకులున్న వ్యాపారాలకు %1$d గంటల వరకు 30%% ఆటోమేటిక్‌గా వస్తుంది. మిగతా 70%% ఐచ్ఛిక బోనస్‌గా పొందండి.", "स्टॉक वाले कारोबारों से %1$d घंटे तक 30%% अपने आप मिलता है। बचा हुआ 70%% वैकल्पिक बोनस है।", "Stock wale business se %1$d ghante tak 30%% apne aap milta hai. Baaki 70%% optional bonus hai."),
+        AWAY_CLAIM("Claim %s bonus", "%s బోనస్ తీసుకోండి", "%s बोनस लें", "%s bonus lo"),
+        AWAY_WATCH("Watch ad for %s bonus", "%s బోనస్ కోసం ప్రకటన చూడండి", "%s बोनस के लिए विज्ञापन देखें", "%s bonus ke liye ad dekho"),
+        AWAY_MANAGER("+15% income from stocked sales", "సరుకులున్నప్పుడు అమ్మకాల ఆదాయం +15%", "स्टॉक वाली बिक्री की आय +15%", "Stock wali sales se +15% income"),
+        STOCK_OPERATIONS("Businesses sell only while stocked. Properties still earn rent separately.", "సరుకులున్నప్పుడే వ్యాపారాల్లో అమ్మకాలు జరుగుతాయి. ఆస్తుల అద్దె వేరుగా వస్తుంది.", "कारोबार में स्टॉक होने पर ही बिक्री होती है। प्रॉपर्टी का किराया अलग मिलता है।", "Business mein stock ho tabhi sales hoti hain. Property ka rent alag milta hai."),
         HELP("HELP & LEGAL","సహాయం, చట్టపరమైన సమాచారం","मदद और कानूनी जानकारी","HELP AUR LEGAL");
         private final String[] words;
         Key(String en,String te,String hi,String hinglish){words=new String[]{en,te,hi,hinglish};}

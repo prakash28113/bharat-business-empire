@@ -16,7 +16,8 @@ final class AwayBonus {
         this.amount=Double.isFinite(amount)&&amount>=1?amount:0;
         offer++;
     }
-    boolean available(){return amount>=1&&pending==null;}
+    double unclaimed(){return amount;}
+    boolean available(){return unclaimed()>=1&&pending==null;}
     boolean isCurrent(Claim claim){return claim!=null&&claim.offer==offer;}
     Claim begin(){
         if(!available())return null;

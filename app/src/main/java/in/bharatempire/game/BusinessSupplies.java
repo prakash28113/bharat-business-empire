@@ -15,6 +15,10 @@ final class BusinessSupplies {
         "Operating supplies \u00b7 Service contracts", "Reagents \u00b7 Packaging", "Battery cells \u00b7 Components"
     };
     static final int START_SECONDS = 600, MAX_SECONDS = 1800;
+    static final double OFFLINE_AUTOMATIC = .30;
+    static double offlineBonus(double stockedNet){
+        return Double.isFinite(stockedNet) && stockedNet > 0 ? stockedNet * (1-OFFLINE_AUTOMATIC) : 0;
+    }
     static final double MAX_STOCK = 1_000_000.0 * MAX_SECONDS;
     private final double[] stock = new double[GameContent.BUSINESS_NAMES.length];
     private final boolean[] started = new boolean[stock.length];

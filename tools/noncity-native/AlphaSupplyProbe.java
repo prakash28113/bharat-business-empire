@@ -51,9 +51,11 @@ public final class AlphaSupplyProbe extends Instrumentation {
                     String label=GameContent.BUSINESS_NAMES[i];
                     double net=app.simulation.businessGross(i,GameContent.BUSINESS_RATE[i],1)
                         -app.simulation.businessCosts(i,GameContent.BUSINESS_RATE[i],1);
-                    equal(net*BusinessSupplies.START_SECONDS*.6,app.advance(3600,true),label+" limited by stock while away");
+                    equal(net*BusinessSupplies.START_SECONDS*.30,app.advance(3600,true),label+" limited by stock while away");
+                    equal(net*BusinessSupplies.START_SECONDS*.70,app.awaySaleBonus,label+" optional remainder");
                     equal(0,app.advance(60,false),label+" no empty-stock online sales");
                     equal(0,app.advance(3600,true),label+" no empty-stock offline sales");
+                    equal(0,app.awaySaleBonus,label+" no empty-stock optional bonus");
                     equal(0,app.supplies.available(i,1),label+" no free refill");
                     double cost=app.supplies.refillPrice(i,app.supplies.refillCredits(i,1));
                     app.cash=cost*10+5;app.lastSaved=System.currentTimeMillis();
