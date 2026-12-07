@@ -11,6 +11,7 @@ import java.util.Random;
  * Android-independent so it can be checked on the host.
  */
 final class Hustle {
+    static final double MIN_START_COST=10;
     /** Three order slots; the Starter Pack and the Seth Pass each add one (up to four). */
     static final int SLOTS = 3, MAX_SLOTS = 4;
     static final int[] MINUTES = {2, 5, 15, 30, 60};
@@ -84,7 +85,7 @@ final class Hustle {
             double pay = Math.max(50, netPerSecond[b] * m * 60 * (PAY_MIN + PAY_SPREAD * r.nextDouble()));
             pay = Math.round(pay / 10) * 10.0;
             biz[k] = b; job[k] = r.nextInt(JOBS[b % JOBS.length].length); minutes[k] = m;
-            payout[k] = pay; cost[k] = Math.max(10, Math.round(pay * START_COST / 10) * 10.0); offeredAt[k] = now;
+            payout[k] = pay; cost[k] = Math.max(MIN_START_COST, Math.round(pay * START_COST / 10) * 10.0); offeredAt[k] = now;
         }
     }
 

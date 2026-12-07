@@ -25,6 +25,8 @@ final class SaveCodec {
                 putBits(out,"su"+i,BusinessSupplies.clean(bits(input,"su"+i,0)));
             }
         }
+        long rescueDue=ChaiRecovery.normalizedDeadline(longValue(input.get(ChaiRecovery.DUE_KEY),0,0,Long.MAX_VALUE),now);
+        if(rescueDue>0)out.put(ChaiRecovery.DUE_KEY,Long.toString(rescueDue));
         for(int i=0;i<Simulation.PROPERTIES;i++)putInt(out,input,"r"+i,0,1000000,0);
         double[] base=GameContent.STOCK_BASE;
         for(int i=0;i<base.length;i++){putInt(out,input,"s"+i,0,1000000,0);putBits(out,"p"+i,Economy.stock(bits(input,"p"+i,base[i]),base[i]));}
