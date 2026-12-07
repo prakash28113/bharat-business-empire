@@ -11,6 +11,14 @@ public class ShellLanguageTest {
         for(ShellLanguage.Language language:ShellLanguage.Language.values())
             assertSame(language,ShellLanguage.Language.parse(language.id));
     }
+    @Test public void eachBackupDateFormatKeepsTheReviewedDate(){
+        for(ShellLanguage.Language language:ShellLanguage.Language.values()){
+            String reviewed="2026-12-07";
+            String shown=String.format(java.util.Locale.ROOT,ShellLanguage.Key.BACKUP_DATE.in(language),reviewed);
+            assertTrue(shown.contains(reviewed));
+            assertTrue(ShellLanguage.Key.BACKUP_DELETE_DETAILS.in(language).contains("Android"));
+        }
+    }
     @Test public void allKeysHaveRealValuesIncludingTeluguAndHindiGlyphs() {
         for(ShellLanguage.Key key:ShellLanguage.Key.values()) {
             for(ShellLanguage.Language language:ShellLanguage.Language.values()) {

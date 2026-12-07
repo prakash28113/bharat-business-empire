@@ -504,7 +504,7 @@ public class MainActivity extends Activity {
     java.text.DateFormat cloudDate(){return java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,java.text.DateFormat.SHORT);}
     /** Review the cloud revision before any uploads; a different device's progress is never silently replaced. */
     void cloudReconcile(boolean manual){
-        if(!CloudSave.available()||cloudBusy||cloudRestoring||recoveryBlocked)return;
+        if(!CloudSave.available()||cloudBackupPaused()||cloudBusy||cloudRestoring||recoveryBlocked)return;
         cloudReconciled=false;chosenProviderCopy=false;cloudBusy=true;
         CloudSave.check(this,new CloudSave.Result<Boolean>(){
             public void ok(Boolean signed){if(!signed){cloudBusy=false;if(manual)toast("Sign in to Google Play Games first");return;}cloudDownload(manual);}
@@ -576,7 +576,7 @@ public class MainActivity extends Activity {
     }
     /** Uploads this phone's save. Never runs before the launch comparison, so a new phone cannot overwrite a cloud save. */
     void cloudUpload(boolean force){
-        if(!CloudSave.available()||!CloudSave.signedIn()||!cloudReconciled||cloudBusy||cloudRestoring||recoveryBlocked)return;
+        if(!CloudSave.available()||!CloudSave.signedIn()||cloudBackupPaused()||!cloudReconciled||cloudBusy||cloudRestoring||recoveryBlocked)return;
         long now=System.currentTimeMillis();
         if(!force&&now-cloudLastUpload<300000L)return;
         try{
@@ -600,13 +600,64 @@ public class MainActivity extends Activity {
             public void fail(String why){toast("Could not sign in to Google Play Games");}
         });
     }
+    boolean cloudBackupPaused(){return playerPrefs().getBoolean("cloud_backup_paused",false);}
+    boolean setCloudBackupPaused(boolean paused){
+        // Forget acknowledged remote state before this device can sync again.
+        if(!getSharedPreferences("bbe_cloud",MODE_PRIVATE).edit().remove("syncedRev").commit())return false;
+        if(!playerPrefs().edit().putBoolean("cloud_backup_paused",paused).commit())return false;
+        cloudReconciled=false;cloudExpected=null;cloudLastUpload=0;
+        return true;
+    }
+    void refreshCloudSettings(){if(!isFinishing()&&!isDestroyed()&&selectedTab==4&&empireView==5)showTab(4);}
+    void toggleCloudBackup(){
+        if(cloudBusy||cloudRestoring){toast(shell(ShellLanguage.Key.BACKUP_WAIT));return;}
+        boolean pause=!cloudBackupPaused();
+        if(!setCloudBackupPaused(pause)){toast(shell(ShellLanguage.Key.BACKUP_SETTING_FAILED));return;}
+        refreshCloudSettings();
+        if(!pause)cloudReconcile(true);
+    }
+    void inspectCloudBackupRemoval(){
+        if(!CloudSave.available()||!CloudSave.signedIn()||isFinishing()||isDestroyed())return;
+        if(cloudBusy||cloudRestoring){toast(shell(ShellLanguage.Key.BACKUP_WAIT));return;}
+        cloudBusy=true;
+        CloudSave.inspectBackup(this,new CloudSave.Result<CloudBackupTarget>(){
+            public void ok(CloudBackupTarget target){
+                if(isFinishing()||isDestroyed()){cloudBusy=false;return;}
+                if(target==null){cloudBusy=false;toast(shell(ShellLanguage.Key.BACKUP_NOT_FOUND));return;}
+                boolean[] deleting={false};
+                android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setTitle(shell(ShellLanguage.Key.BACKUP_DELETE_QUESTION))
+                    .setMessage(String.format(java.util.Locale.ROOT,shell(ShellLanguage.Key.BACKUP_DATE),
+                        cloudDate().format(new java.util.Date(target.modifiedAt)))+"\n\n"+shell(ShellLanguage.Key.BACKUP_DELETE_DETAILS))
+                    .setNegativeButton(shell(ShellLanguage.Key.CANCEL),null)
+                    .setPositiveButton(shell(ShellLanguage.Key.BACKUP_DELETE_CONFIRM),(d,w)->{
+                        if(isFinishing()||isDestroyed())return;
+                        if(!setCloudBackupPaused(true)){toast(shell(ShellLanguage.Key.BACKUP_PAUSE_FAILED));return;}
+                        deleting[0]=true;
+                        CloudSave.removeReviewedBackup(MainActivity.this,target,new CloudSave.Result<Boolean>(){
+                            public void ok(Boolean deleted){cloudBusy=false;refreshCloudSettings();
+                                if(Boolean.TRUE.equals(deleted))toast(shell(ShellLanguage.Key.BACKUP_DELETED));
+                                else toast(shell(ShellLanguage.Key.BACKUP_NOT_CONFIRMED));}
+                            public void fail(String why){cloudBusy=false;refreshCloudSettings();toast(shell(ShellLanguage.Key.BACKUP_NOT_CONFIRMED));}
+                        });
+                    }).create();
+                dialog.setOnDismissListener(d->{if(!deleting[0])cloudBusy=false;});
+                dialog.show();
+            }
+            public void fail(String why){cloudBusy=false;toast(shell(ShellLanguage.Key.BACKUP_LOOKUP_FAILED));}
+        });
+    }
     void cloudCard(){
-        LinearLayout c=card();add(c,FigmaUi.style(text("CLOUD SAVE",11,GOLD,true),FigmaUi.Style.LABEL_S),6);
-        if(!CloudSave.available()){line(c,"Cloud save works in the Play Store version of the game.",MUTED);add(content,c,12);return;}
-        boolean in=CloudSave.signedIn();
-        line(c,in?"Signed in to Google Play Games. Your progress is backed up to your Google account and can be restored on a new phone.":"Sign in with Google Play Games to back up your progress and restore it on a new phone. Playing without signing in is fine.",in?GREEN:MUTED);
-        TextView b=in?pillButton("SYNC NOW",SAFFRON,FigmaUi.ON_ACCENT,()->{cloudReconciled=false;cloudReconcile(true);}):pillButton("SIGN IN WITH GOOGLE",SAFFRON,FigmaUi.ON_ACCENT,this::cloudSignIn);
-        LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(46));bl.topMargin=dp(6);c.addView(b,bl);
+        LinearLayout c=card();add(c,FigmaUi.style(text(shell(ShellLanguage.Key.CLOUD_HEADING),11,GOLD,true),FigmaUi.Style.LABEL_S),6);
+        if(!CloudSave.available()){line(c,shell(ShellLanguage.Key.CLOUD_UNAVAILABLE),MUTED);add(content,c,12);return;}
+        boolean in=CloudSave.signedIn(),paused=cloudBackupPaused();
+        line(c,paused?shell(ShellLanguage.Key.BACKUP_PAUSED)
+            :in?shell(ShellLanguage.Key.BACKUP_SIGNED_IN)
+            :shell(ShellLanguage.Key.BACKUP_SIGN_IN_HINT),in&&!paused?GREEN:MUTED);
+        if(!in)button(c,shell(ShellLanguage.Key.BACKUP_SIGN_IN),this::cloudSignIn);
+        else if(!paused)button(c,shell(ShellLanguage.Key.BACKUP_SYNC),()->cloudReconcile(true));
+        button(c,paused?shell(ShellLanguage.Key.BACKUP_RESUME):shell(ShellLanguage.Key.BACKUP_PAUSE),this::toggleCloudBackup);
+        if(in)button(c,shell(ShellLanguage.Key.BACKUP_DELETE),this::inspectCloudBackupRemoval);
         add(content,c,12);
     }
     void startNewGame(){recoveryBlocked=true;running=false;handler.removeCallbacks(tick);Reminders.cancel(this);saveStore.wipe();prefs.edit().clear().commit();android.content.SharedPreferences.Editor e=playerPrefs().edit();for(String k:PROGRESS_PREFS)e.remove(k);e.commit();android.content.Intent i=new android.content.Intent(this,MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK|android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);startActivity(i);finish();}
@@ -2408,7 +2459,7 @@ public class MainActivity extends Activity {
     static final String[] INFO_TITLES={"How to play","Privacy policy","Terms of use","Credits"};
     static final String[] INFO_BODY={
         "1. Tap a hustle to earn your first rupees.\n2. Open a business on an empty lot. Shops build for a short while, then earn on their own.\n3. Upgrade shops and hire a manager so they keep earning while you are away (up to the tijori limit).\n4. Pay your GST and income tax on time; a good record raises your reputation.\n5. Higher reputation unlocks licences for bigger businesses, new cities and the stock market.\n6. Grow your net worth to move up from Chai Tapri to Crorepati and beyond.",
-        "Gully Tycoon is a single-player game. The game keeps progress and local profile settings on your device. Android may back up or transfer that app data depending on your device settings. In the store build, if you are signed in to Google Play Games, the game can save a copy of your progress in Play Games so it can be restored on another phone.\n\nReminders are created locally. Optional rewarded ads in the store build are served by Google AdMob; your ad privacy choices are available in Settings where applicable. Purchases are handled by Google Play. The game receives purchase records to deliver items, not payment card details.\n\nStart a new game resets local progress and keeps purchases and settings. It is not a request to erase Google Play Games backups or purchases. Uninstalling does not delete copies already backed up.",
+        "Gully Tycoon is a single-player game. The game keeps progress and local profile settings on your device. Android may back up or transfer that app data depending on your device settings. In the store build, if you are signed in to Google Play Games, the game can save a copy of your progress in Play Games so it can be restored on another phone.\n\nReminders are created locally. Optional rewarded ads in the store build are served by Google AdMob; your ad privacy choices are available in Settings where applicable. Purchases are handled by Google Play. The game receives purchase records to deliver items, not payment card details.\n\nStart a new game resets local progress and keeps purchases and settings. Resetting does not erase Google Play Games backups or purchases. You can remove the Play Games backup for the signed-in player in Settings in the store build. Android copies and your Google account are separate. Uninstalling does not delete copies already backed up.",
         "Gully Tycoon is a game. All companies, stocks, prices and taxes in it are fictional and are not financial, investment or tax advice. In-game money has no real value and cannot be exchanged for real money.\n\nPurchases are processed by Google Play under its terms; the Seth Pass renews monthly until you cancel it in Google Play. Packs are delivered once per purchase.\n\nWe may update or rebalance the game to keep it fair and fun.",
         "Gully Tycoon\nDesign and direction: Prakash\nBuilt with Claude\nIllustrations: generated and hand-edited for this game\nFont and icons: see the store listing\n\nGully se Empire tak!"};
     void infoPage(int k){android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);LinearLayout box=vertical();box.setPadding(dp(20),dp(20),dp(20),dp(16));box.setBackground(IvoryEnamel.sheet(this,FigmaDarkTheme.dark));add(box,FigmaUi.style(text(INFO_TITLES[k],20,WHITE,true),FigmaUi.Style.TITLE_M),12);android.widget.ScrollView sv=new android.widget.ScrollView(this);TextView body=FigmaUi.style(text(INFO_BODY[k],14,WHITE,false),FigmaUi.Style.BODY_S);body.setTextSize(14);body.setLineSpacing(dp(3),1f);sv.addView(body);box.addView(sv,new LinearLayout.LayoutParams(-1,0,1));TextView ok=pillButton("CLOSE",SAFFRON,FigmaUi.ON_ACCENT,d::dismiss);LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-1,dp(48));ol.topMargin=dp(14);box.addView(ok,ol);d.setContentView(box);if(d.getWindow()!=null){d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));d.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels-dp(32),dp(440)),(int)(getResources().getDisplayMetrics().heightPixels*0.72f));}d.show();}

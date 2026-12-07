@@ -10,7 +10,7 @@ import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
 /** Cloud save through Google Play Games Services (saved games). Store build only; the test build has a stub. */
 final class CloudSave {
     interface Result<T> { void ok(T value); void fail(String reason); }
-    static final String SLOT = "gully_tycoon_save";
+    static final String SLOT = CloudBackupTarget.SLOT;
     private static boolean signedIn;
     private CloudSave() {}
 
@@ -118,6 +118,72 @@ final class CloudSave {
                 close(client,snapshot);
                 result.fail("write failed");
             }
+        });
+    }
+
+    private interface SlotResult {
+        void found(CloudBackupTarget target, com.google.android.gms.games.snapshot.SnapshotMetadata metadata);
+        void fail();
+    }
+
+    /** Read the exact named slot, using fresh provider results for the currently active player. */
+    private static void locateBackup(Activity activity,SlotResult result){
+        if(activity.isFinishing()||activity.isDestroyed()){result.fail();return;}
+        PlayGames.getPlayersClient(activity).getCurrentPlayerId().addOnCompleteListener(identity->{
+            String player=identity.isSuccessful()?identity.getResult():null;
+            if(player==null||player.isEmpty()||activity.isFinishing()||activity.isDestroyed()){result.fail();return;}
+            PlayGames.getSnapshotsClient(activity).load(true).addOnCompleteListener(loaded->{
+                if(!loaded.isSuccessful()||loaded.getResult()==null){result.fail();return;}
+                var entry=loaded.getResult();
+                var buffer=entry.get();
+                if(buffer==null){result.fail();return;}
+                com.google.android.gms.games.snapshot.SnapshotMetadata metadata=null;
+                try {
+                    if(entry.isStale()){result.fail();return;}
+                    for(int i=0;i<buffer.getCount();i++){
+                        var item=buffer.get(i);
+                        if(item==null||!SLOT.equals(item.getUniqueName()))continue;
+                        if(metadata!=null){result.fail();return;}
+                        metadata=item.freeze();
+                    }
+                } catch(RuntimeException error){result.fail();return;}
+                finally {buffer.release();}
+                final var selectedMetadata=metadata;
+                final CloudBackupTarget target=selectedMetadata==null?null:CloudBackupTarget.reviewed(player,selectedMetadata.getUniqueName(),
+                        selectedMetadata.getSnapshotId(),selectedMetadata.getLastModifiedTimestamp());
+                if(selectedMetadata!=null&&target==null){result.fail();return;}
+                PlayGames.getPlayersClient(activity).getCurrentPlayerId().addOnCompleteListener(current->{
+                    if(!current.isSuccessful()||!player.equals(current.getResult())
+                            ||activity.isFinishing()||activity.isDestroyed()){result.fail();return;}
+                    result.found(target,selectedMetadata);
+                });
+            });
+        });
+    }
+
+    static void inspectBackup(Activity activity,Result<CloudBackupTarget> result){
+        locateBackup(activity,new SlotResult(){
+            public void found(CloudBackupTarget target,com.google.android.gms.games.snapshot.SnapshotMetadata metadata){result.ok(target);}
+            public void fail(){result.fail("Could not get current backup");}
+        });
+    }
+
+    /** Only call after the player's explicit confirmation; never delete a changed review target. */
+    static void removeReviewedBackup(Activity activity,CloudBackupTarget expected,Result<Boolean> result){
+        if(expected==null){result.fail("No reviewed backup");return;}
+        locateBackup(activity,new SlotResult(){
+            public void found(CloudBackupTarget fresh,com.google.android.gms.games.snapshot.SnapshotMetadata metadata){
+                if(!expected.sameVersion(fresh)||metadata==null){result.fail("Backup or account changed");return;}
+                PlayGames.getPlayersClient(activity).getCurrentPlayerId().addOnCompleteListener(identity->{
+                    if(!identity.isSuccessful()||!expected.playerId.equals(identity.getResult())
+                            ||activity.isFinishing()||activity.isDestroyed()){result.fail("Backup or account changed");return;}
+                    PlayGames.getSnapshotsClient(activity).delete(metadata).addOnCompleteListener(removed->{
+                        if(removed.isSuccessful()&&expected.receiptMatches(removed.getResult()))result.ok(true);
+                        else result.fail("Removal not confirmed");
+                    });
+                });
+            }
+            public void fail(){result.fail("Could not recheck current backup");}
         });
     }
 }
