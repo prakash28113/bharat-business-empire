@@ -10,7 +10,8 @@ import java.io.File;
 /** Optional background music and city ambience: off by default, quiet, paused in the background and on silent. */
 final class Music {
     static volatile boolean musicOn, ambienceOn;
-    private static MediaPlayer music, ambience;
+    private static MediaPlayer music, ambience, hyderabadMusic, hyderabadAmbience;
+    private static volatile boolean hyderabad;
     private static boolean resumed, prepared;
     private static AudioManager audio;
     private static Object focusRequest;
@@ -18,6 +19,10 @@ final class Music {
 
     static void init(Context context, boolean wantMusic, boolean wantAmbience) {
         musicOn = wantMusic; ambienceOn = wantAmbience;
+        if (CityTravelPreview.CONNECTED) {
+            CityTravelState city = CityTravelState.decode(new CityTravelFileStore(context.getFilesDir(), true).read());
+            hyderabad = city != null && city.active == CityTravelState.City.HYDERABAD;
+        }
         audio = (AudioManager) context.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
         if (prepared || !(wantMusic || wantAmbience)) return;
         prepared = true;
@@ -28,7 +33,18 @@ final class Music {
                 if (!m.exists()) SfxData.writeWavAt(m, MusicData.music(), MusicData.RATE);
                 // City ambience is a real-sounding street recording (crowd, horns, bells, vendors), looped seamlessly.
                 MediaPlayer mp = player(m, .32f), ap = rawPlayer(context.getApplicationContext(), R.raw.city_ambience, .6f);
-                synchronized (Music.class) { music = mp; ambience = ap; }
+                MediaPlayer hm=null, ha=null;
+                if (CityTravelPreview.CONNECTED) {
+                    try {
+                        File theme=new File(dir,"qa_hyderabad_theme_v1.wav");
+                        File street=new File(dir,"qa_hyderabad_street_v1.wav");
+                        if(!theme.exists()) SfxData.writeWavAt(theme,HyderabadMusicData.music(),HyderabadMusicData.RATE);
+                        if(!street.exists()) SfxData.writeWavAt(street,HyderabadMusicData.ambience(),HyderabadMusicData.RATE);
+                        hm=player(theme,.29f);
+                        ha=player(street,.38f);
+                    } catch(Exception ignored) {}
+                }
+                synchronized (Music.class) { music = mp; ambience = ap; hyderabadMusic=hm; hyderabadAmbience=ha; }
                 update();
             } catch (Exception ignored) { prepared = false; }
         }, "music-init").start();
@@ -55,6 +71,11 @@ final class Music {
         return p;
     }
 
+    static void activeCity(CityTravelState.City city) {
+        if(!CityTravelPreview.CONNECTED)return;
+        hyderabad=city==CityTravelState.City.HYDERABAD;
+        update();
+    }
     static void onResume() { resumed = true; update(); }
     static void onPause() { resumed = false; update(); }
     static void set(Context context, boolean wantMusic, boolean wantAmbience) { if (!prepared && (wantMusic || wantAmbience)) init(context, wantMusic, wantAmbience); musicOn = wantMusic; ambienceOn = wantAmbience; update(); }
@@ -65,8 +86,13 @@ final class Music {
         boolean allowed = resumed && !silent();
         boolean any = allowed && ((musicOn && music != null) || (ambienceOn && ambience != null));
         if (any) requestFocus(); else abandonFocus();
-        apply(music, allowed && musicOn);
-        apply(ambience, allowed && ambienceOn);
+        boolean localMusic=hyderabad&&hyderabadMusic!=null;
+        boolean localAmbience=hyderabad&&hyderabadAmbience!=null;
+        // Stop the previous pair before starting the active city's pair.
+        if(localMusic)apply(music,false);else apply(hyderabadMusic,false);
+        if(localAmbience)apply(ambience,false);else apply(hyderabadAmbience,false);
+        apply(localMusic?hyderabadMusic:music, allowed&&musicOn);
+        apply(localAmbience?hyderabadAmbience:ambience, allowed&&ambienceOn);
     }
 
     private static void apply(MediaPlayer p, boolean play) {
@@ -74,10 +100,10 @@ final class Music {
         try { if (play && !p.isPlaying()) p.start(); else if (!play && p.isPlaying()) p.pause(); } catch (RuntimeException ignored) {}
     }
 
-    static boolean playingMusic() { try { return music != null && music.isPlaying(); } catch (RuntimeException e) { return false; } }
+    static boolean playingMusic() { try { MediaPlayer p=hyderabad&&hyderabadMusic!=null?hyderabadMusic:music; return p != null && p.isPlaying(); } catch (RuntimeException e) { return false; } }
 
     private static final AudioManager.OnAudioFocusChangeListener focus = change -> {
-        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { apply(music, false); apply(ambience, false); }
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { apply(music, false); apply(ambience, false); apply(hyderabadMusic, false); apply(hyderabadAmbience, false); }
         else if (change == AudioManager.AUDIOFOCUS_GAIN) update();
     };
 
