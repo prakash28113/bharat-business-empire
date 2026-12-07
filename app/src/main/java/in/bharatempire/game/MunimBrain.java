@@ -16,7 +16,7 @@ final class MunimBrain {
     static final class Facts {
         double cash, savings, debt, nextCost, worth;
         int level = 1, typesOwned, totalTypes = 12, taxDue, taxOverdue, taxClosed, managers, creditScore = 650, offlineHours = 8;
-        boolean canAffordNext, boostActive, stockedSales, adFree, tutorialDone = true;
+        boolean canAffordNext, boostActive, stockedSales, adFree, cloudAvailable, cloudSignedIn, cloudPaused, tutorialDone = true;
         /** How much of the game is open: 0 shops, 1 +market, 2 +properties and bank, 3 +luxury, 4 +listing. Default 9 = everything. */
         int stage = 9;
         String city = "your city", nextName = "";
@@ -275,7 +275,13 @@ final class MunimBrain {
             case "cities": return new Answer("New cities are coming in a later update, Seth. For now you grow your empire in one city, and once Properties open you will find homes and flats across Pune, Hyderabad, Bengaluru, Delhi and Mumbai.", null, null);
             case "festival": return new Answer("Festivals like Holi and Wedding Season give a bonus to some businesses for a limited time (you will see a banner on Home). Build before the festival and collect while it lasts.", null, null);
             case "hustle": return new Answer("Hustles are quick side jobs on Home — tap and earn. They are how you get your first rupees. Once you own a few shops, hustles matter less, but they still pay a festival bonus.", "tab:0", "Go Home");
-            case "save": return new Answer("Your progress saves automatically on this phone, and cloud save is not available yet, so uninstalling the game or changing phones can lose your empire.", "empire:5", "Open Settings");
+            case "save":
+                String local = "Your progress saves on this phone. ";
+                String backup = !f.cloudAvailable ? "Cloud backup isn't available in this build."
+                    : f.cloudPaused ? "Cloud backup is paused on this phone. You can resume it in Settings."
+                    : !f.cloudSignedIn ? "Use the Play Games sign-in in Settings to set up cloud backup."
+                    : "You're signed in to Play Games. Check the backup status in Settings; signing in alone doesn't confirm a backup.";
+                return new Answer(local + backup + " Don't uninstall until you've verified your backup.", "empire:5", "Open Settings");
             case "premium": return new Answer("The Shop has Remove Ads and other upgrades. Ads in this game are optional boosts — you choose to watch them. Nothing is ever required to pay.", "empire:8", "Open Shop");
             case "notify": return new Answer("Reminders tell you when your shops have earned a lot, a tax bill is due, or a festival starts. If you are not getting them, allow notifications for this app in your phone Settings and turn reminders on in the game Settings.", "empire:5", "Open Settings");
             case "level": return new Answer("You gain XP from hustles, buying, missions and upgrades. Each level opens bigger businesses — the Business tab shows the level a locked business needs. You are level " + f.level + ".", "tab:1", "Open Business");

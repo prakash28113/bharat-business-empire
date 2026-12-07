@@ -834,7 +834,7 @@ public class MainActivity extends Activity {
         public String personTapped(){return tipFromPerson();}};
     // ---- Ask Munim-ji: offline helper + one-time tips the first time a feature is opened ----
     interface QSend{void send(String q);}
-    MunimBrain.Facts munimFacts(){MunimBrain.Facts f=new MunimBrain.Facts();long now=System.currentTimeMillis();f.cash=cash;f.savings=simulation.savings;f.debt=simulation.debt;f.level=level();f.typesOwned=typesOwned();f.totalTypes=owned.length;f.city=cityName();f.stockedSales=supplyTrial();f.adFree=adFree();f.offlineHours=offlineCap()/3600;
+    MunimBrain.Facts munimFacts(){MunimBrain.Facts f=new MunimBrain.Facts();long now=System.currentTimeMillis();f.cash=cash;f.savings=simulation.savings;f.debt=simulation.debt;f.level=level();f.typesOwned=typesOwned();f.totalTypes=owned.length;f.city=cityName();f.stockedSales=supplyTrial();f.adFree=adFree();f.offlineHours=offlineCap()/3600;f.cloudAvailable=CloudSave.available();f.cloudSignedIn=CloudSave.signedIn();f.cloudPaused=cloudBackupPaused();
         for(int j=0;j<owned.length;j++){if(owned[j]<=0)continue;if(simulation.managers[j]>0)f.managers++;int st=simulation.tax.status(j,now);if(taxSuspended(j))f.taxClosed++;else if(st==Tax.OVERDUE)f.taxOverdue++;else if(st==Tax.DUE)f.taxDue++;}
         int nj=nextToBuild();if(nj>=0){f.nextName=NAMES[nj];f.nextCost=COST[nj];f.canAffordNext=cash>=COST[nj]&&level()>=LEVEL_REQ[nj]&&licensed(nj);}
         f.boostActive=simulation.boostSeconds>0;f.worth=cash+assets();f.stage=revealStage();return f;}
