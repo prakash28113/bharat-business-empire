@@ -8,6 +8,10 @@
 
 The offline Gradle run passed **89 unit tests in QA Debug and 89 in Production Debug**, including 510 center/rim hit assertions at six sizes, 20,026 no-hit samples in the foreground box and invalid-coordinate cases. The actual package includes the WebP. Compared with the Phase 2 review APK, the 270 non-launcher PNG/WebP resources are byte-identical. The eight launcher resources differ in the reconstructed QA build; the patch makes no launcher changes.
 
+## Emulator review
+
+API 28 at 720 × 1280, 320 dp wide, 1.3× system font: **95 native checks passed** on the packaged QA app. A disposable Mumbai Prestige fixture allowed travel to Hyderabad; native Android view touch events picked all 17 expected logical plots, and tapping the painted foreground did not pick a plot. The [captured Android screen](phase3-qa/hyderabad-foreground-api28.jpg) shows the art inside the reserved region with no overlap. It also shows the long regional title ellipsized and the shared Net Worth label clipping at this narrow layout. Fix both before a combined review build. This is not a real-device result.
+
 ## Remaining acceptance gates
 
 - Replace schematic terrain with distinct, coherent Hyderabad, Bengaluru and Delhi maps. Place landmarks outside business footprints and validate depth/road/plot margins at native phone zoom. Approve 1/5/10 art for all named regional businesses; no nonuniform scaling.
