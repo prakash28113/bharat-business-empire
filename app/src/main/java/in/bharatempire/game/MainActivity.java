@@ -122,25 +122,56 @@ public class MainActivity extends Activity {
     void buttonColor(LinearLayout parent,String label,int background,int foreground,Runnable action){TextView b=text(label,14,foreground,true);b.setFocusable(true);b.setClickable(true);b.setMinHeight(dp(48));b.setGravity(Gravity.CENTER);b.setPadding(dp(10),dp(15),dp(10),dp(15));styleEnamel(b,enamelRole(background,foreground));b.setOnClickListener(v->{buzz(b);b.animate().scaleX(.96f).scaleY(.96f).setDuration(80).withEndAction(()->b.animate().scaleX(1).scaleY(1).setDuration(100).start()).start();action.run();});add(parent,b,0);}
     void buildShell(){root=vertical();root.setBackgroundColor(BG);setContentView(root);root.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());return insets;});root.requestApplyInsets();boolean landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);header.setPadding(dp(16),dp(landscape?4:10),dp(16),dp(landscape?4:10));header.setBackgroundColor(BG);if(!landscape)root.addView(header);
-        TextView avatar=FigmaUi.style(text(initials(),13,FigmaUi.SECONDARY_TEXT,true),FigmaUi.Style.LABEL_M);avatarView=avatar;avatar.setGravity(Gravity.CENTER);GradientDrawable ring=new GradientDrawable();ring.setShape(GradientDrawable.OVAL);ring.setColor(FigmaUi.SECONDARY_SOFT);boolean festive=playerPrefs().getBoolean("ent_festive_frame",false),gold=ent(Shop.STARTER);ring.setStroke(dp(gold||festive?3:2),festive?0xffe8407a:gold?GOLD:SAFFRON);avatar.setBackground(ring);avatarRing=ring;avatarStrokeW=gold||festive?3:2;avatarStrokeColor=festive?0xffe8407a:gold?GOLD:SAFFRON;applyAvatar(avatar);avatar.setContentDescription("Open Empire");avatar.setOnClickListener(v->showTab(4));int av=dp(landscape?34:40);LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(av,av);ap.rightMargin=dp(10);header.addView(avatar,ap);
-        LinearLayout left=vertical();header.addView(left,new LinearLayout.LayoutParams(0,-2,1));
-        moneyView=FigmaUi.style(text("",16,WHITE,true),FigmaUi.Style.NUMBER_M);moneyView.setSingleLine(true);moneyView.setTextSize(24);moneyView.setSingleLine(true);add(left,moneyView,0);left.setClickable(true);left.setContentDescription("Bank balance. Opens the bank");left.setOnClickListener(v->{buzz(v);banking();});left.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->fitMoney());
-        levelView=FigmaUi.style(text("",11,GOLD,true),FigmaUi.Style.LABEL_S);levelView.setSingleLine(true);levelView.setEllipsize(android.text.TextUtils.TruncateAt.END);add(left,levelView,0);levelView.setVisibility(View.GONE);
-        LinearLayout chip=new LinearLayout(this);chip.setGravity(Gravity.CENTER_VERTICAL);chip.setPadding(dp(10),dp(7),dp(12),dp(7));GradientDrawable chipBg=shape(PANEL2,999);chipBg.setStroke(dp(1),FigmaDarkTheme.BORDER);chip.setBackground(chipBg);
-        chip.addView(new FigmaUi.Icon(this,"bolt",GREEN),new LinearLayout.LayoutParams(dp(16),dp(16)));
-        incomeView=FigmaUi.style(text("",13,GREEN,true),FigmaUi.Style.NUMBER_S);incomeView.setSingleLine(true);incomeView.setMaxWidth(dp(narrowHeader()?96:170));incomeView.setEllipsize(android.text.TextUtils.TruncateAt.END);LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-2,-2);ip.leftMargin=dp(5);chip.addView(incomeView,ip);
-        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-2,-2);cp.leftMargin=dp(8);header.addView(chip,cp);
+        LinearLayout left=vertical();left.setMinimumHeight(dp(48));left.setGravity(Gravity.CENTER_VERTICAL);
+        left.setPadding(dp(10),dp(3),dp(10),dp(3));left.setBackground(shape(PANEL,14));
+        header.addView(left,new LinearLayout.LayoutParams(0,-2,1));
+        TextView worthLabel=text("NET WORTH",10,MUTED,true);worthLabel.setLetterSpacing(.08f);add(left,worthLabel,0);
+        moneyView=FigmaUi.style(text("",24,WHITE,true),FigmaUi.Style.NUMBER_M);moneyView.setSingleLine(true);moneyView.setTextSize(24);add(left,moneyView,0);
+        left.setFocusable(true);left.setOnClickListener(v->{buzz(v);netWorthSheet();});
+        left.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->fitMoney());
         updateHeader();scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));content=vertical();content.setPadding(dp(16),dp(landscape?6:13),dp(16),dp(landscape?12:30));if(landscape){LinearLayout body=vertical();body.addView(header);body.addView(content);scroll.addView(body);}else scroll.addView(content);actionBar=new LinearLayout(this);actionBar.setVisibility(View.GONE);root.addView(actionBar);root.setFocusableInTouchMode(true);root.requestFocus();View navRule=new View(this);navRule.setBackgroundColor(FigmaDarkTheme.BORDER);root.addView(navRule,new LinearLayout.LayoutParams(-1,1));nav=new LinearLayout(this);nav.setPadding(dp(4),0,dp(4),0);nav.setBackgroundColor(PANEL);root.addView(nav);}
-    void drawNav(){nav.removeAllViews();boolean landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;String[] icons={"home","briefcase","chart","crown"};String[] tabs={"Home","Business","Market","Empire"};int[] ids={0,1,2,4};
-        for(int k=0;k<tabs.length;k++){final int i=ids[k];final int idx=i;boolean on=selectedTab==i||(i==1&&selectedTab==3);boolean locked=!tabUnlocked(i)&&!on;LinearLayout cell=vertical();if(locked)cell.setAlpha(.55f);cell.setGravity(Gravity.CENTER);cell.setPadding(dp(1),dp(landscape?3:8),dp(1),dp(landscape?3:8));cell.setMinimumHeight(dp(landscape?48:64));
-            android.widget.FrameLayout pill=new android.widget.FrameLayout(this);if(on){GradientDrawable selected=shape(0xffe8f3cf,13);selected.setStroke(dp(1),0xffa0b67a);pill.setBackground(selected);}pill.addView(new FigmaUi.Icon(this,locked?"lock":icons[k],0xff573322),new android.widget.FrameLayout.LayoutParams(dp(landscape?23:27),dp(landscape?23:27),Gravity.CENTER));
-            LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(56),dp(landscape?26:32));pp.gravity=Gravity.CENTER_HORIZONTAL;pp.bottomMargin=dp(landscape?2:4);cell.addView(pill,pp);
+    void drawNav(){nav.removeAllViews();boolean landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;String[] icons={"business","empire","menu"};String[] tabs={"Businesses","My Empire","Menu"};int[] ids={1,0,4};
+        for(int k=0;k<tabs.length;k++){final int i=ids[k];final int idx=i;boolean on=selectedTab==i||(i==4&&(selectedTab==2||selectedTab==3));boolean locked=!tabUnlocked(i)&&!on;LinearLayout cell=vertical();if(locked)cell.setAlpha(.55f);cell.setGravity(Gravity.CENTER);cell.setPadding(dp(1),dp(landscape?3:8),dp(1),dp(landscape?3:8));cell.setMinimumHeight(dp(landscape?48:64));
+            android.widget.FrameLayout pill=new android.widget.FrameLayout(this);if(on){GradientDrawable selected=shape(0xffe8f3cf,13);selected.setStroke(dp(1),0xffa0b67a);pill.setBackground(selected);}pill.addView(new FigmaUi.Icon(this,locked?"lock":icons[k],0xff573322),new android.widget.FrameLayout.LayoutParams(dp(landscape?24:32),dp(landscape?24:32),Gravity.CENTER));
+            LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(56),dp(landscape?27:36));pp.gravity=Gravity.CENTER_HORIZONTAL;pp.bottomMargin=dp(landscape?2:4);cell.addView(pill,pp);
             TextView label=FigmaUi.style(text(tabs[k],11,on?0xff285733:FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S);label.setLetterSpacing(0);label.setSingleLine(true);label.setGravity(Gravity.CENTER);FigmaUi.fitWidth(label,6);cell.addView(label,new LinearLayout.LayoutParams(-1,-2));
             nav.addView(cell,new LinearLayout.LayoutParams(0,-2,1));cell.setFocusable(true);cell.setContentDescription(tabs[k]+(on?", selected":locked?", locked":""));cell.setOnClickListener(v->{if(!tabUnlocked(idx)&&selectedTab!=idx){toast(unlockHint(idx));return;}if(idx==1)detailBusiness=-1;if(idx==2)stockDetail=-1;if(idx==3){propertyDetail=-1;propertyUpgradeView=false;}if(idx==4)empireView=0;showTab(idx);});}}
-    double shownCash=Double.NaN;android.animation.ValueAnimator cashAnim;
-    /** Rolling cash counter: the balance counts toward its new value instead of jumping. */
-    void rollMoney(){if(!CityView.animations||Double.isNaN(shownCash)||Double.isInfinite(cash)||Math.abs(cash-shownCash)<.005){if(cashAnim!=null)cashAnim.cancel();shownCash=cash;moneyView.setText(money(cash));fitMoney();return;}if(cashAnim!=null)cashAnim.cancel();final double from=shownCash,to=cash;cashAnim=android.animation.ValueAnimator.ofFloat(0f,1f);cashAnim.setDuration(650);cashAnim.setInterpolator(new android.view.animation.DecelerateInterpolator());cashAnim.addUpdateListener(a->{float f=(float)a.getAnimatedValue();shownCash=from+(to-from)*f;if(moneyView!=null)moneyView.setText(money(shownCash));fitMoney();});cashAnim.start();}
-    void updateHeader(){if(moneyView==null)return;levelUpCheck();if(fullMoney!=null)fullMoney.setText(money(cash));checkChapter();rollMoney();double net=income();incomeView.setText("Net "+rate(net));incomeView.setTextColor(net<0?RED:GREEN);levelView.setText("LV "+level()+" · "+FigmaUi.levelTitle(level()).toUpperCase(Locale.US));if(avatarView!=null&&avatarId()<0)avatarView.setText(initials());if(selectedTab==0)for(Runnable r:new java.util.ArrayList<>(hustleTickers))r.run();for(Runnable r:new java.util.ArrayList<>(liveTickers))r.run();refreshHome();}
+    /** Display only; existing unlock, credit and legacy save valuations remain unchanged. */
+    double[] worthParts(long now){
+        double businesses=0,holdings=0,property=0;
+        for(int i=0;i<owned.length;i++)businesses+=Simulation.Business.saleValue(RESALE[i],owned[i],simulation.upgrades[i]);
+        for(int i=0;i<shares.length;i++)holdings+=shares[i]*prices[i];
+        for(int i=0;i<properties.length;i++)property+=properties[i]*Simulation.Property.sale(PROPERTY_COST[i],simulation.propertyUpgrades[i]);
+        return new double[]{cash,simulation.savings,businesses,property,holdings,-simulation.debt,-simulation.tax.totalOwed(now)};
+    }
+    static double sumWorth(double[] values){double sum=0;for(double value:values)sum+=value;return sum;}
+    double displayWorth(){return sumWorth(worthParts(System.currentTimeMillis()));}
+    void netWorthSheet(){
+        double[] parts=worthParts(System.currentTimeMillis());
+        String[] labels={"Cash","Bank savings","Businesses","Real estate","Stocks","Loans due","Tax bills due"};
+        android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout sheet=vertical();sheet.setPadding(dp(20),dp(19),dp(20),dp(22));
+        add(sheet,gameText("Net Worth",25,WHITE,true),4);
+        TextView total=gameText(money(sumWorth(parts)),27,WHITE,true);add(sheet,total,10);
+        LinearLayout rows=vertical();rows.setBackground(shape(PANEL2,14));rows.setPadding(dp(12),dp(9),dp(12),dp(9));
+        for(int i=0;i<labels.length;i++)breakdownRow(rows,labels[i],money(parts[i]),parts[i]<0?RED:WHITE);
+        add(sheet,rows,9);
+        add(sheet,text("What you own minus what you owe. Luxuries and unused powers are not counted.",12,MUTED,false),12);
+        button(sheet,"Done",d::dismiss);showEnamelSheet(d,sheet,false);
+    }
+    void updateHeader(){
+        if(moneyView==null)return;
+        levelUpCheck();checkChapter();
+        String amount=money(displayWorth());
+        if(!amount.contentEquals(moneyView.getText())){
+            moneyView.setText(amount);fitMoney();
+            ((View)moneyView.getParent()).setContentDescription("Net Worth "+amount+". Open breakdown");
+        }
+        if(fullMoney!=null)fullMoney.setText("Net Worth "+amount);
+        if(selectedTab==0||(selectedTab==4&&empireView==12))for(Runnable r:new java.util.ArrayList<>(hustleTickers))r.run();
+        for(Runnable r:new java.util.ArrayList<>(liveTickers))r.run();
+        refreshHome();if(portfolioRefresh!=null)portfolioRefresh.run();
+    }
     TextView avatarView;GradientDrawable avatarRing;int avatarStrokeW=2,avatarStrokeColor=0xfff28c18;
     /** Shows the chosen face (clipped to a circle, no letters on top) or the company initials when no face is picked. */
     void applyAvatar(TextView v){int id=avatarId();v.setOutlineProvider(new android.view.ViewOutlineProvider(){@Override public void getOutline(View view,android.graphics.Outline o){o.setOval(0,0,view.getWidth(),view.getHeight());}});v.setClipToOutline(true);
@@ -151,7 +182,7 @@ public class MainActivity extends Activity {
     void fitMoney(){TextView v=moneyView;if(v==null||!(v.getParent() instanceof View))return;int avail=((View)v.getParent()).getWidth();if(avail<=0)return;float sd=getResources().getDisplayMetrics().scaledDensity,size=24*sd,floor=12*sd;android.graphics.Paint p=new android.graphics.Paint(v.getPaint());String t=v.getText().toString();p.setTextSize(size);while(size>floor&&p.measureText(t)>avail-dp(2)){size-=sd;p.setTextSize(size);}if(Math.abs(v.getTextSize()-size)>.5f)v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);}
     /** Company initials for the header avatar, e.g. "Sharma Traders" → "ST". */
     String initials(){StringBuilder b=new StringBuilder();for(String w:companyName().trim().split("\\s+"))if(!w.isEmpty()&&b.length()<2)b.append(Character.toUpperCase(w.charAt(0)));return b.length()==0?"BE":b.toString();}
-    void refreshHome(){if(selectedTab!=0||homeNetWorth==null)return;double worth=cash+assets();homeNetWorth.setText(money(worth));homeCash.setText(money(cash));homeIncome.setText(rate(income()));homeDelta.setText(deltaText(worth));if(boostTimer!=null)boostTimer.setText(boostLabel());}
+    void refreshHome(){if(selectedTab!=0||homeNetWorth==null)return;double worth=displayWorth();homeNetWorth.setText(money(worth));homeCash.setText(money(cash));homeIncome.setText(rate(income()));homeDelta.setText(deltaText(worth));if(boostTimer!=null)boostTimer.setText(boostLabel());}
     int lastPageTab=-1;String lastPageKey="";
     /** Same page redrawn (a tap, filter or purchase) keeps the scroll position; a different page starts at the top. */
     String pageKey(int tab){return tab+","+detailBusiness+","+stockDetail+","+propertyDetail+","+propertyUpgradeView+","+empireView+","+luxuryCategory;}
@@ -162,10 +193,15 @@ public class MainActivity extends Activity {
     void hero(){LinearLayout c=vertical();c.setPadding(dp(18),dp(16),dp(18),dp(16));c.setBackground(shape(PANEL,20));add(c,text("YOUR BUSINESS PORTFOLIO",12,SAFFRON,true),8);
         View skyline=new SkylineView();skyline.setContentDescription("Original Mumbai skyline illustration");c.addView(skyline,new LinearLayout.LayoutParams(-1,dp(88)));add(c,text("Mumbai • Growing across Bharat",14,MUTED,false),12);LinearLayout stats=new LinearLayout(this);c.addView(stats);stat(stats,"NET WORTH",money(cash+assets()));stat(stats,"BUSINESSES",""+totalOwned());add(content,c,16);}
     void stat(LinearLayout row,String name,String value){LinearLayout l=vertical();l.setPadding(dp(10),dp(12),dp(8),dp(10));l.setBackground(shape(Color.rgb(17,33,58),12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),0,dp(3),0);row.addView(l,p);add(l,text(name,10,MUTED,true),7);add(l,text(value,17,WHITE,true),0);}
-    void home(){if(!named()){welcomePage();return;}else{cityCard();homeDock();listedBanner();if(!tutorialActive())goalCard();}boolean early=totalOwned()<3;awayCard();if(dailyClaimDay<utcDay()&&!preKirana())dailyReward();
-        // Progressive disclosure: the city leads; detailed stats fold away until asked for.
-        if(typesOwned()<3&&!playerPrefs().getBoolean("homeStats",false))return;boolean stats=playerPrefs().getBoolean("homeStats",false);TextView toggle=pillButton(stats?"Hide empire stats":"Show empire stats",PANEL,WHITE,()->{playerPrefs().edit().putBoolean("homeStats",!stats).apply();showTab(0);});toggle.setContentDescription(stats?"Hide empire stats":"Show empire stats: net worth, level, top earners");add(content,toggle,12);
-        if(stats){wealthHero();quickActions();levelCard();topEarners();}}
+    void home(){
+        if(!named()){welcomePage();return;}
+        cityCard();listedBanner();
+        if(preKirana()){
+            if(!tutorialActive())goalCard();
+            homeDock();
+        }
+        awayCard();
+    }
     // ---- Onboarding, goals and progressive unlocks (plan v3 phase 1) ----
     android.content.SharedPreferences playerPrefs(){return getSharedPreferences("bbe_profile",MODE_PRIVATE);}
     String companyName(){String n=playerPrefs().getString("company","");return n.isEmpty()?"Bharat Holdings":n;}
@@ -342,7 +378,7 @@ public class MainActivity extends Activity {
         fullMapLayer=new android.widget.FrameLayout(this);fullMapLayer.setBackgroundColor(0xff000000);
         cityView.setLayoutParams(new android.widget.FrameLayout.LayoutParams(-1,-1));cityView.setFill(true);
         fullMapLayer.addView(f,new android.widget.FrameLayout.LayoutParams(-1,-1));
-        fullMoney=gameText(money(cash),18,G_INK,true);fullMoney.setPadding(dp(16),dp(7),dp(16),dp(8));fullMoney.setBackground(gamePanel(18));
+        fullMoney=gameText("Net Worth "+money(displayWorth()),16,G_INK,true);fullMoney.setFocusable(true);fullMoney.setContentDescription("Open Net Worth breakdown");fullMoney.setOnClickListener(v->netWorthSheet());fullMoney.setPadding(dp(16),dp(7),dp(16),dp(8));fullMoney.setBackground(gamePanel(18));
         android.widget.FrameLayout.LayoutParams mp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL);mp.topMargin=dp(12);fullMapLayer.addView(fullMoney,mp);
         mapSizeIcon();
         addContentView(fullMapLayer,new android.view.ViewGroup.LayoutParams(-1,-1));root.setVisibility(View.GONE);
@@ -358,27 +394,14 @@ public class MainActivity extends Activity {
     /** The home map card is this much taller than the painted map's own proportions; the town is scaled up to fill it. */
     static final float CITY_TALL=1.25f;
     void cityCard(){android.widget.FrameLayout f=new android.widget.FrameLayout(this);boolean edge=false;GradientDrawable bg=shape(0xffe6cfa6,20);f.setBackground(bg);f.setClipToOutline(true);
-        cityView=new CityView(this);cityView.host=cityHost;cityView.focusFirst=preKirana();int[] crowd=new int[owned.length];for(int k=0;k<crowd.length;k++)crowd[k]=Math.min(6,simulation.upgrades[k]/3);cityView.setStaff(crowd);cityView.set(owned,cityBuildable(),cityClosed(),CityArt.isNight(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)));boolean[] cons=new boolean[CityView.LOTS];for(int j=0;j<cons.length&&j<owned.length;j++)cons[j]=building(j);cityView.setConstruction(cons);syncPlots();cityView.festival=tutorialActive()?-1:festivalNow();cityView.neighbourhood=neighbourhoodLevel();neighbourhoodCelebrate();{int tl=tutorialActive()?tutorialLot():-1;boolean placed=tl>=0&&tl<plotOf.length&&plotOf[tl]>=0;cityView.highlightLot=placed?tl:-1;cityView.highlightPlot=tl>=0&&!placed?Math.max(0,cityView.freePlot()):-1;}for(int j=0;j<CityView.LOTS;j++){if(freshClosed[j]){freshClosed[j]=false;cityView.markClosed(j);}if(freshReopened[j]){freshReopened[j]=false;final int b=j;cityView.post(()->cityView.markReopened(b));}}
-        int types=typesOwned();cityView.setContentDescription(Simulation.Progression.CITIES[Math.max(0,Math.min(Simulation.Progression.CITIES.length-1,simulation.city))]+" city: "+types+" of "+NAMES.length+" businesses built. Tap a building to open it, or an empty plot to build.");
+        cityView=new CityView(this);cityView.host=cityHost;cityView.focusFirst=preKirana();int[] crowd=new int[owned.length];for(int k=0;k<crowd.length;k++)crowd[k]=Math.min(6,simulation.upgrades[k]/3);cityView.setStaff(crowd);cityView.set(owned,cityBuildable(),cityClosed(),false);boolean[] cons=new boolean[CityView.LOTS];for(int j=0;j<cons.length&&j<owned.length;j++)cons[j]=building(j);cityView.setConstruction(cons);syncPlots();cityView.festival=tutorialActive()?-1:festivalNow();cityView.neighbourhood=neighbourhoodLevel();neighbourhoodCelebrate();{int tl=tutorialActive()?tutorialLot():-1;boolean placed=tl>=0&&tl<plotOf.length&&plotOf[tl]>=0;cityView.highlightLot=placed?tl:-1;cityView.highlightPlot=tl>=0&&!placed?Math.max(0,cityView.freePlot()):-1;}for(int j=0;j<CityView.LOTS;j++){if(freshClosed[j]){freshClosed[j]=false;cityView.markClosed(j);}if(freshReopened[j]){freshReopened[j]=false;final int b=j;cityView.post(()->cityView.markReopened(b));}}
+        int types=typesOwned();cityView.setContentDescription("Mumbai city: "+types+" of "+NAMES.length+" businesses built. Tap a building to open it, or an empty plot to build.");
         cityView.setFill(true);int cardW=getResources().getDisplayMetrics().widthPixels-dp(32);f.addView(cityView,new android.widget.FrameLayout.LayoutParams(-1,Math.round(cardW*CityView.ASPECT*CITY_TALL)));
-        // Munim-ji guide, top-left over the sky.
-        LinearLayout m=new LinearLayout(this);m.setGravity(Gravity.TOP);android.widget.FrameLayout avf=new android.widget.FrameLayout(this);android.widget.ImageView av=new android.widget.ImageView(this);av.setImageResource(CityArt.MUNIM);av.setAdjustViewBounds(true);av.setContentDescription("Munim-ji, your accountant. Tap for a tip");avf.addView(av,new android.widget.FrameLayout.LayoutParams(dp(46),dp(78)));
-        final View dot=new View(this);GradientDrawable dg=new GradientDrawable();dg.setShape(GradientDrawable.OVAL);dg.setColor(SAFFRON);dg.setStroke(dp(2),Color.WHITE);dot.setBackground(dg);android.widget.FrameLayout.LayoutParams dl=new android.widget.FrameLayout.LayoutParams(dp(14),dp(14),Gravity.TOP|Gravity.END);dl.topMargin=dp(4);avf.addView(dot,dl);m.addView(avf,new LinearLayout.LayoutParams(dp(46),dp(78)));
-        String[] tip=munimTip();munimLine=gameText(tip[0],13,G_INK,false);munimLine.setPadding(dp(10),dp(6),dp(10),dp(7));munimLine.setBackground(gamePanel(14));munimLine.setLineSpacing(0,1f);munimLine.setMaxLines(2);munimLine.setMaxWidth(dp(210));munimLine.setEllipsize(android.text.TextUtils.TruncateAt.END);munimLine.setOnClickListener(v->munimAction(tip[1]));
-        LinearLayout.LayoutParams ml=new LinearLayout.LayoutParams(-2,-2);ml.leftMargin=dp(2);ml.topMargin=dp(4);m.addView(munimLine,ml);
-        android.widget.FrameLayout.LayoutParams mlp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.START);mlp.setMargins(dp(6),dp(8),dp(76),0);f.addView(m,mlp);
-        // The tip shows for a few seconds, then tucks away so it never hides coins or buildings; tap Munim-ji to see it again.
-        long mnow=System.currentTimeMillis();if(!tip[0].equals(munimShownTip)){munimShownTip=tip[0];munimShownAt=mnow;}
-        final TextView line=munimLine;final Runnable hideTip=()->{if(munimLine!=line||line.getVisibility()!=View.VISIBLE)return;line.animate().alpha(0f).setDuration(250).withEndAction(()->{line.setVisibility(View.GONE);line.setAlpha(1f);dot.setVisibility(View.VISIBLE);}).start();};
-        m.setVisibility(View.GONE);if(named())advisor(f,tip);boolean important=tip[1].equals("tax")||tip[1].startsWith("build:");if(!important&&!tip[0].equals(munimSeenTip)){munimSeenTip=tip[0];munimShownAt=0;}boolean open=!tutorialActive()&&mnow-munimShownAt<MUNIM_TIP_MS;if(tutorialActive())m.setVisibility(View.GONE);line.setVisibility(open?View.VISIBLE:View.GONE);dot.setVisibility(open?View.GONE:View.VISIBLE);if(open)handler.postDelayed(hideTip,MUNIM_TIP_MS-(mnow-munimShownAt));
-        avf.setClickable(true);avf.setOnClickListener(v->{buzz(v);handler.removeCallbacks(hideTip);if(line.getVisibility()==View.VISIBLE){hideTip.run();munimShownAt=0;return;}munimShownAt=System.currentTimeMillis();line.setAlpha(0f);line.setVisibility(View.VISIBLE);line.animate().alpha(1f).setDuration(200).start();dot.setVisibility(View.GONE);handler.postDelayed(hideTip,MUNIM_TIP_MS);});
-        // Side buttons, top-right: boost and (when ready) the daily gift.
-        LinearLayout side=vertical();side.setGravity(Gravity.CENTER_HORIZONTAL);if(!preKirana())side.addView(gameRoundButton("bolt",G_TEAL,0xffffd66b,simulation.boostSeconds>0?"2× on":"Boost 2×",()->watchBoost()));
-        if(dailyClaimDay<utcDay()&&!preKirana()){View gift=gameRoundButton("gift",0xff0b7a53,G_CREAM,"Gift",()->{claimDaily();});LinearLayout.LayoutParams gl=new LinearLayout.LayoutParams(-2,-2);gl.topMargin=dp(10);side.addView(gift,gl);}
-        if(simulation.debt>0&&(simulation.loanLate==1||simulation.loanSeconds<=3600)){View loanBtn=gameRoundButton("wallet",simulation.loanLate==1?0xffd64545:0xffe08a1e,Color.WHITE,(simulation.loanLate==1?"Overdue ":"Loan ")+money(simulation.debt),()->banking());loanBtn.setContentDescription("Loan "+(simulation.loanLate==1?"overdue":"due soon")+": "+money(simulation.debt)+". Opens the bank");LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-2,-2);ll.topMargin=dp(10);side.addView(loanBtn,ll);}
-        {long tn=System.currentTimeMillis();double owe=simulation.tax.totalOwed(tn);if(owe>0){View taxBtn=gameRoundButton("bank",0xffd64545,Color.WHITE,"Tax "+money(owe),()->openEmpire(6));taxBtn.setContentDescription("Taxes due: "+money(owe)+". Opens Taxes");LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-2,-2);tl.topMargin=dp(10);side.addView(taxBtn,tl);
-            if(worstTaxStatus(tn)>=Tax.OVERDUE&&CityView.animations){android.animation.ObjectAnimator pulse=android.animation.ObjectAnimator.ofPropertyValuesHolder(taxBtn,android.animation.PropertyValuesHolder.ofFloat("scaleX",1f,1.08f),android.animation.PropertyValuesHolder.ofFloat("scaleY",1f,1.08f));pulse.setDuration(600);pulse.setRepeatMode(android.animation.ValueAnimator.REVERSE);pulse.setRepeatCount(7);pulse.start();}}}
-        android.widget.FrameLayout.LayoutParams slp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);slp.setMargins(0,dp(12),dp(12),0);f.addView(side,slp);
+        advisor(f,munimTip());
+        TextView city=pillButton("Mumbai",G_CREAM,G_INK,()->citySelectionSheet());
+        city.setContentDescription("Mumbai. Open cities");
+        android.widget.FrameLayout.LayoutParams cityLp=new android.widget.FrameLayout.LayoutParams(-2,dp(48),Gravity.TOP|Gravity.END);
+        cityLp.topMargin=dp(8);cityLp.rightMargin=dp(9);f.addView(city,cityLp);
         // One enlarge button (pinch still zooms): bottom-right of the city; it shows the collapse icon while the map is full screen.
         LinearLayout zc=vertical();zc.setGravity(Gravity.END);fullBtn=new android.widget.ImageView(this);mapSizeIcon();fullBtn.setBackground(shape(G_CREAM,22));fullBtn.setAlpha(.9f);fullBtn.setPadding(dp(9),dp(9),dp(9),dp(9));fullBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);fullBtn.setOnClickListener(v->{buzz(v);if(fullMapLayer==null)enterFullMap();else exitFullMap(true);});zc.addView(fullBtn,new LinearLayout.LayoutParams(dp(40),dp(40)));
         android.widget.FrameLayout.LayoutParams zlp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);zlp.setMargins(0,0,dp(12),dp(12));f.addView(zc,zlp);
@@ -1051,8 +1074,61 @@ public class MainActivity extends Activity {
     static final double[] EMPIRE_TIER_AT={0,1e6,1e8,1e9,1e10,1e11,1e12};
     void openEmpire(int view){empireView=view;showTab(4);}
     int totalStaff(){int n=0;for(int s:simulation.staff)n+=s;return n;}
-    void profile(){if(empireView==1)featureTip("luxury","Luxury","What is luxury for?");if(empireView==6)featureTip("tax","Taxes","How do taxes work?");if(empireView==7)featureTip("bank","Bharat Bank","How does the bank work?");if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missionsBento();return;}if(empireView==7){bankScreen();return;}if(empireView==8){shopScreen();return;}if(empireView==9){licenceScreen();return;}if(empireView==10){roadmapScreen();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
-        empireHQ();}
+    void profile(){if(empireView==1)featureTip("luxury","Luxury","What is luxury for?");if(empireView==6)featureTip("tax","Taxes","How do taxes work?");if(empireView==7)featureTip("bank","Bharat Bank","How does the bank work?");if(empireView==1){luxuryHub();return;}if(empireView==2){luxuryCategory(luxuryCategory);return;}if(empireView==3){add(content,backTitle("Missions & awards","Back to empire"),12);missionsBento();return;}if(empireView==7){bankScreen();return;}if(empireView==8){shopScreen();return;}if(empireView==9){licenceScreen();return;}if(empireView==10){roadmapScreen();return;}if(empireView==11){empireHQ();return;}if(empireView==12){activityMenu();return;}if(empireView==4){empireStatement();return;}if(empireView==5){settingsScreen();return;}if(empireView==6){taxCenter();return;}
+        revampMenu();}
+    void revampMenu(){
+        heading("Menu","Run your businesses and manage your empire.");
+        String[] names={"Bank","Stocks","Real Estate","Luxuries","Missions","Store","Business Licenses","Cryptocurrency","Taxes"};
+        String[] icons={"bank","chart","home","crown","mission","shop","license","market","tax"};
+        int stage=revealStage();boolean operating=typesOwned()>=1;
+        String[] locked={stage>=2?null:"Unlocks at ₹1 lakh net worth",tabUnlocked(2)?null:unlockHint(2),
+                tabUnlocked(3)?null:unlockHint(3),stage>=3?null:"Unlocks at ₹10 lakh net worth",
+                operating?null:"Open your first business",null,operating?null:"Open your first business",
+                "Cryptocurrency is not available in this build",operating?null:"Open your first business"};
+        Runnable[] routes={()->banking(),()->{stockDetail=-1;showTab(2);},()->{propertyDetail=-1;propertyUpgradeView=false;showTab(3);},
+                ()->openEmpire(1),()->openEmpire(3),()->openEmpire(8),()->openEmpire(9),()->{},()->openEmpire(6)};
+        for(int row=0;row<3;row++){
+            LinearLayout strip=new LinearLayout(this);
+            for(int col=0;col<3;col++){
+                final int i=row*3+col;
+                LinearLayout tile=vertical();tile.setGravity(Gravity.CENTER);
+                tile.setPadding(dp(4),dp(9),dp(4),dp(9));tile.setMinimumHeight(dp(100));
+                GradientDrawable bg=shape(PANEL,16);bg.setStroke(dp(1),FigmaDarkTheme.BORDER);tile.setBackground(bg);
+                tile.addView(new FigmaUi.Icon(this,locked[i]!=null?"lock":icons[i],locked[i]!=null?MUTED:0xff573322),new LinearLayout.LayoutParams(dp(37),dp(37)));
+                TextView label=gameText(names[i],13,WHITE,true);label.setGravity(Gravity.CENTER);label.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
+                label.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);tile.addView(label,new LinearLayout.LayoutParams(-1,-2));
+                String reason=locked[i];
+                if(reason!=null){TextView state=text(i==7?"Coming soon":"Locked",11,MUTED,false);state.setGravity(Gravity.CENTER);tile.addView(state);}
+                tile.setContentDescription(names[i]+(reason==null?"":". "+reason));
+                tile.setFocusable(true);tile.setOnClickListener(v->{buzz(v);if(reason!=null)toast(reason);else routes[i].run();});
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);if(col>0)lp.leftMargin=dp(7);strip.addView(tile,lp);
+            }
+            add(content,strip,8);
+        }
+        spacer(content,5);
+        if(operating)button(content,"Hustles & extras",()->openEmpire(12));
+        spacer(content,7);button(content,"Headquarters",()->openEmpire(11));
+        spacer(content,7);button(content,"Settings",()->openEmpire(5));
+    }
+    void activityMenu(){
+        add(content,backTitle("Hustles & extras","Back to Menu"),12);
+        hustleTickers.clear();hustlesCard();
+        if(!preKirana()){
+            videoCard();boostCard();
+            if(dailyClaimDay<utcDay())dailyReward();
+        }
+    }
+    void citySelectionSheet(){
+        android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout body=vertical();body.setPadding(dp(20),dp(19),dp(20),dp(22));
+        add(body,gameText("Your cities",24,WHITE,true),8);
+        breakdownRow(body,"Mumbai","Current city",GREEN);
+        breakdownRow(body,"Hyderabad","Coming soon",MUTED);
+        breakdownRow(body,"Bangalore","Coming soon",MUTED);
+        breakdownRow(body,"Delhi","Coming soon",MUTED);
+        add(body,text("The other cities are not playable in this build.",12,MUTED,false),9);
+        button(body,"Back to Mumbai",d::dismiss);showEnamelSheet(d,body,false);
+    }
     /** Prestige reset card: List on the Bharat Exchange. */
     void listingCard(){int claim=Prestige.sharesFor(simulation.runEarned);boolean can=Prestige.canList(simulation.runEarned,simulation.debt);LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{FigmaUi.GAIN_SOFT,FigmaUi.GAIN_SOFT});bg.setCornerRadius(dp(20));bg.setStroke(dp(1),can?SAFFRON:FigmaUi.SECONDARY);c.setBackground(bg);
         LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(40),dp(40));il.rightMargin=dp(12);h.addView(iconTile("trend",SAFFRON,FigmaUi.TINT,40,22,12),il);LinearLayout hc=vertical();h.addView(hc,new LinearLayout.LayoutParams(0,-2,1));add(hc,FigmaUi.style(text("BHARAT EXCHANGE LISTING",11,FigmaUi.SECONDARY_TEXT,true),FigmaUi.Style.LABEL_S),2);add(hc,FigmaUi.style(text(can?"Ready to list for +"+claim+(claim==1?" Founder Share":" Founder Shares"):"List your company to grow faster",15,WHITE,true),FigmaUi.Style.TITLE_S),0);c.addView(h);TextView why=FigmaUi.style(text("Merge your shops into one listed company. You restart small but earn "+(int)Math.round(Prestige.BONUS_PER_SHARE*100)+"% more per Founder Share, forever.",13,MUTED,false),FigmaUi.Style.BODY_S);LinearLayout.LayoutParams wl=new LinearLayout.LayoutParams(-1,-2);wl.topMargin=dp(8);c.addView(why,wl);
@@ -1216,7 +1292,7 @@ public class MainActivity extends Activity {
     int totalOwned(){int n=0;for(int x:owned)n+=x;return n;}
     int totalProperties(){int n=0;for(int x:properties)n+=x;return n;}
     /** In-game back: closes detail screens, then returns to Home. False when already at the root. */
-    boolean handleBack(){if(fullMapLayer!=null)exitFullMap(true);else if(selectedTab==1&&detailBusiness>=0)closeBusiness();else if(selectedTab==2&&stockDetail>=0)closeStock();else if(selectedTab==3&&propertyDetail>=0)closeProperty();else if(selectedTab==4&&empireView!=0){empireView=empireView==2?1:0;showTab(4);}else if(selectedTab!=0)showTab(0);else return false;return true;}
+    boolean handleBack(){if(fullMapLayer!=null)exitFullMap(true);else if(selectedTab==1&&detailBusiness>=0)closeBusiness();else if(selectedTab==2&&stockDetail>=0)closeStock();else if(selectedTab==3&&propertyDetail>=0)closeProperty();else if(selectedTab==4&&empireView!=0){empireView=empireView==2?1:0;showTab(4);}else if(selectedTab==2||selectedTab==3)openEmpire(0);else if(selectedTab!=0)showTab(0);else return false;return true;}
     @Override public void onBackPressed(){if(!handleBack())super.onBackPressed();}
     /** Android 13+ (and required on Android 16 with targetSdk 36): predictive back callback instead of onBackPressed. */
     void registerBack(){if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->{if(!handleBack())moveTaskToBack(true);});}
@@ -1874,7 +1950,7 @@ public class MainActivity extends Activity {
 
 
     // ===== v0.9 board review: illustrated icons, Munim-ji portrait, bottom tutorial bubble, store redesign =====
-    android.widget.ImageView art(String name){android.widget.ImageView iv=new android.widget.ImageView(this);android.graphics.drawable.Drawable painted=MumbaiGlyph.art(name);if(painted!=null)iv.setImageDrawable(painted);else iv.setImageResource(CityArt.icon(name));iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);return iv;}
+    android.widget.ImageView art(String name){android.widget.ImageView iv=new android.widget.ImageView(this);android.graphics.drawable.Drawable painted=PlayfulMumbaiIcons.painted(this,name);if(painted==null)painted=MumbaiGlyph.art(name);if(painted!=null)iv.setImageDrawable(painted);else iv.setImageResource(CityArt.icon(name));iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);return iv;}
     /** Round head-and-shoulders portrait of Munim-ji. */
     /** Munim-ji's face for the next portrait: munim_head (happy), munim_think (a tip), munim_worried (a warning). */
     String munimMood="munim_head";
@@ -1882,7 +1958,7 @@ public class MainActivity extends Activity {
     android.widget.FrameLayout cityFrame;View adviceBubble;
     /** Munim-ji lives in a 48 dp portrait button (top-left, inside the map); a dot means he has a tip. */
     void advisor(android.widget.FrameLayout f,String[] tip){cityFrame=f;if(tutorialActive())return;
-        TextView ask=pillButton("Ask Munim-ji",SAFFRON,FigmaUi.ON_ACCENT,()->askMunim());ask.setContentDescription("Ask Munim-ji a question");android.widget.FrameLayout.LayoutParams alp=new android.widget.FrameLayout.LayoutParams(-2,dp(34),Gravity.TOP|Gravity.START);alp.setMargins(dp(72),dp(19),0,0);f.addView(ask,alp);munimMood=tipMood(tip);android.widget.FrameLayout b=munimPortrait(48);munimMood="munim_head";b.setClickable(true);b.setContentDescription("Munim-ji has a tip: "+tip[0]);b.setOnClickListener(v->{buzz(v);showAdvice(tip);});
+        munimMood=tipMood(tip);android.widget.FrameLayout b=munimPortrait(48);munimMood="munim_head";b.setClickable(true);b.setContentDescription("Ask Munim-ji");b.setOnClickListener(v->{buzz(v);askMunim();});
         boolean important=tip[1].equals("tax")||tip[1].startsWith("build:");if(important){View dot=new View(this);GradientDrawable dg=new GradientDrawable();dg.setShape(GradientDrawable.OVAL);dg.setColor(0xffe5383b);dg.setStroke(dp(2),Color.WHITE);dot.setBackground(dg);android.widget.FrameLayout wrap=new android.widget.FrameLayout(this);wrap.addView(b,new android.widget.FrameLayout.LayoutParams(dp(48),dp(48)));android.widget.FrameLayout.LayoutParams dl=new android.widget.FrameLayout.LayoutParams(dp(14),dp(14),Gravity.TOP|Gravity.END);wrap.addView(dot,dl);android.widget.FrameLayout.LayoutParams wl=new android.widget.FrameLayout.LayoutParams(dp(52),dp(52),Gravity.TOP|Gravity.START);wl.setMargins(dp(12),dp(12),0,0);f.addView(wrap,wl);}
         else{android.widget.FrameLayout.LayoutParams lp=new android.widget.FrameLayout.LayoutParams(dp(48),dp(48),Gravity.TOP|Gravity.START);lp.setMargins(dp(12),dp(12),0,0);f.addView(b,lp);}}
     String tipMood(String[] tip){return tip[1].equals("tax")||tip[0].contains("closed")||tip[0].contains("overdue")?"munim_worried":"munim_think";}

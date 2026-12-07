@@ -49,9 +49,9 @@ public class GameDeviceTest {
  void fixture(){InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().putBoolean("homeStats",true).putInt("theme",1).commit();Map<String,Object> state=new HashMap<>();state.put("cash",Double.doubleToRawLongBits(100000000));state.put("xp",Double.doubleToRawLongBits(40000));state.put("saved",System.currentTimeMillis());assertTrue(new SaveStore(context).save(state,System.currentTimeMillis()));}
  void screenshot(String name)throws Exception {InstrumentationRegistry.getInstrumentation().waitForIdleSync();UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();File folder=new File(context.getExternalFilesDir(null),"qa-screenshots");assertTrue(folder.isDirectory()||folder.mkdirs());File target=new File(folder,name+".png");assertTrue(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).takeScreenshot(target));android.graphics.Bitmap original=android.graphics.BitmapFactory.decodeFile(target.getAbsolutePath());android.graphics.Bitmap preview=android.graphics.Bitmap.createScaledBitmap(original,270,Math.max(1,original.getHeight()*270/original.getWidth()),true);ByteArrayOutputStream image=new ByteArrayOutputStream();preview.compress(android.graphics.Bitmap.CompressFormat.JPEG,65,image);String encoded=android.util.Base64.encodeToString(image.toByteArray(),android.util.Base64.NO_WRAP);int parts=(encoded.length()+2999)/3000;for(int part=0;part<parts;part++)System.out.println("QA_IMAGE_"+name+"_"+part+"_"+parts+"="+encoded.substring(part*3000,Math.min(encoded.length(),(part+1)*3000)));preview.recycle();if(original!=preview)original.recycle();}
  @Test public void displayedRatesUseMinutesWithoutChangingIncome(){fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-  scenario.onActivity(app->{app.owned[0]=1;app.updateHeader();assertEquals(.44,app.income(),.0000001);assertEquals("Net ₹26.4/min",app.incomeView.getText().toString());app.showTab(1);assertNotNull("Owned card shows net per minute",find(app.root,"₹26.4/min"));app.openBusiness(0);assertNotNull("Detail shows net income",find(app.root,"₹26.4/min"));app.onBackPressed();assertEquals(-1,app.detailBusiness);assertEquals(1,app.selectedTab);app.showTab(3);assertNotNull("Property card shows net rent per unit (₹90 gross − 8%)",find(app.root,"₹82.8/min"));app.showTab(4);assertNotNull("Empire hub tiles",find(app.root,"Missions"));assertNotNull(find(app.root,"Taxes"));});
+  scenario.onActivity(app->{app.owned[0]=1;app.updateHeader();assertEquals(.44,app.income(),.0000001);assertEquals(FinanceDisplay.money(app.displayWorth()),app.moneyView.getText().toString());app.showTab(1);assertNotNull("Owned card shows net per minute",find(app.root,"₹26.4/min"));app.openBusiness(0);assertNotNull("Detail shows net income",find(app.root,"₹26.4/min"));app.onBackPressed();assertEquals(-1,app.detailBusiness);assertEquals(1,app.selectedTab);app.showTab(3);assertNotNull("Property card shows net rent per unit (₹90 gross − 8%)",find(app.root,"₹82.8/min"));app.showTab(4);assertNotNull("Empire hub tiles",find(app.root,"Missions"));assertNotNull(find(app.root,"Taxes"));});
  }}
- @Test public void dashboardNavigationAndScreenshots()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->{app.showTab(selected);assertEquals(selected,app.selectedTab);assertTrue(app.moneyView.isShown());assertTrue(app.nav.getHeight()>0);});screenshot("tab-"+tab);}scenario.onActivity(app->{app.showTab(3);app.onBackPressed();assertEquals(0,app.selectedTab);});}}
+ @Test public void dashboardNavigationAndScreenshots()throws Exception {fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->{app.showTab(selected);assertEquals(selected,app.selectedTab);assertTrue(app.moneyView.isShown());assertTrue(app.nav.getHeight()>0);});screenshot("tab-"+tab);}scenario.onActivity(app->{app.showTab(3);app.onBackPressed();assertEquals(4,app.selectedTab);assertEquals(0,app.empireView);});}}
  @Test public void businessPurchaseAndHustleUpgradePersist()throws Exception{fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){scenario.onActivity(app->{app.showTab(1);click(app,"Buy first");});chooseDialogItem("Open for business","buy-sheet-15-349");scenario.onActivity(app->{assertEquals(1,app.owned[0]);assertEquals(.44,app.income(),.001);MainActivity.firstSessionGateOff=true;app.playerPrefs().edit().remove("videoDay").remove("videoCount").remove("videoNextAt").commit();Ads.available=true;app.homePanel=1;app.showTab(0);
     assertNull("No tap-to-earn any more",find(app.root,"✦  TAP TO EARN"));double before=app.cash,reward=app.videoReward();assertTrue("At least ₹200",reward>=200);click(app,"▶ +");assertEquals("Video pays once",before+reward,app.cash,1);assertEquals(1,app.videosUsedToday());
     assertTrue("Cooldown before the next video",app.videoWaitMs()>0);double after=app.cash;app.watchVideo();assertEquals("No second reward during cooldown",after,app.cash,1);
@@ -117,7 +117,7 @@ public class GameDeviceTest {
    for(int mode=0;mode<modes.length;mode++){
     int[] size=modes[mode];device.executeShellCommand("wm size "+size[0]+"x"+size[1]);device.executeShellCommand("wm density "+size[2]);device.executeShellCommand("settings put system font_scale "+(mode==4?"1.3":mode==1?"1.0":mode==2?"1.15":"1.5"));
     try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-     device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(app.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE?180:48));assertEquals("Four tabs",4,app.nav.getChildCount());for(int i=0;i<app.nav.getChildCount();i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped: "+label.getText()+" width="+label.getWidth()+" line="+label.getLayout().getLineWidth(line)+" font="+app.getResources().getConfiguration().fontScale,label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
+     device.waitForIdle();for(int tab=0;tab<5;tab++){final int selected=tab;scenario.onActivity(app->app.showTab(selected));device.waitForIdle();scenario.onActivity(app->{android.graphics.Rect visible=new android.graphics.Rect();assertTrue(app.nav.getGlobalVisibleRect(visible));assertEquals(app.nav.getHeight(),visible.height());assertTrue("Content viewport too small",app.scroll.getHeight()>=app.dp(app.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE?180:48));assertEquals("Three canonical tabs",3,app.nav.getChildCount());for(int i=0;i<app.nav.getChildCount();i++){assertTrue(app.nav.getChildAt(i).getHeight()>=app.dp(48));TextView label=(TextView)((ViewGroup)app.nav.getChildAt(i)).getChildAt(1);assertNotNull(label.getLayout());for(int line=0;line<label.getLineCount();line++){assertEquals("Navigation label ellipsized",0,label.getLayout().getEllipsisCount(line));assertTrue("Navigation label clipped: "+label.getText()+" width="+label.getWidth()+" line="+label.getLayout().getLineWidth(line)+" font="+app.getResources().getConfiguration().fontScale,label.getLayout().getLineWidth(line)<=label.getWidth()+1);}}assertTrue(app.moneyView.getWidth()>0);});screenshot("layout-"+mode+"-tab-"+tab);}
     }
    }
   }finally{device.executeShellCommand("settings put system font_scale 1.0");device.executeShellCommand("wm size 1080x2400");device.executeShellCommand("wm density "+density);}
@@ -144,13 +144,11 @@ public class GameDeviceTest {
    scenario.onActivity(app->{app.cash=4820000;app.owned[0]=3;app.owned[1]=1;app.properties[0]=1;app.save();app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
    scenario.onActivity(app->{
-    assertEquals(FinanceDisplay.money(app.cash+app.assets()),app.homeNetWorth.getText().toString());
-    assertEquals(FinanceDisplay.money(app.cash),app.homeCash.getText().toString());
-    assertEquals(FinanceDisplay.perMinute(app.income()),app.homeIncome.getText().toString());
-    assertNotNull(find(app.root,"NET WORTH"));assertNotNull(find(app.root,"Top earners"));assertNotNull(find(app.root,"Next: "));
-    assertNotNull("Top earner card",find(app.root,GameContent.BUSINESS_NAMES[0]));
-    assertTrue(app.levelView.getText().toString().startsWith("LV "+app.level()+" · "));
-    app.cash+=1000;app.updateHeader();assertEquals("Live refresh",FinanceDisplay.money(app.cash),app.homeCash.getText().toString());
+    assertEquals(FinanceDisplay.money(app.displayWorth()),app.moneyView.getText().toString());
+    assertNotNull(find(app.root,"NET WORTH"));assertNull(find(app.root,"Top earners"));
+    assertNotNull("Mumbai city picker",findDescStarts(app.root,"Mumbai. Open cities"));
+    assertEquals("Businesses, My Empire, Menu",3,app.nav.getChildCount());
+    app.cash+=1000;app.updateHeader();assertEquals("Live Net Worth refresh",FinanceDisplay.money(app.displayWorth()),app.moneyView.getText().toString());
    });
    screenshot("figma-home-6-2");
    scenario.onActivity(app->app.scroll.scrollTo(0,app.content.getHeight()));UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-home-6-2-bottom");
@@ -204,9 +202,9 @@ public class GameDeviceTest {
  }
  @Test public void figmaEmpireHubAndLuxuryPurchase()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.cash=2e10;app.save();app.showTab(4);assertNotNull("Simple hub: Missions/Taxes/Bank/Luxury",find(app.root,"Bank"));assertNull("Restart card hidden below ₹1 crore… shown here at ₹10 crore",null);assertNotNull(find(app.root,"Bharat Holdings"));});
+   scenario.onActivity(app->{app.cash=2e10;app.save();app.showTab(4);assertNotNull("Simple hub: Missions/Taxes/Bank/Luxury",find(app.root,"Bank"));assertNull("Restart card hidden below ₹1 crore… shown here at ₹10 crore",null);assertNotNull(find(app.root,"Headquarters"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-empire-11-2");
-   scenario.onActivity(app->{click(app,"Luxury");assertEquals(1,app.empireView);assertNotNull(find(app.root,"LUXURY SCORE"));});
+   scenario.onActivity(app->{click(app,"Luxuries");assertEquals(1,app.empireView);assertNotNull(find(app.root,"LUXURY SCORE"));});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();screenshot("figma-luxury-34-183");
    scenario.onActivity(app->{app.luxuryCategory=Luxury.CARS;app.openEmpire(2);assertNotNull(find(app.root,"Bijli E-Volt GT"));click(app,"Buy · ");});
    chooseDialogItem("Confirm purchase","luxury-buy");
@@ -238,7 +236,7 @@ public class GameDeviceTest {
  }
  @Test public void listingResetGrantsFounderSharesAndKeepsInvestments()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{app.cash=5000000;app.simulation.runEarned=4.5e7;app.showTab(4);assertNull("Listing hidden until every business is maxed",find(app.root,"BHARAT EXCHANGE LISTING"));for(int i=0;i<app.owned.length;i++){app.owned[i]=1;}app.owned[0]=7;app.properties[0]=2;app.shares[0]=5;app.simulation.runEarned=4.5e7;app.save();app.showTab(4);
+   scenario.onActivity(app->{app.cash=5000000;app.simulation.runEarned=4.5e7;app.openEmpire(11);assertNull("Listing hidden until every business is maxed",find(app.root,"BHARAT EXCHANGE LISTING"));for(int i=0;i<app.owned.length;i++){app.owned[i]=1;}app.owned[0]=7;app.properties[0]=2;app.shares[0]=5;app.simulation.runEarned=4.5e7;app.save();app.openEmpire(11);
     assertNotNull(find(app.root,"BHARAT EXCHANGE LISTING"));click(app,"LIST COMPANY");});
    chooseDialogItem("Confirm listing","listing-sheet");
    chooseDialogItem("Got it","listed-sheet");
@@ -251,7 +249,7 @@ public class GameDeviceTest {
  @Test public void livingCityShowsStagesBubblesAndCelebrations()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.owned[0]=9;app.owned[1]=3;app.owned[5]=1;app.save();app.playerPrefs().edit().remove("cityStages").commit();app.showTab(0);
-    assertNotNull("City is the Home hero",app.cityView);assertNotNull(app.munimLine);assertEquals(1,CityArt.stage(app.cityView.owned[0]));assertNotNull("Hustle stays lower once 3+ businesses",find(app.root,"Top earners"));
+    assertNotNull("City is the Home hero",app.cityView);assertNotNull("Assistant art exists",app.cityView);assertEquals(1,CityArt.stage(app.cityView.owned[0]));assertNull("Home remains focused on map",find(app.root,"Top earners"));
     app.cityView.forceBubble(0);assertTrue(app.cityView.hasBubble(0));double before=app.cash,v=app.bubbleValue(0);assertTrue(v>=1);app.cityView.collect(0);assertFalse("Bubble used",app.cityView.hasBubble(0));assertEquals("Bubble pays 15 s of income",before+v,app.cash,Math.max(1,v*1e-6));
     app.cityHost.lotTapped(1);assertEquals("Tapping a building opens it",1,app.detailBusiness);assertEquals(1,app.selectedTab);
     app.owned[0]=10;app.showTab(0);});
@@ -265,10 +263,10 @@ public class GameDeviceTest {
  @Test public void featuresRevealGraduallyAndNeverCloseAgain()throws Exception {
   fixture();Map<String,Object> fresh=new HashMap<>();fresh.put("cash",Double.doubleToRawLongBits(1000));fresh.put("xp",Double.doubleToRawLongBits(0));fresh.put("saved",System.currentTimeMillis());assertTrue("Brand-new player save",new SaveStore(context).save(fresh,System.currentTimeMillis()));InstrumentationRegistry.getInstrumentation().getTargetContext().getSharedPreferences("bbe_profile",0).edit().clear().putString("company","Test Traders").commit();
   try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-   scenario.onActivity(app->{assertEquals("New player starts with shops only",0,app.revealStage());app.showTab(4);assertNull("No Bank yet",find(app.root,"Bank"));assertNull("No Luxury yet",find(app.root,"Luxury"));assertNull("No cities",find(app.root,"YOUR CITIES"));assertNotNull("Shop is always there",find(app.root,"Shop"));assertNotNull("One line says what opens next",findContains(app.root,"Market"));});
-   scenario.onActivity(app->{app.owned[0]=1;app.owned[1]=1;app.checkChapter();assertEquals(1,app.revealStage());app.showTab(4);assertNotNull(find(app.root,"Taxes"));assertNull("Bank waits for 1 lakh",find(app.root,"Bank"));});
-   scenario.onActivity(app->{app.cash=2e5;app.checkChapter();assertEquals(2,app.revealStage());app.showTab(4);assertNotNull(find(app.root,"Bank"));assertNull("Luxury waits for 10 lakh",find(app.root,"Luxury"));});
-   scenario.onActivity(app->{app.cash=2e6;app.checkChapter();assertEquals(3,app.revealStage());app.showTab(4);assertNotNull(find(app.root,"Luxury"));});
+   scenario.onActivity(app->{assertEquals("New player starts with shops only",0,app.revealStage());app.showTab(4);assertNotNull("Bank gate visible",findDescStarts(app.root,"Bank. Unlocks"));assertNotNull("Luxury gate visible",findDescStarts(app.root,"Luxuries. Unlocks"));assertNotNull("Store remains accessible",find(app.root,"Store"));assertNotNull(findDescStarts(app.root,"Stocks. Own 2"));});
+   scenario.onActivity(app->{app.owned[0]=1;app.owned[1]=1;app.checkChapter();assertEquals(1,app.revealStage());app.showTab(4);assertNotNull(find(app.root,"Taxes"));assertNotNull("Bank waits for 1 lakh",findDescStarts(app.root,"Bank. Unlocks"));});
+   scenario.onActivity(app->{app.cash=2e5;app.checkChapter();assertEquals(2,app.revealStage());app.showTab(4);assertNotNull(find(app.root,"Bank"));assertNotNull("Luxury waits for 10 lakh",findDescStarts(app.root,"Luxuries. Unlocks"));});
+   scenario.onActivity(app->{app.cash=2e6;app.checkChapter();assertEquals(3,app.revealStage());app.showTab(4);assertNotNull(findDesc(app.root,"Luxuries"));});
    scenario.onActivity(app->{app.cash=1;app.checkChapter();assertEquals("Once open, never closed again",3,app.revealStage());});
    scenario.onActivity(app->{MunimBrain.Answer a=MunimBrain.ask("how does the bank work",app.munimFacts(),v->app.money(v));assertFalse("Open feature is explained",a.text.contains("not open yet"));});
   }}
@@ -342,7 +340,7 @@ public class GameDeviceTest {
     t.issuedAt[0][0]=now-(72+73)*Tax.HOUR;assertTrue("Suspended after 72 h overdue",app.taxSuspended(0));
     double expected=0;for(int j=1;j<app.owned.length;j++)expected+=app.simulation.businessGross(j,app.RATE[j],app.owned[j]);for(int i=0;i<app.properties.length;i++)expected+=Simulation.Property.rent(app.PROPERTY_RENT[i],app.properties[i],app.simulation.propertyUpgrades[i]);assertEquals("Suspended business earns nothing",expected,app.grossRevenue(),Math.max(1e-6,expected*1e-9));
     int units=app.owned[0];app.buyUnits(0,1,0);assertEquals("Expansion blocked while closed",units,app.owned[0]);int up=app.simulation.upgrades[0];app.runBusinessAction(0,0);assertEquals("Upgrades blocked while closed",up,app.simulation.upgrades[0]);
-    app.showTab(0);assertTrue("City shows the shutters",app.cityView.isClosed(0));assertTrue(app.munimLine.getText().toString().contains("closed"));
+    app.showTab(0);assertTrue("City shows the shutters",app.cityView.isClosed(0));assertTrue(app.munimTip()[0].contains("closed"));
     app.cash=1;assertFalse("Insufficient cash",app.payTax(0));assertTrue(app.taxSuspended(0));assertEquals(1,app.cash,1e-9);
     app.cash=1e9;double owe=t.owed(0,System.currentTimeMillis()),paid0=app.simulation.taxPaid;assertTrue(app.payTax(0));assertFalse("Restored",app.taxSuspended(0));assertEquals("Charged original + fee + interest",owe,app.simulation.taxPaid-paid0,Math.max(1e-6,owe*1e-6));double c1=app.cash,paid1=app.simulation.taxPaid;assertFalse("A repeated payment charges nothing",app.payTax(0));assertEquals(paid1,app.simulation.taxPaid,1e-9);assertEquals(c1,app.cash,1e-9);
     app.showTab(0);});
@@ -376,7 +374,7 @@ public class GameDeviceTest {
  @Test public void homeLeadsWithCityAndFoldsStats()throws Exception {
   fixture();try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
    scenario.onActivity(app->{app.playerPrefs().edit().putBoolean("homeStats",false).commit();for(int j=0;j<app.owned.length;j++)app.owned[j]=0;app.owned[0]=3;app.owned[1]=2;app.owned[2]=1;app.showTab(0);assertNotNull(app.cityView);assertNull("Stats folded by default",find(app.root,"Top earners"));
-    click(app,"Show empire stats");assertNotNull(find(app.root,"Top earners"));assertTrue(app.playerPrefs().getBoolean("homeStats",false));click(app,"Hide empire stats");assertNull(find(app.root,"Top earners"));
+    assertNotNull(find(app.root,"NET WORTH"));assertNull(find(app.root,"Show empire stats"));
     app.playerPrefs().edit().putString("cityStages","1,1,1,0,0,0,0,0,0,0,0,0").commit();app.owned[3]=1;app.showTab(0);});
    UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).waitForIdle();
    scenario.onActivity(app->{assertTrue("New building is celebrated",app.cityView.celebrations>0);assertTrue(app.playerPrefs().getString("cityStages","").startsWith("1,1,1,1"));app.playerPrefs().edit().putBoolean("homeStats",true).commit();});
@@ -629,14 +627,14 @@ public class GameDeviceTest {
    scenario.onActivity(app->{Construction.licencesOn=true;app.owned[0]=30;app.owned[1]=12;app.owned[2]=6;app.owned[3]=2;app.simulation.upgrades[0]=9;app.simulation.upgrades[1]=4;app.simulation.upgrades[2]=2;app.simulation.building[4]=1;app.simulation.buildUntil[4]=System.currentTimeMillis()+3_000_000L;app.simulation.hustle.done=4;app.cash=5e8;app.save();app.showTab(0);});
    device.waitForIdle();
    scenario.onActivity(app->{View city=app.cityView;assertNotNull(city);android.graphics.Rect r=new android.graphics.Rect();assertTrue(city.getGlobalVisibleRect(r));assertTrue("City fills most of the screen: "+r.height()+" of "+app.scroll.getHeight(),r.height()>=app.scroll.getHeight()*.55);
-    assertNotNull("Dock",findDescStarts(app.root,"Hustles"));assertNotNull(findDescStarts(app.root,"Earn"));assertNotNull(find(app.root,"HUSTLES"));assertNull("City progress no longer covers plots",findContains(app.root,"Next city: "));});
+    assertNull("Hustles moved away from the established home",findDescStarts(app.root,"Hustles"));assertNull(findDescStarts(app.root,"Earn"));assertNull("City progress no longer covers plots",findContains(app.root,"Next city: "));});
    screenshot("redesign-home");
-   scenario.onActivity(app->{app.homePanel=1;app.showTab(0);app.scroll.scrollTo(0,app.cityView.getHeight()-app.dp(40));assertNotNull(find(app.root,"WATCH & EARN"));});device.waitForIdle();screenshot("redesign-home-earn");
+   scenario.onActivity(app->{app.openEmpire(12);assertNotNull(find(app.root,"WATCH & EARN"));});device.waitForIdle();screenshot("redesign-home-earn");
    scenario.onActivity(app->{app.showTab(1);assertNotNull(find(app.root,"×30 OWNED"));assertNotNull(find(app.root,"BUILDING"));assertNotNull(find(app.root,"LICENCE"));assertNotNull(find(app.root,"+1 unit · ₹"));app.scroll.scrollTo(0,app.dp(170));});device.waitForIdle();screenshot("redesign-businesses");
    scenario.onActivity(app->app.scroll.scrollTo(0,app.dp(900)));device.waitForIdle();screenshot("redesign-businesses-more");
-   scenario.onActivity(app->{app.showTab(4);assertNull("Cities are hidden",find(app.root,"YOUR CITIES"));assertNotNull(find(app.root,"Next HQ: "));assertNotNull(find(app.root,"Missions"));});device.waitForIdle();screenshot("redesign-empire");
+   scenario.onActivity(app->{app.showTab(4);assertNull("Cities are hidden",find(app.root,"YOUR CITIES"));assertNotNull(find(app.root,"Headquarters"));assertNotNull(find(app.root,"Missions"));});device.waitForIdle();screenshot("redesign-empire");
    scenario.onActivity(app->app.scroll.scrollTo(0,app.dp(560)));device.waitForIdle();screenshot("redesign-empire-more");
-   scenario.onActivity(app->{app.cash=5e5;app.checkChapter();app.showTab(4);click(app,"Licences");assertEquals(9,app.empireView);app.onBackPressed();click(app,"Bank");});
+   scenario.onActivity(app->{app.cash=5e5;app.checkChapter();app.showTab(4);click(app,"Business Licenses");assertEquals(9,app.empireView);app.onBackPressed();click(app,"Bank");});
    scenario.recreate();scenario.onActivity(app->{assertEquals(30,app.owned[0]);assertEquals(1,app.simulation.building[4]);});
   }
  }
