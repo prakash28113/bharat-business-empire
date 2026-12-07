@@ -949,6 +949,7 @@ public class MainActivity extends Activity {
     /** Game feel: buttons squash when pressed and spring back, like a physical key. Touch is passed on, so taps still work. */
     void pressBounce(final View v){v.setOnTouchListener((x,e)->{if(!CityView.animations||reducedMotion())return false;int a=e.getActionMasked();if(a==android.view.MotionEvent.ACTION_DOWN)x.animate().scaleX(.93f).scaleY(.93f).setDuration(70).start();else if(a==android.view.MotionEvent.ACTION_UP||a==android.view.MotionEvent.ACTION_CANCEL)x.animate().scaleX(1f).scaleY(1f).setDuration(190).setInterpolator(new android.view.animation.OvershootInterpolator(3f)).start();return false;});}
     void business(){if(detailBusiness>=0&&detailBusiness<NAMES.length){businessDetail(detailBusiness);return;}
+        if(supplyTrial()){businessDashboard();return;}
         LinearLayout title=new LinearLayout(this);title.setGravity(Gravity.CENTER_VERTICAL);title.addView(FigmaUi.style(text("Business",22,WHITE,true),FigmaUi.Style.TITLE_M),new LinearLayout.LayoutParams(0,-2,1));((TextView)title.getChildAt(0)).setTextSize(22);
         android.widget.FrameLayout search=iconTile("search",WHITE,PANEL2,44,20,22);search.setContentDescription("Search businesses");search.setClickable(true);search.setOnClickListener(v->businessSearch());title.addView(search,new LinearLayout.LayoutParams(dp(44),dp(44)));add(content,title,12);bizSegment(false);
         int ownedCount=0;double total=0;for(int i=0;i<owned.length;i++){ownedCount+=owned[i]>0?1:0;if(owned[i]>0)total+=businessNet(i);}
@@ -963,6 +964,165 @@ public class MainActivity extends Activity {
         if(mine.isEmpty()){LinearLayout e=card();add(e,FigmaUi.style(text(businessQuery.isEmpty()?"No businesses here yet":"No owned businesses match",15,WHITE,true),FigmaUi.Style.TITLE_S),4);add(e,FigmaUi.style(text("Buy one below to start earning every second — even offline.",12,MUTED,false),FigmaUi.Style.BODY_S),0);add(content,e,12);}
         bizGrid(mine);
         if(businessFilter!=0){sectionHeader("Available to buy",market.size()+" listed",null);if(market.isEmpty()){LinearLayout e=card();add(e,FigmaUi.style(text("Everything in this view is already yours.",13,MUTED,false),FigmaUi.Style.BODY_S),0);add(content,e,12);}bizGrid(market);}}
+    BusinessStatus.State businessState(int i){
+        boolean ownedNow=owned[i]>0;
+        if(ownedNow)supplies.activate(i,owned[i]);
+        return BusinessStatus.of(ownedNow,building(i),ownedNow&&taxSuspended(i),
+            supplies.available(i,owned[i]),level()>=LEVEL_REQ[i]&&licensed(i));
+    }
+    double sellingNet(int i){
+        return businessState(i)==BusinessStatus.State.SELLING?
+                businessNet(i)*prestigeBonus()*Boost.factor(simulation.boostSeconds):0;
+    }
+    void businessDashboard(){
+        LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
+        top.addView(gameText("Businesses",26,WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
+        android.widget.FrameLayout search=iconTile("search",WHITE,PANEL2,48,22,16);
+        search.setContentDescription("Search businesses");search.setFocusable(true);
+        search.setOnClickListener(v->{buzz(v);businessSearch();});
+        top.addView(search,new LinearLayout.LayoutParams(dp(48),dp(48)));add(content,top,9);
+
+        boolean dark=FigmaDarkTheme.dark;
+        LinearLayout summary=vertical();summary.setPadding(dp(12),dp(8),dp(12),dp(9));
+        GradientDrawable tone=gradient(dark?0xff34382c:0xfff2f5de,dark?0xff262a22:0xffe8efc7,17);
+        tone.setStroke(dp(1),dark?0xff687b50:0xffb6c986);summary.setBackground(tone);
+        LinearLayout cashLine=new LinearLayout(this);cashLine.setGravity(Gravity.CENTER_VERTICAL);
+        TextView caption=text("NET SHOP SALES",10,dark?0xffdce9bd:0xff425a34,true);caption.setLetterSpacing(.07f);
+        cashLine.addView(caption,new LinearLayout.LayoutParams(0,-2,1));
+        TextView total=gameText("",20,dark?0xffe0efbc:0xff293d1e,true);
+        total.setMaxWidth(dp(146));total.setSingleLine(true);FigmaUi.fitWidth(total,12);cashLine.addView(total);
+        add(summary,cashLine,6);
+        LinearLayout flags=new LinearLayout(this);flags.setGravity(Gravity.CENTER_VERTICAL);
+        TextView[] totals=new TextView[3];
+        for(int k=0;k<3;k++){
+            TextView t=text("",11,dark?0xffe6efd4:0xff3f532e,true);
+            t.setGravity(Gravity.CENTER);t.setMinHeight(dp(28));t.setBackground(shape(dark?0xff404b34:0xfff7fae8,10));
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);if(k>0)lp.leftMargin=dp(4);
+            flags.addView(t,lp);totals[k]=t;
+        }
+        add(summary,flags,0);add(content,summary,12);
+        Runnable numbers=()->{
+            int selling=0,attention=0,buildingCount=0;double rateNow=0;
+            for(int j=0;j<NAMES.length;j++){
+                switch(businessState(j)){
+                    case SELLING:selling++;rateNow+=sellingNet(j);break;
+                    case EMPTY:case TAX_CLOSED:attention++;break;
+                    case BUILDING:buildingCount++;break;
+                    default:break;
+                }
+            }
+            setLabel(total,rate(rateNow));
+            setLabel(totals[0],selling+" selling");setLabel(totals[1],attention+" paused");setLabel(totals[2],buildingCount+" building");
+        };
+        numbers.run();liveTickers.add(numbers);
+
+        android.widget.HorizontalScrollView hs=new android.widget.HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);LinearLayout chips=new LinearLayout(this);hs.addView(chips);
+        if(!businessQuery.isEmpty())filterChip(chips,"“"+businessQuery+"”  ✕",true,()->{businessQuery="";showTab(1);});
+        filterChip(chips,"All",businessFilter<0,()->{businessFilter=-1;showTab(1);});
+        filterChip(chips,"Yours",businessFilter==0,()->{businessFilter=0;showTab(1);});
+        for(int k=0;k<GameContent.INDUSTRIES.length;k++){final int f=k+1;
+            filterChip(chips,GameContent.INDUSTRIES[k],businessFilter==f,()->{businessFilter=f;showTab(1);});
+        }
+        add(content,hs,11);
+        java.util.List<Integer> mine=new java.util.ArrayList<>(),works=new java.util.ArrayList<>(),offers=new java.util.ArrayList<>();
+        for(int j=0;j<NAMES.length;j++){
+            if(businessFilter>0&&industryOf(j)!=businessFilter-1)continue;
+            if(!businessQuery.isEmpty()&&!NAMES[j].toLowerCase(Locale.ROOT).contains(businessQuery.toLowerCase(Locale.ROOT)))continue;
+            if(building(j))works.add(j);else if(owned[j]>0)mine.add(j);else if(businessFilter!=0)offers.add(j);
+        }
+        String[] sort={"Status","Value","Upgrades"};
+        java.util.Collections.sort(mine,(x,y)->businessSort==1?Double.compare(Simulation.Business.saleValue(RESALE[y],owned[y],simulation.upgrades[y]),Simulation.Business.saleValue(RESALE[x],owned[x],simulation.upgrades[x])):
+                businessSort==2?Integer.compare(simulation.upgrades[y],simulation.upgrades[x]):
+                Integer.compare(BusinessStatus.priority(businessState(x)),BusinessStatus.priority(businessState(y))));
+        sectionHeader("Your businesses","Sort: "+sort[businessSort]+"  ›",()->{businessSort=(businessSort+1)%3;showTab(1);});
+        for(int j:mine)managedShopCard(j);
+        for(int j:works)managedShopCard(j);
+        if(mine.isEmpty()&&works.isEmpty()){
+            LinearLayout empty=card();add(empty,gameText(businessFilter==0?"Nothing open yet":"No matches in your businesses",15,WHITE,true),3);
+            add(empty,text("New shops get starter supplies when construction finishes.",13,MUTED,false),0);add(content,empty,9);
+        }
+        if(!offers.isEmpty()){
+            sectionHeader("Open a new business",offers.size()+" listed",null);
+            for(int j:offers)marketCard(j);
+        }else if(!businessQuery.isEmpty()&&mine.isEmpty()&&works.isEmpty()){
+            button(content,"Clear search",()->{businessQuery="";showTab(1);});
+        }
+        // Real Estate has its own Menu tile. Purchase quantity stays within the Expand sheet.
+    }
+    static void setLabel(TextView v,String next){if(!next.contentEquals(v.getText()))v.setText(next);}
+    void managedShopCard(int j){
+        boolean dark=FigmaDarkTheme.dark;
+        LinearLayout c=vertical();c.setPadding(dp(11),dp(10),dp(11),dp(11));
+        GradientDrawable face=shape(dark?0xff372f27:0xfffff9e9,17);
+        face.setStroke(dp(1),dark?0xff79634a:0xffdfc49a);c.setBackground(face);
+        int ink=dark?0xffffecd2:IvoryEnamel.COCOA,soft=dark?0xffd9ba9a:IvoryEnamel.COCOA_SOFT;
+        LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(buildingTile(j,53),new LinearLayout.LayoutParams(dp(53),dp(53)));
+        LinearLayout col=vertical();LinearLayout.LayoutParams colLp=new LinearLayout.LayoutParams(0,-2,1);colLp.leftMargin=dp(10);row.addView(col,colLp);
+        add(col,gameText(NAMES[j],17,ink,true),2);
+        TextView badge=text("",11,soft,true);add(col,badge,2);
+        TextView detail=text("",12,soft,false);add(col,detail,0);add(c,row,8);
+        LinearLayout actions=new LinearLayout(this);
+        TextView main=gameButton("Supplies",true,()->{
+            switch(businessState(j)){
+                case BUILDING:constructionSheet(j);break;
+                case TAX_CLOSED:openEmpire(6);break;
+                default:supplyPopup(j);break;
+            }
+        });
+        main.setTextSize(14);main.setMinHeight(dp(48));actions.addView(main,new LinearLayout.LayoutParams(0,-2,1));
+        TextView more=null;
+        if(!building(j)){
+            more=pillButton("Expand",PANEL2,WHITE,()->expandShopSheet(j));more.setMinHeight(dp(48));
+            more.setContentDescription("Expand "+NAMES[j]);LinearLayout.LayoutParams moreLp=new LinearLayout.LayoutParams(0,-2,1);moreLp.leftMargin=dp(7);actions.addView(more,moreLp);
+        }
+        add(c,actions,0);add(content,c,10);
+        final TextView expand=more;
+        Runnable status=()->{
+            String label,detailText,cta;int statusInk;
+            switch(businessState(j)){
+                case BUILDING:
+                    label="Building";detailText=BusinessStatus.countdown(simulation.buildUntil[j]-System.currentTimeMillis());
+                    cta="View construction";statusInk=dark?0xfff6d896:0xff755011;break;
+                case TAX_CLOSED:
+                    label="Closed for taxes";detailText="Sales paused";
+                    cta="Review taxes";statusInk=dark?0xffffb791:0xff853821;break;
+                case EMPTY:
+                    label="Out of stock";detailText="Sales paused";
+                    cta="Restock";statusInk=dark?0xffffca9b:0xff884418;break;
+                default:
+                    label="Selling";detailText=rate(sellingNet(j))+" • "+BusinessStatus.stockTime(supplies.available(j,owned[j]));
+                    cta="Supplies";statusInk=dark?0xffa9d89f:0xff276534;break;
+            }
+            setLabel(badge,label);badge.setTextColor(statusInk);setLabel(detail,detailText);
+            if(!cta.contentEquals(main.getText()))setLabel(main,cta);
+            main.setContentDescription(cta+" — "+NAMES[j]);
+            if(expand!=null)expand.setVisibility(taxSuspended(j)?View.GONE:View.VISIBLE);
+        };
+        status.run();liveTickers.add(status);
+    }
+    void expandShopSheet(int j){
+        if(owned[j]<=0||building(j)||taxSuspended(j))return;
+        android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout sheet=vertical();sheet.setPadding(dp(18),dp(16),dp(18),dp(20));
+        add(sheet,gameText("Expand "+NAMES[j],22,WHITE,true),6);
+        add(sheet,text("More units use the same stock faster.",13,MUTED,false),10);
+        LinearLayout sizes=new LinearLayout(this);
+        String[] labels={"×1","×10","Max"};int[] values={1,10,0};
+        for(int k=0;k<3;k++){
+            int qty=values[k];TextView size=pillButton(labels[k],buyMode==qty?SAFFRON:PANEL2,WHITE,()->{buyMode=qty;d.dismiss();expandShopSheet(j);});
+            size.setMinWidth(0);size.setContentDescription("Buy quantity "+labels[k]+(buyMode==qty?", selected":""));sizes.addView(size,new LinearLayout.LayoutParams(0,-2,1));
+        }
+        add(sheet,sizes,10);
+        double[] quote=buyPlan(j);int units=(int)quote[0];double cost=quote[1];boolean can=Economy.canSpend(cash,cost);
+        add(sheet,text("Cash after expansion: "+money(cash-cost),13,can?MUTED:RED,true),10);
+        add(sheet,gameButton(can?"Add "+units+" • "+money(cost):"Need "+money(cost-cash)+" more",can,()->{
+            if(owned[j]<=0||building(j)||taxSuspended(j)||!Economy.canSpend(cash,cost))return;
+            d.dismiss();buyUnits(j,units,cost);
+        }),8);
+        add(sheet,sheetDismiss("Cancel",d::dismiss),0);showEnamelSheet(d,sheet,false);
+    }
     void filterChip(LinearLayout row,String label,boolean on,Runnable action){TextView c=FigmaUi.style(text(label,13,on?GOLD:WHITE,true),FigmaUi.Style.LABEL_M);c.setLetterSpacing(0);c.setGravity(Gravity.CENTER);c.setMinHeight(dp(40));c.setPadding(dp(16),0,dp(16),0);GradientDrawable bg=shape(on?FigmaUi.PRIMARY_SOFT:PANEL2,999);if(on)bg.setStroke(dp(1),SAFFRON);c.setBackground(bg);c.setContentDescription(label+(on?", selected":""));c.setOnClickListener(v->action.run());LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(40));lp.rightMargin=dp(8);row.addView(c,lp);}
     void sectionHeader(String title,String action,Runnable click){LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);head.addView(FigmaUi.style(text(title,17,WHITE,true),FigmaUi.Style.TITLE_M),new LinearLayout.LayoutParams(0,-2,1));TextView a=FigmaUi.style(text(action,13,click==null?FigmaUi.TERTIARY_TEXT:GOLD,true),FigmaUi.Style.LABEL_M);a.setMinHeight(dp(44));a.setGravity(Gravity.CENTER_VERTICAL);if(click!=null)a.setOnClickListener(v->click.run());head.addView(a);add(content,head,6);}
     void ownedCard(int i){LinearLayout c=card();c.setPadding(dp(14),dp(14),dp(14),dp(14));LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);c.addView(r);LinearLayout.LayoutParams il=new LinearLayout.LayoutParams(dp(52),dp(52));il.rightMargin=dp(12);r.addView(industryTile(i,52,26),il);
