@@ -18,14 +18,15 @@ device(){ "$sdk/platform-tools/adb" -s "$serial" "$@"; }
 metadata=$("$bt/aapt" dump badging "$apk")
 grep -Fq "package: name='in.gullytycoon.game'" <<<"$metadata"
 grep -Fxq application-debuggable <<<"$metadata"
-device shell settings put global airplane_mode_on 1
-device shell am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null
 device shell svc wifi disable
 [[ "$(device shell settings get global wifi_on | tr -d '\r')" == 0 ]]
-[[ "$(device shell settings get global airplane_mode_on | tr -d '\r')" == 1 ]]
-routes4=$(device shell ip -4 route show default)
-routes6=$(device shell ip -6 route show default)
-[[ -z "${routes4//$'\r'/}" && -z "${routes6//$'\r'/}" ]]
+routes4=$(device shell ip -4 route show table all)
+routes6=$(device shell ip -6 route show table all)
+# Check policy routing tables too. Ignore unreachable/prohibit routes.
+if grep -qE '^[[:space:]]*default([[:space:]]|$)' <<<"$routes4"$'\n'"$routes6"; then
+    echo "A default network route remains; use an offline emulator." >&2
+    exit 2
+fi
 work=$(mktemp -d);trap 'rm -rf "$work"' EXIT
 mkdir "$work/classes" "$work/dex"
 "$j/javac" -source 8 -target 8 -cp "$android:$classes" -d "$work/classes" "$src/AlphaSupplyProbe.java"
