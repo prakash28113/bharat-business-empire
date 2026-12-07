@@ -198,6 +198,7 @@ public class MainActivity extends Activity {
     boolean recoveryBlocked=false;
     boolean cloudReconciled,cloudBusy,cloudRestoring;long cloudLastUpload;
     byte[] cloudExpected;
+    private CloudConflictChoice pendingCloudChoice;
     double awayEarned,awayBusinesses,awayRent,awayDividends;long awaySeconds;boolean awayDismissed=true;
     int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
@@ -525,8 +526,32 @@ public class MainActivity extends Activity {
                     cloudBusy=false;if(manual)toast("The cloud save could not be read, so it was left as it is");
                 }
             }
-            public void fail(String why){cloudBusy=false;if(manual)toast("Could not read the cloud save");}
-        });
+            public void fail(String why){cloudBusy=false;if(manual&&!"cancelled".equals(why))toast("Could not read the cloud save");}
+        },this::cloudAskVersion);
+    }
+    void cloudAskVersion(CloudConflictChoice choice){
+        if(isFinishing()||isDestroyed()){choice.cancel();return;}
+        try{
+            long now=System.currentTimeMillis();
+            java.util.Map<String,String> first=SaveCodec.decode(choice.bytes(0),now),second=SaveCodec.decode(choice.bytes(1),now);
+            java.text.DateFormat date=cloudDate();
+            String[] options={"Cloud copy 1: "+CloudMerge.summary(first,date)+" · "+money(CloudMerge.cash(first))+" cash",
+                "Cloud copy 2: "+CloudMerge.summary(second,date)+" · "+money(CloudMerge.cash(second))+" cash"};
+            int[] selected={-1};
+            android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this)
+                .setTitle("Pick one cloud copy to keep")
+                .setSingleChoiceItems(options,-1,(d,i)->{selected[0]=i;((android.app.AlertDialog)d).getButton(-1).setEnabled(true);})
+                .setNegativeButton("Not now",null)
+                .setPositiveButton("Keep only selected copy",(d,i)->choice.select(selected[0]))
+                .create();
+            // Closing the dialog without choosing leaves both cloud copies untouched.
+            pendingCloudChoice=choice;
+            dialog.setOnDismissListener(d->{if(pendingCloudChoice==choice)pendingCloudChoice=null;choice.cancel();});
+            dialog.show();dialog.getButton(-1).setEnabled(false);
+        }catch(java.io.IOException|RuntimeException error){
+            if(pendingCloudChoice==choice)pendingCloudChoice=null;
+            choice.cancel();toast("Both cloud copies must be readable. Neither was changed.");
+        }
     }
     void cloudAskRestore(java.util.Map<String,String> local,java.util.Map<String,String> cloud){
         if(isFinishing()||isDestroyed())return;
@@ -1755,7 +1780,7 @@ public class MainActivity extends Activity {
     /** Dark status / navigation bar icons over the light game theme. */
     @SuppressWarnings("deprecation") void lightSystemBars(){getWindow().getDecorView();if(android.os.Build.VERSION.SDK_INT>=30){android.view.WindowInsetsController c=getWindow().getDecorView().getWindowInsetsController();if(c!=null)c.setSystemBarsAppearance(android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);}else{int f=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;if(android.os.Build.VERSION.SDK_INT>=26)f|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;getWindow().getDecorView().setSystemUiVisibility(getWindow().getDecorView().getSystemUiVisibility()|f);}}
     void buzz(View v){if(playerPrefs().getBoolean("haptics",true))v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);}
-    @Override protected void onDestroy(){super.onDestroy();if(isFinishing())Sfx.release();}
+    @Override protected void onDestroy(){if(pendingCloudChoice!=null){pendingCloudChoice.cancel();pendingCloudChoice=null;}super.onDestroy();if(isFinishing())Sfx.release();}
     /** Game-styled confirmation (replaces the grey system dialog). */
     void confirm(String title,String description,Runnable action){android.widget.FrameLayout tile=iconTile("check",SAFFRON,FigmaUi.PRIMARY_SOFT,64,30,20);tile.setLayoutParams(new LinearLayout.LayoutParams(dp(64),dp(64)));confirmSheet(tile,title,description,new String[0],new String[0],new int[0],"Confirm",true,SAFFRON,action);}
     /** In-game message strip just above the bottom bar (system toasts covered buttons and sheets). */

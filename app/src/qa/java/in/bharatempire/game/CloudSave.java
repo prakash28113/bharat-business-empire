@@ -11,6 +11,6 @@ final class CloudSave {
     static void init(Activity activity) {}
     static void check(Activity activity, Result<Boolean> result) { result.ok(false); }
     static void signIn(Activity activity, Result<Boolean> result) { result.ok(false); }
-    static void download(Activity activity, Result<byte[]> result) { result.ok(null); }
+    static void download(Activity activity, Result<byte[]> result, java.util.function.Consumer<CloudConflictChoice> chooser) { result.ok(null); }
     static void upload(Activity activity, byte[] expected, byte[] data, String description, long progress, Result<Boolean> result) { result.ok(false); }
 }
