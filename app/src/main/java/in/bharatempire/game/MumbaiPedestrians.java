@@ -37,6 +37,15 @@ final class MumbaiPedestrians {
         178f / 180, 178f / 180, 178f / 180
     };
 
+    // Alpha-measured head rows for the legacy walking sprites (180px canvases).
+    private static final int[] CROWN = {19,12,5,8,29,19,29};
+    static float crownY(int sprite) { return CROWN[sprite] / 180f; }
+
+    /** Expand the transparent canvas just enough to reach the shared visible height. */
+    static float canvasHeight(float visibleHeight, float crown, float sole) {
+        return visibleHeight / (sole - crown);
+    }
+
     static float footX(int sprite) { return FOOT_X[sprite]; }
     static float footY(int sprite) { return FOOT_Y[sprite]; }
 

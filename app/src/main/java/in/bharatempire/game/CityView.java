@@ -469,7 +469,7 @@ final class CityView extends View {
         drawRoads(canvas, w, h, now);
         float tFest = now / 1000f; drawFestivalBack(canvas, w, tFest, dt, now);
         if (painted()) {
-            streetVignettes.draw(canvas, getResources(), ww, ww * MAP_RATIO, tFest, animations);
+            streetVignettes.draw(canvas, getResources(), ww, ww * MAP_RATIO, tFest, animations, standingHeight());
             drawTrafficOfficer(canvas);
         }
         // Depth-sorted scene: businesses, houses, park props, vehicles and people.
@@ -1050,8 +1050,10 @@ final class CityView extends View {
         // Draw by the visible figure, not the bitmap: every person is PERSON_H tall, centred on the point and with the feet exactly on it.
         float[] box = CityArt.PEOPLE_BOX[si];
         float footY = painted() ? MumbaiPedestrians.footY(si) : box[3];
-        float dh = painted() ? MumbaiPedestrians.figureHeight(tw * PERSON_H, density, zoom) : tw * PERSON_H;
-        float bh = dh / Math.max(.2f, footY - box[2]), bw = bh * b.getWidth() / b.getHeight(), dw = bw * (box[1] - box[0]);
+        float dh = painted() ? standingHeight() : tw * PERSON_H;
+        float bh = painted() ? MumbaiPedestrians.canvasHeight(dh, MumbaiPedestrians.crownY(si), footY)
+                             : dh / Math.max(.2f, footY - box[2]);
+        float bw = bh * b.getWidth() / b.getHeight(), dw = bw * (box[1] - box[0]);
         float step = painted() ? 0 : walking ? (float) Math.abs(Math.sin(phase)) * -.035f * dh : (float) Math.sin(phase) * .012f * dh;
         canvas.save();
         if (mirror) canvas.scale(-1, 1, x, y);
@@ -1145,9 +1147,11 @@ final class CityView extends View {
     }
 
     /** Original painted sprite; the small signal matches the cosmetic roundabout hold. */
+    private float standingHeight() { return MumbaiPedestrians.figureHeight(tw * PERSON_H, density, zoom); }
+
     private void drawTrafficOfficer(Canvas canvas) {
         float x = MumbaiTraffic.POLICE_X * ww, y = MumbaiTraffic.POLICE_Y * ww * MAP_RATIO;
-        float h = tw * .155f;
+        float h = MumbaiPedestrians.canvasHeight(standingHeight(), MumbaiVignettes.OFFICER_CROWN, MumbaiVignettes.OFFICER_Y);
         if (h <= 0 || x * zoom + panX < -24 || x * zoom + panX > getWidth() + 24) return;
         Bitmap character = bitmap(R.drawable.mumbai_npc_officer);
         if (character == null) return;

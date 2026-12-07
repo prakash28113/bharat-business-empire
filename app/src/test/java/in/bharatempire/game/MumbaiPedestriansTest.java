@@ -44,6 +44,25 @@ public class MumbaiPedestriansTest {
             }
     }
 
+    @Test public void walkersCameosAndOfficerShareTheSameVisibleHeight() {
+        for (float target : new float[]{18f, 36f, 54f}) {
+            for (int role = 0; role < 7; role++) {
+                assertStandingHeight(target, MumbaiPedestrians.crownY(role), MumbaiPedestrians.footY(role));
+                assertStandingHeight(target, MumbaiVignettes.crownY(role), MumbaiVignettes.contactY(role));
+            }
+            assertStandingHeight(target, MumbaiVignettes.OFFICER_CROWN, MumbaiVignettes.OFFICER_Y);
+        }
+    }
+
+    private static void assertStandingHeight(float wanted, float crown, float sole) {
+        assertTrue(crown >= 0 && sole < 1 && crown < sole);
+        float height = MumbaiPedestrians.canvasHeight(wanted, crown, sole);
+        float soleOnCanvas = 237f;
+        float top = soleOnCanvas - height * sole;
+        assertEquals(soleOnCanvas, top + height * sole, .0001f);
+        assertEquals(wanted, soleOnCanvas - (top + height * crown), .0001f);
+    }
+
     @Test public void reducedMotionMaintainsSameGroundContactAndFacing() {
         float[] a = new float[3], b = new float[3];
         for (int route = 0; route < MumbaiPedestrians.routeCount(); route++) {
