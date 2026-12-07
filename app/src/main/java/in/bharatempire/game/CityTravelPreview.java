@@ -14,7 +14,7 @@ final class CityTravelPreview {
         app.add(app.content,app.backTitle("Four-city travel","Back to Menu"),10);
         LinearLayout summary=app.card();
         app.add(summary,app.gameText("Travel lab · QA only",22,app.WHITE,true),6);
-        app.add(summary,app.text("Test city switching and see which timers pause. This uses a separate save and does not read your Mumbai progress.",13,app.MUTED,false),10);
+        app.add(summary,app.text("Travel and prototype districts use a separate save. Real Mumbai progress is unchanged.",13,app.MUTED,false),10);
         app.add(app.content,summary,10);
         String record=store.read();long now=System.currentTimeMillis();
         if(record==null){
@@ -25,6 +25,15 @@ final class CityTravelPreview {
         if(old==null){
             app.add(summary,app.text("Travel data could not be opened. Nothing was overwritten.",14,app.MUTED,true),0);
             return;
+        }
+        CityTravelFileStore.Snapshot snapshot=store.snapshot();
+        if(snapshot!=null){
+            RegionalDistrict district=snapshot.regions.get(old.active);
+            if(district!=null&&old.tick(now).account(old.active).activeMillis>district.clock){
+                CityTravelState active=old.tick(now);
+                district.advance(active.account(old.active).activeMillis);
+                if(store.commitDistrict(snapshot,district,active))old=active.withActiveAccount(district.cash,district.assets(),0,district.opened(),district.prestige(),0);
+            }
         }
         CityTravelState current=old.tick(now);
         CityTravelState.Summary totals=current.summary();
@@ -50,6 +59,7 @@ final class CityTravelPreview {
             String boost=a.boostLeft()>0?" · "+time(a.boostLeft())+" booster left":"";
             app.add(row,app.text("City clock "+time(a.activeMillis)+(active?" · running":" · paused")+boost,13,app.MUTED,false),7);
             if(!active)app.button(row,"Visit "+label(city)+" · Free",()->apply(CityTravelState.travel(store,city,System.currentTimeMillis())));
+            else if(city!=CityTravelState.City.MUMBAI)app.button(row,"Open "+label(city)+" district",()->{app.regionalPlot=0;app.openEmpire(19);});
         }
         app.add(app.content,row,8);
     }
