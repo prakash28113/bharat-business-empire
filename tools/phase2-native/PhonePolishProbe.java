@@ -56,6 +56,13 @@ public final class PhonePolishProbe extends Instrumentation {
     app.cityView.draw(new Canvas(Bitmap.createBitmap(app.cityView.getWidth(),app.cityView.getHeight(),Bitmap.Config.ARGB_8888)));
     RectF[] badgeHits=(RectF[])field(app.cityView,"supplyWarningHits");
     ok(!badgeHits[0].isEmpty(),"painted warning is visible over Chai Stall");
+    float z=app.cityView.zoom, px=app.cityView.panX, py=app.cityView.panY;
+    int[] origin=new int[2];app.cityView.getLocationOnScreen(origin);
+    RectF b=badgeHits[0];
+    Rect warningBounds=new Rect((int)(origin[0]+z*b.left+px),(int)(origin[1]+z*b.top+py),
+      (int)(origin[0]+z*b.right+px),(int)(origin[1]+z*b.bottom+py));
+    ok(!Rect.intersects(warningBounds,bounds(app.fullBtn)),"stock warning tap area stays clear of map resize");
+
    });
    snapshot("main-hud",app.root);
    ui(()->{app.enterFullMap();});SystemClock.sleep(850);
@@ -63,6 +70,7 @@ public final class PhonePolishProbe extends Instrumentation {
     ViewGroup row=(ViewGroup)app.mapWorthPocket.getParent();
     Rect money=bounds(app.fullMoney),city=bounds(row.getChildAt(row.getChildCount()-1));
     ok(!money.isEmpty()&&!city.isEmpty()&&!Rect.intersects(money,city),"full-map Net Worth and Mumbai do not overlap");
+    ok(app.fullMoney.getText().toString().startsWith("Net Worth "),"fullscreen balance keeps its visible label");
     if(row.getChildCount()==3)ok(!Rect.intersects(money,bounds(row.getChildAt(0))),"full-map helper has its own slot");
     ok(!Rect.intersects(money,bounds(app.fullBtn)),"resize stays clear of the top controls");
    });

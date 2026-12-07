@@ -351,7 +351,7 @@ public class MainActivity extends Activity {
             moneyView.setText(amount);fitMoney();
             if(worthTouchTarget!=null)worthTouchTarget.setContentDescription("Net Worth "+amount+". Open breakdown");
         }
-        if(fullMoney!=null){fullMoney.setText(amount);fullMoney.setContentDescription("Net Worth "+amount+". Open breakdown");}
+        if(fullMoney!=null){fullMoney.setText("Net Worth "+amount);fullMoney.setContentDescription("Net Worth "+amount+". Open breakdown");}
         if(selectedTab==0&&cityView!=null)cityView.refreshSupplyWarnings();
         if(avatarView!=null&&avatarId()<0)avatarView.setText(initials());
         if(selectedTab==0||(selectedTab==4&&empireView==12))for(Runnable r:new java.util.ArrayList<>(hustleTickers))r.run();
@@ -568,7 +568,7 @@ public class MainActivity extends Activity {
         cityView.setLayoutParams(new android.widget.FrameLayout.LayoutParams(-1,-1));cityView.setFill(true);
         fullMapLayer.addView(f,new android.widget.FrameLayout.LayoutParams(-1,-1));
         if(mapWorthPocket!=null){
-            fullMoney=gameText(money(displayWorth()),15,G_INK,true);fullMoney.setFocusable(true);
+            fullMoney=gameText("Net Worth "+money(displayWorth()),15,G_INK,true);fullMoney.setFocusable(true);
             fullMoney.setContentDescription("Net Worth "+money(displayWorth())+". Open breakdown");
             fullMoney.setOnClickListener(v->netWorthSheet());fullMoney.setGravity(Gravity.CENTER);
             fullMoney.setPadding(dp(8),dp(4),dp(8),dp(4));fullMoney.setBackground(gamePanel(18));
@@ -618,8 +618,8 @@ public class MainActivity extends Activity {
         toolLp.topMargin=dp(8);f.addView(tools,toolLp);
         cityView.refreshSupplyWarnings();
         // One enlarge button (pinch still zooms): bottom-right of the city; it shows the collapse icon while the map is full screen.
-        LinearLayout zc=vertical();zc.setGravity(Gravity.END);fullBtn=new android.widget.ImageView(this);mapSizeIcon();fullBtn.setBackground(shape(G_CREAM,22));fullBtn.setAlpha(.9f);fullBtn.setPadding(dp(9),dp(9),dp(9),dp(9));fullBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);fullBtn.setOnClickListener(v->{buzz(v);if(fullMapLayer==null)enterFullMap();else exitFullMap(true);});zc.addView(fullBtn,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        android.widget.FrameLayout.LayoutParams zlp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);zlp.setMargins(0,0,dp(12),dp(12));f.addView(zc,zlp);
+        LinearLayout zc=vertical();zc.setGravity(Gravity.END);fullBtn=new android.widget.ImageView(this);mapSizeIcon();fullBtn.setBackground(shape(G_CREAM,22));fullBtn.setAlpha(.9f);fullBtn.setPadding(dp(9),dp(9),dp(9),dp(9));fullBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);fullBtn.setOnClickListener(v->{buzz(v);if(fullMapLayer==null)enterFullMap();else exitFullMap(true);});zc.addView(fullBtn,new LinearLayout.LayoutParams(dp(CityView.MAP_RESIZE_SIZE),dp(CityView.MAP_RESIZE_SIZE)));
+        android.widget.FrameLayout.LayoutParams zlp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);zlp.setMargins(0,0,dp(CityView.MAP_RESIZE_MARGIN),dp(CityView.MAP_RESIZE_MARGIN));f.addView(zc,zlp);
         if(edge){LinearLayout.LayoutParams flp=new LinearLayout.LayoutParams(-1,-2);flp.leftMargin=-dp(16);flp.rightMargin=-dp(16);flp.topMargin=-dp(13);flp.bottomMargin=dp(10);content.addView(f,flp);}else add(content,f,guide?9:16);
         if(guide)add(content,tutorialStep()==0?chaiMission():starterSupplyGoal()?kiranaSupplyGoal(true):firstSessionCard(true),10);
         // Celebrate buildings that reached a new look since the city was last seen.

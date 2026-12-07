@@ -49,6 +49,7 @@ final class CityView extends View {
     }
 
     static final int LOTS = 12;
+    static final int MAP_RESIZE_SIZE=48, MAP_RESIZE_MARGIN=12;
     /** Buildable plots on the wide map: any business can stand on any free plot (12 businesses, 2 spare). */
     static final int PLOTS = 19;
     /** Plot pitch S (plot 1 + road), road width ROAD with a sidewalk SW on each side, view aspect. The town is WORLD_W screens wide; a tile is TWU of the view width. */
@@ -1271,8 +1272,12 @@ final class CityView extends View {
             float x=mapLabelX(lot.centerX(),radius,unit),y=lot.top+radius;
             if(!mapLabelVisible(lot.centerX(),y))continue;
             y=mapLabelCenterY(y,radius,unit);
-            supplyBadge.draw(canvas,x,y,radius);
             float touch=22*unit;
+            // The map's resize button is a real view over this canvas. Keep both tap areas apart.
+            float limitX=(getWidth()-(MAP_RESIZE_SIZE+MAP_RESIZE_MARGIN+4)*density-panX)/zoom-touch;
+            float limitY=(getHeight()-(MAP_RESIZE_SIZE+MAP_RESIZE_MARGIN+4)*density-panY)/zoom-touch;
+            if(x>limitX&&y>limitY){if(x-limitX<y-limitY)x=limitX;else y=limitY;}
+            supplyBadge.draw(canvas,x,y,radius);
             supplyWarningHits[j].set(x-touch,y-touch,x+touch,y+touch);
         }
     }
