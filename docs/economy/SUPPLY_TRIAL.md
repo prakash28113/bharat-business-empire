@@ -26,3 +26,5 @@ The production-debug supply probe can be built with `-PgullyClosedAlphaSupply=tr
 Build `-PgullySupplyTrial=true :app:assembleQaDebug` (no city flags) and run `tools/noncity-native/run-shell-language.sh emulator-PORT APP_QA_DEBUG.apk DEBUG_KEYSTORE supply`. The disposable-emulator runner checks the exact `.qa.supply` package and refuses any APK requesting network permission. The QA package has fake ads and store and no Play Games client. Its synthetic save checks all 12 businesses, automatic and optional payouts, no repeat claim, stock depletion, localized supply cards and refill durability. It does not replace store-flavor or real-phone Play acceptance.
 
 A refill now stages the cash debit and stock in one save. The app changes neither when the write is rejected, shows a no-charge error, and lets the player try again. Reopening a successful save restores both. Refill prices, stock amounts, the 30/70 split and all city settings are unchanged.
+
+The [isolated Android QA run](../revamp/NON-CITY-SUPPLY-QA.md) passed 178 checks. Real Play purchases, ads and two-phone cloud saves remain separate.
