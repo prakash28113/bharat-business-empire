@@ -15,7 +15,7 @@ import com.google.android.ump.UserMessagingPlatform;
 
 /** Rewarded ads through Google AdMob. Ad unit comes from the build (Google's public test unit unless a real one is set via CI secrets). */
 final class Ads {
-    interface Reward { void granted(); void unavailable(); }
+    interface Reward { void granted(); void unavailable(); default void dismissed() {} }
     static final boolean TEST_MODE = BuildConfig.ADMOB_TEST;
     private static RewardedAd ad;
     private static boolean loading, started;
@@ -67,7 +67,7 @@ final class Ads {
         ad = null;
         final boolean[] earned = {false};
         shown.setFullScreenContentCallback(new FullScreenContentCallback() {
-            @Override public void onAdDismissedFullScreenContent() { if (earned[0]) reward.granted(); load(app); }
+            @Override public void onAdDismissedFullScreenContent() { if (earned[0]) reward.granted(); else reward.dismissed(); load(app); }
             @Override public void onAdFailedToShowFullScreenContent(AdError error) { reward.unavailable(); load(app); }
         });
         shown.show(activity, item -> earned[0] = true);

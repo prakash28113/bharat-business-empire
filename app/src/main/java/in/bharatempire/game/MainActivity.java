@@ -194,7 +194,8 @@ public class MainActivity extends Activity {
     long lastSaved,lastMarket,lastTick;
     LinearLayout root,content,header,nav;
     ScrollView scroll;
-    TextView moneyView,incomeView,levelView,boostTimer;boolean awayDoubled;
+    TextView moneyView,incomeView,levelView,boostTimer;
+    private final AwayBonus awayBonus=new AwayBonus();
     /** Bank ledger state: the balance the ledger has recorded so far, income waiting to be written as one row, and the screen filter. */
     double ledgerMark,pendingFlow;long pendingSince;int ledgerFilter,ledgerLimit=30;
     boolean recoveryBlocked=false;
@@ -208,8 +209,8 @@ public class MainActivity extends Activity {
     boolean running=false;
     final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
 
-    @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);Store.init(this,storeListener);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();ledgerStart();long now=System.currentTimeMillis();double away=guardedAway(now);awaySeconds=(long)away;double offline=advanceAway(away);awayEarned=offline;awayDismissed=false;lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
-    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.resume(now);if(hasBeenPaused){double away=guardedAway(now);awaySeconds=(long)away;double earned=advanceAway(away);Store.restore();awayEarned=earned;awayDismissed=false;marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
+    @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);Store.init(this,storeListener);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();ledgerStart();long now=System.currentTimeMillis();double offline=settleAwayOffer(guardedAway(now));lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
+    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now));Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
     @Override protected void onPause(){Music.onPause();if(recoveryBlocked){super.onPause();return;}if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.pause(System.currentTimeMillis());settle();flushFlow(null);running=false;handler.removeCallbacks(tick);lastSaved=System.currentTimeMillis();hasBeenPaused=true;save();cloudUpload(true);if(playerPrefs().getBoolean("reminders",true)&&totalOwned()>0)Reminders.scheduleAll(this,ReminderPlan.plan(System.currentTimeMillis(),offlineCap()*1000L,owned,NAMES,simulation.tax,java.util.TimeZone.getDefault(),loanDueTimes()));super.onPause();}
     void settle(){simulation.progress.tickTasks(System.currentTimeMillis());long now=android.os.SystemClock.elapsedRealtime();if(running)advance(Math.max(0,(now-lastTick)/1000.0),false);lastTick=now;if(running)lastSaved=System.currentTimeMillis();}
     double grossRevenue(){double n=0;for(int i=0;i<owned.length;i++)n+=simulation.businessGross(i,RATE[i],owned[i])*supplyShare(i,taxSuspended(i)?0:1);for(int i=0;i<properties.length;i++)n+=simulation.propertyGross(i,PROPERTY_RENT[i],properties[i]);return n;}
@@ -461,10 +462,43 @@ public class MainActivity extends Activity {
         if(!adReady()){toast("No ad available right now. Try again in a minute.");return;}
         showAd(new Ads.Reward(){public void granted(){settle();int day=utcDay();if(!Boost.canGrant(simulation.boostSeconds,simulation.boostDay,simulation.boostCount,day))return;simulation.boostCount=Boost.usedToday(simulation.boostDay,simulation.boostCount,day)+1;simulation.boostDay=day;simulation.boostSeconds=Boost.grant(simulation.boostSeconds);Sfx.play(Sfx.FANFARE);save();showTab(selectedTab);toast("2× income for "+FigmaUi.duration((long)simulation.boostSeconds));}
             public void unavailable(){toast("No ad available right now. Try again in a minute.");}});}
-    /** Watch an ad to collect the offline earnings a second time (once per return). */
-    void doubleAway(){if(awayDoubled||awayEarned<1)return;if(!adReady()){toast("No ad available right now. Try again in a minute.");return;}
-        showAd(new Ads.Reward(){public void granted(){if(awayDoubled||awayEarned<1)return;double extra=awayEarned;awayDoubled=true;cash=Simulation.safe(cash+extra);ledger("Doubled away earnings");simulation.runEarned=Simulation.safe(simulation.runEarned+extra);awayEarned=Simulation.safe(awayEarned+extra);save();showTab(0);floatText(moneyView,"+"+money(extra),GREEN);toast("Doubled! +"+money(extra));}
-            public void unavailable(){toast("No ad available right now. Try again in a minute.");}});}
+    /** A brief foreground switch (including an ad) should not replace a visible return summary. */
+    double settleAwayOffer(double seconds){
+        double businesses=awayBusinesses,rent=awayRent,dividends=awayDividends;
+        double earned=advanceAway(seconds);
+        if(earned>=1||awayEarned<1){
+            awaySeconds=(long)seconds;awayEarned=earned;awayDismissed=false;
+            awayBonus.present(earned);
+        }else{
+            awayBusinesses=businesses;awayRent=rent;awayDividends=dividends;
+        }
+        return earned;
+    }
+    /** Watch an optional ad for the amount shown on this return, not a later return. */
+    void doubleAway(){
+        if(!awayBonus.available())return;
+        if(!adReady()){toast("No ad available right now. Try again in a minute.");return;}
+        AwayBonus.Claim claim=awayBonus.begin();
+        if(claim==null)return;
+        showAd(new Ads.Reward(){
+            public void granted(){
+                boolean current=awayBonus.isCurrent(claim);
+                double extra=awayBonus.grant(claim);
+                if(extra<=0)return;
+                cash=Simulation.safe(cash+extra);ledger("Doubled away earnings");
+                simulation.runEarned=Simulation.safe(simulation.runEarned+extra);
+                if(current)awayEarned=Simulation.safe(awayEarned+extra);
+                save();showTab(0);floatText(moneyView,"+"+money(extra),GREEN);toast("Bonus! +"+money(extra));
+            }
+            public void dismissed(){if(awayBonus.cancel(claim)&&selectedTab==0)showTab(0);}
+            public void unavailable(){
+                if(awayBonus.cancel(claim)){
+                    if(selectedTab==0)showTab(0);
+                    toast("No ad available right now. Try again in a minute.");
+                }
+            }
+        });
+    }
     private static final String SHELL_LANGUAGE_PREF="revamp_display_language";
     private TextView shellWorthLabel;
     android.app.AlertDialog shellLanguagePicker;
@@ -1002,7 +1036,7 @@ public class MainActivity extends Activity {
     /** Figma 6:192. Offline income is credited automatically (rules v2: 60%, 80% with managers, 8 h cap); this card reports it with a breakdown. */
     void awayCard(){if(awayDismissed||awayEarned<1)return;LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(14),dp(13),dp(13),dp(13));GradientDrawable bg=shape(FigmaUi.PRIMARY_SOFT,16);bg.setStroke(dp(1),SAFFRON);c.setBackground(bg);
         android.widget.FrameLayout coin=iconTile("coin",FigmaUi.ON_ACCENT,SAFFRON,40,22,20);LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(dp(40),dp(40));cl.rightMargin=dp(12);c.addView(coin,cl);
-        LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text("While you were away · "+FigmaUi.duration(awaySeconds),12,MUTED,false),FigmaUi.Style.BODY_S),3);TextView amount=FigmaUi.style(text("✓ "+money(awayEarned)+" already in your balance",17,GOLD,true),FigmaUi.Style.TITLE_M);amount.setSingleLine(true);FigmaUi.fitWidth(amount,11);add(col,amount,1);StringBuilder parts=new StringBuilder();if(Math.abs(awayBusinesses)>=1)parts.append("Businesses ").append(money(awayBusinesses));if(Math.abs(awayRent)>=1)parts.append(parts.length()>0?" · ":"").append("Rent ").append(money(awayRent));if(awayDividends>=1)parts.append(parts.length()>0?" · ":"").append("Dividends ").append(money(awayDividends));if(parts.length()>0)add(col,FigmaUi.style(text(parts.toString(),11,MUTED,false),FigmaUi.Style.BODY_S),1);add(col,FigmaUi.style(text("Offline rate 60% · 80% with a manager · up to 8 h",11,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),0);if(!awayDoubled&&awayEarned>=1&&adReady()){TextView dbl=pillButton("▶ BONUS +"+money(awayEarned)+" · WATCH AD",FigmaUi.PRIMARY_SOFT,SAFFRON,()->doubleAway());GradientDrawable db=shape(FigmaUi.TINT,12);db.setStroke(dp(1),SAFFRON);dbl.setBackground(db);FigmaUi.fitWidth(dbl,9);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(-1,dp(44));dl.topMargin=dp(8);col.addView(dbl,dl);}
+        LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text("While you were away · "+FigmaUi.duration(awaySeconds),12,MUTED,false),FigmaUi.Style.BODY_S),3);TextView amount=FigmaUi.style(text("✓ "+money(awayEarned)+" already in your balance",17,GOLD,true),FigmaUi.Style.TITLE_M);amount.setSingleLine(true);FigmaUi.fitWidth(amount,11);add(col,amount,1);StringBuilder parts=new StringBuilder();if(Math.abs(awayBusinesses)>=1)parts.append("Businesses ").append(money(awayBusinesses));if(Math.abs(awayRent)>=1)parts.append(parts.length()>0?" · ":"").append("Rent ").append(money(awayRent));if(awayDividends>=1)parts.append(parts.length()>0?" · ":"").append("Dividends ").append(money(awayDividends));if(parts.length()>0)add(col,FigmaUi.style(text(parts.toString(),11,MUTED,false),FigmaUi.Style.BODY_S),1);add(col,FigmaUi.style(text("Offline rate 60% · 80% with a manager · up to 8 h",11,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),0);if(awayBonus.available()&&adReady()){TextView dbl=pillButton("▶ BONUS +"+money(awayEarned)+" · WATCH AD",FigmaUi.PRIMARY_SOFT,SAFFRON,()->doubleAway());GradientDrawable db=shape(FigmaUi.TINT,12);db.setStroke(dp(1),SAFFRON);dbl.setBackground(db);FigmaUi.fitWidth(dbl,9);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(-1,dp(44));dl.topMargin=dp(8);col.addView(dbl,dl);}
         TextView ok=FigmaUi.style(text("OK",13,FigmaUi.ON_ACCENT,true),FigmaUi.Style.LABEL_M);ok.setGravity(Gravity.CENTER);ok.setBackground(shape(SAFFRON,12));ok.setMinHeight(dp(44));ok.setPadding(dp(16),0,dp(16),0);ok.setOnClickListener(v->{awayDismissed=true;showTab(0);});LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-2,dp(44));ol.leftMargin=dp(8);c.addView(ok,ol);add(content,c,16);}
     int claimableMissions(){int day=utcDay();int mask=simulation.missionDay<day?0:simulation.missionMask;int employees=0;for(int n:simulation.upgrades)employees=Math.max(employees,n);boolean[] met={totalOwned()>=5,employees>=3,cash>=10000};int n=0;for(int i=0;i<met.length;i++)if(met[i]&&(mask&(1<<i))==0)n++;return n;}
     /** Figma 6:202 Quick actions. */
@@ -1862,7 +1896,7 @@ public class MainActivity extends Activity {
     /** Dark status / navigation bar icons over the light game theme. */
     @SuppressWarnings("deprecation") void lightSystemBars(){getWindow().getDecorView();if(android.os.Build.VERSION.SDK_INT>=30){android.view.WindowInsetsController c=getWindow().getDecorView().getWindowInsetsController();if(c!=null)c.setSystemBarsAppearance(android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);}else{int f=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;if(android.os.Build.VERSION.SDK_INT>=26)f|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;getWindow().getDecorView().setSystemUiVisibility(getWindow().getDecorView().getSystemUiVisibility()|f);}}
     void buzz(View v){if(playerPrefs().getBoolean("haptics",true))v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);}
-    @Override protected void onDestroy(){if(shellLanguagePicker!=null)shellLanguagePicker.dismiss();if(pendingCloudChoice!=null){pendingCloudChoice.cancel();pendingCloudChoice=null;}super.onDestroy();if(isFinishing())Sfx.release();}
+    @Override protected void onDestroy(){awayBonus.clear();if(shellLanguagePicker!=null)shellLanguagePicker.dismiss();if(pendingCloudChoice!=null){pendingCloudChoice.cancel();pendingCloudChoice=null;}super.onDestroy();if(isFinishing())Sfx.release();}
     /** Game-styled confirmation (replaces the grey system dialog). */
     void confirm(String title,String description,Runnable action){android.widget.FrameLayout tile=iconTile("check",SAFFRON,FigmaUi.PRIMARY_SOFT,64,30,20);tile.setLayoutParams(new LinearLayout.LayoutParams(dp(64),dp(64)));confirmSheet(tile,title,description,new String[0],new String[0],new int[0],"Confirm",true,SAFFRON,action);}
     /** In-game message strip just above the bottom bar (system toasts covered buttons and sheets). */

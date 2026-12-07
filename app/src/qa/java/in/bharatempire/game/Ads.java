@@ -4,7 +4,7 @@ import android.app.Activity;
 
 /** QA build: a fake rewarded ad that pays out immediately, so device tests are deterministic and offline. */
 final class Ads {
-    interface Reward { void granted(); void unavailable(); }
+    interface Reward { void granted(); void unavailable(); default void dismissed() {} }
     static final boolean TEST_MODE = true;
     static boolean available = true;
     static int shown;
