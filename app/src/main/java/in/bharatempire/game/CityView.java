@@ -1083,7 +1083,7 @@ final class CityView extends View {
     private final int[] trafficKind = new int[MumbaiTraffic.COUNT];
     private final MumbaiTraffic.Pose trafficPose = new MumbaiTraffic.Pose();
     private float streetClock;
-    private final Paint officerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint officerPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final int[] vehRoad = new int[VEHICLES];
     private boolean vehInit;
     private float laneOf(int k) { return vehRoad[k] * S - ROAD / 2f + .05f; }
@@ -1139,41 +1139,38 @@ final class CityView extends View {
         return paintedDepth;
     }
 
-    /** Painted miniature at the waterfront crossing; the raised paddle is synced with fountain traffic. */
+    /** Original painted sprite; the small signal matches the cosmetic roundabout hold. */
     private void drawTrafficOfficer(Canvas canvas) {
         float x = MumbaiTraffic.POLICE_X * ww, y = MumbaiTraffic.POLICE_Y * ww * MAP_RATIO;
-        float scale = tw * .13f / 19f;
-        if (scale <= 0 || x * zoom + panX < -24 || x * zoom + panX > getWidth() + 24) return;
-        boolean hold = animations && MumbaiTraffic.policeHolding(streetClock);
+        float h = tw * .155f;
+        if (h <= 0 || x * zoom + panX < -24 || x * zoom + panX > getWidth() + 24) return;
+        Bitmap character = bitmap(R.drawable.mumbai_npc_officer);
+        if (character == null) return;
+        float w = h * character.getWidth() / character.getHeight();
         Paint p = officerPaint;
-        canvas.save(); canvas.translate(x, y); canvas.scale(scale, scale);
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(0x450d1725); canvas.drawOval(-4.4f, -1f, 6f, 1.6f, p);
-        p.setColor(0xff1f2c43); canvas.drawRoundRect(-2.8f,-8f,-.4f,-.2f,1f,1f,p); canvas.drawRoundRect(.5f,-8f,3f,-.2f,1f,1f,p);
-        p.setColor(0xff323c4a); canvas.drawOval(-3.5f,-1.25f,.4f,.25f,p); canvas.drawOval(.1f,-1.25f,4f,.25f,p);
-        p.setColor(0xffe5d8b4); canvas.drawRoundRect(-4.5f,-14.2f,3.8f,-6.7f,2f,2f,p);
-        p.setColor(0xffa88857); canvas.drawRect(-3.2f,-8.4f,3f,-7.1f,p);
-        p.setColor(0xff81523b); canvas.drawOval(-3.2f,-18.1f,2.7f,-12.2f,p);
-        p.setColor(0xfff5e7cd); canvas.drawOval(-4f,-19.4f,3.8f,-15.8f,p);
-        p.setColor(0xff242e47); canvas.drawRoundRect(-4.3f,-17.4f,4.3f,-15.7f,.7f,.7f,p);
-        p.setColor(0xffc69b49); canvas.drawCircle(-1.15f,-11.3f,.85f,p);
-        p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(2.2f);
-        p.setColor(0xffe8d9b6); canvas.drawLine(-3.3f,-12.8f,-4.4f,-8.5f,p);
-        canvas.drawLine(2.6f,-12.6f,hold?7.3f:4.8f,hold?-13.4f:-8.7f,p);
-        p.setColor(0xff7f5544); canvas.drawCircle(hold?7.6f:5.1f,hold?-13.5f:-8.5f,1f,p);
-        p.setStrokeWidth(1f); p.setColor(0xff5f4b38);
-        canvas.drawLine(hold?7.6f:5.1f,hold?-13.4f:-8.5f,hold?8.2f:5.5f,hold?-17.8f:-5f,p);
-        p.setColor(0xfffaf2d7); canvas.drawCircle(hold?8.2f:5.5f,hold?-18.7f:-4.6f,2.25f,p);
-        p.setColor(hold?0xffd94333:0xff398d64); canvas.drawCircle(hold?8.2f:5.5f,hold?-18.7f:-4.6f,1.7f,p);
-        canvas.restore();
+        p.setColor(0x4e2d251e); canvas.drawOval(x-w*.26f,y-h*.04f,x+w*.26f,y+h*.035f,p);
+        p.setColor(0xffffffff);
+        float footMargin=h*4f/character.getHeight();
+        rect.set(x-w/2,y-h+footMargin,x+w/2,y+footMargin);
+        canvas.drawBitmap(character,null,rect,p);
+        float markerX=x+w*.55f, markerY=y-h*.41f, radius=Math.max(1f,h*.080f);
+        p.setColor(0xfff8e4b5); canvas.drawCircle(markerX,markerY,radius*1.28f,p);
+        p.setColor(animations && MumbaiTraffic.policeHolding(streetClock)?0xffd94333:0xff398d64);
+        canvas.drawCircle(markerX,markerY,radius,p);
+    }
+
+    /** Forward and rear sprites use matching canvases with the same wheel contact height. */
+    static int paintedVehicleResource(int kind, boolean rear) {
+        if (kind == MumbaiTraffic.TAXI) return rear?R.drawable.mumbai_veh_taxi_rear:R.drawable.mumbai_veh_taxi_front;
+        if (kind == MumbaiTraffic.BUS) return rear?R.drawable.mumbai_veh_bus_rear:R.drawable.mumbai_veh_bus_front;
+        return rear?R.drawable.mumbai_veh_auto_rear:R.drawable.mumbai_veh_auto_front;
     }
 
     private void drawVehicle(Canvas canvas, int k, float t) {
         int kind = painted() ? trafficKind[k] : (int) VEH[k][4];
         boolean bus = kind == MumbaiTraffic.BUS, taxi = kind == MumbaiTraffic.TAXI;
         boolean rear = painted() && vrear[k];
-        Bitmap b = bitmap(taxi ? (rear ? R.drawable.taxi_rear : R.drawable.taxi_front)
-                : rear ? (bus ? CityArt.BUS_REAR : CityArt.AUTO_REAR) : (bus ? CityArt.BUS : CityArt.AUTO));
+        Bitmap b = bitmap(painted() ? paintedVehicleResource(kind,rear) : (bus ? CityArt.BUS : CityArt.AUTO));
         if (b == null) return;
         float x = sx(vu[k], vv[k]), y = sy(vu[k], vv[k]);
         float dw = tw * (bus ? VEHICLE_BUS_W : taxi ? .132f : VEHICLE_AUTO_W), dh = dw * b.getHeight() / b.getWidth();
@@ -1185,7 +1182,8 @@ final class CityView extends View {
         paint.setAlpha(alpha * 0x40 / 255); rect.set(x - dw * .34f, y - dh * .05f, x + dw * .34f, y + dh * .045f); canvas.drawOval(rect, paint);
         canvas.save();
         if (painted() ? (vrear[k] ? !vmir[k] : vmir[k]) : VEH[k][0] == 1) canvas.scale(-1, 1, x, y);   // front sprite faces down-left, rear sprite faces up-right
-        rect.set(x - dw / 2, y - dh * .96f + bob, x + dw / 2, y + dh * .04f + bob);
+        float wheelMargin = painted() ? dh * 4f / b.getHeight() : dh * .04f;
+        rect.set(x - dw / 2, y - dh + wheelMargin + bob, x + dw / 2, y + wheelMargin + bob);
         paint.setColorFilter(night ? new LightingColorFilter(painted() ? 0xffa8a8a8 : 0xffb4b6d6, painted() ? 0 : 0x00140c20) : null);
         paint.setAlpha(alpha); canvas.drawBitmap(b, null, rect, paint);
         paint.setColorFilter(null); paint.setAlpha(255);

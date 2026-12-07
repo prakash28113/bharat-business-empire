@@ -1,0 +1,226 @@
+[
+  {
+    "id": "mumbai_npc_officer",
+    "width": 114,
+    "height": 160,
+    "visible": [
+      4,
+      4,
+      86,
+      156
+    ],
+    "pivot": [
+      57.0,
+      156
+    ],
+    "sha256": "d151c50305ef3d70e6f9b57656ede8d25dd88c83c41091e1c841608b3d66b2c8"
+  },
+  {
+    "id": "mumbai_npc_vendor",
+    "width": 102,
+    "height": 160,
+    "visible": [
+      4,
+      4,
+      88,
+      156
+    ],
+    "pivot": [
+      51.0,
+      156
+    ],
+    "sha256": "556619df132340edf0c72b76e503409acec4c4be20eef1a527ee7b79781c3055"
+  },
+  {
+    "id": "mumbai_npc_proposal_a",
+    "width": 106,
+    "height": 160,
+    "visible": [
+      4,
+      4,
+      85,
+      156
+    ],
+    "pivot": [
+      53.0,
+      156
+    ],
+    "sha256": "4d3a54336a9cd02ff28ef1c7a9db6cdada40d1b234357e0745f47417330d7141"
+  },
+  {
+    "id": "mumbai_npc_proposal_b",
+    "width": 92,
+    "height": 160,
+    "visible": [
+      19,
+      4,
+      88,
+      156
+    ],
+    "pivot": [
+      46.0,
+      156
+    ],
+    "sha256": "27a2e917ec39fddc46564c9e78784750cc603083aab9df7bf741eba000fd8b20"
+  },
+  {
+    "id": "mumbai_npc_bicker_a",
+    "width": 136,
+    "height": 160,
+    "visible": [
+      4,
+      4,
+      107,
+      156
+    ],
+    "pivot": [
+      68.0,
+      156
+    ],
+    "sha256": "f2dcc84d56e9bd726233a82c8ee5ee571f0af5d1f8bc56261a7d99bc56f80108"
+  },
+  {
+    "id": "mumbai_npc_bicker_b",
+    "width": 86,
+    "height": 160,
+    "visible": [
+      4,
+      4,
+      60,
+      156
+    ],
+    "pivot": [
+      43.0,
+      156
+    ],
+    "sha256": "ad84b85652ce6adf4f95d49ee139606449840c061c1bf83be6fcc8e236630294"
+  },
+  {
+    "id": "mumbai_npc_driver",
+    "width": 86,
+    "height": 160,
+    "visible": [
+      9,
+      4,
+      82,
+      156
+    ],
+    "pivot": [
+      43.0,
+      156
+    ],
+    "sha256": "353148a281ea1884974dfdcb6da92dad6c3254a2d7a4545e57232096b9d0bf90"
+  },
+  {
+    "id": "mumbai_npc_customer",
+    "width": 86,
+    "height": 160,
+    "visible": [
+      6,
+      4,
+      82,
+      156
+    ],
+    "pivot": [
+      43.0,
+      156
+    ],
+    "sha256": "733075b7e28b576483b0f739632e68d3551e19f509df46fa35a21ea73846a4cc"
+  },
+  {
+    "id": "mumbai_veh_taxi_front",
+    "width": 232,
+    "height": 202,
+    "visible": [
+      4,
+      4,
+      228,
+      198
+    ],
+    "pivot": [
+      116.0,
+      198
+    ],
+    "sha256": "cd80764475ea19f9324a061bd38c6acc9fba0ba8aa5a13c172e0408327dcf5c3"
+  },
+  {
+    "id": "mumbai_veh_taxi_rear",
+    "width": 232,
+    "height": 202,
+    "visible": [
+      5,
+      17,
+      226,
+      198
+    ],
+    "pivot": [
+      116.0,
+      198
+    ],
+    "sha256": "db314ad5de4c12ba3f2284cb444134f09474c39cf2e3ace1304fb82a7abefee7"
+  },
+  {
+    "id": "mumbai_veh_auto_front",
+    "width": 232,
+    "height": 265,
+    "visible": [
+      4,
+      4,
+      228,
+      261
+    ],
+    "pivot": [
+      116.0,
+      261
+    ],
+    "sha256": "b599909feff90bce22d95f5279a725d0fc02a27ba1f5050825af435fedbf11ff"
+  },
+  {
+    "id": "mumbai_veh_auto_rear",
+    "width": 232,
+    "height": 265,
+    "visible": [
+      5,
+      13,
+      226,
+      261
+    ],
+    "pivot": [
+      116.0,
+      261
+    ],
+    "sha256": "046e7e3aada7481b7cfcf045300421f025fe318c8af825e7f935ad39cfd67581"
+  },
+  {
+    "id": "mumbai_veh_bus_front",
+    "width": 232,
+    "height": 215,
+    "visible": [
+      6,
+      14,
+      227,
+      211
+    ],
+    "pivot": [
+      116.0,
+      211
+    ],
+    "sha256": "eee4747ef715b9c081e83ca6701a53f436c077fc2c455ecae49dd721afbb2fa2"
+  },
+  {
+    "id": "mumbai_veh_bus_rear",
+    "width": 232,
+    "height": 215,
+    "visible": [
+      4,
+      4,
+      228,
+      211
+    ],
+    "pivot": [
+      116.0,
+      211
+    ],
+    "sha256": "a22931ee0cdfb8f5e2ec401dc8be0b6f814af817b298c0093fff5edbf936d512"
+  }
+]
