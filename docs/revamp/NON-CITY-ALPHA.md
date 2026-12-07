@@ -52,3 +52,9 @@ The shared language picker now covers storefront offer cards, fake-store notice,
 Tax's main screen, loan-adjacent status copy, per-bill controls, amount errors and paid/reopened notices now use the four selected languages. Existing 5/8/10/12% rates, deadlines and fee math are untouched. Individual bill payment still needs no ad. The Pay All button describes the actual current path for ad-free players, and auto-pay text now states that it needs a sufficient balance.
 
 The market overview, search and filters, stock detail, and buy/sell sheet now use the four selected languages for primary copy, with the locked quote, totals, and maximum-share rules unchanged. Fictional companies and stock codes keep their identities. Portfolio summary, historical labels and some chart accessibility captions are not covered by this pass.
+
+## Compare packaged features with reviewed Alpha scope
+
+The verified-evidence record must include `expected_build_flags`, with explicit boolean values for `GATE_TEST_BUILD`, `SUPPLY_TRIAL_BUILD`, `MUMBAI_PHASE2_BUILD`, and `MUMBAI_PHASE3_BUILD`, and a specific `economy_rules_and_supply` evidence reference. Gradle emits the feature markers into the bundle manifest from the same values it uses for BuildConfig. Preflight rejects absent, invalid, or mismatched markers and never accepts a QA gate. Do not derive the expected markers from the bundle being reviewed; record the approved Alpha scope independently. These checks do not substitute for playing the economy or measuring the balance.
+
+Current store flavor still has supply and both city experiments off. Turning the flags on for the QA emulator does not change the store bundle. This change does not enable any gameplay experiment, change player payouts, or change the city scope.

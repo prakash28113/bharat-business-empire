@@ -11,8 +11,11 @@ import xml.etree.ElementTree as ET
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 PACKAGE = "in.gullytycoon.game"
+FLAG_PREFIX = PACKAGE + ".flags."
+FLAGS = ("GATE_TEST_BUILD", "SUPPLY_TRIAL_BUILD", "MUMBAI_PHASE2_BUILD", "MUMBAI_PHASE3_BUILD")
 CHECKS = (
     "non_city_scope", "mumbai_hyderabad_scope", "upgrade_and_paid_entitlements",
+    "economy_rules_and_supply",
     "physical_device_and_localization", "play_test_purchase_and_cloud_restore",
     "privacy_and_account_deletion", "existing_closed_alpha_track",
 )
@@ -49,9 +52,13 @@ def validate_record(record, actual_digest):
         ref = evidence.get(key)
         require(isinstance(ref, str) and ref.strip() and ref.strip().lower() not in {"none", "pending", "todo", "tbd", "pass"},
                 f"Missing specific evidence for {key}")
-    return maximum, signer
+    flags = record.get("expected_build_flags")
+    require(isinstance(flags, dict) and set(flags) == set(FLAGS)
+            and all(type(flag) is bool for flag in flags.values()), "Missing reviewed build flags")
+    require(not flags["GATE_TEST_BUILD"], "QA-only gates cannot ship to closed Alpha")
+    return maximum, signer, flags
 
-def validate_manifest(body, maximum):
+def validate_manifest(body, maximum, flags):
     try:
         root = ET.fromstring(body)
     except ET.ParseError as e:
@@ -66,6 +73,18 @@ def validate_manifest(body, maximum):
     require(app is not None, "Missing application declaration")
     for field in ("debuggable", "testOnly"):
         require(app.get(ANDROID + field, "false") == "false", f"Rejected {field} bundle")
+    declared = {}
+    for tag in app.findall("meta-data"):
+        name = tag.get(ANDROID + "name", "")
+        if not name.startswith(FLAG_PREFIX):
+            continue
+        key = name.removeprefix(FLAG_PREFIX)
+        value = tag.get(ANDROID + "value")
+        require(key in FLAGS and key not in declared and value in {"true", "false"}, "Invalid build flag metadata")
+        declared[key] = value == "true"
+    for key in FLAGS:
+        require(key in declared, f"Missing packaged build flag {key}")
+        require(declared[key] == flags[key], f"Packaged build flag {key} differs from reviewed scope")
     return version
 
 def run(args):
@@ -85,14 +104,14 @@ def main():
         require(bundle.suffix == ".aab", "Use the signed app bundle, not an APK")
         digest = sha256(bundle)
         record = json.loads(options.verified_evidence.read_text())
-        maximum, expected = validate_record(record, digest)
+        maximum, expected, flags = validate_record(record, digest)
         signer_check = Path(__file__).resolve().with_name("VerifyBundleSigner.java")
         signer = run([options.java, str(signer_check), str(bundle)]).strip()
         require(signer == expected, "Bundle signer does not match the verified Play upload certificate")
         bundletool = [options.java, "-jar", str(options.bundletool.resolve(strict=True))]
         run(bundletool + ["validate", "--bundle=" + str(bundle)])
         xml = run(bundletool + ["dump", "manifest", "--module=base", "--bundle=" + str(bundle)])
-        version = validate_manifest(xml, maximum)
+        version = validate_manifest(xml, maximum, flags)
         require(sha256(bundle) == digest, "Bundle changed during verification")
         print(f"Offline package checks passed for {PACKAGE} version code {version}. No Play action taken.")
         print("Evidence references must still be verified by the release operator; this is not release approval.")

@@ -30,27 +30,28 @@ android { namespace 'in.bharatempire.game'; compileSdk 36
 dependencies { testImplementation 'junit:junit:4.13.2' }
 
 def travelLab = project.findProperty('gullyPhase3') == 'true'
+def revampFlags = [
+    production: [GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: false,
+                 MUMBAI_PHASE2_BUILD: false, MUMBAI_PHASE3_BUILD: false],
+    qa: [GATE_TEST_BUILD: true, SUPPLY_TRIAL_BUILD: project.findProperty('gullySupplyTrial') == 'true',
+         MUMBAI_PHASE2_BUILD: project.findProperty('gullyPhase2') == 'true', MUMBAI_PHASE3_BUILD: travelLab]
+]
 
 android {
     flavorDimensions 'environment'
     productFlavors {
         production {
             dimension 'environment'
-            buildConfigField 'boolean', 'GATE_TEST_BUILD', 'false'
-            buildConfigField 'boolean', 'SUPPLY_TRIAL_BUILD', 'false'
-            buildConfigField 'boolean', 'MUMBAI_PHASE2_BUILD', 'false'
-            buildConfigField 'boolean', 'MUMBAI_PHASE3_BUILD', 'false'
+            revampFlags.production.each { key, value -> buildConfigField 'boolean', key, value.toString() }
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
-            manifestPlaceholders = [admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
+            manifestPlaceholders = revampFlags.production.collectEntries { key, value -> [(key): value.toString()] } + [admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
         }
         qa {
             dimension 'environment'
             applicationIdSuffix travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
             versionNameSuffix travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
-            buildConfigField 'boolean', 'GATE_TEST_BUILD', 'true'
-            buildConfigField 'boolean', 'MUMBAI_PHASE3_BUILD', travelLab ? 'true' : 'false'
-            buildConfigField 'boolean', 'MUMBAI_PHASE2_BUILD', project.findProperty('gullyPhase2') == 'true' ? 'true' : 'false'
-            buildConfigField 'boolean', 'SUPPLY_TRIAL_BUILD', project.findProperty('gullySupplyTrial') == 'true' ? 'true' : 'false'
+            revampFlags.qa.each { key, value -> buildConfigField 'boolean', key, value.toString() }
+            manifestPlaceholders = revampFlags.qa.collectEntries { key, value -> [(key): value.toString()] }
         }
     }
 }
