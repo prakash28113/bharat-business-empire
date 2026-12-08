@@ -403,7 +403,7 @@ public class MainActivity extends Activity {
         TextView cancel=sheetDismiss("Cancel",d::dismiss);LinearLayout.LayoutParams xl=new LinearLayout.LayoutParams(-1,-2);xl.topMargin=dp(6);sh.addView(cancel,xl);
         showEnamelSheet(d,sh,false);}
     void banking(){openEmpire(7);}
-    void missions(){int day=utcDay();if(simulation.missionDay<day){simulation.missionDay=day;simulation.missionMask=0;}int employees=0;for(int n:simulation.upgrades)employees=Math.max(employees,n);boolean[] met={totalOwned()>=5,employees>=3,cash>=10000};String[] names={"Own five businesses","Upgrade a shop to level 3","Keep ₹10,000 in the bank"};for(int i=0;i<3;i++){final int j=i;LinearLayout c=card();line(c,"DAILY MISSION • "+names[i],WHITE);if((simulation.missionMask&(1<<i))!=0)line(c,"Reward collected",GREEN);else if(met[i])button(c,"CLAIM MISSION • "+money(missionReward()),()->{if((simulation.missionMask&(1<<j))!=0)return;simulation.missionMask|=1<<j;double mr=missionReward();cash=Simulation.safe(cash+mr);ledger("Daily mission reward");earnXp(50);complete(4);save();showTab(4);rewardReveal("DAILY MISSION COMPLETE",names[j],mr,"+50 XP",CityArt.MUNIM_CHEER);});else line(c,"In progress • Reward "+money(missionReward()),MUTED);add(content,c,10);}}
+    void missions(){int day=utcDay();if(simulation.missionDay<day){simulation.missionDay=day;simulation.missionMask=0;}int employees=0;for(int n:simulation.upgrades)employees=Math.max(employees,n);boolean[] met={totalOwned()>=5,employees>=3,cash>=10000};String[] names={"Own five businesses","Upgrade a shop to level 3","Have ₹10,000 in cash"};for(int i=0;i<3;i++){final int j=i;LinearLayout c=card();line(c,"DAILY MISSION • "+names[i],WHITE);if((simulation.missionMask&(1<<i))!=0)line(c,"Reward collected",GREEN);else if(met[i])button(c,"CLAIM MISSION • "+money(missionReward()),()->claimDailyMission(j,day,names[j]));else line(c,"In progress • Reward "+money(missionReward()),MUTED);add(content,c,10);}}
     int dp(float n){return (int)(getResources().getDisplayMetrics().density*n+0.5f);}
     /** Corner tokens (board design system): chips 8, buttons 14, tiles 16, cards 20, sheets 28, pills 999. Every radius snaps to one of these. */
     static int corner(int r){if(r>=999||r<=4)return r;if(r<=10)return 8;if(r<=14)return 14;if(r<=18)return 16;if(r<=24)return 20;return 28;}
@@ -2383,11 +2383,39 @@ public class MainActivity extends Activity {
         complete(4);return true;
     }
 
+    boolean dailyMissionMet(int index){
+        if(index==0)return totalOwned()>=5;
+        if(index==1){for(int n:simulation.upgrades)if(n>=3)return true;return false;}
+        return index==2&&cash>=10000;
+    }
+    /** Stage reward and day's claim bit; never acknowledge a claim not written to disk. */
+    boolean claimDailyMission(int index,int renderedDay,String title){
+        long now=System.currentTimeMillis();
+        int today=(int)(now/86400000L);
+        int nextMask=DailyMissionClaim.nextMask(index,renderedDay,today,simulation.missionDay,simulation.missionMask,dailyMissionMet(index));
+        if(nextMask<0){
+            if(renderedDay!=today&&selectedTab==4&&empireView==3)showTab(4);
+            return false;
+        }
+        if(cloudRestoring||settlingSales){toast(shell(ShellLanguage.Key.MISSION_SAVE_FAILED));return false;}
+        double reward=missionReward(),nextCash=Simulation.safe(cash+reward),nextXp=Economy.balance(xp+50,0);
+        java.util.Map<String,Object> staged=snapshot();
+        staged.put("cash",Double.doubleToRawLongBits(nextCash));staged.put("xp",Double.doubleToRawLongBits(nextXp));
+        staged.put("missionDay",today);staged.put("missionMask",nextMask);
+        if(!saveStore.save(staged,now)){toast(shell(ShellLanguage.Key.MISSION_SAVE_FAILED));return false;}
+        simulation.missionDay=today;simulation.missionMask=nextMask;cash=nextCash;xp=nextXp;
+        lastDiskSave=now;recordClock(lastSaved);saveFailureShown=false;saveAfterSales=false;
+        savedSalesRows();ledger("Daily mission reward");cloudUpload(false);
+        if(selectedTab==4&&empireView==3)showTab(4);
+        rewardReveal("DAILY MISSION COMPLETE",title,reward,"+50 XP",CityArt.MUNIM_CHEER);
+        return true;
+    }
+
     // ===== Missions & awards: bento grid (empireView 3) =====
     void missionsBento(){
         int day=utcDay();if(simulation.missionDay<day){simulation.missionDay=day;simulation.missionMask=0;}
         int employees=0;for(int n:simulation.upgrades)employees=Math.max(employees,n);
-        final String[] names={"Own five businesses","Upgrade a shop to level 3","Keep ₹10,000 in the bank"};
+        final String[] names={"Own five businesses","Upgrade a shop to level 3","Have ₹10,000 in cash"};
         double[] have={totalOwned(),employees,cash},need={5,3,10000};
         String[] icons={"store","trend","bank"};String[] units={"businesses","levels",""};
         int done=0,ready=0;for(int i=0;i<3;i++){if((simulation.missionMask&(1<<i))!=0)done++;else if(have[i]>=need[i])ready++;}
@@ -2407,9 +2435,9 @@ public class MainActivity extends Activity {
 
         // Missions: one tall tile + two stacked tiles
         LinearLayout grid=new LinearLayout(this);
-        View big=missionTile(0,names,have,need,icons,units,true);LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(0,-1,1);grid.addView(big,bl);
+        View big=missionTile(0,names,have,need,icons,units,true,day);LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(0,-1,1);grid.addView(big,bl);
         LinearLayout stack=vertical();LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(0,-2,1);sl.leftMargin=dp(10);grid.addView(stack,sl);
-        add(stack,missionTile(1,names,have,need,icons,units,false),10);add(stack,missionTile(2,names,have,need,icons,units,false),0);
+        add(stack,missionTile(1,names,have,need,icons,units,false,day),10);add(stack,missionTile(2,names,have,need,icons,units,false,day),0);
         add(content,grid,20);
 
         // Milestones
@@ -2432,7 +2460,7 @@ public class MainActivity extends Activity {
         if(!bigReady)add(content,crorepatiTile(prizes[4],worth,(rewardMask&(1<<4))!=0),12);
     }
 
-    View missionTile(int i,String[] names,double[] have,double[] need,String[] icons,String[] units,boolean tall){
+    View missionTile(int i,String[] names,double[] have,double[] need,String[] icons,String[] units,boolean tall,int renderedDay){
         final int j=i;boolean got=(simulation.missionMask&(1<<i))!=0,ready=!got&&have[i]>=need[i];
         LinearLayout t=vertical();t.setPadding(dp(14),dp(14),dp(14),dp(14));GradientDrawable bg=shape(ready?FigmaUi.PRIMARY_SOFT:PANEL,20);bg.setStroke(dp(1),ready?SAFFRON:FigmaDarkTheme.BORDER);t.setBackground(bg);
         LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);h.addView(iconTile(got?"check":icons[i],got?GREEN:ready?SAFFRON:GOLD,got?FigmaUi.GAIN_SOFT:ready?PANEL:FigmaUi.PRIMARY_SOFT,tall?44:36,tall?22:18,12),new LinearLayout.LayoutParams(dp(tall?44:36),dp(tall?44:36)));
@@ -2445,7 +2473,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(6));bl.bottomMargin=dp(ready||tall?12:0);t.addView(new FigmaUi.SegmentBar(this,new double[]{got?1:f,got?0:1-f},new int[]{got?GREEN:SAFFRON,FigmaUi.TINT}),bl);
         if(tall&&!ready){View fill=new View(this);t.addView(fill,new LinearLayout.LayoutParams(-1,0,1));add(t,FigmaUi.style(text(got?"Come back tomorrow for new missions":"Reward "+money(missionReward())+" · +50 XP",12,got?MUTED:GOLD,true),FigmaUi.Style.LABEL_M),0);}
         if(ready){if(tall){View fill=new View(this);t.addView(fill,new LinearLayout.LayoutParams(-1,0,1));}
-            TextView claim=pillButton("CLAIM "+money(missionReward()),SAFFRON,FigmaUi.ON_ACCENT,()->{if((simulation.missionMask&(1<<j))!=0)return;simulation.missionMask|=1<<j;double mr=missionReward();cash=Simulation.safe(cash+mr);ledger("Daily mission reward");earnXp(50);complete(4);save();showTab(4);rewardReveal("DAILY MISSION COMPLETE",names[j],mr,"+50 XP",CityArt.MUNIM_CHEER);});
+            TextView claim=pillButton("CLAIM "+money(missionReward()),SAFFRON,FigmaUi.ON_ACCENT,()->claimDailyMission(j,renderedDay,names[j]));
             claim.setMinWidth(0);t.addView(claim,new LinearLayout.LayoutParams(-1,dp(44)));}
         t.setContentDescription(names[i]+(got?", collected":ready?", ready to claim":", in progress"));
         return t;

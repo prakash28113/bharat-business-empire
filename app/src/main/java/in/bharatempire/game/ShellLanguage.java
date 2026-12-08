@@ -27,6 +27,7 @@ final class ShellLanguage {
         LUXURIES("Luxuries","విలాస వస్తువులు","लग्ज़री","Luxuries"),
         MISSIONS("Missions","లక్ష్యాలు","मिशन","Missions"),
         HOME_HUSTLES("Hustles","హస్టిల్స్","हसल्स","Hustles"),
+        MISSION_SAVE_FAILED("Mission reward not claimed. Try again after the game can save.","మిషన్ రివార్డ్ తీసుకోలేదు. సేవ్ చేయగలిగిన తర్వాత మళ్లీ ప్రయత్నించండి.","मिशन इनाम नहीं लिया गया। सेव होने पर फिर कोशिश करें।","Mission reward nahi mila. Save ho sake tab dobara try karein."),
         HUSTLE_SAVE_FAILED("Order unchanged. Try again after the game can save.","ఆర్డర్ మారలేదు. సేవ్ చేయగలిగిన తర్వాత మళ్లీ ప్రయత్నించండి.","ऑर्डर नहीं बदला। सेव होने पर दोबारा कोशिश करें।","Order nahi badla. Save ho sake tab dobara try karein."),
         HOME_EARN("Earn","సంపాదన","कमाई","Kamaai"),
         HOME_SHOP("Shop","దుకాణం","दुकान","Shop"),
