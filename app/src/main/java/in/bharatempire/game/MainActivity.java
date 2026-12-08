@@ -294,7 +294,7 @@ public class MainActivity extends Activity {
     TextView portfolioView,newsView;MarketChartView marketChart;
     int tapLevel=0,selectedTab=0;
     int rewardMask=0;
-    int dailyClaimDay=-1;
+    int dailyClaimDay=-1,dailyStreak;
     boolean hasBeenPaused=false;
     double[] history=new double[32];
     int[] owned=new int[NAMES.length],shares=new int[STOCKS.length],properties=new int[PROPERTIES.length];
@@ -369,7 +369,7 @@ public class MainActivity extends Activity {
     String rate(double perSecond){return FinanceDisplay.perMinute(perSecond);}
     void load(){java.util.Map<String,String> state=saveStore.load(prefs.getAll(),System.currentTimeMillis());
         cash=Double.longBitsToDouble(Long.parseLong(state.get("cash")));xp=Double.longBitsToDouble(Long.parseLong(state.get("xp")));
-        tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));
+        tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));dailyStreak=Integer.parseInt(state.get("dailyStreak"));
         simulation.load(state);supplies.load(state);
         for(int i=0;i<owned.length;i++){managedOptIn[i]="1".equals(state.get("smOn"+i));managerPaidUntil[i]=Simulation.longOf(state,"smUntil"+i);}chaiRecoveryDue=Simulation.longOf(state,ChaiRecovery.DUE_KEY);for(int i=0;i<history.length;i++)history[i]=Simulation.bits(state,"h"+i);
         lastSaved=Long.parseLong(state.get("saved"));lastMarket=Long.parseLong(state.get("market"));packTokens=state.get("packTokens")==null?"":state.get("packTokens");
@@ -380,7 +380,7 @@ public class MainActivity extends Activity {
     }
     void sanitize(){cash=Economy.balance(cash,1000);xp=Economy.balance(xp,0);tapLevel=Economy.count(tapLevel,200);tapValue=10+tapLevel*10;for(int i=0;i<owned.length;i++)owned[i]=Economy.count(owned[i],1000000);for(int i=0;i<properties.length;i++)properties[i]=Economy.count(properties[i],1000000);for(int i=0;i<shares.length;i++){shares[i]=Economy.count(shares[i],1000000);prices[i]=Economy.stock(prices[i],BASE[i]);}}
     java.util.Map<String,Object> snapshot(){simulation.syncLegacy(properties);java.util.Map<String,Object> state=new java.util.HashMap<>();
-        state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("saved",lastSaved);state.put("market",lastMarket);state.put("packTokens",packTokens);
+        state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("dailyStreak",recordedDailyStreak());state.put("saved",lastSaved);state.put("market",lastMarket);state.put("packTokens",packTokens);
         for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);supplies.save(state);
         for(int i=0;i<owned.length;i++){
             state.put("smOn"+i,managedOptIn[i]?1:0);
@@ -1218,8 +1218,8 @@ public class MainActivity extends Activity {
         if(retry==null){TextView ok=FigmaUi.style(text("OK",13,FigmaUi.ON_ACCENT,true),FigmaUi.Style.LABEL_M);ok.setGravity(Gravity.CENTER);ok.setBackground(shape(SAFFRON,12));ok.setMinHeight(dp(44));ok.setPadding(dp(16),0,dp(16),0);ok.setOnClickListener(v->{awayDismissed=true;showTab(0);});LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-2,dp(44));ol.leftMargin=dp(8);c.addView(ok,ol);}add(content,c,16);}
     int claimableMissions(){int day=utcDay();int mask=simulation.missionDay<day?0:simulation.missionMask;int employees=0;for(int n:simulation.upgrades)employees=Math.max(employees,n);boolean[] met={totalOwned()>=5,employees>=3,cash>=10000};int n=0;for(int i=0;i<met.length;i++)if(met[i]&&(mask&(1<<i))==0)n++;return n;}
     /** Figma 6:202 Quick actions. */
-    void quickActions(){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.TOP);int daily=dailyClaimDay<utcDay()?1:0;
-        quickAction(row,"gift",FigmaUi.LUXURY,FigmaUi.LUXURY_SOFT,"Daily reward",daily,()->{if(dailyClaimDay<utcDay())claimDaily();else toast("Come back tomorrow for your next reward.");});
+    void quickActions(){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.TOP);int renderedDay=utcDay(),daily=dailyClaimDay<renderedDay?1:0;
+        quickAction(row,"gift",FigmaUi.LUXURY,FigmaUi.LUXURY_SOFT,"Daily reward",daily,()->{if(dailyClaimDay<utcDay())claimDaily(renderedDay);else toast("Come back tomorrow for your next reward.");});
         quickAction(row,"target",FigmaUi.SECONDARY_TEXT,FigmaUi.SECONDARY_SOFT,"Missions",claimableMissions(),()->showTab(4));
         quickAction(row,"bank",FigmaUi.MARKET,FigmaUi.MARKET_SOFT,"Bank",0,()->banking());
         quickAction(row,"users",SAFFRON,FigmaUi.PRIMARY_SOFT,"Hire",0,()->showTab(1));add(content,row,16);}
@@ -1341,10 +1341,15 @@ public class MainActivity extends Activity {
     // ---- Rewards scale with income so they help without replacing shops (22 Nov rebalance) ----
     double scaled(double minutes,double floor){return Math.max(floor,Math.round(Math.max(0,income())*60*minutes/10)*10.0);}
     double missionReward(){return scaled(10,200);}
-    double dailyRewardAmount(){return scaled(15,300)*STREAK_MULT[streakDay()-1];}
+    double dailyRewardAmount(int streak){return scaled(15,300)*STREAK_MULT[streak-1];}
     static final double[] STREAK_MULT={1,1.2,1.5,1.8,2.2,2.6,3.5};
     /** Day 1-7 of the login streak that the next (or today's) claim counts as; missing a day restarts at 1. */
-    int streakDay(){long last=playerPrefs().getLong("streakDay",-9),today=utcDay();int st=playerPrefs().getInt("streak",0);if(last==today)return Math.max(1,st);if(last==today-1)return st%7+1;return 1;}
+    int streakDay(int today){return DailyLoginClaim.streakFor(today,dailyClaimDay,recordedDailyStreak());}
+    int recordedDailyStreak(){
+        if(dailyStreak>0)return dailyStreak;
+        return DailyLoginClaim.legacyStreak(dailyClaimDay,
+            playerPrefs().getLong("streakDay",-9),playerPrefs().getInt("streak",0));
+    }
     void wealthJourney(){
         double worth=cash+assets();double[] goals={10000,100000,1000000,10000000,100000000};
         String[] ranks={"Street Hustler","Local Entrepreneur","City Tycoon","Crorepati","Empire Legend"};
@@ -2040,12 +2045,32 @@ public class MainActivity extends Activity {
         }
     }
     int utcDay(){return (int)(System.currentTimeMillis()/86400000L);}
-    void claimDaily(){if(dailyClaimDay>=utcDay())return;double amt=dailyRewardAmount();int sd=streakDay();playerPrefs().edit().putInt("streak",sd).putLong("streakDay",utcDay()).apply();dailyClaimDay=utcDay();cash+=amt;ledger("Daily reward");floatText(moneyView,"+"+money(amt),GREEN);earnXp(20);save();showTab(selectedTab);rewardReveal("DAY "+sd+" REWARD",sd==7?"Streak complete! Tomorrow starts a new week":"Come back tomorrow: day "+(sd+1)+" pays "+STREAK_MULT[sd]+"×",amt,"+20 XP",CityArt.MUNIM_CHEER);}
+    boolean claimDaily(int renderedDay){
+        long now=System.currentTimeMillis();
+        int today=(int)(now/86400000L);
+        if(renderedDay!=today){showTab(selectedTab);return false;}
+        if(dailyClaimDay>=today)return false;
+        if(cloudRestoring||settlingSales){toast(shell(ShellLanguage.Key.LOGIN_REWARD_SAVE_FAILED));return false;}
+        int sd=streakDay(today);
+        double amt=dailyRewardAmount(sd),nextCash=Simulation.safe(cash+amt),nextXp=Economy.balance(xp+20,0);
+        java.util.Map<String,Object> staged=snapshot();
+        staged.put("cash",Double.doubleToRawLongBits(nextCash));
+        staged.put("xp",Double.doubleToRawLongBits(nextXp));
+        staged.put("dailyClaimDay",today);
+        staged.put("dailyStreak",sd);
+        if(!saveStore.save(staged,now)){toast(shell(ShellLanguage.Key.LOGIN_REWARD_SAVE_FAILED));return false;}
+        dailyClaimDay=today;dailyStreak=sd;cash=nextCash;xp=nextXp;
+        lastDiskSave=now;recordClock(lastSaved);saveFailureShown=false;saveAfterSales=false;
+        savedSalesRows();ledger("Daily reward");cloudUpload(false);
+        floatText(moneyView,"+"+money(amt),GREEN);showTab(selectedTab);
+        rewardReveal("DAY "+sd+" REWARD",sd==7?"Streak complete! Tomorrow starts a new week":"Come back tomorrow: day "+(sd+1)+" pays "+STREAK_MULT[sd]+"×",amt,"+20 XP",CityArt.MUNIM_CHEER);
+        return true;
+    }
     /** Daily reward banner in the Home collect-card style (Figma 6:192 pattern); hidden once claimed. */
-    void dailyReward(){if(dailyClaimDay>=utcDay())return;LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(14),dp(13),dp(13),dp(13));GradientDrawable bg=shape(FigmaUi.LUXURY_SOFT,16);bg.setStroke(dp(1),FigmaUi.LUXURY);c.setBackground(bg);
+    void dailyReward(){int renderedDay=utcDay();if(dailyClaimDay>=renderedDay)return;int streak=streakDay(renderedDay);LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(14),dp(13),dp(13),dp(13));GradientDrawable bg=shape(FigmaUi.LUXURY_SOFT,16);bg.setStroke(dp(1),FigmaUi.LUXURY);c.setBackground(bg);
         LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(dp(40),dp(40));tl.rightMargin=dp(12);c.addView(iconTile("gift",FigmaUi.ON_ACCENT,FigmaUi.LUXURY,40,22,20),tl);
-        LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text("Day "+streakDay()+" of 7 · login streak",12,MUTED,false),FigmaUi.Style.BODY_S),3);TextView amount=FigmaUi.style(text(money(dailyRewardAmount())+" + 20 XP",17,WHITE,true),FigmaUi.Style.TITLE_M);amount.setSingleLine(true);FigmaUi.fitWidth(amount,11);add(col,amount,4);col.addView(streakDots(streakDay()),new LinearLayout.LayoutParams(-2,dp(10)));
-        TextView claim=FigmaUi.style(text("CLAIM "+money(dailyRewardAmount()),13,FigmaUi.ON_ACCENT,true),FigmaUi.Style.LABEL_M);claim.setGravity(Gravity.CENTER);claim.setBackground(shape(SAFFRON,12));claim.setPadding(dp(14),0,dp(14),0);claim.setFocusable(true);claim.setClickable(true);claim.setOnClickListener(v->claimDaily());LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,dp(44));cl.leftMargin=dp(8);c.addView(claim,cl);add(content,c,16);}
+        LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text("Day "+streak+" of 7 · login streak",12,MUTED,false),FigmaUi.Style.BODY_S),3);TextView amount=FigmaUi.style(text(money(dailyRewardAmount(streak))+" + 20 XP",17,WHITE,true),FigmaUi.Style.TITLE_M);amount.setSingleLine(true);FigmaUi.fitWidth(amount,11);add(col,amount,4);col.addView(streakDots(streak),new LinearLayout.LayoutParams(-2,dp(10)));
+        TextView claim=FigmaUi.style(text("CLAIM "+money(dailyRewardAmount(streak)),13,FigmaUi.ON_ACCENT,true),FigmaUi.Style.LABEL_M);claim.setGravity(Gravity.CENTER);claim.setBackground(shape(SAFFRON,12));claim.setPadding(dp(14),0,dp(14),0);claim.setFocusable(true);claim.setClickable(true);claim.setOnClickListener(v->claimDaily(renderedDay));LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(-2,dp(44));cl.leftMargin=dp(8);c.addView(claim,cl);add(content,c,16);}
     class MarketChartView extends View {
         final Paint p=new Paint(3); int selected=-1;
         @Override public boolean onTouchEvent(android.view.MotionEvent event){if(event.getAction()==android.view.MotionEvent.ACTION_DOWN || event.getAction()==android.view.MotionEvent.ACTION_MOVE){selected=Math.max(0,Math.min(history.length-1,Math.round(event.getX()/Math.max(1,getWidth())*(history.length-1))));getParent().requestDisallowInterceptTouchEvent(true);invalidate();return true;}if(event.getAction()==android.view.MotionEvent.ACTION_UP){performClick();return true;}return true;}

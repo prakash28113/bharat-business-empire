@@ -18,6 +18,7 @@ final class SaveCodec {
         putBits(out,"cash",bits(input,"cash",1000));putBits(out,"xp",bits(input,"xp",0));
         putInt(out,input,"tapLevel",0,200,0);putInt(out,input,"rewardMask",0,31,0);
         putInt(out,input,"dailyClaimDay",-1,Integer.MAX_VALUE,-1);
+        putInt(out,input,"dailyStreak",0,7,0);
         out.put("saved",Long.toString(longValue(input.get("saved"),now,0,Long.MAX_VALUE)));
         out.put("market",Long.toString(longValue(input.get("market"),now,0,Long.MAX_VALUE)));
         for(int i=0;i<Simulation.BUSINESSES;i++)putInt(out,input,"b"+i,0,1000000,0);
