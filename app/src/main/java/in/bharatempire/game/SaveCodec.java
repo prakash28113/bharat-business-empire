@@ -53,7 +53,7 @@ final class SaveCodec {
             else if(input.containsKey("txb"+i)){putBits(out,"txb"+i,Math.max(0,bits(input,"txb"+i,0)));out.put("txi"+i,Long.toString(longValue(input.get("txi"+i),0,0,Long.MAX_VALUE)));}}putInt(out,input,"boostDay",-1,Integer.MAX_VALUE,-1);putInt(out,input,"boostCount",0,Boost.PER_DAY,0);
         // Hustles board and Bharat Bank credit score (22 Nov 2026).
         for(int k=0;k<Hustle.MAX_SLOTS;k++){putInt(out,input,"hub"+k,0,Hustle.JOBS.length-1,0);putInt(out,input,"huj"+k,0,9,0);putInt(out,input,"hum"+k,0,60,0);out.put("hus"+k,Long.toString(longValue(input.get("hus"+k),0,0,Long.MAX_VALUE)));out.put("huo"+k,Long.toString(longValue(input.get("huo"+k),0,0,Long.MAX_VALUE)));putBits(out,"hup"+k,Math.max(0,bits(input,"hup"+k,0)));putBits(out,"huc"+k,Math.max(0,bits(input,"huc"+k,0)));}
-        putInt(out,input,"huRep",0,1000,0);putInt(out,input,"huDone",0,Integer.MAX_VALUE,0);out.put("huSeed",Long.toString(longValue(input.get("huSeed"),1,1,Long.MAX_VALUE)));
+        putInt(out,input,"huRep",0,1000,0);putInt(out,input,"huDone",0,Integer.MAX_VALUE,0);putInt(out,input,"huStarterPaid",0,1,0);out.put("huSeed",Long.toString(longValue(input.get("huSeed"),1,1,Long.MAX_VALUE)));
         putInt(out,input,"creditScore",Simulation.Bank.SCORE_MIN,Simulation.Bank.SCORE_MAX,Simulation.Bank.SCORE_START);putInt(out,input,"loanLate",0,1,0);
         // Up to three loans (2 Dec 2026). A save with one old loan becomes loan 1.
         boolean hasLoans=input.containsKey("ln0");double oldDebt=Double.longBitsToDouble(Long.parseLong(out.get("debt"))),oldSec=Double.longBitsToDouble(Long.parseLong(out.get("loanSeconds")));

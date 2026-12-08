@@ -36,6 +36,19 @@ public final class HustleSaveProbe extends Instrumentation {
     private void onBoard(){ok(a.selectedTab==4&&a.empireView==12,"Stays on Menu Hustles");}
     private Map<String,String> disk(){return new SaveStore(getTargetContext()).load(Collections.emptyMap(),System.currentTimeMillis());}
     private double read(Map<String,String> saved,String key){return Double.longBitsToDouble(Long.parseLong(saved.get(key)));}
+    private void seedFixture(boolean previouslyPaid,boolean kiranaBuilding){
+        a.playerPrefs().edit().putBoolean("seedGiven",previouslyPaid).commit();
+        a.owned[1]=0;
+        a.simulation.building[1]=kiranaBuilding?1:0;
+        a.simulation.buildUntil[1]=kiranaBuilding?System.currentTimeMillis()+3_600_000:0;
+        a.cash=2500;a.xp=50;a.simulation.runEarned=100;
+        Hustle h=a.simulation.hustle;
+        for(int j=0;j<Hustle.MAX_SLOTS;j++)h.clear(j);
+        h.done=0;h.reputation=0;h.starterBonusPaid=false;
+        h.biz[0]=0;h.job[0]=0;h.minutes[0]=2;
+        h.payout[0]=150;h.cost[0]=30;h.startedAt[0]=System.currentTimeMillis()-121000;
+        a.openEmpire(12);a.save();
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
@@ -99,6 +112,42 @@ public final class HustleSaveProbe extends Instrumentation {
                 ok("1".equals(s.get("huDone"))&&"0".equals(s.get("hus0")),"Cleared order and cash written together");
                 double cash=a.cash;a.collectHustle(0);same(a.cash,cash,"No collection replay");onBoard();
                 tap("Skip");same(a.cash,cash,"Successful skip remains free");onBoard();
+                ok("0".equals(s.get("huStarterPaid")),"No starter bonus for existing Kirana");
+            });
+            ui(()->{
+                seedFixture(false,false);
+                Hustle h=a.simulation.hustle;
+                SaveStore.testFailSave=true;
+                try{
+                    tap("Collect ₹");
+                    tap("Collect ₹");
+                    ok(h.ready(0,System.currentTimeMillis())&&h.done==0,"Disk failure preserves first order");
+                    ok(!h.starterBonusPaid&&!a.playerPrefs().getBoolean("seedGiven",false),"Disk failure does not consume starter bonus");
+                    same(a.cash,2500,"Both payouts wait for durable save");
+                    same(read(disk(),"cash"),2500,"No bonus written on failure");
+                    ok("0".equals(disk().get("huStarterPaid")),"Disk has no starter bonus marker");
+                    onBoard();
+                }finally{SaveStore.testFailSave=false;}
+                tap("Collect ₹");
+                double bonusAndPayout=a.cash-2500;
+                ok(bonusAndPayout>3000&&bonusAndPayout<3240,"One ₹3,000 bonus plus order payout");
+                same(a.simulation.runEarned-100,bonusAndPayout,"Both payouts enter run earnings together");
+                same(a.xp,65,"Only order XP credited");
+                Map<String,String> primary=disk();
+                same(read(primary,"cash"),a.cash,"Reopened save has combined cash");
+                same(read(primary,"runEarned"),a.simulation.runEarned,"Reopened save has combined earnings");
+                ok("1".equals(primary.get("huStarterPaid"))&&"1".equals(primary.get("huDone"))&&"0".equals(primary.get("hus0")),"Save records starter bonus and completed order together");
+                ok(h.starterBonusPaid&&!a.playerPrefs().getBoolean("seedGiven",false),"No separate preference consumed");
+                a.collectHustle(0);same(a.cash,2500+bonusAndPayout,"No duplicate from stale Collect");onBoard();
+            });
+            ui(()->{
+                for(int mode=0;mode<2;mode++){
+                    seedFixture(mode==0,mode==1);
+                    tap("Collect ₹");
+                    ok(a.cash>2500&&a.cash<2740,"Legacy marker or under-construction Kirana suppresses bonus");
+                    ok("0".equals(disk().get("huStarterPaid")),"No new starter marker for ineligible save");
+                    onBoard();
+                }
             });
             result.putString("stream","\nGULLY_HUSTLE_SAVE passed "+checks+" checks\n");finish(Activity.RESULT_OK,result);
         }catch(Throwable t){result.putString("stream","\n"+android.util.Log.getStackTraceString(t)+"\n");finish(Activity.RESULT_CANCELED,result);}

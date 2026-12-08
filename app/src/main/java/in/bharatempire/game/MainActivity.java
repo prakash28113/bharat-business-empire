@@ -1311,8 +1311,13 @@ public class MainActivity extends Activity {
         Hustle.Result r0=next.collect(k,now,simulation.upgrades[b],random.nextDouble());
         if(r0==null)return;
         Hustle.Result r=festivalNow()>=0?new Hustle.Result(Math.round(r0.paid*FESTIVAL_HUSTLE_BONUS),r0.outcome):r0;
-        if(!commitHustle(next,Simulation.safe(cash+r.paid),Simulation.safe(simulation.runEarned+r.paid),Economy.balance(xp+15,0),now))return;
-        ledger("Hustle payout");seedMoney();Sfx.play(r.outcome==2?Sfx.CLOSE:Sfx.COIN);refreshHustleSurface();floatText(moneyView,"+"+money(r.paid),GREEN);
+        // Include Munim-ji's one-time bonus in the same atomic save as the first payout.
+        boolean starter=next.claimStarterBonus(owned[1]>0||building(1),playerPrefs().getBoolean("seedGiven",false));
+        double total=r.paid+(starter?SEED_MONEY:0);
+        if(!commitHustle(next,Simulation.safe(cash+total),Simulation.safe(simulation.runEarned+total),Economy.balance(xp+15,0),now))return;
+        ledger(starter?"Hustle payout + starting bonus":"Hustle payout");
+        Sfx.play(r.outcome==2?Sfx.CLOSE:Sfx.COIN);refreshHustleSurface();floatText(moneyView,"+"+money(r.paid),GREEN);
+        if(starter)rewardReveal("MUNIM-JI'S SEED MONEY","Open your Kirana Shop!",SEED_MONEY,"Your first hustle impressed the city",CityArt.MUNIM);
         toast(r.outcome==2?(random.nextBoolean()?"Rain spoiled part of the order":"The customer cancelled half")+": +"+money(r.paid):r.outcome==1?"Paid late: +"+money(r.paid):name+" done! +"+money(r.paid));
     }
     // ---- Watch a video for cash (replaces tap-to-earn, which paid far faster than shops) ----
@@ -2645,7 +2650,6 @@ public class MainActivity extends Activity {
     // ===== v0.9 polish: celebrations, festivals, market art, trade feedback, card progress =====
     static final double FESTIVAL_HUSTLE_BONUS=1.25,SEED_MONEY=3000;
     /** Tutorial: Munim-ji gives a one-time ₹2,500 after a new player's first hustle, so the Kirana Shop is a few minutes away. */
-    void seedMoney(){if(simulation.hustle.done!=1||owned[1]>0||building(1)||playerPrefs().getBoolean("seedGiven",false))return;playerPrefs().edit().putBoolean("seedGiven",true).apply();cash=Simulation.safe(cash+SEED_MONEY);ledger("Starting bonus");simulation.runEarned=Simulation.safe(simulation.runEarned+SEED_MONEY);save();rewardReveal("MUNIM-JI'S SEED MONEY","Open your Kirana Shop!",SEED_MONEY,"Your first hustle impressed the city",CityArt.MUNIM);}
     long lastTipAt;
     /** Tapping people in the city: a small tip (15 s of income, at least ₹10) at most once every 45 s. */
     String tipFromPerson(){long now=System.currentTimeMillis();if(now-lastTipAt<45_000||totalOwned()<1)return null;lastTipAt=now;double v=Math.max(10,Math.round(Math.max(0,income())*15));cash=Simulation.safe(cash+v);ledgerFlow(v,false);simulation.runEarned=Simulation.safe(simulation.runEarned+v);updateHeader();Sfx.play(Sfx.COIN);return "+"+money(v);}
