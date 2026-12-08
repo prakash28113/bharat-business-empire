@@ -25,7 +25,7 @@ public final class OwnerMumbaiAuditProbe extends Instrumentation {
     private void ui(Step step) throws Throwable {
         AtomicReference<Throwable> fail=new AtomicReference<>();
         runOnMainSync(()->{try{step.run();}catch(Throwable t){fail.set(t);}});
-        if(fail.get()!=null)throw fail.get();waitForIdleSync();
+        if(fail.get()!=null)throw fail.get();waitForIdleSync();SystemClock.sleep(280);
     }
     private View find(View root,String exact,boolean label){
         if(root.getVisibility()!=View.VISIBLE)return null;
@@ -92,12 +92,18 @@ public final class OwnerMumbaiAuditProbe extends Instrumentation {
             ok(c.checkSelfPermission(android.Manifest.permission.INTERNET)!=PackageManager.PERMISSION_GRANTED,"offline permission");
             ok(BuildConfig.MUMBAI_PHASE2_BUILD&&!BuildConfig.MUMBAI_PHASE3_BUILD,"Mumbai only flags");
             MainActivity.introOn=false;CityView.animations=false;
-            c.getSharedPreferences("bbe_profile",0).edit().putString("company","Audit Mumbai").putInt("tutStep",99).putInt("nbhSeen",10).commit();
+            c.getSharedPreferences("bbe_profile",0).edit().putString("company","Audit Mumbai").putInt("tutStep",99).putInt("nbhSeen",10).putBoolean("tip_market",true).putBoolean("tip_bank",true).putBoolean("tip_tax",true).putBoolean("tip_property",true).putBoolean("tip_luxury",true).commit();
             a=(MainActivity)startActivitySync(new Intent(c,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             ui(()->{a.running=false;a.cash=15_000_000.78;a.owned[0]=1;a.owned[1]=1;
                 a.playerPrefs().edit().putInt("reveal",4).commit();a.showTab(0);});
             ui(()->{
-                ok(a.worthTouchTarget.getHeight()>=a.dp(48)&&a.worthTouchTarget.getHeight()<=a.dp(56),"compact Net Worth touch target");
+                int px=a.worthTouchTarget.getHeight();
+                if(a.root.getWidth()>0&&a.root.getHeight()>0){
+                    android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(a.root.getWidth(),a.root.getHeight(),android.graphics.Bitmap.Config.ARGB_8888);
+                    a.root.draw(new android.graphics.Canvas(b));
+                    try(java.io.OutputStream out=getTargetContext().openFileOutput("review25-header.png",0)){b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}finally{b.recycle();}
+                }
+                ok(px>=a.dp(48)&&px<=a.dp(56),"compact Net Worth touch target: "+px+" px (48dp="+a.dp(48)+",56dp="+a.dp(56)+", visibility="+a.header.getVisibility()+", named="+a.named()+")");
                 textLayout(a.moneyView,"net worth");textLayout(a.walletCashView,"cash");
                 ok(a.walletCashView.getText().toString().contains("1,50,00,000.78")||a.walletCashView.getText().toString().contains("15,000,000.78"),"exact spendable cash");
                 ok(a.cityView.isShown(),"Mumbai board present");
@@ -107,6 +113,7 @@ public final class OwnerMumbaiAuditProbe extends Instrumentation {
             ui(()->{
                 ok(find(a.content,copy(ShellLanguage.Key.CRYPTO),false)==null,"Crypto unavailable in Menu");
                 ok(find(a.content,"Hyderabad preview",false)==null,"no Hyderabad route from Menu");
+                a.openEmpire(18);ok(a.empireView==0,"city navigation is guarded");
                 click(copy(ShellLanguage.Key.STOCKS),true);
                 ok(a.selectedTab==2,"Stock Market opens from Menu");
             });

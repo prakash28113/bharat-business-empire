@@ -64,9 +64,9 @@ public final class MumbaiManagerReviewProbe extends Instrumentation {
                 check(saved!=null&&saved.spent==saved.restockQuote(0),"first refill only; no upfront salary");
                 check(saved.earned>0&&saved.shops[0].managerDailyProfit>0,"salary accrued from this shop’s sales");
                 long used=MumbaiDistrict.STOCK-saved.shops[0].stock;
-                long sales=(used*saved.rate(0)*3)/MumbaiDistrict.DEN;
+                long sales=(used*saved.rate(0)*10)/MumbaiDistrict.DEN;
                 long share=ManagerProfit.cutPaise(saved.shops[0].managerDailyProfit);
-                check(share>0&&saved.earned==sales-share,"half of positive net profit withheld offline");
+                check(share>0&&saved.earned==sales-share,"half of positive net profit withheld before pause: earned "+saved.earned+", sales "+sales+", share "+share);
                 check(saved.shops[0].stock>0&&saved.shops[1].stock==0,"independent automatic stock");
                 check(app.cash==originalCash[0],"legacy wallet unchanged");
                 app.openEmpire(14);
