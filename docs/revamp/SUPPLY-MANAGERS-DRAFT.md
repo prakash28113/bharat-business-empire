@@ -72,3 +72,13 @@ business-specific SKUs are placeholders until approved/configured in Play.
   callback replay, pending/cancellation/refund, failed save then retry, process
   kill before/after save/ack, rebuild sold business, older cloud state, and no
   cross-business mis-grant.
+
+### Restore ordering
+
+A newer manager restore or a genuine purchase invalidates older queued
+manager inventory and receipt callbacks, so a delayed result cannot hide
+an entitlement just purchased or regrant one from an outdated snapshot.
+The manager still gets saved before an unacknowledged receipt is confirmed.
+The production-debug host suite passed 165 tests, including the three
+restore-order cases. Real no-charge Play purchase and restore are still
+required; no catalog, rollout, or city changes were made.

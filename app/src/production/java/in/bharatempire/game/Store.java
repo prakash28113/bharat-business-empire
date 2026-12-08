@@ -45,7 +45,7 @@ final class Store {
 
     private static final Map<String,String> managerAwaitingAck=Collections.synchronizedMap(new HashMap<>());
     private static final Set<String> managerAckInFlight=Collections.synchronizedSet(new HashSet<>());
-    private static final java.util.concurrent.atomic.AtomicInteger managerPurchaseUpdates=new java.util.concurrent.atomic.AtomicInteger();
+    private static final ManagerRestoreFence managerRestoreFence=new ManagerRestoreFence();
     private static final Map<String, ProductDetails> details = new HashMap<>();
     private Store() {}
 
@@ -221,7 +221,7 @@ final class Store {
         if (client == null) return;
         if (!connected) { connect(); return; }
         final Set<String> owned = Collections.synchronizedSet(new HashSet<>());
-        final int restoredBefore=managerPurchaseUpdates.get();
+        final long restoreTicket=managerRestoreFence.beginRestore();
         final int[] left = {2};
         final boolean[] ok = {true};
         for (String type : new String[]{BillingClient.ProductType.INAPP, BillingClient.ProductType.SUBS}) {
@@ -230,18 +230,35 @@ final class Store {
                 else if (list != null) for (Purchase p : list) {
                     if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
                     for (String id : p.getProducts()) if (Shop.type(id) != Shop.CONSUMABLE) owned.add(id);
-                    handle(p, false);
+                    if(managerPurchase(p)==null)handle(p, false);
                 }
                 if(BillingClient.ProductType.INAPP.equals(type)&&result.getResponseCode()==BillingClient.BillingResponseCode.OK&&list!=null){
-                    Set<String> managers=new HashSet<>();
-                    for(Purchase p:list){String id=managerPurchase(p);if(id!=null)managers.add(id);}
-                    post(()->{if(restoredBefore==managerPurchaseUpdates.get())listener.managersOwned(managers);});
+                    List<Purchase> managerReceipts=new ArrayList<>();
+                    for(Purchase p:list)if(managerPurchase(p)!=null)managerReceipts.add(p);
+                    post(()->{
+                        if(!managerRestoreFence.isCurrent(restoreTicket))return;
+                        Set<String> managers=new HashSet<>();
+                        for(Purchase p:managerReceipts){
+                            if(!managerRestoreFence.isCurrent(restoreTicket))return;
+                            String id=managerPurchase(p);
+                            if(id==null)continue;
+                            managers.add(id);
+                            grantManagerReceipt(p,id);
+                        }
+                        if(managerRestoreFence.isCurrent(restoreTicket))listener.managersOwned(managers);
+                    });
                 }
                 boolean last;
                 synchronized (left) { last = --left[0] == 0; }
                 if (last && ok[0]) post(() -> listener.owned(new HashSet<>(owned)));
             });
         }
+    }
+
+    private static void grantManagerReceipt(Purchase p,String manager){
+        String token=p.getPurchaseToken();
+        if(!p.isAcknowledged())managerAwaitingAck.put(token,manager);
+        listener.granted(manager,token);
     }
 
     private static void handle(Purchase p, boolean fresh) {
@@ -251,9 +268,10 @@ final class Store {
         if (!PurchaseTokens.valid(token)) return;
         String manager=managerPurchase(p);
         if(manager!=null){
-            if(fresh)managerPurchaseUpdates.incrementAndGet();
-            if(!p.isAcknowledged())managerAwaitingAck.put(token,manager);
-            post(()->listener.granted(manager,token));
+            if(fresh){
+                managerRestoreFence.notePurchase();
+                post(()->grantManagerReceipt(p,manager));
+            }
             return;
         }
         for (String id : p.getProducts()) {
