@@ -72,13 +72,54 @@ def validate(results, apk_digest, *, require_managers=False):
         require(cloud.get(check) is True, f"Missing or failed cloud result: {check}")
 
 
+def blank_report(apk_digest, source_commit, *, include_managers=False):
+    require(re.fullmatch(r"[0-9a-f]{64}", apk_digest), "Invalid APK fingerprint")
+    require(re.fullmatch(r"[0-9a-f]{40}", source_commit), "Use the exact source commit of the APK")
+    report = {
+        "apk_sha256": apk_digest,
+        "source_commit": source_commit,
+        "purchase": {key: None for key in (
+            "no_charge_test_instrument", "before_skips", "after_cancel_skips",
+            "after_purchase_skips", "after_restart_skips", "after_restore_skips",
+        )},
+        "cloud": {key: None for key in (
+            "client_setup", "wait_after_sync_seconds", "same_disposable_test_account",
+            "newer_sale_persisted_after_restart", "older_client_prompted_before_upload",
+            "cancel_preserved_newer_sale", "explicit_restore_kept_newer_sale",
+            "other_test_account_did_not_overwrite",
+        )},
+    }
+    if include_managers:
+        report["managers"] = {key: None for key in (
+            "no_charge_test_instrument", "purchase_option_id", "currency", "price_micros",
+            "tested_product_ids", "before_purchase", "after_cancel", "after_first_purchase",
+            "after_second_purchase", "after_restart", "after_restore",
+        )}
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
-    parser.add_argument("report", type=Path)
+    parser.add_argument("report", type=Path, nargs="?")
+    parser.add_argument("--blank-report", action="store_true", help="Print a blank report; never fills test outcomes")
+    parser.add_argument("--source-commit", help="Exact source commit used to build the test APK")
     parser.add_argument("--require-managers", action="store_true",
                         help="Require the no-charge permanent manager purchase and restore checks")
     args = parser.parse_args()
+    if args.blank_report:
+        if args.report is not None or not args.source_commit:
+            parser.error("--blank-report requires --source-commit and no input report")
+        try:
+            require(args.apk.suffix == ".apk" and args.apk.is_file(), "Use the exact test APK")
+            report = blank_report(sha256(args.apk), args.source_commit, include_managers=args.require_managers)
+            print(json.dumps(report, indent=2))
+            return 0
+        except (OSError, ValueError) as exc:
+            print(f"BLOCKED: {exc}", file=sys.stderr)
+            return 1
+    if args.report is None or args.source_commit:
+        parser.error("Provide the completed report; --source-commit only goes with --blank-report")
     try:
         validate(json.loads(args.report.read_text()), sha256(args.apk), require_managers=args.require_managers)
     except (OSError, ValueError) as exc:

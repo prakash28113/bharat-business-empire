@@ -10,35 +10,21 @@ Keep the existing Play install and the separate supply QA install. A same-packag
 
 ## Reporting actual Play results
 
-Only after using a verified test APK and approved test profiles, the operator can copy the empty template below, report the actual values and run:
+Before testing, use the exact local licensed-test APK and the commit used to
+build it (not the current draft head unless they match). The command prints a
+blank report with the APK fingerprint; it never fills in results.
 
 ```sh
-python tools/alpha/check_play_test.py TEST.apk REAL-RESULTS.json
+python tools/alpha/check_play_test.py TEST.apk --blank-report --source-commit ACTUAL_BUILD_COMMIT --require-managers > REAL-RESULTS.json
 ```
 
-```json
-{
-  "apk_sha256": "",
-  "source_commit": "",
-  "purchase": {
-    "no_charge_test_instrument": null,
-    "before_skips": null,
-    "after_cancel_skips": null,
-    "after_purchase_skips": null,
-    "after_restart_skips": [],
-    "after_restore_skips": null
-  },
-  "cloud": {
-    "client_setup": "",
-    "wait_after_sync_seconds": null,
-    "same_disposable_test_account": null,
-    "newer_sale_persisted_after_restart": null,
-    "older_client_prompted_before_upload": null,
-    "cancel_preserved_newer_sale": null,
-    "explicit_restore_kept_newer_sale": null,
-    "other_test_account_did_not_overwrite": null
-  }
-}
+Enter only outcomes actually seen on the authorized setup. Use
+`phone_and_play_emulator` or `two_phones` for the cloud setup and enter the skip
+counts after each of at least three restarts as a list. Leave an unrun check
+blank; a blank report cannot pass. Then run:
+
+```sh
+python tools/alpha/check_play_test.py TEST.apk REAL-RESULTS.json --require-managers
 ```
 
 The verifier rejects a different APK, missing checks, non-test payment, incorrect skip amounts, short wait, or single-device-only report. It cannot prove the supplied results are genuine, and does not sign or upload anything. Record the observed app states without passwords, account identifiers, receipts or private save files. See [full real-phone QA](ALPHA_REAL_PHONE_GATES.md) and the [release gate](../revamp/ALPHA-LAUNCH-PREFLIGHT.md).
