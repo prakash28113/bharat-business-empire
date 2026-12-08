@@ -13,6 +13,9 @@ final class SaveCodec {
     static final class UnsupportedVersionException extends IOException {
         UnsupportedVersionException(){super("Unsupported save version; keep original progress and use a compatible game version");}
     }
+    static final class CheckpointException extends IOException {
+        CheckpointException(){super("Mumbai district checkpoint needs recovery");}
+    }
     static Map<String,String> normalize(Map<String,?> input,long now){
         Map<String,String> out=new TreeMap<>();
         putBits(out,"cash",bits(input,"cash",1000));putBits(out,"xp",bits(input,"xp",0));
@@ -69,6 +72,7 @@ final class SaveCodec {
         // Cloud revision stamp (set only on an upload) and the Play purchase tokens already granted. The tokens live in the same atomic save as the rewards they paid for.
         out.put("rev",Long.toString(longValue(input.get("rev"),0,0,Long.MAX_VALUE)));out.put("packTokens",cleanTokens(input.get("packTokens")));
         for(int i=0;i<32;i++)putBits(out,"h"+i,Economy.stock(bits(input,"h"+i,base[0]),base[0]));
+        MumbaiProgressCapsule.includeValidated(input,out);
         return out;
     }
     static String cleanTokens(Object v){if(!(v instanceof String))return "";StringBuilder b=new StringBuilder();for(char c:((String)v).toCharArray())if(c=='|'||c=='-'||c=='_'||c=='.'||c=='='||Character.isLetterOrDigit(c)&&c<128)b.append(c);String s=b.toString();if(s.length()>8000){s=s.substring(s.length()-8000);int k=s.indexOf('|');s=k<0?"":s.substring(k);}return s;}
@@ -84,7 +88,7 @@ final class SaveCodec {
     }
     private static void putBits(Map<String,String> out,String key,double value){out.put(key,Long.toString(Double.doubleToRawLongBits(value)));}
     static byte[] encode(Map<String,?> source,long now) throws IOException {
-        Properties props=new Properties();props.putAll(normalize(source,now));props.setProperty("version",Integer.toString(VERSION));
+        Properties props=new Properties();props.putAll(normalize(source,now));props.setProperty("version",props.containsKey(MumbaiProgressCapsule.KEY)?MumbaiProgressCapsule.SAVE_VERSION:Integer.toString(VERSION));
         ByteArrayOutputStream payload=new ByteArrayOutputStream();props.store(payload,"Bharat Business Empire");byte[] body=payload.toByteArray();CRC32 crc=new CRC32();crc.update(body);
         ByteArrayOutputStream result=new ByteArrayOutputStream();result.write(("BBE2 "+Long.toHexString(crc.getValue())+"\n").getBytes(StandardCharsets.UTF_8));result.write(body);return result.toByteArray();
     }
@@ -95,7 +99,11 @@ final class SaveCodec {
         String header=new String(bytes,0,newline,StandardCharsets.UTF_8);CRC32 crc=new CRC32();crc.update(bytes,newline+1,bytes.length-newline-1);
         if(!header.equals("BBE2 "+Long.toHexString(crc.getValue())))throw new IOException("Save checksum mismatch");
         Properties props=new Properties();props.load(new ByteArrayInputStream(bytes,newline+1,bytes.length-newline-1));
-        String version=props.getProperty("version");if(!"1".equals(version)&&!"2".equals(version)&&!"3".equals(version))throw new UnsupportedVersionException();
-        Map<String,String> source=new HashMap<>();for(String key:props.stringPropertyNames())source.put(key,props.getProperty(key));return normalize(source,now);
+        String version=props.getProperty("version");
+        boolean district=MumbaiProgressCapsule.SAVE_VERSION.equals(version);
+        if(!"1".equals(version)&&!"2".equals(version)&&!"3".equals(version)&&!district)throw new UnsupportedVersionException();
+        if(district!=props.containsKey(MumbaiProgressCapsule.KEY))throw new CheckpointException();
+        Map<String,String> source=new HashMap<>();for(String key:props.stringPropertyNames())source.put(key,props.getProperty(key));
+        try{return normalize(source,now);}catch(IllegalArgumentException e){if(district)throw new CheckpointException();throw new IOException("Unusable save contents",e);}
     }
 }

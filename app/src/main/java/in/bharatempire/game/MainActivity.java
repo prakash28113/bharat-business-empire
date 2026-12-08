@@ -309,6 +309,7 @@ public class MainActivity extends Activity {
     boolean recoveryBlocked=false;
     boolean cloudReconciled,cloudBusy,cloudRestoring;long cloudLastUpload;
     byte[] cloudExpected;
+    private String retainedMumbaiCheckpoint;
     private CloudConflictChoice pendingCloudChoice;
     private boolean chosenProviderCopy;
     double awayEarned,awayBusinesses,awayRent,awayDividends,awaySaleBonus;long awaySeconds;boolean awayDismissed=true;
@@ -368,6 +369,10 @@ public class MainActivity extends Activity {
     String money(double n){return FinanceDisplay.money(n);}
     String rate(double perSecond){return FinanceDisplay.perMinute(perSecond);}
     void load(){java.util.Map<String,String> state=saveStore.load(prefs.getAll(),System.currentTimeMillis());
+        retainedMumbaiCheckpoint=state.get(MumbaiProgressCapsule.KEY);
+        if(BuildConfig.MUMBAI_PHASE2_BUILD&&retainedMumbaiCheckpoint!=null
+                &&!MumbaiDistrictScreen.recoverEmptyDistrict(this,retainedMumbaiCheckpoint))
+            throw new SaveStore.RecoveryRequiredException("Could not restore Mumbai district safely. The backup is preserved.");
         cash=Double.longBitsToDouble(Long.parseLong(state.get("cash")));xp=Double.longBitsToDouble(Long.parseLong(state.get("xp")));
         tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));dailyStreak=Integer.parseInt(state.get("dailyStreak"));
         simulation.load(state);supplies.load(state);
@@ -380,6 +385,12 @@ public class MainActivity extends Activity {
     }
     void sanitize(){cash=Economy.balance(cash,1000);xp=Economy.balance(xp,0);tapLevel=Economy.count(tapLevel,200);tapValue=10+tapLevel*10;for(int i=0;i<owned.length;i++)owned[i]=Economy.count(owned[i],1000000);for(int i=0;i<properties.length;i++)properties[i]=Economy.count(properties[i],1000000);for(int i=0;i<shares.length;i++){shares[i]=Economy.count(shares[i],1000000);prices[i]=Economy.stock(prices[i],BASE[i]);}}
     java.util.Map<String,Object> snapshot(){simulation.syncLegacy(properties);java.util.Map<String,Object> state=new java.util.HashMap<>();
+        String mumbai=retainedMumbaiCheckpoint;
+        if(BuildConfig.MUMBAI_PHASE2_BUILD){
+            String local=MumbaiDistrictScreen.committedProgress(this);
+            if(MumbaiDistrict.read(local)!=null)mumbai=local;
+        }
+        if(mumbai!=null)state.put(MumbaiProgressCapsule.KEY,mumbai);
         state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("dailyStreak",recordedDailyStreak());state.put("saved",lastSaved);state.put("market",lastMarket);state.put("packTokens",packTokens);
         for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);supplies.save(state);
         for(int i=0;i<owned.length;i++){
@@ -776,6 +787,11 @@ public class MainActivity extends Activity {
         try{
             long now=System.currentTimeMillis();
             java.util.Map<String,String> first=SaveCodec.decode(choice.bytes(0),now),second=SaveCodec.decode(choice.bytes(1),now);
+            if(!MumbaiProgressCapsule.compatibleDistrictCopies(first,second)
+                    ||!MumbaiProgressCapsule.doesNotOmitDistrict(first,second)
+                    ||!MumbaiProgressCapsule.doesNotOmitDistrict(second,first)){
+                choice.cancel();toast("Two Mumbai district histories need review. Neither was changed.");return;
+            }
             boolean[] allowed={CloudMerge.preservesReceipts(first,second),CloudMerge.preservesReceipts(second,first)};
             if(!allowed[0]&&!allowed[1]){choice.cancel();toast(shell(ShellLanguage.Key.RECEIPTS_CONFLICT));return;}
             String prefix=shell(ShellLanguage.Key.CLOUD_BRANCH);
@@ -800,7 +816,11 @@ public class MainActivity extends Activity {
     }
     void cloudAskRestore(java.util.Map<String,String> local,java.util.Map<String,String> cloud){
         if(isFinishing()||isDestroyed())return;
-        boolean keepCloud=CloudMerge.preservesReceipts(cloud,local),keepLocal=CloudMerge.preservesReceipts(local,cloud);
+        if(!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud)){
+            toast("Two Mumbai district histories need review. Neither was changed.");return;
+        }
+        boolean keepCloud=CloudMerge.preservesReceipts(cloud,local),keepLocal=CloudMerge.preservesReceipts(local,cloud)
+                &&MumbaiProgressCapsule.doesNotOmitDistrict(local,cloud);
         android.app.AlertDialog restoreDialog=new android.app.AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(shell(ShellLanguage.Key.CLOUD_USE_QUESTION))
             .setMessage(shell(ShellLanguage.Key.CLOUD_COPY)+":\n"+localizedCloudSummary(cloud)
                 +"\n\n"+shell(ShellLanguage.Key.CLOUD_PHONE_COPY)+":\n"+localizedCloudSummary(local)
@@ -818,6 +838,7 @@ public class MainActivity extends Activity {
         // Billing may deliver while the dialog is on-screen: compare this phone again before replacing it.
         java.util.Map<String,String> local=SaveCodec.normalize(snapshot(),now);
         if(!CloudMerge.preservesReceipts(cloud,local)){toast(shell(ShellLanguage.Key.RECEIPTS_CONFLICT));return;}
+        if(!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud)){toast("Mumbai progress has changed. Neither copy was overwritten.");return;}
         if(!saveStore.save(CloudMerge.restored(local,cloud),now)){toast(shell(ShellLanguage.Key.CLOUD_RESTORE_FAILED));return;}setCloudSyncedRev(CloudMerge.rev(cloud));
         // The new save is on disk; stop this screen writing its old state over it, then reload from disk.
         cloudRestoring=true;recreate();
@@ -829,10 +850,15 @@ public class MainActivity extends Activity {
         if(!force&&now-cloudLastUpload<300000L)return;
         try{
             java.util.Map<String,String> mine=SaveCodec.normalize(snapshot(),now);
-            if(cloudExpected!=null&&!CloudMerge.preservesReceipts(mine,SaveCodec.decode(cloudExpected,now))){
-                cloudReconciled=false;
-                if(force)toast(shell(ShellLanguage.Key.RECEIPTS_CONFLICT));
-                return;
+            if(cloudExpected!=null){
+                java.util.Map<String,String> previous=SaveCodec.decode(cloudExpected,now);
+                boolean keepsDistrict=MumbaiProgressCapsule.doesNotOmitDistrict(mine,previous);
+                if(!CloudMerge.preservesReceipts(mine,previous)||!keepsDistrict){
+                    cloudReconciled=false;
+                    if(force)toast(keepsDistrict?shell(ShellLanguage.Key.RECEIPTS_CONFLICT)
+                            :"The cloud backup has Mumbai progress this phone does not have. Nothing was replaced.");
+                    return;
+                }
             }
             mine.put("rev",Long.toString(now));
             byte[] data=SaveCodec.encode(mine,now);

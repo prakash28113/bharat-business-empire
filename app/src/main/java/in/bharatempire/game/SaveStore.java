@@ -28,7 +28,8 @@ final class SaveStore {
         for(AtomicFile file:new AtomicFile[]{current,previous})try{
             Map<String,String> decoded=SaveCodec.decode(read(file),now);
             if(recovered==null)recovered=decoded;
-        }catch(SaveCodec.UnsupportedVersionException e){recoveryBlocked=true;throw new RecoveryRequiredException("An existing save needs a different game version. Original files have been preserved. Use a compatible version to continue.");}
+        }catch(SaveCodec.CheckpointException e){recoveryBlocked=true;throw new RecoveryRequiredException("A Mumbai district checkpoint needs recovery. Original progress has been preserved.");}
+        catch(SaveCodec.UnsupportedVersionException e){recoveryBlocked=true;throw new RecoveryRequiredException("An existing save needs a different game version. Original files have been preserved. Use a compatible version to continue.");}
         catch(IOException|RuntimeException e){Log.i("EmpireSave","Snapshot unavailable; trying recovery");}
         if(recovered!=null)return recovered;
         if(existing){recoveryBlocked=true;throw new RecoveryRequiredException();}

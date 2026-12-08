@@ -29,6 +29,13 @@ final class MumbaiDistrictScreen {
     private static SharedPreferences districtPrefs(MainActivity app){return app.getSharedPreferences("mumbai_phase2_preview",0);}
     private SharedPreferences prefs(){return districtPrefs(app);}
     static String committedProgress(MainActivity app){return districtPrefs(app).getString(MumbaiDistrict.RECORD,null);}
+    /** Apply an intact backup to an empty district only. Never replace a newer/live sidecar at launch. */
+    static boolean recoverEmptyDistrict(MainActivity app,String record){
+        if(MumbaiDistrict.read(record)==null)return false;
+        SharedPreferences store=districtPrefs(app);
+        if(store.contains(MumbaiDistrict.RECORD)||store.contains(MumbaiVadaPav.ID))return true;
+        return store.edit().putString(MumbaiDistrict.RECORD,record).commit();
+    }
     static boolean canPrepareFreshHyderabadReview(MainActivity app){
         if(!CityTravelPreview.CONNECTED)return false;
         SharedPreferences save=districtPrefs(app);

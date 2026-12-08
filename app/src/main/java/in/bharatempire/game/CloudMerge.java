@@ -36,7 +36,7 @@ final class CloudMerge {
     static Decision decide(Map<String, String> local, Map<String, String> cloud, long syncedRev) {
         if (cloud == null) return Decision.UPLOAD;
         if (equivalent(local, cloud)) return Decision.SAME;
-        if (!preservesReceipts(local,cloud)) return Decision.ASK_RESTORE;
+        if (!preservesReceipts(local,cloud)||!MumbaiProgressCapsule.doesNotOmitDistrict(local,cloud)) return Decision.ASK_RESTORE;
         if (rev(cloud) != 0 && rev(cloud) == syncedRev) {
             return compare(local, cloud) < 0 ? Decision.ASK_RESTORE : Decision.UPLOAD;
         }
@@ -84,8 +84,11 @@ final class CloudMerge {
     /** The save to write when the player accepts the cloud save: the cloud save, keeping every reward claimed here. */
     static Map<String, String> restored(Map<String, String> local, Map<String, String> cloud) {
         if(!preservesReceipts(cloud,local))throw new IllegalArgumentException("Keep both purchase histories");
+        if(!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud))
+            throw new IllegalArgumentException("Keep both Mumbai district histories");
         Map<String, String> out = new java.util.TreeMap<>(cloud);
         out.put("rewardMask", Integer.toString(mergedRewardMask(local, cloud)));
+        MumbaiProgressCapsule.keepLocalIfOmitted(local,out);
         return out;
     }
 
