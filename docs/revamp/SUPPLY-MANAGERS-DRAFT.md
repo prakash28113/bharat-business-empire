@@ -82,3 +82,15 @@ The manager still gets saved before an unacknowledged receipt is confirmed.
 The production-debug host suite passed 165 tests, including the three
 restore-order cases. Real no-charge Play purchase and restore are still
 required; no catalog, rollout, or city changes were made.
+
+### Empty-stock salary safeguard
+
+A salaried manager only starts a shift for an empty shop when the in-game
+wallet covers both that day's salary and the first normal refill. With too
+little cash, the wallet, stock and paid-through date stay untouched. A
+stocked shop can still open without buying another refill, and previously
+paid shifts and permanent managers do not pay a second salary. Four focused
+tests cover short wallets, the exact threshold, stocked and prepaid behavior,
+and a shift expiring just as the last supply is used. The production-debug
+suite passed all 169 checks. This is an in-game cash change, not a Play
+price, receipt, subscription, or catalog change.

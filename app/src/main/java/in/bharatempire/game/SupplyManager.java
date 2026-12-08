@@ -46,7 +46,8 @@ final class SupplyManager {
      * One eligible operating interval: no taxes/construction suspension or speculative future revenue.
      * Caller passes remaining cash in business-index order and never calls this on a disabled feature or
      * invalid wall-clock interval. A salaried manager bills at the start of the first eligible shift and
-     * every 24h of wall time after it, only when funds permit; missed days never accrue debt. Permanent
+     * every 24h of wall time after it, only when funds permit; missed days never accrue debt. When stock
+     * is empty, funds must cover the salary and first refill together. Permanent
      * managers skip salary but still pay normal refill costs. Existing stock always remains usable.
      */
     static Plan plan(BusinessSupplies supplies, int business, int units, double stockCredits, double cash,
@@ -68,20 +69,23 @@ final class SupplyManager {
             // Use integral milliseconds for the salary boundary without changing credit precision.
             long now = startMs + Math.round(active * 1000);
             boolean managerOn = permanent || (hired && nextDue > now && nextDue <= now + DAY_MS);
-            if (!managerOn && hired && nextDue <= now && cash >= dailySalary) {
+            final boolean empty = stockCredits <= EPSILON;
+            final double refillCredits = empty ? Math.max(0, (double) units * BusinessSupplies.MAX_SECONDS - stockCredits) : 0;
+            final double refillCost = empty ? supplies.refillPrice(business, refillCredits) : 0;
+            // Do not charge for a shift that cannot start. At an empty shop the
+            // same wallet must cover both the new salary and the first refill.
+            if (!managerOn && hired && nextDue <= now && cash >= dailySalary
+                    && (!empty || cash - dailySalary >= refillCost)) {
                 cash -= dailySalary;
                 salarySpent += dailySalary;
                 nextDue = now + DAY_MS;
                 managerOn = true;
             }
-            if (stockCredits <= EPSILON) {
-                if (!managerOn) break;
-                double refillCredits = Math.max(0, (double) units * BusinessSupplies.MAX_SECONDS - stockCredits);
-                double cost = supplies.refillPrice(business, refillCredits);
-                if (cash < cost) break;
-                cash -= cost;
+            if (empty) {
+                if (!managerOn || cash < refillCost) break;
+                cash -= refillCost;
                 stockCredits += refillCredits;
-                suppliesSpent += cost;
+                suppliesSpent += refillCost;
                 refills++;
             }
             double seconds = Math.min(left, stockCredits / units);
