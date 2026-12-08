@@ -1,4 +1,6 @@
 # Unsigned Closed Alpha replacement checkpoint
+
+**Superseded. Do not use this bundle.** See [the map-fix checkpoint](MAP-FIX-ALPHA-22-BUNDLE.md).
 December 8: built and verified an unsigned, minified Android App Bundle from exact non-city draft source `bf2af9c477414eea5d25490915640199ac517529`. This supersedes build 21 for staged testing, not the currently published Alpha (19). Nothing was signed with an upload certificate, uploaded or rolled out.
 
 | Check | Verified |
