@@ -51,7 +51,7 @@ public final class MumbaiAwayReviewProbe extends Instrumentation {
                 check(start.performClick(),"start the ordinary first-run flow");
             });
             ui(()->{
-                visible(text(app.content,"Build Chai Stall ·"),"full Chai action below Mumbai");
+                visible(text(app.content,"Build Chai Stall •"),"full Chai action below Mumbai");
                 visible(app.fullBtn,"map expand target");
                 SharedPreferences p=c.getSharedPreferences("mumbai_phase2_preview",0);
                 MumbaiDistrict fixture=new MumbaiDistrict();
