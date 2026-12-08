@@ -1,0 +1,8 @@
+# Exact spendable cash in the Net Worth panel
+
+The header already shows actual cash. Tapping Net Worth used to show the Cash row rounded or abbreviated (for example, 1.23 crore). The breakdown now uses the same exact-format balance as the header, with a wrapping value column for compact screens. The headline total and other asset/liability rows retain their existing formats. No changes to balances, quotes, purchases, property rules, save data, language choices, city flags, or release gates.
+
+- Offline local tests: QA-debug 169/169; production-debug with Closed Alpha supply and manager opt-in 172/172. Eight data and transaction entry points were unchanged.
+- Isolated Android 9: 320 dp width and 1.35 font scale; no network or live Play. First invocation reached the real Net Worth panel and found both the Cash label and the exact visible amount ₹12,345,678.91. The accessibility probe did not reach the offscreen Done action. The second invocation used Android Back to dismiss the panel and supported scrolling confirmation sheets, but the active-window selector timed out finding Cash. Full four-language/repeated wallet review and buy/upgrade/sell replay are not verified from this probe.
+- Test package SHA-256 `002091db41d9fc9635c2e0188fe7e8d40316746d8b3c7b82d20150d926f62e4e`. It is an isolated QA package, not the Play application or a replacement for the previous licensed test package.
+- Next: use a stable per-dialog view reference in the instrumentation and collect exact per-language results, rather than repeating the active-window polling. A physical device and the real no-charge Play and cloud checks remain separate. Nothing uploaded to the Closed Alpha or Production.
