@@ -104,7 +104,7 @@ public final class OwnerMumbaiAuditProbe extends Instrumentation {
                     try(java.io.OutputStream out=getTargetContext().openFileOutput("review25-header.png",0)){b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);}finally{b.recycle();}
                 }
                 ok(px>=a.dp(48)&&px<=a.dp(56),"compact Net Worth touch target: "+px+" px (48dp="+a.dp(48)+",56dp="+a.dp(56)+", visibility="+a.header.getVisibility()+", named="+a.named()+")");
-                textLayout(a.moneyView,"net worth");textLayout(a.walletCashView,"cash");
+                textLayout((TextView)((ViewGroup)a.moneyView.getParent()).getChildAt(0),"net worth label");textLayout(a.moneyView,"net worth");textLayout(a.walletCashView,"cash");
                 ok(a.walletCashView.getText().toString().contains("1,50,00,000.78")||a.walletCashView.getText().toString().contains("15,000,000.78"),"exact spendable cash");
                 ok(a.cityView.isShown(),"Mumbai board present");
                 ok(a.content.findViewWithTag("firstSessionHustles")!=null,"below-map options");

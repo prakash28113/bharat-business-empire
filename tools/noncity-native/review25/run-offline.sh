@@ -26,6 +26,8 @@ d shell wm size 640x1440; d shell wm density 320
 for k in window_animation_scale transition_animation_scale animator_duration_scale;do d shell settings put global "$k" 0;done
 d shell input keyevent 82
 temp=$(mktemp -d)
+proof=${GULLY_QA_LOG_DIR:-$temp}
+mkdir -p "$proof"
 trap 'rm -rf "$temp"' EXIT
 mkdir "$temp/classes" "$temp/dex" "$temp/src"
 {
@@ -50,12 +52,16 @@ mapfile -t class_files < <(find "$temp/classes" -name '*.class')
 d install --no-streaming "$apk"
 d install --no-streaming "$temp/probe.apk"
 actual=$(d shell pm path "$target"|tr -d '\r')
+sha256sum "$apk" | tee "$proof/local-apk-sha.txt"
 [[ "$(d shell sha256sum "${actual#package:}"|cut -d' ' -f1)" == "$(sha256sum "$apk"|cut -d' ' -f1)" ]]
 failed=0
 while read -r name suffix marker;do
   [[ "$(d shell getprop ro.kernel.qemu|tr -d '\r')" == 1 && "$target" == in.gullytycoon.game.qa.ownerreview25 ]]
   d shell pm clear "$target"
-  if ! d shell am instrument -w -r "$target.combined/in.bharatempire.game.$name" | tee "$temp/$name.log";then failed=1;continue;fi
-  if ! grep -Fq 'INSTRUMENTATION_CODE: -1' "$temp/$name.log";then failed=1;fi
+  if ! d shell am instrument -w -r "$target.combined/in.bharatempire.game.$name" | tee "$proof/$name.log";then failed=1;continue;fi
+  if ! grep -Fq 'INSTRUMENTATION_CODE: -1' "$proof/$name.log";then failed=1;fi
+  if [[ "$name" == OwnerMumbaiAuditProbe ]]; then
+    d exec-out run-as "$target" cat files/review25-header.png > "$proof/header.png" || true
+  fi
 done <"$here/checks.list"
 exit "$failed"
