@@ -73,4 +73,16 @@ public class ShellLanguageTest {
         }
     }
 
+    @Test public void homeDockHasFourDistinctShortLabelsAndExactBadgeCounts() {
+        ShellLanguage.Key[] actions={ShellLanguage.Key.HOME_HUSTLES,ShellLanguage.Key.HOME_EARN,ShellLanguage.Key.MISSIONS,ShellLanguage.Key.HOME_SHOP};
+        for(ShellLanguage.Language l:ShellLanguage.Language.values()){
+            java.util.Set<String> labels=new java.util.HashSet<>();
+            for(ShellLanguage.Key key:actions){
+                String label=key.in(l);
+                assertTrue(label,labels.add(label)&&label.length()<=12);
+            }
+            assertTrue(ShellLanguage.Key.HOME_BADGE.format(l,"27").contains("27"));
+            assertFalse(ShellLanguage.Key.HOME_BADGE.format(l,"27").contains("%"));
+        }
+    }
 }

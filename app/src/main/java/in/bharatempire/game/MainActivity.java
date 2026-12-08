@@ -2456,20 +2456,35 @@ public class MainActivity extends Activity {
     void homeDock(){hustleTickers.clear();
         LinearLayout dock=new LinearLayout(this);dock.setTag("firstSessionHustles");dock.setGravity(Gravity.CENTER);dock.setPadding(dp(4),dp(10),dp(4),dp(8));GradientDrawable db=shape(PANEL,20);db.setStroke(dp(1),FigmaDarkTheme.BORDER);dock.setBackground(db);
         int vids=videosUsedToday()<VIDEO_PER_DAY&&videoWaitMs()==0?1:0;
-        dockButton(dock,"ic_hustles","Hustles",readyHustles(),0xffff8a3d,false,
+        dockButton(dock,"ic_hustles",ShellLanguage.Key.HOME_HUSTLES,readyHustles(),false,
             ()->{if(preKirana()&&totalOwned()>0)showStarterHustles();else openEmpire(12);});
-        if(!preKirana())dockButton(dock,"ic_earn","Earn",vids+(starterOffer()?1:0),0xff22b573,homePanel==1,()->{homePanel=1;showTab(0);});
-        dockButton(dock,"ic_missions","Missions",claimableMissions(),0xff9b5cff,false,()->openEmpire(3));
-        if(!preKirana())dockButton(dock,"ic_shop","Shop",starterOffer()?1:0,0xffe8407a,false,()->openEmpire(8));
+        if(!preKirana())dockButton(dock,"ic_earn",ShellLanguage.Key.HOME_EARN,vids+(starterOffer()?1:0),homePanel==1,()->{homePanel=1;showTab(0);});
+        dockButton(dock,"ic_missions",ShellLanguage.Key.MISSIONS,claimableMissions(),false,()->openEmpire(3));
+        if(!preKirana())dockButton(dock,"ic_shop",ShellLanguage.Key.HOME_SHOP,starterOffer()?1:0,false,()->openEmpire(8));
         add(content,dock,10);
         if(preKirana())homePanel=0;
         if(!preKirana())festivalBanner();
         if(homePanel==1){if(!tutorialActive())starterCard();videoCard();boostCard();}else if(preKirana())hustlesCard();}
-    View dockButton(LinearLayout dock,String icon,String label,int count,int color,boolean on,Runnable action){LinearLayout b=vertical();b.setGravity(Gravity.CENTER_HORIZONTAL);android.widget.FrameLayout holder=new android.widget.FrameLayout(this);
+    View dockButton(LinearLayout dock,String icon,ShellLanguage.Key key,int count,boolean on,Runnable action){
+        String label=shell(key);
+        LinearLayout b=vertical();b.setGravity(Gravity.CENTER_HORIZONTAL);b.setMinimumHeight(dp(48));
+        android.widget.FrameLayout holder=new android.widget.FrameLayout(this);
+        holder.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         holder.addView(art(icon),new android.widget.FrameLayout.LayoutParams(dp(52),dp(52),Gravity.CENTER));
         if(count>0){android.widget.FrameLayout.LayoutParams bl=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);holder.addView(badge(count>9?"9+":""+count),bl);}
-        b.addView(holder,new LinearLayout.LayoutParams(dp(56),dp(56)));TextView t=gameText(label,13,on?G_INK:MUTED,true);t.setPadding(dp(4),dp(3),dp(4),dp(4));t.setSingleLine(true);FigmaUi.fitWidth(t,8);if(on)t.setBackground(shape(FigmaUi.PRIMARY_SOFT,8));LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,-2);tl.topMargin=dp(2);t.setGravity(Gravity.CENTER);b.addView(t,tl);
-        b.setContentDescription(label+(count>0?", "+count+" new":"")+(on?", selected":""));b.setClickable(true);b.setOnClickListener(v->{buzz(v);pressPop(v);action.run();});dock.addView(b,new LinearLayout.LayoutParams(0,-2,1));return b;}
+        b.addView(holder,new LinearLayout.LayoutParams(dp(56),dp(56)));
+        TextView t=gameText(label,13,on?G_INK:MUTED,true);
+        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        t.setPadding(dp(3),dp(3),dp(3),dp(4));t.setSingleLine(false);
+        t.setMaxLines(2);t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        if(on)t.setBackground(shape(FigmaUi.PRIMARY_SOFT,8));
+        LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,-2);tl.topMargin=dp(2);
+        t.setGravity(Gravity.CENTER);b.addView(t,tl);
+        b.setContentDescription(label+(count>0?", "+shellFormat(ShellLanguage.Key.HOME_BADGE,Integer.toString(count)):"")+(on?", "+shell(ShellLanguage.Key.SELECTED):""));
+        b.setClickable(true);b.setFocusable(true);
+        b.setOnClickListener(v->{buzz(v);pressPop(v);action.run();});
+        dock.addView(b,new LinearLayout.LayoutParams(0,-2,1));return b;
+    }
 
     // ---- Businesses: illustrated catalog ----
     void bizGrid(java.util.List<Integer> items){for(int k=0;k<items.size();k+=2){LinearLayout row=new LinearLayout(this);row.setBaselineAligned(false);for(int m=0;m<2;m++){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);if(m==1)lp.leftMargin=dp(12);if(k+m<items.size())row.addView(bizCard(items.get(k+m)),lp);else row.addView(new View(this),lp);}add(content,row,12);}}
