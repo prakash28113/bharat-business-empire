@@ -5,7 +5,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; root="$(cd "$here/../../.." && pwd)"
 SDK="${ANDROID_SDK_ROOT:?}"; adb="$SDK/platform-tools/adb"; bt="$SDK/build-tools/${BUILD_TOOLS_VERSION:-35.0.1}"
 java="${JAVA_HOME:?}/bin"; android="$SDK/platforms/android-36/android.jar"; serial="$1"; apk="$(realpath "$2")"; key="$(realpath "$3")"
-target=in.gullytycoon.game.qa.intro27
+target=in.gullytycoon.game.qa.intro28
 d(){ timeout 165 "$adb" -s "$serial" "$@" </dev/null; }
 [[ "$(d shell getprop ro.kernel.qemu |tr -d '\r')" == 1 && "$(d shell getprop sys.boot_completed|tr -d '\r')" == 1 ]]
 [[ -z "$(d shell pm path in.gullytycoon.game|tr -d '\r')" ]]
@@ -13,7 +13,7 @@ if [[ -n "$(d shell pm path "$target" |tr -d '\r')" ]]; then d uninstall "$targe
 if [[ -n "$(d shell pm path "$target.native" |tr -d '\r')" ]]; then d uninstall "$target.native"; fi
 routes=$( (d shell ip -4 route show table all; d shell ip -6 route show table all) )
 ! grep -q '^default ' <<<"$routes"
-meta="$("$bt/aapt" dump badging "$apk")";grep -Fq "package: name='$target' versionCode='27'" <<<"$meta"
+meta="$("$bt/aapt" dump badging "$apk")";grep -Fq "package: name='$target' versionCode='28'" <<<"$meta"
 perm="$("$bt/aapt" dump permissions "$apk")";! grep -q android.permission.INTERNET <<<"$perm"
 d shell settings put system font_scale 1.3
 d shell settings put global animator_duration_scale 1

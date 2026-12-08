@@ -43,7 +43,7 @@ public final class IntroReviewProbe extends Instrumentation {
         Bundle result=new Bundle();
         try{
             Context c=getTargetContext();
-            ok(c.getPackageName().equals("in.gullytycoon.game.qa.intro27")&&Store.FAKE&&!CloudSave.available(),"isolated offline app");
+            ok(c.getPackageName().equals("in.gullytycoon.game.qa.intro28")&&Store.FAKE&&!CloudSave.available(),"isolated offline app");
             ok(c.checkSelfPermission(android.Manifest.permission.INTERNET)!=android.content.pm.PackageManager.PERMISSION_GRANTED,"no network permission");
             MainActivity.introOn=true;
             CityView.animations=false;
