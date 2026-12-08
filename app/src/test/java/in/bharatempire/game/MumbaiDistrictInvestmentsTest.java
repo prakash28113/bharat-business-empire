@@ -28,6 +28,8 @@ public class MumbaiDistrictInvestmentsTest {
         String[] rows=d.serialize().split("\n");
         String[] header=rows[0].split("\\|");header[0]="2";
         rows[0]=String.join("|",java.util.Arrays.copyOf(header,9));
+        for(int i=1;i<=MumbaiDistrict.SIZE;i++)
+            rows[i]=String.join("|",java.util.Arrays.copyOf(rows[i].split("\\|"),15));
         String old=String.join("\n",java.util.Arrays.copyOf(rows,MumbaiDistrict.SIZE+1));MumbaiDistrict restored=MumbaiDistrict.read(old);
         assertNotNull(restored);assertTrue(restored.shops[0].licence);assertEquals(d.wallet(),restored.wallet());assertEquals(d.debt(),restored.debt());
         assertEquals(0,restored.investments.assets());assertEquals(d.serialize(),restored.serialize());

@@ -13,7 +13,8 @@ final class MumbaiDistrict {
     static final class Shop {
         int level,target;
         long due, stock, remainder, tax, taxDue;
-        boolean licence,closed,licenseHold;
+        boolean licence,closed,licenseHold,salariedManager;
+        long managerPaidUntil;
         final int[] staff=new int[4];
         int count(){int n=0;for(int l:staff)if(l>0)n++;return n;}
         boolean selling(){return level>0&&licence&&!licenseHold&&!closed&&stock>0;}
@@ -74,6 +75,11 @@ final class MumbaiDistrict {
         return true;
     }
     boolean supplies(int i){Shop s=shops[i];if(s.level==0||s.stock>=STOCK||!expense(restockQuote(i)))return false;s.stock=STOCK;return true;}
+    boolean hasSalariedManagers(){for(Shop s:shops)if(s.salariedManager)return true;return false;}
+    boolean setSalariedManager(int i,boolean on){
+        if(i<0||i>=SIZE||shops[i].level==0||shops[i].salariedManager==on)return false;
+        shops[i].salariedManager=on;return true;
+    }
     boolean close(int i){Shop s=shops[i];if(s.level==0)return false;s.closed=!s.closed;return true;}
     boolean staff(int i,int k){
         Shop s=shops[i];if(k<0||k>=capacity(i)||s.staff[k]>=10||!expense(staffQuote(i,k)))return false;
@@ -108,25 +114,35 @@ final class MumbaiDistrict {
     void advance(long now,boolean offline,boolean marketActive){
         if(now<=0||now<clock)return;
         long start=clock==0?now:Math.max(clock,now-WINDOW);
+        // Managers can spend only the opening wallet for this simulation interval,
+        // not uncommitted earnings from a shop visited earlier in the loop.
+        long[] managementBudget={wallet()};
         for(int i=0;i<SIZE;i++){
             Shop s=shops[i];long salesFrom=start;
             if(s.target!=0&&s.due<=now){
-                long ended=Math.max(start,s.due);credit(i,start,ended,offline);
+                long ended=Math.max(start,s.due);credit(i,start,ended,offline,managementBudget);
                 boolean opening=s.level==0;
                 s.level=s.target;s.target=0;s.due=0;
                 if(opening)s.stock=STOCK;
                 salesFrom=ended;
             }
-            credit(i,salesFrom,now,offline);
+            credit(i,salesFrom,now,offline,managementBudget);
         }
         investments.advance(now-start,offline,marketActive);
         clock=now;
     }
-    private void credit(int i,long start,long end,boolean offline){
+    private void credit(int i,long start,long end,boolean offline,long[] managementBudget){
         Shop s=shops[i];
         long elapsed=(s.tax>0?Math.min(end,s.taxDue):end)-start;
-        if(elapsed<=0||!s.selling())return;
-        long used=Math.min(s.stock,elapsed);s.stock-=used;
+        if(elapsed<=0||s.level==0||!s.licence||s.licenseHold||s.closed)return;
+        long used;
+        if(s.salariedManager&&start<=Long.MAX_VALUE-MumbaiManagedRefills.DAY_MS-WINDOW){
+            MumbaiManagedRefills.Plan plan=MumbaiManagedRefills.plan(start,elapsed,s.stock,STOCK,
+                    managementBudget[0],restockQuote(i),true,s.managerPaidUntil);
+            used=plan.sellingMs;s.stock=plan.remainingStock;s.managerPaidUntil=plan.paidUntil;
+            spent+=plan.expenses();managementBudget[0]-=plan.expenses();
+        }else{used=Math.min(s.stock,elapsed);s.stock-=used;}
+        if(used==0)return;
         // Integer paise accounting preserves partial sales across frequent saves.
         long stockValue=used*rate(i);
         long value=stockValue*(offline?3L:10L)+s.remainder;
@@ -162,21 +178,22 @@ final class MumbaiDistrict {
         return out;
     }
     String serialize(){
-        StringBuilder b=new StringBuilder("5|").append(clock).append('|').append(funds).append('|').append(earned).append('|').append(spent).append('|').append(borrowed);
+        StringBuilder b=new StringBuilder("6|").append(clock).append('|').append(funds).append('|').append(earned).append('|').append(spent).append('|').append(borrowed);
         for(long loan:loans)b.append('|').append(loan);
         b.append('|').append(awayBonus).append('|').append(awayBonusRemainder);
         for(int i=0;i<SIZE;i++){
             Shop s=shops[i];b.append('\n').append(MumbaiDistrictData.ROWS[i].id).append('|').append(s.level).append('|').append(s.target).append('|').append(s.due)
              .append('|').append(s.stock).append('|').append(s.remainder).append('|').append(s.licence?1:0).append('|').append(s.closed?1:0);
             for(int staff:s.staff)b.append('|').append(staff); b.append('|').append(s.licenseHold?1:0).append('|').append(s.tax).append('|').append(s.taxDue);
+            b.append('|').append(s.salariedManager?1:0).append('|').append(s.managerPaidUntil);
         }return b.append('\n').append(investments.encode()).append('\n').append(missions.encode()).toString();
     }
     static MumbaiDistrict read(String raw){
         if(raw==null||raw.length()>10_000)return null;
         try{
             String[] lines=raw.split("\\n",-1);if(lines.length<SIZE+1||lines.length>SIZE+3)return null;
-            String[] t=lines[0].split("\\|",-1);boolean v1=t.length==5&&"1".equals(t[0]), v2=t.length==9&&"2".equals(t[0]), v3=t.length==9&&"3".equals(t[0]), v4=t.length==9&&"4".equals(t[0]), v5=t.length==11&&"5".equals(t[0]);
-            if(!v1&&!v2&&!v3&&!v4&&!v5 || lines.length!=SIZE+(v4||v5?3:v3?2:1))return null;
+            String[] t=lines[0].split("\\|",-1);boolean v1=t.length==5&&"1".equals(t[0]), v2=t.length==9&&"2".equals(t[0]), v3=t.length==9&&"3".equals(t[0]), v4=t.length==9&&"4".equals(t[0]), v5=t.length==11&&"5".equals(t[0]), v6=t.length==11&&"6".equals(t[0]);
+            if(!v1&&!v2&&!v3&&!v4&&!v5&&!v6 || lines.length!=SIZE+(v4||v5||v6?3:v3?2:1))return null;
             MumbaiDistrict out=new MumbaiDistrict();out.clock=number(t[1],Long.MAX_VALUE);
             out.funds=number(t[2],LIMIT);out.earned=number(t[3],LIMIT);
             if(!v1){out.borrowed=number(t[5],LIMIT);for(int j=0;j<3;j++){
@@ -184,23 +201,27 @@ final class MumbaiDistrict {
                 if(out.loans[j]!=0&&out.loans[j]!=TEST_LOAN_DUE)return null;
             }}
             if(out.borrowed<out.debt()/TEST_LOAN_DUE*TEST_LOAN)return null;
-            if(v3||v4||v5)out.investments.decode(lines[SIZE+1]);
-            if(v4||v5)out.missions.decode(lines[SIZE+2]);
-            if(v5){
+            if(v3||v4||v5||v6)out.investments.decode(lines[SIZE+1]);
+            if(v4||v5||v6)out.missions.decode(lines[SIZE+2]);
+            if(v5||v6){
                 out.awayBonus=number(t[9],LIMIT);
                 out.awayBonusRemainder=number(t[10],DEN-1);
             }
             out.spent=number(t[4],out.funds+out.earned+out.borrowed+out.investments.proceeds+out.investments.rent+out.missions.rewards);
             Map<String,Integer> ids=new HashMap<>();for(int i=0;i<SIZE;i++)ids.put(MumbaiDistrictData.ROWS[i].id,i);
             for(int k=1;k<=SIZE;k++){
-                String[] p=lines[k].split("\\|",-1);if(p.length!=(v1?12:15))return null;
+                String[] p=lines[k].split("\\|",-1);if(p.length!=(v1?12:v6?17:15))return null;
                 Integer idx=ids.remove(p[0]);if(idx==null)return null;
                 Shop s=out.shops[idx];s.level=(int)number(p[1],10);s.target=(int)number(p[2],10);s.due=number(p[3],Long.MAX_VALUE);
-                s.stock=number(p[4],STOCK);s.remainder=v5?number(p[5],DEN-1):number(p[5],OLD_DEN-1)*2;s.licence=number(p[6],1)==1;s.closed=number(p[7],1)==1;
+                s.stock=number(p[4],STOCK);s.remainder=(v5||v6)?number(p[5],DEN-1):number(p[5],OLD_DEN-1)*2;s.licence=number(p[6],1)==1;s.closed=number(p[7],1)==1;
                 for(int j=0;j<4;j++)s.staff[j]=(int)number(p[8+j],j<out.capacity(idx)?10:0);
                 if(!v1){
                     s.licenseHold=number(p[12],1)==1;s.tax=number(p[13],TEST_TAX);s.taxDue=number(p[14],Long.MAX_VALUE);
                     if(s.licenseHold&&!s.licence||(s.tax==0)!=(s.taxDue==0)||s.level==0&&s.tax>0)return null;
+                }
+                if(v6){
+                    s.salariedManager=number(p[15],1)==1;s.managerPaidUntil=number(p[16],Long.MAX_VALUE);
+                    if(s.level==0&&(s.salariedManager||s.managerPaidUntil!=0))return null;
                 }
                 if((s.level!=0||s.target!=0)&&!s.licence)return null;
                 if(s.level==0&&(s.closed||s.stock!=0||s.remainder!=0))return null;

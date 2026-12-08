@@ -141,12 +141,69 @@ public class MumbaiDistrictTest {
         String[] saved=d.serialize().split("\\n");
         String[] header=saved[0].split("\\|");
         header[0]="4";header[3]="23";saved[0]=String.join("|",Arrays.copyOf(header,9));
+        for(int i=1;i<=MumbaiDistrict.SIZE;i++)saved[i]=String.join("|",Arrays.copyOf(saved[i].split("\\|"),15));
         String[] p=saved[1].split("\\|");p[5]="234567";saved[1]=String.join("|",p);
         MumbaiDistrict restored=MumbaiDistrict.read(String.join("\n",saved));
         assertNotNull(restored);assertEquals(23,restored.earned);
         assertEquals(469134,restored.shops[0].remainder);
         assertEquals(0,restored.availableAwayBonus());
         assertEquals(restored.serialize(),MumbaiDistrict.read(restored.serialize()).serialize());
+    }
+
+    @Test public void expansionManagersRefillSeventeenExactShopsAndPersistFirstSalaries() {
+        MumbaiDistrict d=MumbaiDistrict.freshHyderabadReview(START);
+        long expense=0;
+        for(int i=0;i<MumbaiDistrict.SIZE;i++){
+            assertTrue(d.setSalariedManager(i,true));assertFalse(d.setSalariedManager(i,true));
+            expense+=d.restockQuote(i)+MumbaiManagedRefills.dailySalary(d.restockQuote(i));
+        }
+        d.advance(START+60_000L,false);
+        assertEquals(expense,d.spent);
+        for(MumbaiDistrict.Shop s:d.shops){
+            assertEquals(MumbaiDistrict.STOCK-60_000L,s.stock);
+            assertEquals(START+MumbaiManagedRefills.DAY_MS,s.managerPaidUntil);
+        }
+        MumbaiDistrict next=MumbaiDistrict.read(d.serialize());
+        assertNotNull(next);assertEquals(d.serialize(),next.serialize());
+        next.advance(START+120_000L,false);
+        assertEquals(expense,next.spent);
+        assertTrue(next.earned>d.earned);
+        assertTrue(next.setSalariedManager(0,false));
+        assertEquals(START+MumbaiManagedRefills.DAY_MS,next.shops[0].managerPaidUntil);
+    }
+    @Test public void closedAndDelinquentShopsNeverPayManagers() {
+        MumbaiDistrict d=MumbaiDistrict.freshHyderabadReview(START);
+        assertTrue(d.setSalariedManager(0,true));assertTrue(d.setSalariedManager(1,true));assertTrue(d.setSalariedManager(2,true));
+        assertTrue(d.close(0));assertTrue(d.licenceHold(1));
+        assertTrue(d.sampleBill(2,START));d.shops[2].taxDue=START;
+        d.advance(START+60_000L,true);
+        assertEquals(0,d.spent);assertEquals(0,d.earned);assertEquals(0,d.availableAwayBonus());
+        for(int i=0;i<3;i++){assertEquals(0,d.shops[i].managerPaidUntil);assertEquals(0,d.shops[i].stock);}
+    }
+    @Test public void v5BonusOfferSurvivesWithNoImplicitHires() {
+        MumbaiDistrict d=MumbaiDistrict.freshHyderabadReview(START);
+        d.shops[0].stock=MumbaiDistrict.STOCK;
+        d.advance(START+60_000L,true);
+        String[] rows=d.serialize().split("\n");
+        rows[0]="5"+rows[0].substring(1);
+        for(int i=1;i<=MumbaiDistrict.SIZE;i++)
+            rows[i]=String.join("|",Arrays.copyOf(rows[i].split("\\|"),15));
+        MumbaiDistrict next=MumbaiDistrict.read(String.join("\n",rows));
+        assertNotNull(next);assertFalse(next.hasSalariedManagers());
+        assertEquals(d.availableAwayBonus(),next.availableAwayBonus());
+        assertEquals(d.serialize(),next.serialize());
+    }
+
+    @Test public void managerDoesNotBorrowCurrentIntervalSalesFromAnotherShop() {
+        MumbaiDistrict d=MumbaiDistrict.freshHyderabadReview(START);
+        d.spent=d.funds;d.shops[0].stock=MumbaiDistrict.STOCK;
+        assertTrue(d.setSalariedManager(1,true));
+        long initialSpent=d.spent;
+        d.advance(START+180_000L,false);
+        assertEquals(initialSpent,d.spent);assertEquals(0,d.shops[1].stock);
+        assertTrue(d.wallet()>d.restockQuote(1)+MumbaiManagedRefills.dailySalary(d.restockQuote(1)));
+        d.advance(START+180_001L,false);
+        assertTrue(d.spent>initialSpent);assertEquals(MumbaiDistrict.STOCK-1L,d.shops[1].stock);
     }
 
 }
