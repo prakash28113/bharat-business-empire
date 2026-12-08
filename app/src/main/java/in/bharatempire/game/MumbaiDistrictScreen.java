@@ -219,11 +219,9 @@ final class MumbaiDistrictScreen {
         }
         if(s.level>0){
             app.button(c,"Refill supplies · "+money(district.restockQuote(i)),()->change(2,0));
-            long salary=MumbaiManagedRefills.dailySalary(district.restockQuote(i));
-            app.add(c,app.text(s.salariedManager?"Manager refills automatically when the district wallet can pay."
-                    :"Hire a manager to refill automatically. Supplies cost extra and are paid from this district’s wallet.",
-                    13,app.MUTED,false),7);
-            app.button(c,s.salariedManager?"Pause manager":"Hire manager · "+money(salary)+" / day",()->change(22,0));
+            app.add(c,app.text(app.shell(ShellLanguage.Key.MGR_SALARY),13,app.MUTED,false),7);
+            app.add(c,app.text(app.shell(ShellLanguage.Key.MGR_EXPLAIN),13,app.MUTED,false),7);
+            app.button(c,app.shell(s.salariedManager?ShellLanguage.Key.MGR_PAUSE:ShellLanguage.Key.MGR_HIRE),()->change(22,0));
             app.button(c,s.closed?"Reopen":"Close temporarily",()->change(3,0));
             app.button(c,s.licenseHold?"Clear license hold (QA)":"Simulate license hold (QA)",()->change(10,0));
             if(s.tax>0){app.add(c,app.text("Sample tax bill: "+money(s.tax)+(s.taxSuspended(districtNow())?" · overdue":" · within grace"),13,app.MUTED,false),5);app.button(c,"Pay sample tax bill",()->change(12,0));}
@@ -261,10 +259,11 @@ final class MumbaiDistrictScreen {
         app.button(app.content,"Back to accounts",()->app.openEmpire(15));
         if(invalid())return;
         String[] categories={"Stocks","Crypto","Properties","Luxuries"};
+        if(!MumbaiDistrictInvestments.CRYPTO_ENABLED&&assetCategory==1)assetCategory=0;
         LinearLayout summary=app.card();
         app.add(summary,app.gameText("Wallet: "+money(district.wallet()),18,app.GOLD,true),5);
         app.add(summary,app.text("District net worth: "+money(district.worth())+" • Fictional QA prices only.",13,app.MUTED,false),8);
-        for(int n=0;n<categories.length;n++){final int j=n;app.button(summary,categories[n],()->{assetCategory=j;app.showTab(4);});}
+        for(int n=0;n<categories.length;n++){if(n==1&&!MumbaiDistrictInvestments.CRYPTO_ENABLED)continue;final int j=n;app.button(summary,categories[n],()->{assetCategory=j;app.showTab(4);});}
         app.add(app.content,summary,10);
         MumbaiDistrictInvestments x=district.investments;
         int start=x.range(assetCategory),end=x.range(assetCategory+1);

@@ -22,6 +22,7 @@ final class BusinessSupplies {
     }
     static final double MAX_STOCK = 1_000_000.0 * MAX_SECONDS;
     private final double[] stock = new double[GameContent.BUSINESS_NAMES.length];
+    private final double[] basis = new double[stock.length];
     private final boolean[] started = new boolean[stock.length];
 
     void activate(int j, int units) {
@@ -30,13 +31,19 @@ final class BusinessSupplies {
         stock[j] = (double) units * START_SECONDS;
     }
     double credits(int j){return stock[j];}
-    void useManagedBalance(int j,double balance){stock[j]=clean(balance);}
+    double costBasis(int j){return basis[j];}
+    double useManagedBalance(int j,double balance,double refillSpend,double lastRefillCost,double lastBatchSize){
+        double old=basis[j];
+        basis[j]=ManagerProfit.remainingBasis(old,stock[j],refillSpend,lastRefillCost,lastBatchSize,balance);
+        stock[j]=clean(balance);
+        return ManagerProfit.usedBasis(old,refillSpend,basis[j]);
+    }
     double available(int j, int units) { return units > 0 ? stock[j] / units : 0; }
     double consume(int j, int units, double requestedSeconds) {
         if (units <= 0 || requestedSeconds <= 0 || !Double.isFinite(requestedSeconds)) return 0;
         activate(j, units);
         double used = Math.min(requestedSeconds, available(j, units));
-        stock[j] = Math.max(0, stock[j] - used * units);
+        useManagedBalance(j, Math.max(0, stock[j] - used * units), 0,0,0);
         return used;
     }
     double refillCredits(int j, int units) {
@@ -54,6 +61,7 @@ final class BusinessSupplies {
     }
     void refill(int j, double credits) {
         stock[j] = clean(stock[j] + clean(credits));
+        if(credits>0)basis[j]+=refillPrice(j,credits);
     }
     interface Writer { boolean save(Map<String,Object> state); }
 
@@ -65,6 +73,7 @@ final class BusinessSupplies {
         next.put("cash",Double.doubleToRawLongBits(remainingCash));
         next.put("suInit"+j,1);
         next.put("su"+j,Double.doubleToRawLongBits(clean(stock[j]+clean(credits))));
+        next.put("suCost"+j,Double.doubleToRawLongBits(basis[j]+refillPrice(j,credits)));
         return writer.save(next);
     }
     void load(Map<String, String> values) {
@@ -72,13 +81,17 @@ final class BusinessSupplies {
             started[j] = "1".equals(values.get("suInit" + j));
             try { stock[j] = started[j] ? clean(Double.longBitsToDouble(Long.parseLong(values.get("su" + j)))) : 0; }
             catch (RuntimeException ignored) { stock[j] = 0; }
+            try { basis[j] = stock[j]>0?Math.max(0,ManagerProfit.clean(Double.longBitsToDouble(
+                Long.parseLong(values.get("suCost"+j))))):0; }
+            catch (RuntimeException ignored) { basis[j]=0; }
         }
     }
     void save(Map<String, Object> values) {
         for (int j = 0; j < stock.length; j++) {
             if (!started[j]) continue;
             values.put("suInit" + j, 1);
-            values.put("su" + j, Double.doubleToLongBits(stock[j]));
+            values.put("su"+j, Double.doubleToLongBits(stock[j]));
+            values.put("suCost"+j,Double.doubleToLongBits(basis[j]));
         }
     }
     static double clean(double amount) {

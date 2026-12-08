@@ -54,13 +54,13 @@ public class ShellLanguageTest {
             String price="₹199.00";
             String salary="₹27";
             String offer=ShellLanguage.Key.MGR_BUY.format(language,price);
-            String wage=ShellLanguage.Key.MGR_SALARY.format(language,salary);
+            String wage=ShellLanguage.Key.MGR_SALARY.in(language);
             assertTrue(offer.contains(price));
-            assertTrue(wage.contains(salary));
+            assertTrue(wage.contains("50%"));
             assertFalse(offer.contains(salary));
             assertFalse(wage.contains(price));
             assertFalse(offer.contains("%"));
-            assertFalse(wage.contains("%"));
+            assertFalse(wage.contains(salary));
             assertTrue(offer.length()<35);
         }
     }

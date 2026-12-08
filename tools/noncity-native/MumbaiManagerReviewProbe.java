@@ -49,7 +49,7 @@ public final class MumbaiManagerReviewProbe extends Instrumentation {
             final double[] originalCash={0};
             ui(()->{app.running=false;originalCash[0]=app.cash;app.openEmpire(13);});
             ui(()->click("Vada Pav Stall. Open expansion plot.",true));
-            ui(()->click("Hire manager ·",false));
+            ui(()->click("Hire manager",false));
             ui(()->{
                 MumbaiDistrict saved=MumbaiDistrict.read(p.getString(MumbaiDistrict.RECORD,null));
                 check(saved!=null&&saved.shops[0].salariedManager&&!saved.shops[1].salariedManager,"hire only the selected shop");
@@ -61,15 +61,20 @@ public final class MumbaiManagerReviewProbe extends Instrumentation {
             ui(()->{
                 app.onPause();
                 MumbaiDistrict saved=MumbaiDistrict.read(p.getString(MumbaiDistrict.RECORD,null));
-                check(saved!=null&&saved.spent==saved.restockQuote(0)+MumbaiManagedRefills.dailySalary(saved.restockQuote(0)),"exact salary and one refill persisted");
+                check(saved!=null&&saved.spent==saved.restockQuote(0),"first refill only; no upfront salary");
+                check(saved.earned>0&&saved.shops[0].managerDailyProfit>0,"salary accrued from this shop’s sales");
+                long used=MumbaiDistrict.STOCK-saved.shops[0].stock;
+                long sales=(used*saved.rate(0)*3)/MumbaiDistrict.DEN;
+                long share=ManagerProfit.cutPaise(saved.shops[0].managerDailyProfit);
+                check(share>0&&saved.earned==sales-share,"half of positive net profit withheld offline");
                 check(saved.shops[0].stock>0&&saved.shops[1].stock==0,"independent automatic stock");
                 check(app.cash==originalCash[0],"legacy wallet unchanged");
                 app.openEmpire(14);
             });
-            ui(()->click("Pause manager",false));
+            ui(()->click("Pause auto-refill",false));
             ui(()->{
                 MumbaiDistrict saved=MumbaiDistrict.read(p.getString(MumbaiDistrict.RECORD,null));
-                check(saved!=null&&!saved.shops[0].salariedManager&&saved.shops[0].managerPaidUntil>0,"pause persists, keeps paid shift");
+                check(saved!=null&&!saved.shops[0].salariedManager&&saved.shops[0].managerProfitDay>0,"pause persists without deleting the daily record");
             });
             result.putString("stream","\nMUMBAI_MANAGER_REVIEW passed "+checks+" checks\n");finish(Activity.RESULT_OK,result);
         }catch(Throwable t){result.putString("stream","\n"+android.util.Log.getStackTraceString(t)+"\n");finish(Activity.RESULT_CANCELED,result);}

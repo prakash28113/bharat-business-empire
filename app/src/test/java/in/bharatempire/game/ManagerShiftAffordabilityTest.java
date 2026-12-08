@@ -1,61 +1,52 @@
 package in.bharatempire.game;
 
-import static org.junit.Assert.*;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.Test;
+import static org.junit.Assert.*;
 
 public class ManagerShiftAffordabilityTest {
-    private static final long START = 1_796_696_000_000L;
-    private static final double TOL = 0.00000001;
-    private final BusinessSupplies supplies = new BusinessSupplies();
-
-    private SupplyManager.Plan plan(double stock, double cash, boolean permanent,
-            long paidUntil, double seconds) {
-        return SupplyManager.plan(supplies, 0, 1, stock, cash, true, permanent,
-                paidUntil, 5, START, seconds);
+    @Test public void fundingAndStockBasis(){SupplyManagerCheck.main(new String[0]);}
+    @Test public void cumulativeHalfIsStableAcrossChunksAndDayBoundary(){
+        double first=37.76, second=-20.20, third=39.35;
+        long a=ManagerProfit.cutPaise(first);
+        long b=ManagerProfit.cutPaise(first+second);
+        long c=ManagerProfit.cutPaise(first+second+third);
+        assertEquals(28,a+(b-a)+(c-b));
+        assertEquals(0,ManagerProfit.cutPaise(-50));
+        assertEquals(0,ManagerProfit.cutPaise(1));
+        assertEquals(1,ManagerProfit.cutPaise(2));
+        assertEquals(1,ManagerProfit.untilTomorrow(ManagerProfit.DAY_MS-1));
+        assertEquals(ManagerProfit.DAY_MS,ManagerProfit.untilTomorrow(ManagerProfit.DAY_MS));
+        assertEquals(1,ManagerProfit.day(ManagerProfit.DAY_MS)-ManagerProfit.day(ManagerProfit.DAY_MS-1));
     }
-
-    @Test public void emptyShopCannotChargeSalaryWithoutAffordableRefill() {
-        for (double wallet : new double[]{5, 179, 180, 184.99}) {
-            SupplyManager.Plan p = plan(0, wallet, false, 0, 60);
-            assertEquals(wallet, p.cash, TOL);
-            assertEquals(0, p.salarySpent, TOL);
-            assertEquals(0, p.activeSeconds, TOL);
-            assertEquals(0, p.paidUntilMs);
-            assertFalse(p.needsAtomicSave());
+    @Test public void codecPreservesSignedPerShopAccrualAndPaidStockBasis(){
+        long now=ManagerProfit.DAY_MS*10+1234;
+        Map<String,Object> src=new HashMap<>();
+        src.put("saved",now);
+        src.put("smOn0",1);
+        src.put("smDay0",ManagerProfit.day(now));
+        src.put("smProfit0",Double.doubleToRawLongBits(-2.95));
+        src.put("suInit0",1);src.put("su0",Double.doubleToRawLongBits(50));src.put("suCost0",Double.doubleToRawLongBits(12.3));
+        Map<String,String> normalized=SaveCodec.normalize(src,now);
+        assertEquals("1",normalized.get("smOn0"));
+        assertEquals(Long.toString(ManagerProfit.day(now)),normalized.get("smDay0"));
+        assertEquals(-2.95,Double.longBitsToDouble(Long.parseLong(normalized.get("smProfit0"))),0);
+        BusinessSupplies supplies=new BusinessSupplies();supplies.load(normalized);
+        assertEquals(12.3,supplies.costBasis(0),0);
+        assertEquals(0,supplies.costBasis(1),0);
+        assertEquals(normalized,SaveCodec.normalize(normalized,now));
+    }
+    @Test public void offlineBonusNeverPaysUnclaimedSalaryAndIsPartitionInvariant(){
+        for(boolean paise:new boolean[]{false,true}){
+            ManagerProfit.Offer one=new ManagerProfit.Offer();
+            double exact=one.withhold(3,9.25,33.75,paise);
+            ManagerProfit.Offer slices=new ManagerProfit.Offer();
+            double split=slices.withhold(3,-6.50,13.30,paise)
+                    +slices.withhold(3,16.40,10.15,paise)
+                    +slices.withhold(3,9.25,10.30,paise);
+            assertEquals(exact,split,.00001);
+            assertEquals(0,slices.withhold(4,-99,10,paise),0);
         }
-    }
-
-    @Test public void exactlyAffordableShiftStartsSalaryAndRefillTogether() {
-        SupplyManager.Plan p = plan(0, 185, false, 0, 60);
-        assertEquals(5, p.salarySpent, TOL);
-        assertEquals(180, p.suppliesSpent, TOL);
-        assertEquals(60, p.activeSeconds, TOL);
-        assertEquals(0, p.cash, TOL);
-        assertEquals(1740, p.stockCredits, TOL);
-        assertEquals(START + SupplyManager.DAY_MS, p.paidUntilMs);
-        assertTrue(p.needsAtomicSave());
-    }
-
-    @Test public void runningStockAndAlreadyPaidOrPermanentShiftsRemainUsable() {
-        SupplyManager.Plan stocked = plan(10, 5, false, 0, 60);
-        assertEquals(10, stocked.activeSeconds, TOL);
-        assertEquals(5, stocked.salarySpent, TOL);
-        assertEquals(0, stocked.suppliesSpent, TOL);
-        SupplyManager.Plan paidToday = plan(0, 180, false, START + 100_000, 60);
-        SupplyManager.Plan permanent = plan(0, 180, true, 0, 60);
-        for (SupplyManager.Plan p : new SupplyManager.Plan[]{paidToday, permanent}) {
-            assertEquals(60, p.activeSeconds, TOL);
-            assertEquals(0, p.salarySpent, TOL);
-            assertEquals(180, p.suppliesSpent, TOL);
-        }
-    }
-
-    @Test public void expiringShiftDoesNotBillAgainOnceLastSupplyRunsOut() {
-        SupplyManager.Plan p = plan(1, 5, false, START + 1_000, 60);
-        assertEquals(1, p.activeSeconds, TOL);
-        assertEquals(0, p.salarySpent, TOL);
-        assertEquals(0, p.stockCredits, TOL);
-        assertEquals(5, p.cash, TOL);
-        assertEquals(START + 1_000, p.paidUntilMs);
     }
 }

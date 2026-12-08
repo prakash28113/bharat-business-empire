@@ -1,0 +1,3 @@
+Coverage matrix
+Fresh compact start; map edge, full map controls and cash; Profile/Settings; Mumbai district save and ledger; all four market languages and compact touch layout; actual Market History touch; stock detail, back, watch/order UI; Real Estate; Hustles; Missions; Bank; licences; tax dismissal/retry and old bills; Store fake purchases; legacy manager and Mumbai district manager isolation, supply persistence, offline earnings, and split local save recovery. Test script reports each independent probe and exact installed APK SHA.
+Not a real Play Billing, ads, cloud-sync or physical-device test. No claim about every late-game combination or user-owned live saves. Check the launcher package and known APK before installing. 

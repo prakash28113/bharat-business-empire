@@ -8,6 +8,7 @@ import java.util.zip.CRC32;
 /** Versioned, checksummed snapshot. No Android dependencies: migration is host-testable. */
 final class SaveCodec {
     static final int VERSION=3;
+    static final int VIDEO_DAILY_LIMIT=5, LICENCE_MASK=(1<<Simulation.BUSINESSES)-1;
     private static final long MAX_MANAGER_TIMESTAMP_MS=253_402_300_799_999L;
     private static final long MANAGER_MAX_PAID_WINDOW_MS=86_460_000L; // one day + 1 min clock tolerance
     static final class UnsupportedVersionException extends IOException {
@@ -22,13 +23,23 @@ final class SaveCodec {
         putInt(out,input,"tapLevel",0,200,0);putInt(out,input,"rewardMask",0,31,0);
         putInt(out,input,"dailyClaimDay",-1,Integer.MAX_VALUE,-1);
         putInt(out,input,"dailyStreak",0,7,0);
+        // Leave old absent keys absent so the Android load path can migrate legacy profile values once.
+        if(input.containsKey("licences"))putInt(out,input,"licences",0,LICENCE_MASK,0);
+        if(input.containsKey("videoDay")){
+            putInt(out,input,"videoDay",-1,Integer.MAX_VALUE,-1);
+            putInt(out,input,"videoCount",0,VIDEO_DAILY_LIMIT,0);
+            out.put("videoNextAt",Long.toString(longValue(input.get("videoNextAt"),0,0,Long.MAX_VALUE)));
+        }
         out.put("saved",Long.toString(longValue(input.get("saved"),now,0,Long.MAX_VALUE)));
         out.put("market",Long.toString(longValue(input.get("market"),now,0,Long.MAX_VALUE)));
         for(int i=0;i<Simulation.BUSINESSES;i++)putInt(out,input,"b"+i,0,1000000,0);
         for(int i=0;i<Simulation.BUSINESSES;i++){
             if(longValue(input.get("suInit"+i),0,0,1)==1){
                 out.put("suInit"+i,"1");
-                putBits(out,"su"+i,BusinessSupplies.clean(bits(input,"su"+i,0)));
+                double stock=BusinessSupplies.clean(bits(input,"su"+i,0));
+                putBits(out,"su"+i,stock);
+                if(stock>0&&input.containsKey("suCost"+i))
+                    putBits(out,"suCost"+i,Math.max(0,rawManagerNumber(input,"suCost"+i)));
             }
         }
         // Salaried manager opt-in is independent of legacy mN (a previously purchased income bonus).
@@ -41,6 +52,11 @@ final class SaveCodec {
             out.put("smOn"+i,optIn==1&&validDeadline?"1":"0");
             // Pausing automation must not discard the remainder of a paid shift.
             out.put("smUntil"+i,Long.toString(validDeadline?paidUntil:0));
+            long profitDay=longValue(input.get("smDay"+i),0,0,Long.MAX_VALUE);
+            if(profitDay>0&&profitDay<=ManagerProfit.day(managerSaveTime)){
+                out.put("smDay"+i,Long.toString(profitDay));
+                putBits(out,"smProfit"+i,rawManagerNumber(input,"smProfit"+i));
+            }
         }
         long rescueDue=ChaiRecovery.normalizedDeadline(longValue(input.get(ChaiRecovery.DUE_KEY),0,0,Long.MAX_VALUE),now);
         if(rescueDue>0)out.put(ChaiRecovery.DUE_KEY,Long.toString(rescueDue));
@@ -85,6 +101,9 @@ final class SaveCodec {
     private static double bits(Map<String,?> in,String key,double fallback){
         long raw=longValue(in.get(key),Double.doubleToRawLongBits(fallback),Long.MIN_VALUE,Long.MAX_VALUE);
         return Economy.balance(Double.longBitsToDouble(raw),fallback);
+    }
+    private static double rawManagerNumber(Map<String,?> input,String key) {
+        return ManagerProfit.clean(Double.longBitsToDouble(longValue(input.get(key),0,Long.MIN_VALUE,Long.MAX_VALUE)));
     }
     private static void putBits(Map<String,String> out,String key,double value){out.put(key,Long.toString(Double.doubleToRawLongBits(value)));}
     static byte[] encode(Map<String,?> source,long now) throws IOException {

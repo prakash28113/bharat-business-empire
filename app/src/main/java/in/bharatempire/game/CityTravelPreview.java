@@ -5,7 +5,9 @@ import android.widget.LinearLayout;
 /** Isolated QA travel entry; optionally connects to persisted Mumbai expansion progression. */
 final class CityTravelPreview {
     private static final String[] LABELS={"Mumbai","Hyderabad","Bengaluru","Delhi"};
-    static final boolean CONNECTED=BuildConfig.MUMBAI_PHASE3_BUILD&&BuildConfig.MUMBAI_PHASE2_BUILD;
+    // Owner review scope: retain save formats/implementation but pause all travel outside Mumbai.
+    static final boolean ENABLED=false;
+    static final boolean CONNECTED=ENABLED&&BuildConfig.MUMBAI_PHASE3_BUILD&&BuildConfig.MUMBAI_PHASE2_BUILD;
     private final MainActivity app;
     private final CityTravelFileStore store;
 
@@ -86,12 +88,23 @@ final class CityTravelPreview {
     }
 
     static long mumbaiTime(MainActivity app,long wall){
-        if(!CONNECTED)return wall;
+        if(!CONNECTED&&!BuildConfig.MUMBAI_PHASE2_BUILD)return wall;
         String persisted=new CityTravelFileStore(app.getFilesDir(),true).read();
         if(persisted==null)return wall;
         CityTravelState state=CityTravelState.decode(persisted);
-        return state==null||state.active!=CityTravelState.City.MUMBAI?-1
-                :state.virtualWall(CityTravelState.City.MUMBAI,wall);
+        if(state==null)return wall;
+        if(CONNECTED&&state.active!=CityTravelState.City.MUMBAI)return -1;
+        if(!ENABLED){
+            long adjusted=wall;
+            for(CityTravelState.City other:CityTravelState.City.values()){
+                if(other==CityTravelState.City.MUMBAI)continue;
+                long elapsed=state.account(other).activeMillis;
+                if(elapsed>adjusted)return -1;
+                adjusted-=elapsed;
+            }
+            return adjusted;
+        }
+        return state.virtualWall(CityTravelState.City.MUMBAI,wall);
     }
     private CityTravelState syncMumbai(long now){
         return MumbaiTravelProgress.sync(store,MumbaiDistrictScreen.committedProgress(app),now);

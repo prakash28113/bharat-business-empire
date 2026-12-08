@@ -130,12 +130,17 @@ public final class PlaytestFixesProbe extends Instrumentation {
                 ok(a.changeManager(0,true)&&a.managedOptIn[0],"salaried manager opts in");
                 a.settleAwayOffer(60,now);
                 ok(a.supplies.available(0,1)>1700,"manager replenished in-game stock");
-                ok(a.managerPaidUntil[0]==now-60000+SupplyManager.DAY_MS,"one daily salary paid");
+                ok(a.managerProfitDay[0]==ManagerProfit.day(now-1)&&a.managerDailyProfit[0]>0,"positive daily net profit accrues");
+                double expectedNet=(a.simulation.businessGross(0,MainActivity.RATE[0],1)-a.simulation.businessCosts(0,MainActivity.RATE[0],1))
+                    *a.prestigeBonus()*BusinessSupplies.OFFLINE_AUTOMATIC*60
+                    - a.supplies.refillPrice(0,BusinessSupplies.MAX_SECONDS)*60.0/BusinessSupplies.MAX_SECONDS;
+                ok(Math.abs(expectedNet-a.managerDailyProfit[0])<.001,"salary base reflects realized sales minus supply costs");
                 ok(a.cash<5000,"manager spends normal game cash");
                 Map<String,String> saved=new SaveStore(getTargetContext()).load(java.util.Collections.emptyMap(),now);
-                ok("1".equals(saved.get("smOn0"))&&Long.parseLong(saved.get("smUntil0"))==a.managerPaidUntil[0],"manager state persists");
+                ok("1".equals(saved.get("smOn0"))&&Long.parseLong(saved.get("smDay0"))==a.managerProfitDay[0]
+                    &&Double.longBitsToDouble(Long.parseLong(saved.get("smProfit0")))==a.managerDailyProfit[0],"manager profit persists");
                 ok(Long.parseLong(saved.get("saved"))==now,"same save commits the processed clock watermark");
-                ok(a.changeManager(0,false)&&!a.managedOptIn[0],"manager pauses without deleting remaining paid time");
+                ok(a.changeManager(0,false)&&!a.managedOptIn[0],"manager pauses without deleting the daily profit record");
                 a.openEmpire(8);
                 String price=Store.managerPrice(SupplyManager.productId(0));
                 click(a.content,a.shellFormat(ShellLanguage.Key.MGR_BUY,price),false);

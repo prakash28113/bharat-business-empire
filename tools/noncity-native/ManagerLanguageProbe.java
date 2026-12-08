@@ -83,7 +83,7 @@ public final class ManagerLanguageProbe extends Instrumentation {
                 ui(()->{
                     View dialog=sheet();
                     fit(dialog,ShellLanguage.Key.MGR_EXPLAIN.in(language),false);
-                    fit(dialog,ShellLanguage.Key.MGR_SALARY.format(language,FinanceDisplay.wallet(a.dailyManagerSalary(0))),false);
+                    fit(dialog,ShellLanguage.Key.MGR_SALARY.in(language),false);
                     fit(dialog,ShellLanguage.Key.MGR_HIRE.in(language),true);
                     fit(dialog,ShellLanguage.Key.MGR_BACK.in(language),true);
                     ok(fit(dialog,ShellLanguage.Key.MGR_STORE_LINK.in(language),true).performClick(),"store link uses the visible button");

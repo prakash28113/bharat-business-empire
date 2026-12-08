@@ -15,7 +15,8 @@ public class MumbaiProgressCapsuleTest {
         assertTrue(d.license(0));assertTrue(d.buy(0,NOW));assertTrue(d.completeQaTimer(0,NOW));
         assertTrue(d.setSalariedManager(0,true));
         d.advance(NOW+60000,true);
-        assertEquals(700,d.availableAwayBonus());
+        assertEquals(150,d.earned);
+        assertEquals(350,d.availableAwayBonus());
         return d.serialize();
     }
     @Test public void legacySavesStayV3AndRetainExactCashHoldingsAndPurchases() throws Exception {
@@ -26,7 +27,7 @@ public class MumbaiProgressCapsuleTest {
         for(String k:m.keySet())assertEquals(m.get(k),read.get(k));
         assertFalse(read.containsKey(KEY));
     }
-    @Test public void capsuleRetainsBothIndependentLedgersAndManagerShift() throws Exception {
+    @Test public void capsuleRetainsBothIndependentLedgersAndManagerProfit() throws Exception {
         String exact=district();
         Map<String,String> m=existing();m.put(KEY,MumbaiProgressCapsule.pack(exact));
         byte[] bytes=SaveCodec.encode(m,NOW);
@@ -36,7 +37,7 @@ public class MumbaiProgressCapsuleTest {
         MumbaiDistrict fromBackup=MumbaiDistrict.read(MumbaiProgressCapsule.unpack(read.get(KEY)));
         assertEquals(exact,fromBackup.serialize());
         assertTrue(fromBackup.shops[0].salariedManager);
-        assertEquals(700,fromBackup.availableAwayBonus());
+        assertEquals(350,fromBackup.availableAwayBonus());
     }
     @Test public void cloudDecisionCannotSilentlyEraseDistrictWithLegacyOnlyClient(){
         Map<String,String> m=existing(),cloud=existing();

@@ -55,7 +55,8 @@ public final class MumbaiSaveReviewProbe extends Instrumentation {
         check(m.license(0)&&m.buy(0,now-90000)&&m.completeQaTimer(0,now-90000),"prepare independently built district shop");
         check(m.setSalariedManager(0,true),"district manager fixture");
         m.advance(now-30000,true);check(m.close(0),"no synthetic earnings while checking restart");
-        long expectedWallet=m.wallet(),expectedBonus=m.availableAwayBonus(),expectedPaid=m.shops[0].managerPaidUntil;
+        long expectedWallet=m.wallet(),expectedBonus=m.availableAwayBonus(),expectedDay=m.shops[0].managerProfitDay;
+        double expectedProfit=m.shops[0].managerDailyProfit;
         Map<String,String> complete=new TreeMap<>(prior);
         complete.put(MumbaiProgressCapsule.KEY,MumbaiProgressCapsule.pack(m.serialize()));complete.put("rev","20");
         check(disk.save(CloudMerge.restored(prior,complete),now),"commit combined checkpoint through restore policy");
@@ -71,7 +72,7 @@ public final class MumbaiSaveReviewProbe extends Instrumentation {
             check("qaReceipt1|".equals(app.packTokens),"legacy paid receipt survived");
             MumbaiDistrict imported=MumbaiDistrict.read(MumbaiDistrictScreen.committedProgress(app));
             check(imported!=null&&imported.wallet()==expectedWallet&&imported.availableAwayBonus()==expectedBonus,"both district wallet and optional bonus recovered");
-            check(imported.shops[0].level==1&&imported.shops[0].salariedManager&&imported.shops[0].managerPaidUntil==expectedPaid,"district level, manager and paid shift recovered");
+            check(imported.shops[0].level==1&&imported.shops[0].salariedManager&&imported.shops[0].managerProfitDay==expectedDay&&imported.shops[0].managerDailyProfit==expectedProfit,"district level and per-shop manager profit recovered");
             check(app.snapshot().containsKey(MumbaiProgressCapsule.KEY),"next app save retains the district");
             View dock=app.content.findViewWithTag("firstSessionHustles");
             check(dock!=null,"post-Kirana dock present");
