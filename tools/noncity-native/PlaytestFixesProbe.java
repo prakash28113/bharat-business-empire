@@ -71,7 +71,8 @@ public final class PlaytestFixesProbe extends Instrumentation {
                 Rect map=new Rect();a.cityView.getHitRect(map);
                 Rect top=new Rect();((View)a.mapWorthPocket.getParent()).getHitRect(top);
                 Rect bottom=new Rect();((View)a.fullBtn.getParent()).getHitRect(bottom);
-                ok(!Rect.intersects(map,top)&&!Rect.intersects(map,bottom),"map controls have separate touch regions");
+                ok(map.top==0&&map.bottom==mapContainer.getHeight(),"map art reaches both edges without cream gutters");
+                ok(!Rect.intersects(top,bottom)&&map.contains(top)&&map.contains(bottom),"separate controls stay inside the painted card");
                 click(dock,"Missions",true);
                 ok(a.selectedTab==4&&a.empireView==3,"Missions opens");
                 a.showTab(0);a.enterFullMap();

@@ -18,11 +18,20 @@ public class SupplyBuildPolicyTest {
     }
 
     @Test public void actualStoreVariantDoesNotEnableQaFlags() {
-        if (!BuildConfig.GATE_TEST_BUILD) {
+        if (BuildConfig.APPLICATION_ID.equals("in.gullytycoon.game")) {
+            assertFalse(BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD);
+            assertFalse(BuildConfig.GATE_TEST_BUILD);
             assertFalse(BuildConfig.MUMBAI_PHASE2_BUILD);
             assertFalse(BuildConfig.MUMBAI_PHASE3_BUILD);
             assertEquals(BuildConfig.SUPPLY_TRIAL_BUILD, BusinessSupplies.enabled(
                 BuildConfig.SUPPLY_TRIAL_BUILD, BuildConfig.GATE_TEST_BUILD, true));
+        }
+    }
+    @Test public void explicitOwnerHyderabadBuildNeverUsesThePlayPackage() {
+        if (BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD) {
+            assertEquals("in.gullytycoon.game.qa.ownerreview23",BuildConfig.APPLICATION_ID);
+            assertTrue(BuildConfig.MUMBAI_PHASE2_BUILD&&BuildConfig.MUMBAI_PHASE3_BUILD);
+            assertFalse(BuildConfig.GATE_TEST_BUILD);
         }
     }
 }

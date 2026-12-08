@@ -541,17 +541,43 @@ public class MainActivity extends Activity {
     void hero(){LinearLayout c=vertical();c.setPadding(dp(18),dp(16),dp(18),dp(16));c.setBackground(shape(PANEL,20));add(c,text("YOUR BUSINESS PORTFOLIO",12,SAFFRON,true),8);
         View skyline=new SkylineView();skyline.setContentDescription("Original Mumbai skyline illustration");c.addView(skyline,new LinearLayout.LayoutParams(-1,dp(88)));add(c,text("Mumbai • Growing across Bharat",14,MUTED,false),12);LinearLayout stats=new LinearLayout(this);c.addView(stats);stat(stats,"NET WORTH",money(cash+assets()));stat(stats,"BUSINESSES",""+totalOwned());add(content,c,16);}
     void stat(LinearLayout row,String name,String value){LinearLayout l=vertical();l.setPadding(dp(10),dp(12),dp(8),dp(10));l.setBackground(shape(Color.rgb(17,33,58),12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(3),0,dp(3),0);row.addView(l,p);add(l,text(name,10,MUTED,true),7);add(l,text(value,17,WHITE,true),0);}
+    static final String HOME_OBJECTIVE_TAG = "home-city-objective";
     void home(){
         if(!named()){welcomePage();return;}
         cityCard();listedBanner();
-        if(preKirana()){
-            if(!tutorialActive()){
-                if(starterSupplyGoal())add(content,kiranaSupplyGoal(false),10);else goalCard();
-            }
+        if(preKirana()&&!tutorialActive()){
+            int before=content.getChildCount();
+            if(starterSupplyGoal())add(content,kiranaSupplyGoal(false),10);else goalCard();
+            if(content.getChildCount()>before)content.getChildAt(before).setTag(HOME_OBJECTIVE_TAG);
         }
         homeDock();
         if(preKirana()&&!starterSupplyGoal())supplyCard(0);
         awayCard();
+        fitCityInHomeViewport();
+    }
+
+    /** Fit the full-bleed map and its next action to the real scroll viewport after insets,
+        header, navigation and enlarged text are laid out. Do not infer usable height from screenHeightDp. */
+    private void fitCityInHomeViewport(){
+        if(getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE)return;
+        final ScrollView pane=scroll;
+        final CityView map=cityView;
+        final View goal=content.findViewWithTag(HOME_OBJECTIVE_TAG);
+        final View next=goal!=null?goal:content.findViewWithTag("firstSessionHustles");
+        if(map==null||next==null)return;
+        pane.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener(){
+            @Override public boolean onPreDraw(){
+                if(pane.getViewTreeObserver().isAlive())pane.getViewTreeObserver().removeOnPreDrawListener(this);
+                if(scroll!=pane||selectedTab!=0||cityView!=map||fullMapLayer!=null||!map.isAttachedToWindow())return true;
+                int visible=pane.getHeight()-pane.getPaddingTop()-pane.getPaddingBottom();
+                int outside=next.getBottom()-map.getHeight();
+                int wanted=Math.min(map.getHeight(),Math.max(dp(156),visible-outside-dp(8)));
+                if(wanted>=map.getHeight())return true;
+                android.view.ViewGroup.LayoutParams layout=map.getLayoutParams();
+                layout.height=wanted;map.setLayoutParams(layout);
+                return false;
+            }
+        });
     }
     // ---- Onboarding, goals and progressive unlocks (plan v3 phase 1) ----
     android.content.SharedPreferences playerPrefs(){return getSharedPreferences("bbe_profile",MODE_PRIVATE);}
@@ -905,7 +931,6 @@ public class MainActivity extends Activity {
         if(f.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)f.getParent()).removeView(f);
         fullMapLayer=new android.widget.FrameLayout(this);fullMapLayer.setBackgroundColor(0xff000000);
         android.widget.FrameLayout.LayoutParams mapLp=new android.widget.FrameLayout.LayoutParams(-1,-1);
-        mapLp.topMargin=dp(62);mapLp.bottomMargin=dp(CityView.MAP_RESIZE_SIZE+CityView.MAP_RESIZE_MARGIN+4);
         cityView.setLayoutParams(mapLp);cityView.setFill(true);
         fullMapLayer.addView(f,new android.widget.FrameLayout.LayoutParams(-1,-1));
         if(mapWorthPocket!=null){
@@ -946,9 +971,8 @@ public class MainActivity extends Activity {
             mapHeight=Math.min(mapHeight,dp(Math.max(165,config.screenHeightDp-352)));
         }
         android.widget.FrameLayout.LayoutParams mapLp=new android.widget.FrameLayout.LayoutParams(-1,mapHeight);
-        mapLp.topMargin=dp(62);mapLp.bottomMargin=dp(CityView.MAP_RESIZE_SIZE+CityView.MAP_RESIZE_MARGIN+4);
         f.addView(cityView,mapLp);
-        // One measured row shares the map width instead of letting the HUD controls overlap.
+        // Draw continuous map art beneath the controls; only the controls themselves take taps.
         LinearLayout tools=new LinearLayout(this);tools.setGravity(Gravity.CENTER_VERTICAL);
         tools.setPadding(dp(9),0,dp(9),0);
         View helper=advisor(f,munimTip());
@@ -964,10 +988,14 @@ public class MainActivity extends Activity {
         toolLp.topMargin=dp(8);f.addView(tools,toolLp);
         cityView.refreshSupplyWarnings();
         // One enlarge button (pinch still zooms): bottom-right of the city; it shows the collapse icon while the map is full screen.
-        LinearLayout zc=vertical();zc.setGravity(Gravity.END);fullBtn=new android.widget.ImageView(this);mapSizeIcon();fullBtn.setBackground(shape(G_CREAM,22));fullBtn.setAlpha(.9f);fullBtn.setPadding(dp(9),dp(9),dp(9),dp(9));fullBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);fullBtn.setOnClickListener(v->{buzz(v);if(fullMapLayer==null)enterFullMap();else exitFullMap(true);});zc.addView(fullBtn,new LinearLayout.LayoutParams(dp(CityView.MAP_RESIZE_SIZE),dp(CityView.MAP_RESIZE_SIZE)));
+        LinearLayout zc=vertical();zc.setGravity(Gravity.END);fullBtn=new android.widget.ImageView(this);mapSizeIcon();fullBtn.setFocusable(true);fullBtn.setBackground(shape(G_CREAM,22));fullBtn.setAlpha(.9f);fullBtn.setPadding(dp(9),dp(9),dp(9),dp(9));fullBtn.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);fullBtn.setOnClickListener(v->{buzz(v);if(fullMapLayer==null)enterFullMap();else exitFullMap(true);});zc.addView(fullBtn,new LinearLayout.LayoutParams(dp(CityView.MAP_RESIZE_SIZE),dp(CityView.MAP_RESIZE_SIZE)));
         android.widget.FrameLayout.LayoutParams zlp=new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.END);zlp.setMargins(0,0,dp(CityView.MAP_RESIZE_MARGIN),dp(CityView.MAP_RESIZE_MARGIN));f.addView(zc,zlp);
         if(edge){LinearLayout.LayoutParams flp=new LinearLayout.LayoutParams(-1,-2);flp.leftMargin=-dp(16);flp.rightMargin=-dp(16);flp.topMargin=-dp(13);flp.bottomMargin=dp(10);content.addView(f,flp);}else add(content,f,guide?9:16);
-        if(guide)add(content,tutorialStep()==0?chaiMission():starterSupplyGoal()?kiranaSupplyGoal(true):firstSessionCard(true),10);
+        if(guide){
+            View objective=tutorialStep()==0?chaiMission():starterSupplyGoal()?kiranaSupplyGoal(true):firstSessionCard(true);
+            objective.setTag(HOME_OBJECTIVE_TAG);
+            add(content,objective,10);
+        }
         // Celebrate buildings that reached a new look since the city was last seen.
         int[] seen=cityStages();boolean changed=false;int opening=0;for(int j=0;j<owned.length&&j<CityView.LOTS;j++)if(seen[j]==0&&CityArt.stage(owned[j])>0)opening++;final boolean single=opening==1;for(int j=0;j<owned.length&&j<CityView.LOTS;j++){int st=CityArt.stage(owned[j]);if(st>seen[j]){final int b=j,old=seen[j];seen[j]=st;changed=true;cityView.post(()->{if(old==0){if(single)cityView.grandOpening(b);else cityView.markBuilt(b);Sfx.play(Sfx.FANFARE);toast("Your "+NAMES[b]+" is open for business!");}else{cityView.celebrate(b);Sfx.play(Sfx.FANFARE);toast(CityArt.STAGE_NAMES[b][Math.max(0,old-1)]+" grew into a "+CityArt.stageName(b,owned[b])+"!");}});}else if(st<seen[j]){seen[j]=st;changed=true;}}
         if(changed)playerPrefs().edit().putString("cityStages",joinInts(seen)).apply();}
@@ -1914,7 +1942,7 @@ public class MainActivity extends Activity {
         }
         spacer(content,5);
         if(supplyTrial()||BuildConfig.MUMBAI_PHASE2_BUILD)button(content,"Mumbai expansion preview",()->openEmpire(13));
-        if(BuildConfig.MUMBAI_PHASE3_BUILD){spacer(content,8);button(content,"Four-city travel lab",()->openEmpire(18));}
+        if(BuildConfig.MUMBAI_PHASE3_BUILD){spacer(content,8);button(content,BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD?"Hyderabad preview":"Four-city travel lab",()->openEmpire(18));}
         if(operating)button(content,"Hustles & extras",()->openEmpire(12));
         spacer(content,7);button(content,"Headquarters",()->openEmpire(11));
         spacer(content,7);button(content,shell(ShellLanguage.Key.SETTINGS),()->openEmpire(5));
@@ -1960,6 +1988,7 @@ public class MainActivity extends Activity {
         }
     }
     void citySelectionSheet(){
+        if(BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD&&CityTravelPreview.CONNECTED){openEmpire(18);return;}
         android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         LinearLayout body=vertical();body.setPadding(dp(20),dp(19),dp(20),dp(22));
         add(body,gameText("Your cities",24,WHITE,true),8);

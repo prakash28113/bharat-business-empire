@@ -44,7 +44,7 @@ final class CityTravelPreview {
         CityTravelState current=old.tick(now);
         if(canPrepareReview(current,snapshot)){
             app.add(summary,app.text("Fresh QA install only: load a sample completed Mumbai district to try Hyderabad now. Existing saves are not overwritten.",13,app.MUTED,false),7);
-            app.button(summary,"Prepare fresh Hyderabad test",this::prepareReview);
+            app.button(summary,BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD?"Unlock Hyderabad preview":"Prepare fresh Hyderabad test",this::prepareReview);
         }
         Music.activeCity(current.active);
         CityTravelState.Summary totals=current.summary();
@@ -59,7 +59,10 @@ final class CityTravelPreview {
             app.button(summary,"Load Mumbai Prestige test fixture",this::seedMumbai);
         if(current.unusedBoosters>0&&current.account(current.active).boostLeft()==0)
             app.button(summary,"Start a test booster in "+label(current.active),()->apply(CityTravelState.activateBooster(store,System.currentTimeMillis())));
-        for(CityTravelState.City city:CityTravelState.City.values())addCity(current,city);
+        for(CityTravelState.City city:CityTravelState.City.values()){
+            if(BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD&&laterCity(city))continue;
+            addCity(current,city);
+        }
     }
 
     private void addCity(CityTravelState state,CityTravelState.City city){
