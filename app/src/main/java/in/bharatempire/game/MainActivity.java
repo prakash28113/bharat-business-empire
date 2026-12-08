@@ -2026,14 +2026,15 @@ public class MainActivity extends Activity {
     void achievements(){
         String[] names={"First Entrepreneur","Local Business Owner","Rising Investor","Property Baron","Crorepati"};
         String[] desc={"Open your first business","Own five businesses","Own 25 stock shares","Buy your first property","Reach ₹1 crore net worth"};
-        double[] prizes={200,1500,3000,10000,100000};
-        boolean[] met={totalOwned()>=1,totalOwned()>=5,totalShares()>=25,totalProperties()>=1,cash+assets()>=10000000};
+        double[] have=milestoneValues();
+        boolean[] met=new boolean[MilestoneClaim.COUNT];
+        for(int i=0;i<met.length;i++)met[i]=have[i]>=MilestoneClaim.goal(i);
         add(content,text("🏆  MILESTONE REWARDS",18,GOLD,true),12);
         for(int i=0;i<names.length;i++){
             final int j=i;LinearLayout c=card();add(c,text((met[i]?"✦  ":"◇  ")+names[i],17,WHITE,true),6);
-            line(c,desc[i],MUTED);line(c,"Reward: "+money(prizes[i]),GOLD);
+            line(c,desc[i],MUTED);line(c,"Reward: "+money(MilestoneClaim.reward(i)),GOLD);
             if((rewardMask&(1<<i))!=0)line(c,"✓ Claimed",GREEN);
-            else if(met[i])button(c,"CLAIM REWARD",()->{if((rewardMask&(1<<j))!=0)return;rewardMask|=1<<j;cash+=prizes[j];ledger("Milestone reward");earnXp(75);save();showTab(4);rewardReveal("MILESTONE UNLOCKED",names[j],prizes[j],"+75 XP",CityArt.MUNIM_CHEER);});
+            else if(met[i])button(c,"CLAIM REWARD",()->claimMilestone(j,names[j]));
             else line(c,"Locked — keep growing",MUTED);
             add(content,c,10);
         }
@@ -2411,6 +2412,32 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    private double[] milestoneValues(){
+        int businesses=totalOwned();
+        return new double[]{businesses,businesses,totalShares(),totalProperties(),cash+assets()};
+    }
+    /** The award marker and its money/XP must reach disk before success can be displayed. */
+    boolean claimMilestone(int index,String title){
+        if(index<0||index>=MilestoneClaim.COUNT)return false;
+        int nextMask=MilestoneClaim.nextMask(index,rewardMask,milestoneValues()[index]);
+        if(nextMask<0)return false;
+        if(cloudRestoring||settlingSales){toast(shell(ShellLanguage.Key.MILESTONE_SAVE_FAILED));return false;}
+        long now=System.currentTimeMillis();
+        double reward=MilestoneClaim.reward(index);
+        double nextCash=Simulation.safe(cash+reward),nextXp=Economy.balance(xp+MilestoneClaim.XP,0);
+        java.util.Map<String,Object> staged=snapshot();
+        staged.put("cash",Double.doubleToRawLongBits(nextCash));
+        staged.put("xp",Double.doubleToRawLongBits(nextXp));
+        staged.put("rewardMask",nextMask);
+        if(!saveStore.save(staged,now)){toast(shell(ShellLanguage.Key.MILESTONE_SAVE_FAILED));return false;}
+        rewardMask=nextMask;cash=nextCash;xp=nextXp;
+        lastDiskSave=now;recordClock(lastSaved);saveFailureShown=false;saveAfterSales=false;
+        savedSalesRows();ledger("Milestone reward");cloudUpload(false);
+        if(selectedTab==4)showTab(4);
+        rewardReveal("MILESTONE UNLOCKED",title,reward,"+"+MilestoneClaim.XP+" XP",CityArt.MUNIM_CHEER);
+        return true;
+    }
+
     // ===== Missions & awards: bento grid (empireView 3) =====
     void missionsBento(){
         int day=utcDay();if(simulation.missionDay<day){simulation.missionDay=day;simulation.missionMask=0;}
@@ -2444,20 +2471,21 @@ public class MainActivity extends Activity {
         String[] mNames={"First Entrepreneur","Local Business Owner","Rising Investor","Property Baron","Crorepati"};
         String[] mDesc={"Open your first business","Own five businesses","Own 25 stock shares","Buy your first property","Reach ₹1 crore net worth"};
         String[] mIcons={"store","building","trend","home","crown"};
-        double[] prizes={200,1500,3000,10000,100000};
-        double worth=cash+assets();double[] mHave={totalOwned(),totalOwned(),totalShares(),totalProperties(),worth},mNeed={1,5,25,1,10000000};
+        double[] mHave=milestoneValues();double worth=mHave[4];
+        double[] mNeed=new double[MilestoneClaim.COUNT];
+        for(int i=0;i<mNeed.length;i++)mNeed[i]=MilestoneClaim.goal(i);
         int claimed=0;for(int i=0;i<5;i++)if((rewardMask&(1<<i))!=0)claimed++;
         LinearLayout mh=new LinearLayout(this);mh.setGravity(Gravity.CENTER_VERTICAL);mh.addView(FigmaUi.style(text("Milestones",17,WHITE,true),FigmaUi.Style.TITLE_M),new LinearLayout.LayoutParams(0,-2,1));
         mh.addView(FigmaUi.style(text(claimed+" of 5 claimed",12,MUTED,true),FigmaUi.Style.LABEL_M));add(content,mh,10);
         java.util.List<Integer> claimable=new java.util.ArrayList<>(),rest=new java.util.ArrayList<>();
         for(int i=0;i<4;i++){boolean got=(rewardMask&(1<<i))!=0;if(!got&&mHave[i]>=mNeed[i])claimable.add(i);else rest.add(i);}
         boolean bigReady=(rewardMask&(1<<4))==0&&mHave[4]>=mNeed[4];if(bigReady)claimable.add(4);
-        for(int i:claimable)add(content,milestoneTile(i,mNames,mDesc,mIcons,prizes,mHave,mNeed,true),10);
-        for(int k=0;k<rest.size();k+=2){LinearLayout row=new LinearLayout(this);row.addView(milestoneTile(rest.get(k),mNames,mDesc,mIcons,prizes,mHave,mNeed,false),new LinearLayout.LayoutParams(0,-1,1));
-            if(k+1<rest.size()){LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(0,-1,1);rl.leftMargin=dp(10);row.addView(milestoneTile(rest.get(k+1),mNames,mDesc,mIcons,prizes,mHave,mNeed,false),rl);}
+        for(int i:claimable)add(content,milestoneTile(i,mNames,mDesc,mIcons,mHave,mNeed,true),10);
+        for(int k=0;k<rest.size();k+=2){LinearLayout row=new LinearLayout(this);row.addView(milestoneTile(rest.get(k),mNames,mDesc,mIcons,mHave,mNeed,false),new LinearLayout.LayoutParams(0,-1,1));
+            if(k+1<rest.size()){LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(0,-1,1);rl.leftMargin=dp(10);row.addView(milestoneTile(rest.get(k+1),mNames,mDesc,mIcons,mHave,mNeed,false),rl);}
             else{LinearLayout.LayoutParams rl=new LinearLayout.LayoutParams(0,-1,1);rl.leftMargin=dp(10);row.addView(new View(this),rl);}
             add(content,row,10);}
-        if(!bigReady)add(content,crorepatiTile(prizes[4],worth,(rewardMask&(1<<4))!=0),12);
+        if(!bigReady)add(content,crorepatiTile(MilestoneClaim.reward(4),worth,(rewardMask&(1<<4))!=0),12);
     }
 
     View missionTile(int i,String[] names,double[] have,double[] need,String[] icons,String[] units,boolean tall,int renderedDay){
@@ -2479,16 +2507,17 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    View milestoneTile(int i,String[] names,String[] desc,String[] icons,double[] prizes,double[] have,double[] need,boolean wide){
+    View milestoneTile(int i,String[] names,String[] desc,String[] icons,double[] have,double[] need,boolean wide){
         final int j=i;boolean got=(rewardMask&(1<<i))!=0,ready=!got&&have[i]>=need[i];
         LinearLayout t=vertical();t.setPadding(dp(14),dp(14),dp(14),dp(14));GradientDrawable bg=shape(ready?FigmaUi.PRIMARY_SOFT:PANEL,20);bg.setStroke(dp(1),ready?SAFFRON:FigmaDarkTheme.BORDER);t.setBackground(bg);
+        t.setContentDescription(names[i]+(got?", claimed":ready?", ready to claim":", in progress"));
         LinearLayout h=new LinearLayout(this);h.setGravity(Gravity.CENTER_VERTICAL);
         h.addView(iconTile(got?"check":ready?"trophy":icons[i],got?GREEN:ready?SAFFRON:MUTED,got?FigmaUi.GAIN_SOFT:ready?PANEL:PANEL2,36,18,12),new LinearLayout.LayoutParams(dp(36),dp(36)));
         if(wide){LinearLayout hc=vertical();LinearLayout.LayoutParams hcl=new LinearLayout.LayoutParams(0,-2,1);hcl.leftMargin=dp(12);h.addView(hc,hcl);add(hc,FigmaUi.style(text("MILESTONE UNLOCKED",10,GOLD,true),FigmaUi.Style.LABEL_S),2);add(hc,FigmaUi.style(text(names[i],16,WHITE,true),FigmaUi.Style.TITLE_S),0);
-            h.addView(FigmaUi.style(text(money(prizes[i]),18,GOLD,true),FigmaUi.Style.NUMBER_S));add(t,h,12);
-            TextView claim=pillButton("CLAIM REWARD · "+money(prizes[i]),SAFFRON,FigmaUi.ON_ACCENT,()->{if((rewardMask&(1<<j))!=0)return;rewardMask|=1<<j;cash+=prizes[j];ledger("Milestone reward");earnXp(75);save();showTab(4);rewardReveal("MILESTONE UNLOCKED",names[j],prizes[j],"+75 XP",CityArt.MUNIM_CHEER);});
+            h.addView(FigmaUi.style(text(money(MilestoneClaim.reward(i)),18,GOLD,true),FigmaUi.Style.NUMBER_S));add(t,h,12);
+            TextView claim=pillButton("CLAIM REWARD · "+money(MilestoneClaim.reward(i)),SAFFRON,FigmaUi.ON_ACCENT,()->claimMilestone(j,names[j]));
             t.addView(claim,new LinearLayout.LayoutParams(-1,dp(46)));return t;}
-        View sp=new View(this);h.addView(sp,new LinearLayout.LayoutParams(0,1,1));h.addView(FigmaUi.style(text(got?"Claimed":money(prizes[i]),12,got?GREEN:GOLD,true),FigmaUi.Style.NUMBER_S));add(t,h,12);
+        View sp=new View(this);h.addView(sp,new LinearLayout.LayoutParams(0,1,1));h.addView(FigmaUi.style(text(got?"Claimed":money(MilestoneClaim.reward(i)),12,got?GREEN:GOLD,true),FigmaUi.Style.NUMBER_S));add(t,h,12);
         add(t,FigmaUi.style(text(names[i],14,got?MUTED:WHITE,true),FigmaUi.Style.TITLE_S),2);
         TextView ds=FigmaUi.style(text(desc[i],12,MUTED,false),FigmaUi.Style.BODY_S);add(t,ds,10);
         View fill=new View(this);t.addView(fill,new LinearLayout.LayoutParams(-1,0,1));
