@@ -8,3 +8,7 @@ The stock-enabled build previously exposed a second, old “Hire” action in **
 - `tools/noncity-native/run-manager-language.sh` tests the compact real Android layout and in-app manager navigation in four languages on a disposable emulator, with no existing package, Wi-Fi or mobile network route. Configure the emulator to 320 dp width and font scale at least 1.3 before running. Use `-PgullyPlaytestFixes=true` and the isolated QA debug package and matching local QA debug keystore. It never runs on the installed owner or closed-Alpha app.
 
 Live no-charge purchase/restore and two-client cloud checks remain outstanding. Closed Alpha has not been updated.
+
+## Native verification
+
+API 28, 320 dp width, font scale 1.35, offline QA with fake Store and no account. Passed 261 checks through actual Android widgets across English, Telugu, Hindi and Hinglish: no truncated glyph-bearing lines or ellipses, at least 48 dp touch height, Details-to-manager sheet, salary explanation, Store link and price label, and stale callback redirected before spending. No fake or live checkout triggered. The first test run was corrected to ignore invisible trailing line whitespace in Android's layout width measurement; audited using line maximum, ellipses, and text coverage after correction. No physical or live Play result is implied.
