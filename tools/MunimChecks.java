@@ -20,7 +20,7 @@ public class MunimChecks {
         topic("how to earn more", "managers"); topic("paisa kaise kamaye", "managers"); topic("kamai badhao", "managers");
         topic("what happens when I close the app", "8 hours"); topic("offline earnings", "8 hours");
         topic("watch video boost", "30 minutes"); topic("how do i play", "Hustles"); topic("tutorial", "Hustles");
-        topic("new phone how to keep progress", "cloud save"); topic("remove ads", "Remove Ads"); topic("no notification coming", "notifications");
+        topic("new phone how to keep progress", "cloud backup"); topic("remove ads", "Remove Ads"); topic("no notification coming", "notifications");
         topic("hello", "Namaste"); topic("thank you", "pleasure"); topic("who are you", "Munim-ji"); topic("Holi", "Festivals");
         topic("what is the empty plot", "swipe"); topic("people walking out of houses", "houses"); topic("hyderabad unlock", "city");
         // Release-readiness audit: Munim-ji must never claim a feature that is not built and tested.
@@ -28,7 +28,11 @@ public class MunimChecks {
         for (String q : featureQs) { String x = a(q, new MunimBrain.Facts()).text.toLowerCase(java.util.Locale.US);
             for (String banned : new String[]{"signed in to google", "synced to", "backed up to", "leaderboard", "play games", "friends can", "multiplayer is", "restore from the cloud", "cloud save is on", "cloud save is enabled"})
                 ok(!x.contains(banned), "Munim must not claim a missing feature (" + banned + ") for: " + q); }
-        ok(a("new phone how to keep progress", new MunimBrain.Facts()).text.toLowerCase(java.util.Locale.US).contains("not available"), "save answer says cloud save is not available");
+        ok(a("new phone how to keep progress", new MunimBrain.Facts()).text.toLowerCase(java.util.Locale.US).contains("isn't available"), "save answer says cloud backup is unavailable");
+        MunimBrain.Facts cloud = new MunimBrain.Facts(); cloud.cloudAvailable=true;
+        ok(a("restore my progress on a new phone",cloud).text.contains("Play Games sign-in"),"supported but signed-out branch offers setup");
+        cloud.cloudSignedIn=true;
+        ok(a("restore my progress on a new phone",cloud).text.contains("signing in alone doesn't confirm a backup"),"signed-in branch does not claim a verified backup");
         // v14: every question gets a useful reply; closed features say when they open.
         topic("what is net worth", "cash plus"); topic("which business should I buy first", "Pays back"); topic("is the game free", "free");
         topic("game crash ho gaya", "Close and reopen"); topic("how do I unlock things", "₹1 lakh"); topic("can I play with friends", "single-player");
