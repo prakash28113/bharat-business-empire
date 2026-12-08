@@ -16,13 +16,28 @@ def approved_target(serial, shell):
     if shell("getprop", "sys.boot_completed").strip() != "1":
         raise ValueError("Emulator has not finished booting")
 
-    def packages(*section):
-        return set(line.strip().removeprefix("package:") for line in shell("pm", "list", "packages", *section).splitlines()
-                   if line.strip().startswith("package:"))
+    # Keep the smoke target single-profile. A clean owner user does not imply
+    # the same APK or save is absent in another profile on the same emulator.
+    profile_records = [
+        line.strip() for line in shell("pm", "list", "users").splitlines()
+        if line.strip() and line.strip() != "Users:"
+    ]
+    profiles = [re.match(r"^UserInfo\{([0-9]+):", line) for line in profile_records]
+    if len(profiles) != 1 or not profiles[0] or profiles[0].group(1) != "0":
+        raise ValueError("Use a fresh single-profile Google Play emulator")
+    if shell("am", "get-current-user").strip() != "0":
+        raise ValueError("Expected the isolated emulator's default profile")
 
-    system = packages("-s")
-    if not {"com.android.vending", "com.google.android.gms"} <= system:
-        raise ValueError("Select an official Google Play system image; the Play Store or Play services is missing")
+    def packages(*section):
+        listing = shell("pm", "list", "packages", *section, "--user", "0")
+        lines = [line.strip() for line in listing.splitlines() if line.strip()]
+        if not lines or any(not re.fullmatch(r"package:[A-Za-z0-9_.]+", line) for line in lines):
+            raise ValueError("Could not verify the installed packages")
+        return {line.removeprefix("package:") for line in lines}
+
+    enabled_system = packages("-s", "-e")
+    if not {"com.android.vending", "com.google.android.gms"} <= enabled_system:
+        raise ValueError("Select an official Google Play system image; the Play Store or Play services is missing or disabled")
     if any(name == PACKAGE or name.startswith(PACKAGE + ".") for name in packages("-u")):
         raise ValueError("A Gully Tycoon package already exists; keep it intact and use a fresh isolated emulator")
 

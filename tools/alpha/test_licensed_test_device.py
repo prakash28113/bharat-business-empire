@@ -7,8 +7,10 @@ class DeviceGateTest(unittest.TestCase):
         self.values = {
             ("getprop", "ro.kernel.qemu"): "1\n",
             ("getprop", "sys.boot_completed"): "1\n",
-            ("pm", "list", "packages", "-s"): "package:com.android.vending\npackage:com.google.android.gms\n",
-            ("pm", "list", "packages", "-u"): "package:com.android.vending\npackage:com.google.android.gms\n",
+            ("pm", "list", "users"): "Users:\n\tUserInfo{0:Owner:13} running\n",
+            ("am", "get-current-user"): "0\n",
+            ("pm", "list", "packages", "-s", "-e", "--user", "0"): "package:com.android.vending\npackage:com.google.android.gms\n",
+            ("pm", "list", "packages", "-u", "--user", "0"): "package:com.android.vending\npackage:com.google.android.gms\n",
         }
         self.calls = []
 
@@ -34,13 +36,32 @@ class DeviceGateTest(unittest.TestCase):
             self.values[("getprop", p)] = "1"
 
     def test_refuses_partial_or_sideloaded_play(self):
-        self.values[("pm", "list", "packages", "-s")] = "package:com.google.android.gms\n"
+        self.values[("pm", "list", "packages", "-s", "-e", "--user", "0")] = "package:com.google.android.gms\n"
         with self.assertRaisesRegex(ValueError, "Play Store"):
             approved_target("emulator-5554", self.shell)
 
     def test_preserves_existing_apps_and_saves(self):
         for pkg in ("in.gullytycoon.game", "in.gullytycoon.game.qa.playtestfixes"):
             with self.subTest(pkg=pkg):
-                self.values[("pm", "list", "packages", "-u")] = f"package:{pkg}"
+                self.values[("pm", "list", "packages", "-u", "--user", "0")] = f"package:{pkg}"
                 with self.assertRaisesRegex(ValueError, "already exists"):
                     approved_target("emulator-5554", self.shell)
+
+
+    def test_refuses_secondary_or_unreadable_profile_list(self):
+        for listing in ("", "Users:\nmalformed", "Users:\n UserInfo{10:Guest:4}",
+                        "Users:\n UserInfo{0:Owner:13} running\n UserInfo{10:Work:4}"):
+            with self.subTest(listing=listing), self.assertRaisesRegex(ValueError, "single-profile"):
+                self.values[("pm", "list", "users")] = listing
+                approved_target("emulator-5554", self.shell)
+
+    def test_refuses_wrong_active_profile(self):
+        self.values[("am", "get-current-user")] = "10\n"
+        with self.assertRaisesRegex(ValueError, "default profile"):
+            approved_target("emulator-5554", self.shell)
+
+    def test_fails_closed_when_package_output_is_unreadable(self):
+        for output in ("", "SecurityException: permission denied", "package:invalid path"):
+            with self.subTest(output=output), self.assertRaisesRegex(ValueError, "installed packages"):
+                self.values[("pm", "list", "packages", "-u", "--user", "0")] = output
+                approved_target("emulator-5554", self.shell)

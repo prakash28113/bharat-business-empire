@@ -77,7 +77,8 @@ install (use the exact serial from `adb devices`):
 python tools/alpha/check_licensed_test_device.py --serial emulator-5554
 ```
 
-This refuses physical devices, the offline emulator, and emulators with any
-existing Gully Tycoon install or retained Play package. It checks prerequisite
+This refuses physical devices, emulators with extra Android profiles or a
+disabled Play Store/Play services, and any existing or retained Gully Tycoon
+package. Use a fresh single-profile emulator instead of deleting anything. It checks prerequisite
 signals, not Play account eligibility, pricing, or cloud sync. It never installs
 or deletes an app and does not read account details.
