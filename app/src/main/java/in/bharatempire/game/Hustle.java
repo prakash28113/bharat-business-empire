@@ -44,6 +44,14 @@ final class Hustle {
     /** New player before the first job: the first offer is a quick 2-minute job so the tutorial flows. */
     boolean beginner;
     int reputation, done;
+    /** One-time Kirana seed bonus; serialized with the wallet in the same transaction. */
+    boolean starterBonusPaid;
+
+    boolean claimStarterBonus(boolean kiranaStarted, boolean priorVersionPaid) {
+        if(done!=1||kiranaStarted||priorVersionPaid||starterBonusPaid)return false;
+        starterBonusPaid=true;
+        return true;
+    }
     long seed = 1;
 
     boolean hasOffer(int k) { return payout[k] > 0 && startedAt[k] == 0; }
@@ -115,13 +123,30 @@ final class Hustle {
     /** Throws an offer away so a new one can come in. */
     void skip(int k) { if (hasOffer(k)) clear(k); }
 
+    Hustle draft() {
+        Hustle next=new Hustle();
+        next.apply(this);
+        return next;
+    }
+
+    void apply(Hustle next) {
+        System.arraycopy(next.biz,0,biz,0,MAX_SLOTS);
+        System.arraycopy(next.job,0,job,0,MAX_SLOTS);
+        System.arraycopy(next.minutes,0,minutes,0,MAX_SLOTS);
+        System.arraycopy(next.startedAt,0,startedAt,0,MAX_SLOTS);
+        System.arraycopy(next.offeredAt,0,offeredAt,0,MAX_SLOTS);
+        System.arraycopy(next.payout,0,payout,0,MAX_SLOTS);
+        System.arraycopy(next.cost,0,cost,0,MAX_SLOTS);
+        slots=next.slots;beginner=next.beginner;reputation=next.reputation;done=next.done;seed=next.seed;starterBonusPaid=next.starterBonusPaid;
+    }
+
     void write(Map<String, Object> map) {
         for (int k = 0; k < MAX_SLOTS; k++) {
             map.put("hub" + k, biz[k]); map.put("huj" + k, job[k]); map.put("hum" + k, minutes[k]);
             map.put("hus" + k, Long.toString(startedAt[k])); map.put("huo" + k, Long.toString(offeredAt[k]));
             map.put("hup" + k, Double.doubleToRawLongBits(payout[k])); map.put("huc" + k, Double.doubleToRawLongBits(cost[k]));
         }
-        map.put("huRep", reputation); map.put("huDone", done); map.put("huSeed", Long.toString(seed));
+        map.put("huRep", reputation); map.put("huDone", done); map.put("huStarterPaid", starterBonusPaid ? 1 : 0); map.put("huSeed", Long.toString(seed));
     }
 
     void read(Map<String, String> map) {
@@ -136,6 +161,7 @@ final class Hustle {
         }
         reputation = Math.max(0, Math.min(1000, Simulation.integer(map, "huRep")));
         done = Math.max(0, Simulation.integer(map, "huDone"));
+        starterBonusPaid = "1".equals(map.get("huStarterPaid"));
         long s = Simulation.longOf(map, "huSeed"); seed = s > 0 ? s : 1;
     }
 }

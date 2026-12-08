@@ -30,27 +30,56 @@ android { namespace 'in.bharatempire.game'; compileSdk 36
 dependencies { testImplementation 'junit:junit:4.13.2' }
 
 def travelLab = project.findProperty('gullyPhase3') == 'true'
+def playtestFixes = project.findProperty('gullyPlaytestFixes') == 'true'
+def ownerReview = project.findProperty('gullyOwnerReview') == 'true'
+def hyderabadReview = project.findProperty('gullyHyderabadReview') == 'true'
+def combinedOwnerReview = project.findProperty('gullyCombinedOwnerReview') == 'true'
+def mumbaiOwnerAudit = project.findProperty('gullyMumbaiOwnerAudit') == 'true'
+if (mumbaiOwnerAudit && (!ownerReview || !playtestFixes || project.findProperty('gullyPhase2') != 'true' || combinedOwnerReview || hyderabadReview || travelLab))
+    throw new GradleException('Mumbai-only owner audit requires review, fixes and Mumbai Phase 2 without any city travel flags.')
+if (combinedOwnerReview && !hyderabadReview)
+    throw new GradleException('Combined owner review requires the explicitly isolated Hyderabad review mode.')
+if (hyderabadReview && (!ownerReview || !travelLab || project.findProperty('gullyPhase2') != 'true'))
+    throw new GradleException('Hyderabad review needs Owner Review and connected Mumbai/Hyderabad QA flags.');
+if (ownerReview && !playtestFixes) throw new GradleException('Owner Review requires explicit Playtest Fixes mode.');
+def closedAlphaSupply = project.findProperty('gullyClosedAlphaSupply') == 'true'
+def paidManagerAlpha = project.findProperty('gullyPermanentManagers') == 'true'
+if (paidManagerAlpha && !closedAlphaSupply) {
+    throw new GradleException('Permanent manager checkout is restricted to the explicit Closed Alpha supply build.')
+}
+def closedAlphaCode = 0
+if (closedAlphaSupply) {
+    def requestedCode = project.findProperty('gullyClosedAlphaVersionCode')?.toString()
+    if (requestedCode == null || !(requestedCode ==~ /[1-9][0-9]{0,9}/)
+            || requestedCode.toLong() <= 20L || requestedCode.toLong() > 2100000000L) {
+        throw new GradleException('Closed Alpha supply requires -PgullyClosedAlphaVersionCode with a new code above 20; verify the current Play maximum before any upload.')
+    }
+    closedAlphaCode = requestedCode.toInteger()
+}
+def revampFlags = [
+    production: [OWNER_HYDERABAD_REVIEW_BUILD: false, GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: closedAlphaSupply, MANAGER_CHECKOUT_BUILD: paidManagerAlpha,
+                 MUMBAI_PHASE2_BUILD: false, MUMBAI_PHASE3_BUILD: false],
+    qa: [OWNER_HYDERABAD_REVIEW_BUILD: hyderabadReview, GATE_TEST_BUILD: !ownerReview, MANAGER_CHECKOUT_BUILD: playtestFixes, SUPPLY_TRIAL_BUILD: playtestFixes || project.findProperty('gullySupplyTrial') == 'true',
+         MUMBAI_PHASE2_BUILD: project.findProperty('gullyPhase2') == 'true', MUMBAI_PHASE3_BUILD: travelLab]
+]
 
 android {
     flavorDimensions 'environment'
     productFlavors {
         production {
             dimension 'environment'
-            buildConfigField 'boolean', 'GATE_TEST_BUILD', 'false'
-            buildConfigField 'boolean', 'SUPPLY_TRIAL_BUILD', 'false'
-            buildConfigField 'boolean', 'MUMBAI_PHASE2_BUILD', 'false'
-            buildConfigField 'boolean', 'MUMBAI_PHASE3_BUILD', 'false'
+            if (closedAlphaSupply) versionCode = closedAlphaCode
+            revampFlags.production.each { key, value -> buildConfigField 'boolean', key, value.toString() }
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
-            manifestPlaceholders = [admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
+            manifestPlaceholders = revampFlags.production.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: 'Gully Tycoon', admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
         }
         qa {
             dimension 'environment'
-            applicationIdSuffix travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
-            versionNameSuffix travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
-            buildConfigField 'boolean', 'GATE_TEST_BUILD', 'true'
-            buildConfigField 'boolean', 'MUMBAI_PHASE3_BUILD', travelLab ? 'true' : 'false'
-            buildConfigField 'boolean', 'MUMBAI_PHASE2_BUILD', project.findProperty('gullyPhase2') == 'true' ? 'true' : 'false'
-            buildConfigField 'boolean', 'SUPPLY_TRIAL_BUILD', project.findProperty('gullySupplyTrial') == 'true' ? 'true' : 'false'
+            applicationIdSuffix mumbaiOwnerAudit ? '.qa.ownerreview25' : combinedOwnerReview ? '.qa.ownerreview24' : hyderabadReview ? '.qa.ownerreview23' : ownerReview ? '.qa.ownerreview22' : playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
+            if (ownerReview) versionCode = mumbaiOwnerAudit ? 25 : combinedOwnerReview ? 24 : hyderabadReview ? 23 : 22
+            versionNameSuffix mumbaiOwnerAudit ? '-mumbai-audit' : combinedOwnerReview ? '-fixes-review' : ownerReview ? '-owner-review' : playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
+            revampFlags.qa.each { key, value -> buildConfigField 'boolean', key, value.toString() }
+            manifestPlaceholders = revampFlags.qa.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: mumbaiOwnerAudit ? 'Gully Tycoon Mumbai Review' : combinedOwnerReview ? 'Gully Tycoon Fixes Review' : hyderabadReview ? 'Gully Tycoon City Review' : ownerReview ? 'Gully Tycoon Review' : playtestFixes ? 'Gully Tycoon Fixes Test' : 'Gully Tycoon']
         }
     }
 }

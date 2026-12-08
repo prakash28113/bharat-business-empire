@@ -12,6 +12,7 @@ final class Store {
         /** Products the player owns right now (one-time packs and an active Seth Pass). */
         void owned(Set<String> productIds);
         void message(String text);
+        default void managersOwned(Set<String> ids) {}
     }
     static final boolean FAKE = true;
     static boolean available = true;
@@ -28,6 +29,18 @@ final class Store {
         if (Shop.type(id) != Shop.CONSUMABLE) ownedNow.add(id);
         if (listener != null) listener.granted(id, "qa-" + id + "-" + purchases);
     }
+    static String managerPrice(String id){return available&&BuildConfig.MANAGER_CHECKOUT_BUILD&&SupplyManager.productBusiness(id)>=0?"₹199 (test)":null;}
+    static void buyManager(Activity activity,String id,String quote){
+        if(quote==null||!quote.equals(managerPrice(id))||ownedNow.contains(id)||listener==null)return;
+        purchases++;
+        listener.granted(id,"qa-"+id+"-"+purchases);
+    }
+    static void confirmManagerGranted(String id,String token) {ownedNow.add(id);}
     static void confirmGranted(String token) { }
-    static void restore() { if (listener != null) listener.owned(new HashSet<>(ownedNow)); }
+    static void restore() {
+        if(listener==null)return;
+        listener.owned(new HashSet<>(ownedNow));
+        for(String id:new HashSet<>(ownedNow))if(SupplyManager.productBusiness(id)>=0)listener.granted(id,"qa-restore-"+id);
+        listener.managersOwned(new HashSet<>(ownedNow));
+    }
 }

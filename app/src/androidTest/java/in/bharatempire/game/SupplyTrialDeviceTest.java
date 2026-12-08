@@ -31,7 +31,7 @@ public class SupplyTrialDeviceTest extends FirstSessionBase {
                     double rate=a.simulation.businessGross(j,GameContent.BUSINESS_RATE[j],1)
                         -a.simulation.businessCosts(j,GameContent.BUSINESS_RATE[j],1);
                     double gain=a.advance(3600,true);
-                    assertEquals(GameContent.BUSINESS_NAMES[j],rate*600*.6,gain,.01);
+                    assertEquals(GameContent.BUSINESS_NAMES[j],rate*600*.30,gain,.01);
                     assertEquals(before+gain,a.cash,.01);
                     assertEquals(0,a.advance(60,false),.0001);
                     assertEquals(0,a.advance(3600,true),.0001);
@@ -64,7 +64,7 @@ public class SupplyTrialDeviceTest extends FirstSessionBase {
                     only(a,j);
                     a.supplies.load(stockOf(j,300));
                     double gain=a.advance(3600,true);
-                    assertEquals(GameContent.BUSINESS_NAMES[j]+" pays 300 stocked seconds",rate(a,j)*300*.6,gain,.01);
+                    assertEquals(GameContent.BUSINESS_NAMES[j]+" pays 300 stocked seconds",rate(a,j)*300*.30,gain,.01);
                     assertEquals(0,a.supplies.available(j,1),.0001);
                     assertEquals("second absence pays nothing",0,a.advance(3600,true),.0001);
                     assertEquals(0,a.advance(60,false),.0001);

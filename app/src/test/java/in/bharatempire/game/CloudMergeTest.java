@@ -15,16 +15,41 @@ public class CloudMergeTest {
  @Test public void ownLastUploadMayBePushedAgain(){
   Map<String,String> cloud=save(0,T,T);Map<String,String> local=save(1,T+120_000L,0);
   assertEquals(CloudMerge.Decision.UPLOAD,CloudMerge.decide(local,cloud,T));
-  assertEquals("Under 60 s later: nothing to do",CloudMerge.Decision.SAME,CloudMerge.decide(save(1,T+30_000L,0),cloud,T));
+  assertEquals("Known revision and changed holdings",CloudMerge.Decision.UPLOAD,CloudMerge.decide(save(1,T+30_000L,0),cloud,T));
  }
- @Test public void identicalHoldingsFromAnotherPhoneAreTheSame(){
-  assertEquals(CloudMerge.Decision.SAME,CloudMerge.decide(save(1,T+999_000L,0),save(1,T,T),0));
+ @Test public void storageTimestampAndRevisionAloneDoNotMakeAConflict(){
+  Map<String,String> cloud=save(1,T,T), local=new HashMap<>(cloud);
+  local.put("saved",Long.toString(T+999_000L));local.put("rev","0");
+  assertEquals(CloudMerge.Decision.SAME,CloudMerge.decide(local,cloud,0));
  }
- @Test public void furtherAlongStillWins(){
+ @Test public void higherXpDoesNotAuthorizeAnOverwrite(){
   Map<String,Object> m=new HashMap<>();m.put("xp",Double.doubleToRawLongBits(900));m.put("prestige",1);m.put("saved",T);Map<String,String> ahead=SaveCodec.normalize(m,T);
-  assertEquals(CloudMerge.Decision.UPLOAD,CloudMerge.decide(ahead,save(0,T,T),0));
+  assertEquals(CloudMerge.Decision.ASK_RESTORE,CloudMerge.decide(ahead,save(0,T,T),0));
   assertEquals(CloudMerge.Decision.ASK_RESTORE,CloudMerge.decide(save(0,T,0),ahead,0));
   assertEquals(CloudMerge.Decision.UPLOAD,CloudMerge.decide(save(0,T,0),null,0));
+ }
+ @Test public void financialChangesAndPurchaseStateFromAnotherDeviceNeedAChoice(){
+  Map<String,String> cloud=save(1,T,T), local=save(1,T+30_000L,0);
+  local.put("cash",Long.toString(Double.doubleToRawLongBits(4400)));
+  assertEquals(CloudMerge.Decision.ASK_RESTORE,CloudMerge.decide(local,cloud,0));
+  local=save(1,T+30_000L,0);local.put("packTokens","|purchase-X|");
+  assertEquals(CloudMerge.Decision.ASK_RESTORE,CloudMerge.decide(local,cloud,0));
+ }
+ @Test public void delayedUploadCannotReplaceANewerSnapshotOrARecreatedSlot(){
+  byte[] reviewed={3,9}, newer={3,8};
+  assertTrue(CloudMerge.matchesExpected(reviewed,new byte[]{3,9}));
+  assertFalse(CloudMerge.matchesExpected(reviewed,newer));
+  assertFalse(CloudMerge.matchesExpected(null,newer));
+  assertFalse(CloudMerge.matchesExpected(reviewed,null));
+  assertTrue(CloudMerge.matchesExpected(null,new byte[0]));
+  assertTrue(CloudMerge.matchesExpected(new byte[0],null));
+ }
+ @Test public void choosingTheProviderVersionNeverTriggersAnAutomaticLocalUpload(){
+  Map<String,String> chosen=save(0,T,T), local=save(1,T+1000,0);
+  assertEquals(CloudMerge.Decision.UPLOAD,CloudMerge.decide(local,chosen,T)); // ordinary acknowledged write
+  assertEquals(CloudMerge.Decision.ASK_RESTORE,CloudMerge.afterChoosingCloudVersion(local,chosen));
+  assertEquals(CloudMerge.Decision.ASK_RESTORE,CloudMerge.afterChoosingCloudVersion(local,null));
+  assertEquals(CloudMerge.Decision.SAME,CloudMerge.afterChoosingCloudVersion(chosen,chosen));
  }
  @Test public void purchaseTokensAndRevisionSurviveTheCodec()throws Exception{
   Map<String,Object> m=new HashMap<>();m.put("packTokens","|abc.DEF-1|zz|");m.put("rev",42L);

@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.gullytycoon.game.qa.phase3travel.migrationtest">
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="28"/>
+  <application android:debuggable="true"/>
+  <instrumentation android:name="in.bharatempire.game.Build20ReplayProbe" android:targetPackage="in.gullytycoon.game.qa.phase3travel"/>
+</manifest>

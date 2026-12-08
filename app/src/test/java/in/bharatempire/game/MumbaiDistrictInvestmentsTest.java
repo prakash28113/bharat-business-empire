@@ -7,13 +7,26 @@ public class MumbaiDistrictInvestmentsTest {
     @Test public void purchaseAndSaleReconcileWithExactPaiseAndNoDividends(){
         MumbaiDistrict d=new MumbaiDistrict();MumbaiDistrictInvestments p=d.investments;long cash=d.wallet();
         assertTrue(p.buy(d,0));assertEquals(1,p.held[0]);assertEquals(cash-p.price(0),d.wallet());assertEquals(cash,d.worth());
-        assertTrue(p.buy(d,3));long active=5_000_000L;d.advance(active,false,true);
+        assertFalse(p.buy(d,MumbaiDistrictInvestments.COINS));long active=5_000_000L;d.advance(active,false,true);
         long before=p.price(0),oldWallet=d.wallet();
         d.advance(active+60_000,false,false);assertEquals(before,p.price(0));
         d.advance(active+120_000,true,true);assertEquals(before,p.price(0));assertEquals(oldWallet,d.wallet());
         d.advance(active+180_000,false,true);assertNotEquals(before,p.price(0));assertEquals(oldWallet,d.wallet());
         long proceeds=p.price(0);assertTrue(p.sell(d,0));assertEquals(oldWallet+proceeds,d.wallet());assertFalse(p.sell(d,0));
         assertEquals(d.serialize(),MumbaiDistrict.read(d.serialize()).serialize());
+    }
+    @Test public void pausedCoinsStayInSaveWithoutTradingOrPriceMovement() {
+        MumbaiDistrict d=new MumbaiDistrict();
+        int coin=MumbaiDistrictInvestments.COINS;
+        d.investments.held[coin]=3;
+        long cash=d.wallet(),prior=d.investments.price(coin),directStock=d.investments.price(0);
+        String before=d.serialize();
+        assertFalse(d.investments.buy(d,coin));assertFalse(d.investments.sell(d,coin));
+        assertEquals(before,d.serialize());
+        d.advance(2_000_000L,false,true);d.advance(2_060_000L,false,true);
+        assertEquals(prior,d.investments.price(coin));assertNotEquals(directStock,d.investments.price(0));
+        assertEquals(3,MumbaiDistrict.read(d.serialize()).investments.held[coin]);
+        assertEquals(cash,d.wallet());
     }
     @Test public void propertyIncomeAndLuxuriesUseIndependentRules(){
         MumbaiDistrict d=new MumbaiDistrict();d.topUp();MumbaiDistrictInvestments p=d.investments;
@@ -25,7 +38,11 @@ public class MumbaiDistrictInvestmentsTest {
     }
     @Test public void previousVersionKeepsDistrictOwnershipAndLoans(){
         MumbaiDistrict d=new MumbaiDistrict();assertTrue(d.license(0));assertTrue(d.borrow());
-        String[] rows=d.serialize().split("\n");rows[0]="2"+rows[0].substring(1);
+        String[] rows=d.serialize().split("\n");
+        String[] header=rows[0].split("\\|");header[0]="2";
+        rows[0]=String.join("|",java.util.Arrays.copyOf(header,9));
+        for(int i=1;i<=MumbaiDistrict.SIZE;i++)
+            rows[i]=String.join("|",java.util.Arrays.copyOf(rows[i].split("\\|"),15));
         String old=String.join("\n",java.util.Arrays.copyOf(rows,MumbaiDistrict.SIZE+1));MumbaiDistrict restored=MumbaiDistrict.read(old);
         assertNotNull(restored);assertTrue(restored.shops[0].licence);assertEquals(d.wallet(),restored.wallet());assertEquals(d.debt(),restored.debt());
         assertEquals(0,restored.investments.assets());assertEquals(d.serialize(),restored.serialize());

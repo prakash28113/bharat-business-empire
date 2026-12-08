@@ -24,10 +24,33 @@ final class MumbaiDistrictScreen {
     private long storedAt;
     private TextView headline;
     private int previousLevel,previousTarget;
+    private Object pendingAwayReward;
     MumbaiDistrictScreen(MainActivity app){this.app=app;}
     private static SharedPreferences districtPrefs(MainActivity app){return app.getSharedPreferences("mumbai_phase2_preview",0);}
     private SharedPreferences prefs(){return districtPrefs(app);}
     static String committedProgress(MainActivity app){return districtPrefs(app).getString(MumbaiDistrict.RECORD,null);}
+    /** Apply an intact backup to an empty district only. Never replace a newer/live sidecar at launch. */
+    static boolean recoverEmptyDistrict(MainActivity app,String record){
+        if(MumbaiDistrict.read(record)==null)return false;
+        SharedPreferences store=districtPrefs(app);
+        if(store.contains(MumbaiDistrict.RECORD)||store.contains(MumbaiVadaPav.ID))return true;
+        return store.edit().putString(MumbaiDistrict.RECORD,record).commit();
+    }
+    static boolean applySelectedCheckpoint(MainActivity app,String record){
+        if(MumbaiDistrict.read(record)==null)return false;
+        SharedPreferences prefs=districtPrefs(app);
+        String previous=prefs.getString(MumbaiDistrict.RECORD,null);
+        if(record.equals(previous))return true;
+        SharedPreferences.Editor edit=prefs.edit().putString(MumbaiDistrict.RECORD,record);
+        if(previous!=null)edit.putString("mumbai:district:before-restore",previous);
+        return edit.commit();
+    }
+    static boolean keepViewedCheckpoint(MainActivity app,String record,boolean providerConflict){
+        if(record==null)return true;
+        if(MumbaiDistrict.read(record)==null)return false;
+        String slot=providerConflict?"mumbai:district:before-provider-choice":"mumbai:district:before-phone-upload";
+        return districtPrefs(app).edit().putString(slot,record).commit();
+    }
     static boolean canPrepareFreshHyderabadReview(MainActivity app){
         if(!CityTravelPreview.CONNECTED)return false;
         SharedPreferences save=districtPrefs(app);
@@ -65,22 +88,38 @@ final class MumbaiDistrictScreen {
     void resume(long wall){
         long now=districtNow(wall);
         if(now<0)return;
-        load();if(district!=null){district.advance(now,true);store(wall);}
+        load();if(district!=null&&settleDistrict(now,wall,true,false)&&storedAt!=wall)store(wall);
     }
     void pause(long wall){
         long now=districtNow(wall);
-        if(district!=null&&now>=0){district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);store(wall);}
+        if(district!=null&&now>=0&&settleDistrict(now,wall,false,viewingDistrict())&&storedAt!=wall)store(wall);
     }
     boolean settleForDeparture(long wall){
         long now=districtNow(wall);
         if(now<0)return false;
         load();
         if(district==null)return false;
-        String original=district.serialize();
+        String original=district.serialize(), expected=loadedRecord;
         district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
         if(store(wall))return true;
-        district=MumbaiDistrict.read(original);
+        rollback(original,expected);
         return false;
+    }
+    // A failed write can be either I/O or an external replacement. Never
+    // attach stale in-memory progress to the newly loaded record on conflict.
+    private void rollback(String before,String expected){
+        if(java.util.Objects.equals(prefs().getString(MumbaiDistrict.RECORD,null),expected))
+            district=MumbaiDistrict.read(before);
+        else load();
+    }
+    private boolean viewingDistrict(){return app.selectedTab==4&&app.empireView>=13&&app.empireView<=17;}
+    private boolean settleDistrict(long now,long wall,boolean offline,boolean marketActive){
+        if(district==null)return false;
+        long spent=district.spent;
+        String before=district.hasSalariedManagers()?district.serialize():null, expected=loadedRecord;
+        district.advance(now,offline,marketActive);
+        if(district.spent==spent||store(wall))return true;
+        rollback(before,expected);return false;
     }
     private Board activeBoard;
     private static boolean suppliesOut(MumbaiDistrict.Shop s,long now){
@@ -90,7 +129,7 @@ final class MumbaiDistrictScreen {
         if(district==null)return;
         long now=districtNow(wall);
         if(now<0)return;
-        district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
+        if(!settleDistrict(now,wall,false,viewingDistrict()))return;
         if(wall-storedAt>=15_000)store(wall);
         if(app.selectedTab==4&&app.empireView==13&&activeBoard!=null)activeBoard.refreshWarnings(now);
         if(app.selectedTab==4&&app.empireView==14&&headline!=null){
@@ -129,6 +168,12 @@ final class MumbaiDistrictScreen {
         app.add(info,app.gameText("QA wallet: "+money(district.wallet()),18,app.GOLD,true),7);
         app.add(info,app.text("District net worth: "+money(district.worth()),13,app.MUTED,false),6);
         app.add(info,app.text("Funding "+money(district.funds)+" • Sales "+money(district.earned)+" • Spent "+money(district.spent),13,app.MUTED,false),8);
+        long awayBonus=district.availableAwayBonus();
+        if(awayBonus>0){
+            app.add(info,app.text("30% of stocked offline sales is already in the wallet.",13,app.MUTED,false),6);
+            if(Ads.TEST_MODE&&pendingAwayReward==null)
+                app.button(info,"Optional reward test · "+money(awayBonus),()->claimAwayTestReward(awayBonus));
+        }
         app.button(info,"District accounts (QA)",()->app.openEmpire(15));
         app.button(info,"Missions and construction credits",()->app.openEmpire(17));
         app.button(info,"Add sandbox test funds",()->change(7,0));
@@ -173,7 +218,10 @@ final class MumbaiDistrictScreen {
             app.button(c,"Finish timer (QA only)",()->change(6,0));
         }
         if(s.level>0){
-            app.button(c,"Restock · "+money(district.restockQuote(i)),()->change(2,0));
+            app.button(c,"Refill supplies · "+money(district.restockQuote(i)),()->change(2,0));
+            app.add(c,app.text(app.shell(ShellLanguage.Key.MGR_SALARY),13,app.MUTED,false),7);
+            app.add(c,app.text(app.shell(ShellLanguage.Key.MGR_EXPLAIN),13,app.MUTED,false),7);
+            app.button(c,app.shell(s.salariedManager?ShellLanguage.Key.MGR_PAUSE:ShellLanguage.Key.MGR_HIRE),()->change(22,0));
             app.button(c,s.closed?"Reopen":"Close temporarily",()->change(3,0));
             app.button(c,s.licenseHold?"Clear license hold (QA)":"Simulate license hold (QA)",()->change(10,0));
             if(s.tax>0){app.add(c,app.text("Sample tax bill: "+money(s.tax)+(s.taxSuspended(districtNow())?" · overdue":" · within grace"),13,app.MUTED,false),5);app.button(c,"Pay sample tax bill",()->change(12,0));}
@@ -211,10 +259,11 @@ final class MumbaiDistrictScreen {
         app.button(app.content,"Back to accounts",()->app.openEmpire(15));
         if(invalid())return;
         String[] categories={"Stocks","Crypto","Properties","Luxuries"};
+        if(!MumbaiDistrictInvestments.CRYPTO_ENABLED&&assetCategory==1)assetCategory=0;
         LinearLayout summary=app.card();
         app.add(summary,app.gameText("Wallet: "+money(district.wallet()),18,app.GOLD,true),5);
         app.add(summary,app.text("District net worth: "+money(district.worth())+" • Fictional QA prices only.",13,app.MUTED,false),8);
-        for(int n=0;n<categories.length;n++){final int j=n;app.button(summary,categories[n],()->{assetCategory=j;app.showTab(4);});}
+        for(int n=0;n<categories.length;n++){if(n==1&&!MumbaiDistrictInvestments.CRYPTO_ENABLED)continue;final int j=n;app.button(summary,categories[n],()->{assetCategory=j;app.showTab(4);});}
         app.add(app.content,summary,10);
         MumbaiDistrictInvestments x=district.investments;
         int start=x.range(assetCategory),end=x.range(assetCategory+1);
@@ -260,6 +309,35 @@ final class MumbaiDistrictScreen {
             public void unavailable(){app.toast("Optional reward unavailable. No changes made.");}
         });
     }
+    private void claimAwayTestReward(long amount){
+        if(!BuildConfig.MUMBAI_PHASE2_BUILD||!Ads.TEST_MODE||pendingAwayReward!=null||district==null)return;
+        // Sanity-check the displayed quote and bind the reward callback to this district history.
+        if(amount<=0||amount!=district.availableAwayBonus()){app.showTab(4);return;}
+        final String eligibleRecord=loadedRecord;
+        final Object ticket=new Object();
+        pendingAwayReward=ticket;
+        Ads.show(app,new Ads.Reward(){
+            public void granted(){
+                if(pendingAwayReward!=ticket)return;
+                pendingAwayReward=null;
+                if(!java.util.Objects.equals(prefs().getString(MumbaiDistrict.RECORD,null),loadedRecord)
+                        ||!java.util.Objects.equals(eligibleRecord,loadedRecord)){
+                    load();app.toast("District progress changed. Review the bonus again.");return;
+                }
+                long now=System.currentTimeMillis();
+                if(district==null||districtNow(now)<0)return;
+                String original=district.serialize(), expected=loadedRecord;
+                if(!district.claimAwayBonus(amount)){app.toast("This reward is no longer available.");return;}
+                if(!store(now)){rollback(original,expected);app.toast("The bonus was not saved. You can try again.");return;}
+                if(app.selectedTab==4&&app.empireView==13)app.showTab(4);
+            }
+            public void unavailable(){
+                if(pendingAwayReward!=ticket)return;
+                pendingAwayReward=null;
+                app.toast("Optional reward unavailable. No changes made.");
+            }
+        });
+    }
     private String role(int i,int j){
         String sector=entries[i].sector;
         if(j==0){
@@ -274,8 +352,8 @@ final class MumbaiDistrictScreen {
     }
     private void trade(int action,int arg,long quoted){
         if(district==null)return;
-        long now=districtNow();
-        district.advance(now,false,true);
+        long wall=System.currentTimeMillis(), now=districtNow(wall);
+        if(now<0||!settleDistrict(now,wall,false,true)){app.toast("The district change could not be saved.");return;}
         if((action==13?district.investments.price(arg):district.investments.sellQuote(arg))!=quoted){
             app.toast("The quote changed. Review the new amount.");app.showTab(4);return;
         }
@@ -286,8 +364,10 @@ final class MumbaiDistrictScreen {
         long wall=System.currentTimeMillis();
         long now=districtNow(wall);
         if(now<0){app.toast("Return to Mumbai to change this district.");return;}
-        if(action!=13&&action!=14)district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
-        String before=district.serialize();
+        if(action!=13&&action!=14&&!settleDistrict(now,wall,false,viewingDistrict())){
+            app.toast("The manager’s supplies could not be saved. No changes made.");return;
+        }
+        String before=district.serialize(), expected=loadedRecord;
         boolean changed;
         switch(action){
             case 0:changed=district.license(active);break;
@@ -311,10 +391,11 @@ final class MumbaiDistrictScreen {
             case 19:changed=district.missions.useCredit(district,active,now);break;
             case 20:changed=district.missions.claim(district,arg);break;
             case 21:changed=district.missions.optionalTestReward(now/86_400_000L);break;
+            case 22:changed=district.setSalariedManager(active,!district.shops[active].salariedManager);break;
             default:changed=false;
         }
         if(!changed){app.toast("Not available or not enough QA funds.");return;}
-        if(!store(wall)){district=MumbaiDistrict.read(before);app.toast("The district change could not be saved.");return;}
+        if(!store(wall)){rollback(before,expected);app.toast("The district change could not be saved.");return;}
         app.showTab(4);
     }
 

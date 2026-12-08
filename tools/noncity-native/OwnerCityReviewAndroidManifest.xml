@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.gullytycoon.game.qa.ownerreview23.playtestprobe">
+  <application android:label="Gully Map QA" android:debuggable="true"/>
+  <instrumentation android:name="in.bharatempire.game.OwnerCityReviewProbe" android:targetPackage="in.gullytycoon.game.qa.ownerreview23"/>
+</manifest>

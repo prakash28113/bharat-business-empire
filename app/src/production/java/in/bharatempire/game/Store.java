@@ -23,7 +23,7 @@ import java.util.Set;
 
 /**
  * Google Play Billing. Product ids come from {@link Shop}; they must exist in Play Console.
- * Consumables are granted after Play confirms the consume; one-time packs and the Seth Pass after acknowledgement.
+ * Persist consumable rewards before consuming; restored PURCHASED receipts retry delivery or consumption.
  * The game is offline and single-player, so purchases are checked on the device (no server).
  */
 final class Store {
@@ -31,14 +31,21 @@ final class Store {
         void granted(String productId, String token);
         void owned(Set<String> productIds);
         void message(String text);
+        default void managersOwned(Set<String> ids) {}
     }
     static final boolean FAKE = false;
     private static BillingClient client;
     private static Listener listener;
     private static Activity host;
     private static boolean connected, connecting;
-    /** Paid consumables are written here BEFORE Play consumes them, so a crash between consume and grant cannot lose the pack. */
+    /** Only existing journals from older builds remain. They may already have been consumed. */
     private static android.content.SharedPreferences pending;
+    private static final Set<String> verifiedConsumables=Collections.synchronizedSet(new HashSet<>());
+    private static final Set<String> consuming=Collections.synchronizedSet(new HashSet<>());
+
+    private static final Map<String,String> managerAwaitingAck=Collections.synchronizedMap(new HashMap<>());
+    private static final Set<String> managerAckInFlight=Collections.synchronizedSet(new HashSet<>());
+    private static final ManagerRestoreFence managerRestoreFence=new ManagerRestoreFence();
     private static final Map<String, ProductDetails> details = new HashMap<>();
     private Store() {}
 
@@ -68,14 +75,32 @@ final class Store {
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
             for (Map.Entry<String, ?> e : new HashMap<>(pending.getAll()).entrySet()) {
                 final String token = e.getKey(); final String id = String.valueOf(e.getValue());
-                post(() -> listener.granted(id, token));
+                if (PurchaseTokens.valid(token)&&isConsumable(id)) post(() -> listener.granted(id, token));
             }
         }, 4000);
     }
 
-    /** Called by the game once the grant is saved to disk. */
+    private static boolean isConsumable(String id){return Shop.index(id)>=0&&Shop.type(id)==Shop.CONSUMABLE;}
+
+    /** Only a saved grant (or its durable replay) authorizes consumption. */
     static void confirmGranted(String token) {
-        if (pending != null && token != null) pending.edit().remove(token).commit();
+        if (!PurchaseTokens.valid(token)||!connected||client==null) return;
+        Object older=pending==null?null:pending.getAll().get(token);
+        boolean legacy=older instanceof String&&isConsumable((String)older);
+        if ((!legacy&&!verifiedConsumables.contains(token))||!consuming.add(token)) return;
+        try{
+            client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(),(result,returned)->{
+                try{
+                    int code=result.getResponseCode();
+                    if(code==BillingClient.BillingResponseCode.OK
+                        || (legacy&&code==BillingClient.BillingResponseCode.ITEM_NOT_OWNED)){
+                        verifiedConsumables.remove(token);
+                        if(legacy)pending.edit().remove(token).commit();
+                    }
+                    // An unconsumed new receipt remains queryable from Play after a crash or retry.
+                }finally{consuming.remove(token);}
+            });
+        }catch(RuntimeException error){consuming.remove(token);}
     }
 
     private static void connect() {
@@ -85,7 +110,7 @@ final class Store {
             @Override public void onBillingSetupFinished(BillingResult result) {
                 connecting = false;
                 connected = result.getResponseCode() == BillingClient.BillingResponseCode.OK;
-                if (connected) { queryDetails(); restore(); }
+                if (connected) { queryDetails(); restore(); replayPending(); }
             }
             @Override public void onBillingServiceDisconnected() { connected = false; connecting = false; }
         });
@@ -99,6 +124,9 @@ final class Store {
                     .setProductType(sub ? BillingClient.ProductType.SUBS : BillingClient.ProductType.INAPP).build();
             (sub ? subs : inapp).add(p);
         }
+        if(BuildConfig.MANAGER_CHECKOUT_BUILD)for(int j=0;j<GameContent.BUSINESS_NAMES.length;j++)
+            inapp.add(QueryProductDetailsParams.Product.newBuilder().setProductId(SupplyManager.productId(j))
+                .setProductType(BillingClient.ProductType.INAPP).build());
         for (List<QueryProductDetailsParams.Product> list : new ArrayList<List<QueryProductDetailsParams.Product>>() {{ add(inapp); add(subs); }}) {
             if (list.isEmpty()) continue;
             client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (result, found) -> {
@@ -141,11 +169,59 @@ final class Store {
         client.launchBillingFlow(activity, params);
     }
 
+    private static ProductDetails.OneTimePurchaseOfferDetails managerOffer(ProductDetails details){
+        if(details==null)return null;
+        List<ProductDetails.OneTimePurchaseOfferDetails> offers=details.getOneTimePurchaseOfferDetailsList();
+        if(offers==null)return null;
+        for(ProductDetails.OneTimePurchaseOfferDetails offer:offers){
+            if(offer.getPriceAmountMicros()==199_000_000L && "INR".equals(offer.getPriceCurrencyCode())
+                && offer.getOfferToken()!=null&&!offer.getOfferToken().isEmpty()
+                && "permanent".equals(offer.getPurchaseOptionId())&&offer.getRentalDetails()==null)return offer;
+        }
+        return null;
+    }
+    static String managerPrice(String id){
+        if(!BuildConfig.MANAGER_CHECKOUT_BUILD||!connected||SupplyManager.productBusiness(id)<0)return null;
+        synchronized(details){
+            ProductDetails.OneTimePurchaseOfferDetails offer=managerOffer(details.get(id));
+            return offer==null?null:offer.getFormattedPrice();
+        }
+    }
+    static void buyManager(Activity activity,String id,String price){
+        if(!BuildConfig.MANAGER_CHECKOUT_BUILD||SupplyManager.productBusiness(id)<0||price==null)return;
+        ProductDetails product;
+        synchronized(details){product=details.get(id);}
+        ProductDetails.OneTimePurchaseOfferDetails offer=managerOffer(product);
+        if(!connected||offer==null||!price.equals(offer.getFormattedPrice())){connect();return;}
+        BillingFlowParams.ProductDetailsParams item=BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(product).setOfferToken(offer.getOfferToken()).build();
+        BillingResult result=client.launchBillingFlow(activity,BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(Collections.singletonList(item)).build());
+        if(result.getResponseCode()==BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED)restore();
+        else if(result.getResponseCode()!=BillingClient.BillingResponseCode.OK)
+            post(()->listener.message("The manager purchase could not start. Please try again."));
+    }
+    static void confirmManagerGranted(String id,String token){
+        if(!connected||!id.equals(managerAwaitingAck.get(token))||!managerAckInFlight.add(token))return;
+        try{
+            client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build(),result->{
+                if(result.getResponseCode()==BillingClient.BillingResponseCode.OK)managerAwaitingAck.remove(token);
+                managerAckInFlight.remove(token);
+            });
+        }catch(RuntimeException e){managerAckInFlight.remove(token);}
+    }
+    private static String managerPurchase(Purchase p){
+        if(p.getPurchaseState()!=Purchase.PurchaseState.PURCHASED||p.getQuantity()!=1||p.getProducts().size()!=1
+            ||!PurchaseTokens.valid(p.getPurchaseToken())||host==null||!host.getPackageName().equals(p.getPackageName()))return null;
+        String id=p.getProducts().get(0);
+        return SupplyManager.productBusiness(id)>=0?id:null;
+    }
     /** Re-reads what the player owns (new phone, reinstall) and finishes any purchase that was interrupted. */
     static void restore() {
         if (client == null) return;
         if (!connected) { connect(); return; }
         final Set<String> owned = Collections.synchronizedSet(new HashSet<>());
+        final long restoreTicket=managerRestoreFence.beginRestore();
         final int[] left = {2};
         final boolean[] ok = {true};
         for (String type : new String[]{BillingClient.ProductType.INAPP, BillingClient.ProductType.SUBS}) {
@@ -154,7 +230,23 @@ final class Store {
                 else if (list != null) for (Purchase p : list) {
                     if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
                     for (String id : p.getProducts()) if (Shop.type(id) != Shop.CONSUMABLE) owned.add(id);
-                    handle(p, false);
+                    if(managerPurchase(p)==null)handle(p, false);
+                }
+                if(BillingClient.ProductType.INAPP.equals(type)&&result.getResponseCode()==BillingClient.BillingResponseCode.OK&&list!=null){
+                    List<Purchase> managerReceipts=new ArrayList<>();
+                    for(Purchase p:list)if(managerPurchase(p)!=null)managerReceipts.add(p);
+                    post(()->{
+                        if(!managerRestoreFence.isCurrent(restoreTicket))return;
+                        Set<String> managers=new HashSet<>();
+                        for(Purchase p:managerReceipts){
+                            if(!managerRestoreFence.isCurrent(restoreTicket))return;
+                            String id=managerPurchase(p);
+                            if(id==null)continue;
+                            managers.add(id);
+                            grantManagerReceipt(p,id);
+                        }
+                        if(managerRestoreFence.isCurrent(restoreTicket))listener.managersOwned(managers);
+                    });
                 }
                 boolean last;
                 synchronized (left) { last = --left[0] == 0; }
@@ -163,16 +255,32 @@ final class Store {
         }
     }
 
+    private static void grantManagerReceipt(Purchase p,String manager){
+        String token=p.getPurchaseToken();
+        if(!p.isAcknowledged())managerAwaitingAck.put(token,manager);
+        listener.granted(manager,token);
+    }
+
     private static void handle(Purchase p, boolean fresh) {
         if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) { if (fresh) post(() -> listener.message("Payment pending. Your pack arrives as soon as it's confirmed.")); return; }
         if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
         final String token = p.getPurchaseToken();
+        if (!PurchaseTokens.valid(token)) return;
+        String manager=managerPurchase(p);
+        if(manager!=null){
+            if(fresh){
+                managerRestoreFence.notePurchase();
+                post(()->grantManagerReceipt(p,manager));
+            }
+            return;
+        }
         for (String id : p.getProducts()) {
-            if (Shop.type(id) == Shop.CONSUMABLE) {
-                if (pending != null) pending.edit().putString(token, id).commit();
-                client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(), (result, t) -> {
-                    if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) post(() -> listener.granted(id, token));
-                });
+            if (Shop.index(id)<0) continue;
+            if (isConsumable(id)) {
+                // This catalogue has one product/one quantity per purchase. Do not consume an unexpected bundle.
+                if(p.getProducts().size()!=1||p.getQuantity()!=1)return;
+                verifiedConsumables.add(token);
+                post(() -> listener.granted(id, token));
             } else if (!p.isAcknowledged()) {
                 client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build(), result -> {
                     if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) post(() -> listener.granted(id, token));

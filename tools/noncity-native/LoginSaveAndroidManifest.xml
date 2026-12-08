@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.gullytycoon.game.qa.playtestfixes.loginsaveprobe">
+  <application android:label="Isolated Login Save QA" android:debuggable="true"/>
+  <instrumentation android:name="in.bharatempire.game.LoginSaveProbe" android:targetPackage="in.gullytycoon.game.qa.playtestfixes"/>
+</manifest>

@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="in.gullytycoon.game.alphasupplytest">
+  <application android:label="Disposable Alpha supply test" android:debuggable="true" />
+  <instrumentation android:name="in.bharatempire.game.AlphaSupplyProbe" android:targetPackage="in.gullytycoon.game" />
+</manifest>
