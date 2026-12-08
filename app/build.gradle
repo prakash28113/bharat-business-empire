@@ -32,6 +32,10 @@ dependencies { testImplementation 'junit:junit:4.13.2' }
 def travelLab = project.findProperty('gullyPhase3') == 'true'
 def playtestFixes = project.findProperty('gullyPlaytestFixes') == 'true'
 def closedAlphaSupply = project.findProperty('gullyClosedAlphaSupply') == 'true'
+def paidManagerAlpha = project.findProperty('gullyPermanentManagers') == 'true'
+if (paidManagerAlpha && !closedAlphaSupply) {
+    throw new GradleException('Permanent manager checkout is restricted to the explicit Closed Alpha supply build.')
+}
 def closedAlphaCode = 0
 if (closedAlphaSupply) {
     def requestedCode = project.findProperty('gullyClosedAlphaVersionCode')?.toString()
@@ -53,6 +57,7 @@ android {
     productFlavors {
         production {
             dimension 'environment'
+            buildConfigField 'boolean', 'MANAGER_CHECKOUT_BUILD', paidManagerAlpha.toString()
             if (closedAlphaSupply) versionCode = closedAlphaCode
             revampFlags.production.each { key, value -> buildConfigField 'boolean', key, value.toString() }
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
@@ -60,6 +65,7 @@ android {
         }
         qa {
             dimension 'environment'
+            buildConfigField 'boolean', 'MANAGER_CHECKOUT_BUILD', playtestFixes.toString()
             applicationIdSuffix playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
             versionNameSuffix playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
             revampFlags.qa.each { key, value -> buildConfigField 'boolean', key, value.toString() }

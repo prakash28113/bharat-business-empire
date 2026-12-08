@@ -36,6 +36,19 @@ public class MainActivity extends Activity {
     final BusinessSupplies supplies=new BusinessSupplies();
     private final MumbaiDistrictScreen vadaTrial=new MumbaiDistrictScreen(this);
     double[] suppliedShares;
+    final boolean[] managedOptIn=new boolean[NAMES.length];
+    final long[] managerPaidUntil=new long[NAMES.length];
+    private boolean settlingSales, saveAfterSales;
+    private final java.util.ArrayList<Runnable> settlementRows=new java.util.ArrayList<>();
+    boolean managedSuppliesEnabled(){return supplyTrial();}
+    boolean hasPermanentManager(int j){return ent(SupplyManager.productId(j));}
+    double dailyManagerSalary(int j){return Math.ceil(Math.max(10,supplies.refillPrice(j,(double)BusinessSupplies.MAX_SECONDS*owned[j])*.20));}
+    private void savedSalesRows(){
+        if(settlementRows.isEmpty())return;
+        java.util.List<Runnable> copy=new java.util.ArrayList<>(settlementRows);
+        settlementRows.clear();
+        for(Runnable row:copy)row.run();
+    }
     // Store variants use the packaged decision only; launcher overrides are for isolated QA.
     private long chaiRecoveryDue;
     boolean supplyTrial(){
@@ -48,13 +61,30 @@ public class MainActivity extends Activity {
         supplies.activate(j,owned[j]);
         return supplies.available(j,owned[j])>0 && !taxSuspended(j)?otherwise:0;
     }
-    void prepareSupplies(double seconds,boolean offline){
+    void prepareSupplies(double seconds,boolean offline,long endAt){
         if(!supplyTrial()||seconds<=0)return;
         suppliedShares=new double[owned.length];
         for(int j=0;j<owned.length;j++){
             supplies.activate(j,owned[j]);
             double open=offline?activeShare(j):(taxSuspended(j)?0:1);
-            suppliedShares[j]=supplies.consume(j,owned[j],seconds*open)/seconds;
+            double work=seconds*open;
+            boolean permanent=managedSuppliesEnabled()&&hasPermanentManager(j);
+            if(settlingSales&&work>0&&owned[j]>0&&managedSuppliesEnabled()&&(permanent||managedOptIn[j])){
+                long start=endAt-(long)(seconds*1000);
+                if(start>0&&endAt>=lastSaved){
+                    SupplyManager.Plan plan=SupplyManager.plan(supplies,j,owned[j],supplies.credits(j),cash,
+                        managedOptIn[j],permanent,managerPaidUntil[j],dailyManagerSalary(j),start,work);
+                    // Phase separation: salary, stock and sales are never written with an old watermark.
+                    if(plan.salarySpent>0){cash=Simulation.safe(cash-plan.salarySpent);ledger("Manager salary: "+NAMES[j]);}
+                    if(plan.suppliesSpent>0){cash=plan.cash;ledger("Manager bought supplies: "+NAMES[j]);}
+                    if(plan.needsAtomicSave())saveAfterSales=true;
+                    supplies.useManagedBalance(j,plan.stockCredits);
+                    managerPaidUntil[j]=plan.paidUntilMs;
+                    suppliedShares[j]=plan.activeSeconds/seconds;
+                    continue;
+                }
+            }
+            suppliedShares[j]=supplies.consume(j,owned[j],work)/seconds;
         }
     }
     private static final ShellLanguage.Key[] SUPPLY_INPUT_COPY={
@@ -135,6 +165,11 @@ public class MainActivity extends Activity {
             else showStarterHustles();
         });
         add(sheet,earn,8);
+        if(managedSuppliesEnabled()){
+            TextView manager=pillButton(hasPermanentManager(j)?"Permanent manager active":managedOptIn[j]?"Manage auto-refill":"Hire auto-refill manager",PANEL2,WHITE,
+                ()->{popup.dismiss();managerSheet(j);});
+            add(sheet,manager,8);
+        }
         LinearLayout minor=new LinearLayout(this);
         TextView details=pillButton(shell(ShellLanguage.Key.SUPPLY_DETAIL),PANEL2,WHITE,()->{popup.dismiss();openBusinessDetails(j);});
         TextView close=pillButton(shell(ShellLanguage.Key.SUPPLY_CLOSE),PANEL2,WHITE,popup::dismiss);
@@ -174,6 +209,38 @@ public class MainActivity extends Activity {
         showEnamelSheet(popup,sheet,false);
         refresh[0].run();
         supplyPopupShown=popup;
+    }
+    void managerSheet(int j){
+        if(!managedSuppliesEnabled()||owned[j]<=0)return;
+        final boolean permanent=hasPermanentManager(j),active=managedOptIn[j];
+        android.app.Dialog dialog=new android.app.Dialog(this);dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout body=card();
+        add(body,gameText(NAMES[j]+" manager",24,WHITE,true),8);
+        add(body,text("The manager refills this business when it runs out. Supplies still cost game cash.",15,WHITE,false),10);
+        if(permanent)add(body,text("Permanent manager · No daily salary",15,GREEN,true),10);
+        else{
+            String status=active?(System.currentTimeMillis()<managerPaidUntil[j]?"Salary paid for this shift.":"Auto-refill is on. Salary is due when there is enough cash."):"Auto-refill is off.";
+            add(body,text(status,14,MUTED,false),8);
+            add(body,text("Daily in-game salary: "+FinanceDisplay.wallet(dailyManagerSalary(j))+" while the business operates.",14,WHITE,false),10);
+            add(body,gameButton(active?"Pause auto-refill":"Hire manager",true,()->{
+                if(changeManager(j,!active)){dialog.dismiss();supplyPopup(j);}
+            }),8);
+        }
+        if(!permanent&&BuildConfig.MANAGER_CHECKOUT_BUILD)add(body,pillButton("Permanent managers in Store",PANEL2,WHITE,()->{dialog.dismiss();openEmpire(8);}),8);
+        add(body,pillButton("Back to supplies",PANEL2,WHITE,()->{dialog.dismiss();supplyPopup(j);}),0);
+        showEnamelSheet(dialog,body,false);
+    }
+    boolean changeManager(int j,boolean on){
+        if(!managedSuppliesEnabled()||owned[j]<=0||hasPermanentManager(j)||cloudRestoring)return false;
+        settle();
+        if(saveAfterSales){toast(shell(ShellLanguage.Key.SUPPLY_SAVE_FAILED));return false;}
+        java.util.Map<String,Object> next=snapshot();next.put("smOn"+j,on?1:0);
+        long now=System.currentTimeMillis();
+        if(!saveStore.save(next,now)){toast(shell(ShellLanguage.Key.SUPPLY_SAVE_FAILED));return false;}
+        managedOptIn[j]=on;
+        lastDiskSave=now;recordClock(lastSaved);savedSalesRows();cloudUpload(false);
+        toast(on?"Auto-refill manager hired":"Manager auto-refill paused");
+        return true;
     }
     android.app.Dialog supplyPopupShown;
     void refreshSupplyCards(){showTab(selectedTab);}
@@ -226,10 +293,20 @@ public class MainActivity extends Activity {
     boolean running=false;
     final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
 
-    @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);Store.init(this,storeListener);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();ledgerStart();long now=System.currentTimeMillis();double offline=settleAwayOffer(guardedAway(now));lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
-    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now));Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
+    @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();Store.init(this,storeListener);ledgerStart();long now=System.currentTimeMillis();double offline=settleAwayOffer(guardedAway(now),now);lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
+    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now),now);Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
     @Override protected void onPause(){Music.onPause();if(recoveryBlocked){super.onPause();return;}if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.pause(System.currentTimeMillis());settle();flushFlow(null);running=false;handler.removeCallbacks(tick);lastSaved=System.currentTimeMillis();hasBeenPaused=true;save();cloudUpload(true);if(playerPrefs().getBoolean("reminders",true)&&totalOwned()>0)Reminders.scheduleAll(this,ReminderPlan.plan(System.currentTimeMillis(),offlineCap()*1000L,owned,NAMES,simulation.tax,java.util.TimeZone.getDefault(),loanDueTimes()));super.onPause();}
-    void settle(){simulation.progress.tickTasks(System.currentTimeMillis());long now=android.os.SystemClock.elapsedRealtime();if(running)advance(Math.max(0,(now-lastTick)/1000.0),false);lastTick=now;if(running)lastSaved=System.currentTimeMillis();}
+    void settle(){
+        long wall=System.currentTimeMillis(),elapsed=android.os.SystemClock.elapsedRealtime();
+        simulation.progress.tickTasks(wall);
+        if(running){
+            settlingSales=true;
+            try{advance(Math.max(0,(elapsed-lastTick)/1000.0),false,wall);lastSaved=wall;}
+            finally{settlingSales=false;}
+        }
+        lastTick=elapsed;
+        if(saveAfterSales)save();
+    }
     double grossRevenue(){double n=0;for(int i=0;i<owned.length;i++)n+=simulation.businessGross(i,RATE[i],owned[i])*supplyShare(i,taxSuspended(i)?0:1);for(int i=0;i<properties.length;i++)n+=simulation.propertyGross(i,PROPERTY_RENT[i],properties[i]);return n;}
     double operatingExpenses(){double n=0;for(int i=0;i<owned.length;i++)n+=simulation.businessCosts(i,RATE[i],owned[i])*supplyShare(i,1);for(int i=0;i<properties.length;i++)n+=Simulation.Property.maintenance(simulation.propertyGross(i,PROPERTY_RENT[i],properties[i]));return n;}
     /** Net income per second: operations × prestige × luxury reputation, minus luxury upkeep. */
@@ -259,7 +336,7 @@ public class MainActivity extends Activity {
             gross,expenses,supplyTrial()?BusinessSupplies.offlineBonus(stockedNet*multiplier):0};
     }
     double advance(double seconds,boolean offline){return advance(seconds,offline,System.currentTimeMillis());}
-    double advance(double seconds,boolean offline,long endAt){seconds=Math.max(0,Math.min(offlineCap(),seconds));long taxNow=endAt;if(offline){offlineEnd=taxNow;offlineStart=taxNow-(long)(seconds*1000);}prepareSupplies(seconds,offline);double factor=offline?Simulation.OFFLINE_EFFICIENCY:1;double[] off=offline?offlineRates():null;double earned=offline?(off[0]+off[1])*seconds:income()*seconds;if(offline){awayBusinesses=off[0]*seconds;awayRent=off[1]*seconds;awaySaleBonus=off[4]*seconds;}cash=Simulation.safe(cash+earned);if(earned>0)simulation.runEarned=Simulation.safe(simulation.runEarned+earned);simulation.revenueEarned=Simulation.safe(simulation.revenueEarned+(offline?off[2]:grossRevenue())*seconds);simulation.expensesPaid=Simulation.safe(simulation.expensesPaid+(offline?off[3]:operatingExpenses())*seconds);simulation.accrue(seconds);double div=0;for(int i=0;i<shares.length;i++)div+=Simulation.Market.dividend(prices[i],shares[i],seconds)*factor;if(offline)awayDividends=div;simulation.runEarned=Simulation.safe(simulation.runEarned+Math.max(0,div));simulation.dividends=Simulation.safe(simulation.dividends+div);cash=Simulation.safe(cash+div);int lateBefore=simulation.loanLate;double taken=simulation.garnish(Math.max(0,earned+div));ledgerFlow(earned+div,offline);if(taken>0){cash=Simulation.safe(Math.max(0,cash-taken));ledger('P',"Bank collected on overdue loan");}if(lateBefore==0&&simulation.loanLate==1&&!offline)toast("Loan overdue: 5% late fee, credit score −60, and the bank now takes half your income");if(lateBefore==1&&simulation.debt<=0)toast("Loan cleared by the bank");simulation.boostSeconds=Boost.consume(simulation.boostSeconds,seconds);accrueTaxes(seconds,offline,taxNow);suppliedShares=null;offlineStart=offlineEnd=0;return earned+div;}
+    double advance(double seconds,boolean offline,long endAt){seconds=Math.max(0,Math.min(offlineCap(),seconds));long taxNow=endAt;if(offline){offlineEnd=taxNow;offlineStart=taxNow-(long)(seconds*1000);}prepareSupplies(seconds,offline,endAt);double factor=offline?Simulation.OFFLINE_EFFICIENCY:1;double[] off=offline?offlineRates():null;double earned=offline?(off[0]+off[1])*seconds:income()*seconds;if(offline){awayBusinesses=off[0]*seconds;awayRent=off[1]*seconds;awaySaleBonus=off[4]*seconds;}cash=Simulation.safe(cash+earned);if(earned>0)simulation.runEarned=Simulation.safe(simulation.runEarned+earned);simulation.revenueEarned=Simulation.safe(simulation.revenueEarned+(offline?off[2]:grossRevenue())*seconds);simulation.expensesPaid=Simulation.safe(simulation.expensesPaid+(offline?off[3]:operatingExpenses())*seconds);simulation.accrue(seconds);double div=0;for(int i=0;i<shares.length;i++)div+=Simulation.Market.dividend(prices[i],shares[i],seconds)*factor;if(offline)awayDividends=div;simulation.runEarned=Simulation.safe(simulation.runEarned+Math.max(0,div));simulation.dividends=Simulation.safe(simulation.dividends+div);cash=Simulation.safe(cash+div);int lateBefore=simulation.loanLate;double taken=simulation.garnish(Math.max(0,earned+div));ledgerFlow(earned+div,offline);if(taken>0){cash=Simulation.safe(Math.max(0,cash-taken));ledger('P',"Bank collected on overdue loan");}if(lateBefore==0&&simulation.loanLate==1&&!offline)toast("Loan overdue: 5% late fee, credit score −60, and the bank now takes half your income");if(lateBefore==1&&simulation.debt<=0)toast("Loan cleared by the bank");simulation.boostSeconds=Boost.consume(simulation.boostSeconds,seconds);accrueTaxes(seconds,offline,taxNow);suppliedShares=null;offlineStart=offlineEnd=0;return earned+div;}
     double assets(){double n=simulation.savings-simulation.debt;for(int i=0;i<owned.length;i++)n+=Simulation.Business.saleValue(RESALE[i],owned[i],simulation.upgrades[i]);for(int i=0;i<shares.length;i++)n+=shares[i]*prices[i];for(int i=0;i<properties.length;i++)n+=properties[i]*Simulation.Property.sale(PROPERTY_COST[i],simulation.propertyUpgrades[i]);for(int i=0;i<Luxury.COUNT;i++)if(simulation.luxury[i]>0)n+=Luxury.saleValue(i);return n;}
     double stockValue(){double v=0;for(int i=0;i<shares.length;i++)v+=shares[i]*prices[i];return v;}
     int level(){return 1+(int)Math.min(1000000,Math.floor(Math.sqrt(xp/100)));}
@@ -269,7 +346,8 @@ public class MainActivity extends Activity {
     void load(){java.util.Map<String,String> state=saveStore.load(prefs.getAll(),System.currentTimeMillis());
         cash=Double.longBitsToDouble(Long.parseLong(state.get("cash")));xp=Double.longBitsToDouble(Long.parseLong(state.get("xp")));
         tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));
-        simulation.load(state);supplies.load(state);chaiRecoveryDue=Simulation.longOf(state,ChaiRecovery.DUE_KEY);for(int i=0;i<history.length;i++)history[i]=Simulation.bits(state,"h"+i);
+        simulation.load(state);supplies.load(state);
+        for(int i=0;i<owned.length;i++){managedOptIn[i]="1".equals(state.get("smOn"+i));managerPaidUntil[i]=Simulation.longOf(state,"smUntil"+i);}chaiRecoveryDue=Simulation.longOf(state,ChaiRecovery.DUE_KEY);for(int i=0;i<history.length;i++)history[i]=Simulation.bits(state,"h"+i);
         lastSaved=Long.parseLong(state.get("saved"));lastMarket=Long.parseLong(state.get("market"));packTokens=state.get("packTokens")==null?"":state.get("packTokens");
         for(int i=0;i<owned.length;i++)owned[i]=Integer.parseInt(state.get("b"+i));
         for(int i=0;i<properties.length;i++)properties[i]=Integer.parseInt(state.get("r"+i));
@@ -279,16 +357,20 @@ public class MainActivity extends Activity {
     void sanitize(){cash=Economy.balance(cash,1000);xp=Economy.balance(xp,0);tapLevel=Economy.count(tapLevel,200);tapValue=10+tapLevel*10;for(int i=0;i<owned.length;i++)owned[i]=Economy.count(owned[i],1000000);for(int i=0;i<properties.length;i++)properties[i]=Economy.count(properties[i],1000000);for(int i=0;i<shares.length;i++){shares[i]=Economy.count(shares[i],1000000);prices[i]=Economy.stock(prices[i],BASE[i]);}}
     java.util.Map<String,Object> snapshot(){simulation.syncLegacy(properties);java.util.Map<String,Object> state=new java.util.HashMap<>();
         state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("saved",lastSaved);state.put("market",lastMarket);state.put("packTokens",packTokens);
-        for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);supplies.save(state);if(chaiRecoveryDue>0)state.put(ChaiRecovery.DUE_KEY,chaiRecoveryDue);for(int i=0;i<history.length;i++)state.put("h"+i,Double.doubleToRawLongBits(history[i]));return state;
+        for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);supplies.save(state);
+        for(int i=0;i<owned.length;i++){
+            state.put("smOn"+i,managedOptIn[i]?1:0);
+            state.put("smUntil"+i,managerPaidUntil[i]);
+        }if(chaiRecoveryDue>0)state.put(ChaiRecovery.DUE_KEY,chaiRecoveryDue);for(int i=0;i<history.length;i++)state.put("h"+i,Double.doubleToRawLongBits(history[i]));return state;
     }
-    void save(){if(cloudRestoring)return;sanitize();if(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();recordClock(lastSaved);saveFailureShown=false;cloudUpload(false);}else if(!saveFailureShown){saveFailureShown=true;toast("Progress could not be saved. Check free storage.");}}
+    void save(){if(cloudRestoring)return;if(settlingSales){saveAfterSales=true;return;}sanitize();if(saveStore.save(snapshot(),System.currentTimeMillis())){lastDiskSave=System.currentTimeMillis();recordClock(lastSaved);saveFailureShown=false;saveAfterSales=false;savedSalesRows();cloudUpload(false);}else if(!saveFailureShown){saveFailureShown=true;toast("Progress could not be saved. Check free storage.");}}
     void marketMove(){long now=System.currentTimeMillis();syncMarket(now);for(int k=0;k<history.length-1;k++)history[k]=history[k+1];history[history.length-1]=prices[0];if(selectedTab==2)refreshQuotes();}
     void industryFilter(){String[] labels=new String[GameContent.INDUSTRIES.length+2];labels[0]="All industries";labels[1]="Owned businesses";System.arraycopy(GameContent.INDUSTRIES,0,labels,2,GameContent.INDUSTRIES.length);new android.app.AlertDialog.Builder(this).setTitle("Choose an industry").setItems(labels,(dialog,which)->{businessFilter=which-1;showTab(1);}).setNegativeButton("Close",null).show();}
     void refreshQuotes(){if(market==null)return;long now=System.currentTimeMillis();if(stockDetail>=0){if(stockPrice!=null)stockPrice.setText(money(prices[stockDetail]));return;}if(indexValue!=null){double v=market.liveIndex(now);indexValue.setText(indexNumber(v));if(indexChart!=null&&indexChart.values.length>0){double c=v-indexChart.values[0];indexChange.setText(changeText(c,v,true));indexChange.setTextColor(c<0?RED:GREEN);}}if(portfolioRefresh!=null)portfolioRefresh.run();else if(portfolioView!=null)portfolioView.setText(money(stockValue()));for(int i=0;i<STOCKS.length;i++){if(quoteViews[i]!=null&&quoteViews[i].isAttachedToWindow())quoteViews[i].setText(money(prices[i]));if(returnViews[i]!=null&&returnViews[i].isAttachedToWindow()){double c=market.change24h(i,now);returnViews[i].setText(changeText(c,prices[i],false));returnViews[i].setTextColor(c<0?RED:GREEN);}}}
     void tradeStock(int j,boolean buy){final double quote=prices[j];confirm((buy?"Buy ":"Sell ")+STOCKS[j]+"?",money(quote)+" for one fictional share",()->{if(prices[j]!=quote){toast("Price moved. Please review a new quote.");return;}if(buy){if(shares[j]>=1000000)return;if(!spend(quote,"Bought "+STOCKS[j]))return;shares[j]++;simulation.basis[j]=Simulation.safe(simulation.basis[j]+quote);}else{if(shares[j]<=0){toast("No shares owned");return;}settle();double unit=simulation.basis[j]/shares[j];shares[j]--;simulation.basis[j]=Math.max(0,simulation.basis[j]-unit);simulation.realized=Simulation.safe(simulation.realized+quote);cash=Simulation.safe(cash+quote);ledger("Sold "+STOCKS[j]);}earnXp(buy?5:2);complete(2);});}
     void complete(int tab){save();showTab(tab);}
     void businessActions(int j){openBusiness(j);}
-    void runBusinessAction(int j,int which){if(owned[j]<=0)return;if(taxSuspended(j)){closedToast(j);return;}switch(which){case 0:if(simulation.upgrades[j]>=Simulation.Business.MAX_LEVEL)return;if(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j],owned[j]),"Upgraded "+NAMES[j]))return;simulation.upgrades[j]++;break;case 1:case 2:return;case 3:if(simulation.managers[j]>0)return;if(!spend(COST[j]*.8))return;simulation.managers[j]=1;break;case 4:return;case 5:confirm("Sell one "+NAMES[j]+"?","Sale returns "+money(Simulation.Business.saleValue(RESALE[j],1,simulation.upgrades[j]))+". Selling the last unit resets its upgrades.",()->{settle();owned[j]--;cash=Simulation.safe(cash+Simulation.Business.saleValue(RESALE[j],1,simulation.upgrades[j]));ledger("Sold "+NAMES[j]);if(owned[j]==0){simulation.staff[j]=0;simulation.training[j]=0;simulation.managers[j]=0;simulation.automation[j]=0;simulation.upgrades[j]=0;}complete(1);});return;}earnXp(20);complete(1);}
+    void runBusinessAction(int j,int which){if(owned[j]<=0)return;if(taxSuspended(j)){closedToast(j);return;}switch(which){case 0:if(simulation.upgrades[j]>=Simulation.Business.MAX_LEVEL)return;if(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j],owned[j]),"Upgraded "+NAMES[j]))return;simulation.upgrades[j]++;break;case 1:case 2:return;case 3:if(simulation.managers[j]>0)return;if(!spend(COST[j]*.8))return;simulation.managers[j]=1;break;case 4:return;case 5:confirm("Sell one "+NAMES[j]+"?","Sale returns "+money(Simulation.Business.saleValue(RESALE[j],1,simulation.upgrades[j]))+". Selling the last unit resets its upgrades.",()->{settle();owned[j]--;if(owned[j]==0){managedOptIn[j]=false;managerPaidUntil[j]=0;}cash=Simulation.safe(cash+Simulation.Business.saleValue(RESALE[j],1,simulation.upgrades[j]));ledger("Sold "+NAMES[j]);if(owned[j]==0){simulation.staff[j]=0;simulation.training[j]=0;simulation.managers[j]=0;simulation.automation[j]=0;simulation.upgrades[j]=0;}complete(1);});return;}earnXp(20);complete(1);}
     /** Quick property actions as a game sheet: upgrade or sell one. */
     void propertyActions(int j){if(properties[j]<=0)return;android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);LinearLayout sh=vertical();sh.setPadding(dp(20),dp(14),dp(20),dp(22));
         TextView t=FigmaUi.style(text(PROPERTIES[j],20,WHITE,true),FigmaUi.Style.TITLE_M);t.setGravity(Gravity.CENTER);add(sh,t,14);int lv=simulation.propertyUpgrades[j];boolean maxed=lv>=Simulation.Property.MAX_LEVEL;
@@ -509,9 +591,15 @@ public class MainActivity extends Activity {
         showAd(new Ads.Reward(){public void granted(){settle();int day=utcDay();if(!Boost.canGrant(simulation.boostSeconds,simulation.boostDay,simulation.boostCount,day))return;simulation.boostCount=Boost.usedToday(simulation.boostDay,simulation.boostCount,day)+1;simulation.boostDay=day;simulation.boostSeconds=Boost.grant(simulation.boostSeconds);Sfx.play(Sfx.FANFARE);save();showTab(selectedTab);toast("2× income for "+FigmaUi.duration((long)simulation.boostSeconds));}
             public void unavailable(){toast("No ad available right now. Try again in a minute.");}});}
     /** A brief foreground switch (including an ad) should not replace a visible return summary. */
-    double settleAwayOffer(double seconds){
+    double settleAwayOffer(double seconds){return settleAwayOffer(seconds,System.currentTimeMillis());}
+    double settleAwayOffer(double seconds,long now){
         double businesses=awayBusinesses,rent=awayRent,dividends=awayDividends;
-        double earned=advanceAway(seconds),extra=supplyTrial()?awaySaleBonus:earned;
+        double earned;
+        settlingSales=true;
+        try{earned=advanceAway(seconds,now);lastSaved=now;}
+        finally{settlingSales=false;}
+        if(saveAfterSales)save();
+        double extra=supplyTrial()?awaySaleBonus:earned;
         if(earned>=1||extra>=1||(awayEarned<1&&awayBonus.unclaimed()<1)){
             awaySeconds=(long)seconds;awayEarned=earned;awayDismissed=false;
             awayBonus.present(extra);
@@ -780,7 +868,7 @@ public class MainActivity extends Activity {
         if(f.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)f.getParent()).removeView(f);
         fullMapLayer=new android.widget.FrameLayout(this);fullMapLayer.setBackgroundColor(0xff000000);
         android.widget.FrameLayout.LayoutParams mapLp=new android.widget.FrameLayout.LayoutParams(-1,-1);
-        mapLp.topMargin=dp(62);mapLp.bottomMargin=dp(58);
+        mapLp.topMargin=dp(62);mapLp.bottomMargin=dp(CityView.MAP_RESIZE_SIZE+CityView.MAP_RESIZE_MARGIN+4);
         cityView.setLayoutParams(mapLp);cityView.setFill(true);
         fullMapLayer.addView(f,new android.widget.FrameLayout.LayoutParams(-1,-1));
         if(mapWorthPocket!=null){
@@ -821,7 +909,7 @@ public class MainActivity extends Activity {
             mapHeight=Math.min(mapHeight,dp(Math.max(165,config.screenHeightDp-352)));
         }
         android.widget.FrameLayout.LayoutParams mapLp=new android.widget.FrameLayout.LayoutParams(-1,mapHeight);
-        mapLp.topMargin=dp(62);mapLp.bottomMargin=dp(58);
+        mapLp.topMargin=dp(62);mapLp.bottomMargin=dp(CityView.MAP_RESIZE_SIZE+CityView.MAP_RESIZE_MARGIN+4);
         f.addView(cityView,mapLp);
         // One measured row shares the map width instead of letting the HUD controls overlap.
         LinearLayout tools=new LinearLayout(this);tools.setGravity(Gravity.CENTER_VERTICAL);
@@ -960,7 +1048,7 @@ public class MainActivity extends Activity {
     void payAllTaxes(){long now=System.currentTimeMillis();double total=simulation.tax.totalOwed(now);if(total<=0){toast(shell(ShellLanguage.Key.TAX_NONE));return;}if(cash+1e-9<total){toast(shellFormat(ShellLanguage.Key.TAX_NEED_ALL,money(total)));return;}if(payAllInFlight)return;if(!adReady()){toast(shell(ShellLanguage.Key.TAX_NO_AD));return;}payAllInFlight=true;
         showAd(new Ads.Reward(){public void granted(){try{if(!payAllInFlight)return;long n2=System.currentTimeMillis();double t2=simulation.tax.totalOwed(n2);if(t2<=0)return;if(cash+1e-9<t2){toast(shellFormat(ShellLanguage.Key.TAX_NO_CASH,money(t2)));return;}settle();int reopened=0;double paid=0;for(int j=0;j<owned.length;j++){if(simulation.tax.owed(j,n2)<=0)continue;simulation.taxOnTime+=simulation.tax.onTimeBills(j,n2);boolean wasClosed=simulation.tax.suspended(j,n2);double p=simulation.tax.settle(j,n2);paid+=p;logTax(NAMES[j],p,n2);wasSuspended[j]=false;if(wasClosed){freshReopened[j]=true;reopened++;}}cash=Simulation.safe(Math.max(0,cash-paid));ledger("Tax and bills");simulation.taxPaid=Simulation.safe(simulation.taxPaid+paid);Sfx.play(reopened>0?Sfx.RESTORE:Sfx.BUY);save();toast(shellFormat(ShellLanguage.Key.TAX_PAID_ALL,money(paid))+(reopened>0?" · "+shellFormat(ShellLanguage.Key.TAX_REOPENED,reopened):""));showTab(selectedTab);}finally{payAllInFlight=false;}}
             public void unavailable(){payAllInFlight=false;toast(shell(ShellLanguage.Key.TAX_NO_AD));}});}
-    void logTax(String name,double amount,long now){String prev=playerPrefs().getString("taxLog","");String entry=now+"|"+name.replace("|"," ").replace(";"," ")+"|"+Double.doubleToRawLongBits(amount);String[] parts=prev.isEmpty()?new String[0]:prev.split(";");StringBuilder b=new StringBuilder(entry);for(int i=0;i<parts.length&&i<19;i++)b.append(';').append(parts[i]);playerPrefs().edit().putString("taxLog",b.toString()).apply();}
+    void logTax(String name,double amount,long now){if(settlingSales){queueSalesRow(()->logTax(name,amount,now));return;}String prev=playerPrefs().getString("taxLog","");String entry=now+"|"+name.replace("|"," ").replace(";"," ")+"|"+Double.doubleToRawLongBits(amount);String[] parts=prev.isEmpty()?new String[0]:prev.split(";");StringBuilder b=new StringBuilder(entry);for(int i=0;i<parts.length&&i<19;i++)b.append(';').append(parts[i]);playerPrefs().edit().putString("taxLog",b.toString()).apply();}
     String taxStatusLine(int j,long now){int st=simulation.tax.status(j,now);double owe=simulation.tax.owed(j,now);switch(st){case Tax.DUE:return shellFormat(ShellLanguage.Key.TAX_DUE_TIME,money(owe),FigmaUi.duration(Math.max(0,(simulation.tax.firstDue(j)-now)/1000)));case Tax.OVERDUE:return shellFormat(ShellLanguage.Key.TAX_OVER_PENALTY,money(owe));case Tax.SUSPENDED:return shellFormat(ShellLanguage.Key.TAX_REOPEN_FEE,money(owe));default:return shellFormat(ShellLanguage.Key.TAX_NEXT,FigmaUi.duration(Math.max(0,(simulation.tax.next[j]-now)/1000)))+(simulation.tax.next[j]<=0?"":" · ~"+money(simulation.tax.accrued[j]*Tax.rate(j)));}}
     /** Tax strip on the business detail screen when a bill is open. */
     void taxStrip(int j){long now=System.currentTimeMillis();int st=simulation.tax.status(j,now);if(st==Tax.NONE)return;LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setPadding(dp(14),dp(10),dp(10),dp(10));r.setBackground(shape(st==Tax.DUE?FigmaUi.PRIMARY_SOFT:FigmaUi.LOSS_SOFT,14));LinearLayout c=vertical();r.addView(c,new LinearLayout.LayoutParams(0,-2,1));add(c,FigmaUi.style(text(st==Tax.SUSPENDED?"CLOSED · UNPAID TAX":st==Tax.OVERDUE?"TAX OVERDUE":"TAX BILL",11,st==Tax.DUE?GOLD:RED,true),FigmaUi.Style.LABEL_S),2);add(c,FigmaUi.style(text(taxStatusLine(j,now),13,WHITE,true),FigmaUi.Style.TITLE_S),0);TextView pay=pillButton(shellFormat(ShellLanguage.Key.TAX_PAY_SINGLE,money(simulation.tax.owed(j,now))),SAFFRON,FigmaUi.ON_ACCENT,()->{if(payTax(j))showTab(selectedTab);});r.addView(pay);add(content,r,12);}
@@ -1800,7 +1888,7 @@ public class MainActivity extends Activity {
         add(c,FigmaUi.style(text("Your empire is safe",15,GOLD,true),FigmaUi.Style.TITLE_S),4);
         add(c,FigmaUi.style(text(companyName()+" is listed on the Bharat Exchange. "+merged+" shop"+(merged==1?"":"s")+" merged into "+simulation.founderShares+" Founder Shares: income ×"+String.format(Locale.US,"%.2f",Prestige.multiplier(simulation.founderShares))+" forever. Properties, stocks, luxury and XP are kept.",13,MUTED,false),FigmaUi.Style.BODY_S),10);
         TextView ok=pillButton("Got it",SAFFRON,FigmaUi.ON_ACCENT,()->{playerPrefs().edit().remove("listedNote").apply();showTab(0);});ok.setBackground(gameFace(true));ok.setPadding(dp(14),0,dp(14),dp(4));c.addView(ok,new LinearLayout.LayoutParams(-1,dp(48)));add(content,c,12);}
-    void listCompany(){if(!allBusinessesComplete()||!Prestige.canList(simulation.runEarned,simulation.debt))return;settle();int claim=Prestige.sharesFor(simulation.runEarned);int mergedShops=totalOwned();for(int i=0;i<owned.length;i++){owned[i]=0;simulation.upgrades[i]=0;simulation.staff[i]=0;simulation.training[i]=0;simulation.managers[i]=0;simulation.automation[i]=0;}cash=Prestige.RESTART_CASH;ledgerMark=cash;pendingFlow=0;simulation.runEarned=0;simulation.founderShares=(int)Math.min(Prestige.MAX_SHARES,(long)simulation.founderShares+claim);simulation.prestige=Math.min(100000,simulation.prestige+1);earnXp(1000);Sfx.play(Sfx.FANFARE);save();detailBusiness=-1;String note=claim+"|"+mergedShops+"|"+System.currentTimeMillis();playerPrefs().edit().putString("listedNote",note).apply();showTab(0);listedSheet(note);}
+    void listCompany(){if(!allBusinessesComplete()||!Prestige.canList(simulation.runEarned,simulation.debt))return;settle();int claim=Prestige.sharesFor(simulation.runEarned);int mergedShops=totalOwned();for(int i=0;i<owned.length;i++){owned[i]=0;managedOptIn[i]=false;managerPaidUntil[i]=0;simulation.upgrades[i]=0;simulation.staff[i]=0;simulation.training[i]=0;simulation.managers[i]=0;simulation.automation[i]=0;}cash=Prestige.RESTART_CASH;ledgerMark=cash;pendingFlow=0;simulation.runEarned=0;simulation.founderShares=(int)Math.min(Prestige.MAX_SHARES,(long)simulation.founderShares+claim);simulation.prestige=Math.min(100000,simulation.prestige+1);earnXp(1000);Sfx.play(Sfx.FANFARE);save();detailBusiness=-1;String note=claim+"|"+mergedShops+"|"+System.currentTimeMillis();playerPrefs().edit().putString("listedNote",note).apply();showTab(0);listedSheet(note);}
     int totalManagers(){int n=0;for(int m:simulation.managers)n+=m>0?1:0;return n;}
     void empireStat(LinearLayout row,String value,String label,boolean gap){LinearLayout t=vertical();t.setGravity(Gravity.CENTER_HORIZONTAL);t.setPadding(dp(4),dp(10),dp(4),dp(10));t.setBackground(shape(FigmaUi.TINT,12));TextView v=FigmaUi.style(text(value,16,WHITE,true),FigmaUi.Style.NUMBER_M);v.setGravity(Gravity.CENTER);v.setSingleLine(true);FigmaUi.fitWidth(v,10);t.addView(v,new LinearLayout.LayoutParams(-1,-2));TextView l=FigmaUi.style(text(label,9,MUTED,true),FigmaUi.Style.LABEL_S);l.setTextSize(9);l.setLetterSpacing(.04f);l.setGravity(Gravity.CENTER);l.setSingleLine(true);FigmaUi.fitWidth(l,7);LinearLayout.LayoutParams ll=new LinearLayout.LayoutParams(-1,-2);ll.topMargin=dp(3);t.addView(l,ll);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);if(gap)lp.leftMargin=dp(6);row.addView(t,lp);}
     void empireTile(LinearLayout row,String icon,int tint,int soft,String title,String sub,boolean dot,boolean muted,Runnable action){LinearLayout t=vertical();t.setPadding(dp(14),dp(14),dp(14),dp(14));GradientDrawable bg=shape(PANEL,18);bg.setStroke(dp(1),FigmaDarkTheme.BORDER);t.setBackground(bg);t.setMinimumHeight(dp(116));LinearLayout head=new LinearLayout(this);head.addView(iconTile(icon,tint,soft,40,22,12),new LinearLayout.LayoutParams(dp(40),dp(40)));head.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));if(dot){View d=new View(this);GradientDrawable dd=new GradientDrawable();dd.setShape(GradientDrawable.OVAL);dd.setColor(0xfff27a66);d.setBackground(dd);head.addView(d,new LinearLayout.LayoutParams(dp(8),dp(8)));}t.addView(head);
@@ -2130,11 +2218,17 @@ public class MainActivity extends Activity {
     void ledger(char type,String label){flushFlow(null);double d=Simulation.safe(cash)-ledgerMark;if(!(Math.abs(d)>=.005))return;ledgerMark=Simulation.safe(cash);addRow(type=='X'?(d>0?'I':'S'):type,d,ledgerMark,label);}
     void ledger(String label){ledger('X',label);}
     void addRow(char type,double amount,double balance,String label){
-        if(!(Math.abs(amount)>=.005))return;android.content.SharedPreferences p=playerPrefs();String log=p.getString("ledger","");
+        if(!(Math.abs(amount)>=.005))return;
+        if(settlingSales){queueSalesRow(()->addRow(type,amount,balance,label));return;}
+        android.content.SharedPreferences p=playerPrefs();String log=p.getString("ledger","");
         StringBuilder b=new StringBuilder().append(System.currentTimeMillis()).append('|').append(type).append('|').append(amount).append('|').append(balance).append('|').append(label.replace('|',' ').replace('\n',' '));
         int n=1;if(!log.isEmpty())for(String e:log.split("\n")){if(++n>LEDGER_MAX)break;b.append('\n').append(e);}
         double in=ledgerTotal("ledgerIn"),out=ledgerTotal("ledgerOut");if(amount>0&&type!='L')in+=amount;else if(amount<0&&type!='P')out-=amount;
         p.edit().putString("ledger",b.toString()).putString("ledgerIn",Double.toString(in)).putString("ledgerOut",Double.toString(out)).apply();
+    }
+    void queueSalesRow(Runnable row){
+        if(settlementRows.size()>=LEDGER_MAX)settlementRows.remove(0);
+        settlementRows.add(row);
     }
     double ledgerTotal(String key){try{return Double.parseDouble(playerPrefs().getString(key,"0"));}catch(RuntimeException e){return 0;}}
 
@@ -2890,8 +2984,32 @@ public class MainActivity extends Activity {
         LinearLayout r2=new LinearLayout(this);r2.setBaselineAligned(false);shopTile(r2,Shop.SKIPS,shell(ShellLanguage.Key.SKIP_PACK),shellFormat(ShellLanguage.Key.YOU_HAVE,simulation.skips),null,64);View pad=new View(this);LinearLayout.LayoutParams pl=new LinearLayout.LayoutParams(0,1,1);pl.leftMargin=dp(10);r2.addView(pad,pl);add(content,r2,14);
         sectionHeader(shell(ShellLanguage.Key.TIJORI_CASH),"",null);LinearLayout r3=new LinearLayout(this);r3.setBaselineAligned(false);
         shopTile(r3,Shop.TIJORI_S,"+"+money(Shop.cash(Shop.TIJORI_S_H,Shop.TIJORI_S_MIN,ips)),shell(ShellLanguage.Key.INCOME_4H),null,52);shopTile(r3,Shop.TIJORI_M,"+"+money(Shop.cash(Shop.TIJORI_M_H,Shop.TIJORI_M_MIN,ips)),shell(ShellLanguage.Key.INCOME_1D),shell(ShellLanguage.Key.BEST_VALUE),62);shopTile(r3,Shop.TIJORI_L,"+"+money(Shop.cash(Shop.TIJORI_L_H,Shop.TIJORI_L_MIN,ips)),shell(ShellLanguage.Key.INCOME_4D),null,72);add(content,r3,16);
+        if(BuildConfig.MANAGER_CHECKOUT_BUILD && managedSuppliesEnabled()) permanentManagersCard();
         TextView restore=FigmaUi.style(text(shell(ShellLanguage.Key.RESTORE_IAP),15,GOLD,true),FigmaUi.Style.TITLE_S);restore.setGravity(Gravity.CENTER);restore.setMinHeight(dp(48));restore.setOnClickListener(v->{Store.restore();toast(shell(ShellLanguage.Key.CHECK_IAP));});add(content,restore,4);
         add(content,FigmaUi.style(text(shell(ShellLanguage.Key.STORE_RULES),12,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),16);}
+    void permanentManagersCard(){
+        LinearLayout card=card();add(card,gameText("Permanent managers",20,WHITE,true),8);
+        add(card,text("A one-time purchase for one business. No daily salary. Supplies still cost game cash.",14,MUTED,false),10);
+        boolean any=false;
+        for(int j=0;j<owned.length;j++){
+            final int business=j;
+            boolean active=hasPermanentManager(j);
+            if(owned[j]<=0&&!active)continue;
+            any=true;
+            String id=SupplyManager.productId(j),price=Store.managerPrice(id);
+            add(card,text(NAMES[j],15,WHITE,true),4);
+            TextView go=gameButton(active?"Owned":price==null?"Unavailable":"Permanent manager · "+price,!active&&price!=null,()->{
+                String quote=Store.managerPrice(id);
+                if(quote==null||!quote.equals(price)||owned[business]<=0||hasPermanentManager(business)){
+                    toast("Please review the current Store offer.");return;
+                }
+                Store.buyManager(this,id,quote);
+            });
+            add(card,go,8);
+        }
+        if(!any)add(card,text("Open a business to see its manager offer.",14,MUTED,false),0);
+        add(content,card,12);
+    }
     View priceButton(String id){boolean own=packOwned(id);String label=own?(id.equals(Shop.PASS)?shell(ShellLanguage.Key.ACTIVE_MARK):shell(ShellLanguage.Key.OWNED_MARK)):priceOf(id).replace("/month","");TextView b=pillButton(label,own?PANEL2:SAFFRON,own?GREEN:FigmaUi.ON_ACCENT,()->buyPack(id));b.setMinWidth(dp(96));b.setContentDescription((own?shellFormat(ShellLanguage.Key.OWN_A11Y,Shop.NAME[Shop.index(id)],label):shellFormat(ShellLanguage.Key.BUY_A11Y,Shop.NAME[Shop.index(id)],label)));return b;}
     void heroOffer(String id,String title,String tag,String[] chips,String foot,int top,int bottom){LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));c.setBackground(gradient(top,bottom,20));
         LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);c.addView(row);row.addView(offerArt(id),new LinearLayout.LayoutParams(dp(104),dp(104)));LinearLayout col=vertical();LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(0,-2,1);cl.leftMargin=dp(14);row.addView(col,cl);
@@ -2928,7 +3046,8 @@ public class MainActivity extends Activity {
     int festivalNow(){java.util.Calendar c=java.util.Calendar.getInstance();return Shop.festival(c.get(java.util.Calendar.MONTH)+1,c.get(java.util.Calendar.DAY_OF_MONTH));}
 
     /** Offline time is settled in pieces so a business that finished building while you were away earns from the moment it opened. */
-    double advanceAway(double away){long now=System.currentTimeMillis();double s=Math.min(offlineCap(),Math.max(0,away));long t=now-(long)(s*1000);double total=0,ab=0,ar=0,ad=0,extra=0;
+    double advanceAway(double away){return advanceAway(away,System.currentTimeMillis());}
+    double advanceAway(double away,long now){double s=Math.min(offlineCap(),Math.max(0,away));long t=now-(long)(s*1000);double total=0,ab=0,ar=0,ad=0,extra=0;
         for(int guard=0;guard<=owned.length;guard++){int next=-1;long at=Long.MAX_VALUE;for(int j=0;j<owned.length;j++)if(simulation.building[j]>0&&simulation.buildUntil[j]<at){at=simulation.buildUntil[j];next=j;}
             if(next<0||at>now)break;if(at>t){total+=advance((at-t)/1000.0,true,at);ab+=awayBusinesses;ar+=awayRent;ad+=awayDividends;extra+=awaySaleBonus;t=at;}completeBuild(next);}
         if(now>t){total+=advance((now-t)/1000.0,true,now);ab+=awayBusinesses;ar+=awayRent;ad+=awayDividends;extra+=awaySaleBonus;}
@@ -3074,7 +3193,31 @@ public class MainActivity extends Activity {
     boolean packOwned(String id){return id.equals(Shop.PASS)?isPremium():Shop.type(id)==Shop.ONE_TIME&&ent(id);}
     void buyPack(String id){if(packOwned(id)){toast(shell(ShellLanguage.Key.ALREADY_OWNED));return;}buzz(root);Store.buy(this,id);}
     final Store.Listener storeListener=new Store.Listener(){
-        public void granted(String id,String token){grantPack(id,token);}
+        public void granted(String id,String token){
+            int business=SupplyManager.productBusiness(id);
+            if(business<0){grantPack(id,token);return;}
+            if(recoveryBlocked||saveStore==null||!PurchaseTokens.valid(token))return;
+            boolean already=hasPermanentManager(business);
+            if(!already&&!playerPrefs().edit().putBoolean("ent_"+id,true).commit()){
+                toast("Could not save the manager. Restore purchases to retry.");return;
+            }
+            Store.confirmManagerGranted(id,token);
+            if(!already)toast(NAMES[business]+" permanent manager unlocked");
+            if(selectedTab==4&&empireView==8)showTab(4);
+        }
+        public void managersOwned(java.util.Set<String> ids){
+            if(recoveryBlocked)return;
+            android.content.SharedPreferences.Editor e=playerPrefs().edit();
+            boolean changed=false;
+            for(int j=0;j<owned.length;j++){
+                String id=SupplyManager.productId(j);boolean ownedByPlay=ids.contains(id);
+                if(hasPermanentManager(j)!=ownedByPlay){
+                    // New grants take the durable, acknowledge-after-save route above.
+                    if(!ownedByPlay){e.remove("ent_"+id);changed=true;}
+                }
+            }
+            if(changed){e.commit();if(selectedTab==4&&empireView==8)showTab(4);}
+        }
         public void owned(java.util.Set<String> ids){android.content.SharedPreferences.Editor e=playerPrefs().edit();for(String id:Shop.IDS)if(Shop.type(id)==Shop.ONE_TIME&&ids.contains(id))e.putBoolean("ent_"+id,true);if(!Store.FAKE||ids.contains(Shop.PASS))e.putBoolean("premium",ids.contains(Shop.PASS));e.apply();if(selectedTab==4&&empireView==8)showTab(4);}
         public void message(String text){toast(text);}};
     /** Play purchase tokens already granted. They are written inside the save file, in the same atomic write as the reward they paid for. */

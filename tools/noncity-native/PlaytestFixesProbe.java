@@ -118,6 +118,36 @@ public final class PlaytestFixesProbe extends Instrumentation {
                 click(a.content,"Manage upgrades",false);
                 ok(a.selectedTab==3&&a.propertyUpgradeView&&find(a.content,"Install ·",false)!=null,"property upgrade action works");
             });
+            ui(()->{
+                a.showTab(0);
+                a.cash=5000;putStock(0);
+                final long now=System.currentTimeMillis();
+                a.lastSaved=now-60000;
+                SaveStore.testFailSave=true;
+                try{ok(!a.changeManager(0,true)&&!a.managedOptIn[0],"failed opt-in save cannot activate salary");}
+                finally{SaveStore.testFailSave=false;}
+                ok(a.changeManager(0,true)&&a.managedOptIn[0],"salaried manager opts in");
+                a.settleAwayOffer(60,now);
+                ok(a.supplies.available(0,1)>1700,"manager replenished in-game stock");
+                ok(a.managerPaidUntil[0]==now-60000+SupplyManager.DAY_MS,"one daily salary paid");
+                ok(a.cash<5000,"manager spends normal game cash");
+                Map<String,String> saved=new SaveStore(getTargetContext()).load(java.util.Collections.emptyMap(),now);
+                ok("1".equals(saved.get("smOn0"))&&Long.parseLong(saved.get("smUntil0"))==a.managerPaidUntil[0],"manager state persists");
+                ok(Long.parseLong(saved.get("saved"))==now,"same save commits the processed clock watermark");
+                ok(a.changeManager(0,false)&&!a.managedOptIn[0],"manager pauses without deleting remaining paid time");
+                a.openEmpire(8);
+                String price=Store.managerPrice(SupplyManager.productId(0));
+                click(a.content,"Permanent manager · "+price,false);
+                ok(a.hasPermanentManager(0)&&!a.hasPermanentManager(1),"fake purchase only grants Chai manager");
+                Store.buyManager(a,SupplyManager.productId(1),Store.managerPrice(SupplyManager.productId(1)));
+                ok(a.hasPermanentManager(0)&&a.hasPermanentManager(1),"separate purchase grants second manager");
+                int count=Store.purchases;
+                Store.buyManager(a,SupplyManager.productId(0),price);
+                ok(Store.purchases==count,"permanent product cannot be bought twice");
+                a.playerPrefs().edit().remove("ent_"+SupplyManager.productId(0)).commit();
+                Store.restore();
+                ok(a.hasPermanentManager(0)&&a.hasPermanentManager(1),"restore rehydrates both exact entitlements");
+            });
             result.putString("stream","\nGULLY_PLAYTEST_FIXES passed "+checks+" checks\n");finish(Activity.RESULT_OK,result);
         }catch(Throwable error){result.putString("stream","\n"+android.util.Log.getStackTraceString(error)+"\n");finish(Activity.RESULT_CANCELED,result);}
     }

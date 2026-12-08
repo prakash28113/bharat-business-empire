@@ -29,6 +29,8 @@ final class BusinessSupplies {
         started[j] = true;
         stock[j] = (double) units * START_SECONDS;
     }
+    double credits(int j){return stock[j];}
+    void useManagedBalance(int j,double balance){stock[j]=clean(balance);}
     double available(int j, int units) { return units > 0 ? stock[j] / units : 0; }
     double consume(int j, int units, double requestedSeconds) {
         if (units <= 0 || requestedSeconds <= 0 || !Double.isFinite(requestedSeconds)) return 0;

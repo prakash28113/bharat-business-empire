@@ -31,6 +31,7 @@ final class Store {
         void granted(String productId, String token);
         void owned(Set<String> productIds);
         void message(String text);
+        default void managersOwned(Set<String> ids) {}
     }
     static final boolean FAKE = false;
     private static BillingClient client;
@@ -42,6 +43,9 @@ final class Store {
     private static final Set<String> verifiedConsumables=Collections.synchronizedSet(new HashSet<>());
     private static final Set<String> consuming=Collections.synchronizedSet(new HashSet<>());
 
+    private static final Map<String,String> managerAwaitingAck=Collections.synchronizedMap(new HashMap<>());
+    private static final Set<String> managerAckInFlight=Collections.synchronizedSet(new HashSet<>());
+    private static final java.util.concurrent.atomic.AtomicInteger managerPurchaseUpdates=new java.util.concurrent.atomic.AtomicInteger();
     private static final Map<String, ProductDetails> details = new HashMap<>();
     private Store() {}
 
@@ -120,6 +124,9 @@ final class Store {
                     .setProductType(sub ? BillingClient.ProductType.SUBS : BillingClient.ProductType.INAPP).build();
             (sub ? subs : inapp).add(p);
         }
+        if(BuildConfig.MANAGER_CHECKOUT_BUILD)for(int j=0;j<GameContent.BUSINESS_NAMES.length;j++)
+            inapp.add(QueryProductDetailsParams.Product.newBuilder().setProductId(SupplyManager.productId(j))
+                .setProductType(BillingClient.ProductType.INAPP).build());
         for (List<QueryProductDetailsParams.Product> list : new ArrayList<List<QueryProductDetailsParams.Product>>() {{ add(inapp); add(subs); }}) {
             if (list.isEmpty()) continue;
             client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(list).build(), (result, found) -> {
@@ -162,11 +169,59 @@ final class Store {
         client.launchBillingFlow(activity, params);
     }
 
+    private static ProductDetails.OneTimePurchaseOfferDetails managerOffer(ProductDetails details){
+        if(details==null)return null;
+        List<ProductDetails.OneTimePurchaseOfferDetails> offers=details.getOneTimePurchaseOfferDetailsList();
+        if(offers==null)return null;
+        for(ProductDetails.OneTimePurchaseOfferDetails offer:offers){
+            if(offer.getPriceAmountMicros()==199_000_000L && "INR".equals(offer.getPriceCurrencyCode())
+                && offer.getOfferToken()!=null&&!offer.getOfferToken().isEmpty()
+                && "permanent".equals(offer.getPurchaseOptionId())&&offer.getRentalDetails()==null)return offer;
+        }
+        return null;
+    }
+    static String managerPrice(String id){
+        if(!BuildConfig.MANAGER_CHECKOUT_BUILD||!connected||SupplyManager.productBusiness(id)<0)return null;
+        synchronized(details){
+            ProductDetails.OneTimePurchaseOfferDetails offer=managerOffer(details.get(id));
+            return offer==null?null:offer.getFormattedPrice();
+        }
+    }
+    static void buyManager(Activity activity,String id,String price){
+        if(!BuildConfig.MANAGER_CHECKOUT_BUILD||SupplyManager.productBusiness(id)<0||price==null)return;
+        ProductDetails product;
+        synchronized(details){product=details.get(id);}
+        ProductDetails.OneTimePurchaseOfferDetails offer=managerOffer(product);
+        if(!connected||offer==null||!price.equals(offer.getFormattedPrice())){connect();return;}
+        BillingFlowParams.ProductDetailsParams item=BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(product).setOfferToken(offer.getOfferToken()).build();
+        BillingResult result=client.launchBillingFlow(activity,BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(Collections.singletonList(item)).build());
+        if(result.getResponseCode()==BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED)restore();
+        else if(result.getResponseCode()!=BillingClient.BillingResponseCode.OK)
+            post(()->listener.message("The manager purchase could not start. Please try again."));
+    }
+    static void confirmManagerGranted(String id,String token){
+        if(!connected||!id.equals(managerAwaitingAck.get(token))||!managerAckInFlight.add(token))return;
+        try{
+            client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(token).build(),result->{
+                if(result.getResponseCode()==BillingClient.BillingResponseCode.OK)managerAwaitingAck.remove(token);
+                managerAckInFlight.remove(token);
+            });
+        }catch(RuntimeException e){managerAckInFlight.remove(token);}
+    }
+    private static String managerPurchase(Purchase p){
+        if(p.getPurchaseState()!=Purchase.PurchaseState.PURCHASED||p.getQuantity()!=1||p.getProducts().size()!=1
+            ||!PurchaseTokens.valid(p.getPurchaseToken())||host==null||!host.getPackageName().equals(p.getPackageName()))return null;
+        String id=p.getProducts().get(0);
+        return SupplyManager.productBusiness(id)>=0?id:null;
+    }
     /** Re-reads what the player owns (new phone, reinstall) and finishes any purchase that was interrupted. */
     static void restore() {
         if (client == null) return;
         if (!connected) { connect(); return; }
         final Set<String> owned = Collections.synchronizedSet(new HashSet<>());
+        final int restoredBefore=managerPurchaseUpdates.get();
         final int[] left = {2};
         final boolean[] ok = {true};
         for (String type : new String[]{BillingClient.ProductType.INAPP, BillingClient.ProductType.SUBS}) {
@@ -176,6 +231,11 @@ final class Store {
                     if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
                     for (String id : p.getProducts()) if (Shop.type(id) != Shop.CONSUMABLE) owned.add(id);
                     handle(p, false);
+                }
+                if(BillingClient.ProductType.INAPP.equals(type)&&result.getResponseCode()==BillingClient.BillingResponseCode.OK&&list!=null){
+                    Set<String> managers=new HashSet<>();
+                    for(Purchase p:list){String id=managerPurchase(p);if(id!=null)managers.add(id);}
+                    post(()->{if(restoredBefore==managerPurchaseUpdates.get())listener.managersOwned(managers);});
                 }
                 boolean last;
                 synchronized (left) { last = --left[0] == 0; }
@@ -189,6 +249,13 @@ final class Store {
         if (p.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
         final String token = p.getPurchaseToken();
         if (!PurchaseTokens.valid(token)) return;
+        String manager=managerPurchase(p);
+        if(manager!=null){
+            if(fresh)managerPurchaseUpdates.incrementAndGet();
+            if(!p.isAcknowledged())managerAwaitingAck.put(token,manager);
+            post(()->listener.granted(manager,token));
+            return;
+        }
         for (String id : p.getProducts()) {
             if (Shop.index(id)<0) continue;
             if (isConsumable(id)) {

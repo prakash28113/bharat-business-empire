@@ -8,6 +8,8 @@ import java.util.zip.CRC32;
 /** Versioned, checksummed snapshot. No Android dependencies: migration is host-testable. */
 final class SaveCodec {
     static final int VERSION=3;
+    private static final long MAX_MANAGER_TIMESTAMP_MS=253_402_300_799_999L;
+    private static final long MANAGER_MAX_PAID_WINDOW_MS=86_460_000L; // one day + 1 min clock tolerance
     static final class UnsupportedVersionException extends IOException {
         UnsupportedVersionException(){super("Unsupported save version; keep original progress and use a compatible game version");}
     }
@@ -24,6 +26,17 @@ final class SaveCodec {
                 out.put("suInit"+i,"1");
                 putBits(out,"su"+i,BusinessSupplies.clean(bits(input,"su"+i,0)));
             }
+        }
+        // Salaried manager opt-in is independent of legacy mN (a previously purchased income bonus).
+        long managerSaveTime=Math.min(MAX_MANAGER_TIMESTAMP_MS,Long.parseLong(out.get("saved")));
+        long latestManagerDeadline=Math.min(MAX_MANAGER_TIMESTAMP_MS,managerSaveTime+MANAGER_MAX_PAID_WINDOW_MS);
+        for(int i=0;i<Simulation.BUSINESSES;i++){
+            long optIn=longValue(input.get("smOn"+i),0,Long.MIN_VALUE,Long.MAX_VALUE);
+            long paidUntil=longValue(input.get("smUntil"+i),input.containsKey("smUntil"+i)?-1:0,Long.MIN_VALUE,Long.MAX_VALUE);
+            boolean validDeadline=paidUntil>=0&&paidUntil<=latestManagerDeadline;
+            out.put("smOn"+i,optIn==1&&validDeadline?"1":"0");
+            // Pausing automation must not discard the remainder of a paid shift.
+            out.put("smUntil"+i,Long.toString(validDeadline?paidUntil:0));
         }
         long rescueDue=ChaiRecovery.normalizedDeadline(longValue(input.get(ChaiRecovery.DUE_KEY),0,0,Long.MAX_VALUE),now);
         if(rescueDue>0)out.put(ChaiRecovery.DUE_KEY,Long.toString(rescueDue));
