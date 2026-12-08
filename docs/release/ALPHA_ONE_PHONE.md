@@ -68,3 +68,16 @@ in the recorded purchase order. Record arrays of actual entitled product IDs at
 `--require-managers` when running the verifier for this APK. Never enter raw Play
 tokens, receipts, account identifiers or credentials in the report. These fields
 capture observations, not proof by themselves.
+
+
+For a fresh Google Play emulator, run the read-only device check before any
+install (use the exact serial from `adb devices`):
+
+```sh
+python tools/alpha/check_licensed_test_device.py --serial emulator-5554
+```
+
+This refuses physical devices, the offline emulator, and emulators with any
+existing Gully Tycoon install or retained Play package. It checks prerequisite
+signals, not Play account eligibility, pricing, or cloud sync. It never installs
+or deletes an app and does not read account details.
