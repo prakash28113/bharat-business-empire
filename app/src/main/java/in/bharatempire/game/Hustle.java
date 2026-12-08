@@ -115,6 +115,23 @@ final class Hustle {
     /** Throws an offer away so a new one can come in. */
     void skip(int k) { if (hasOffer(k)) clear(k); }
 
+    Hustle draft() {
+        Hustle next=new Hustle();
+        next.apply(this);
+        return next;
+    }
+
+    void apply(Hustle next) {
+        System.arraycopy(next.biz,0,biz,0,MAX_SLOTS);
+        System.arraycopy(next.job,0,job,0,MAX_SLOTS);
+        System.arraycopy(next.minutes,0,minutes,0,MAX_SLOTS);
+        System.arraycopy(next.startedAt,0,startedAt,0,MAX_SLOTS);
+        System.arraycopy(next.offeredAt,0,offeredAt,0,MAX_SLOTS);
+        System.arraycopy(next.payout,0,payout,0,MAX_SLOTS);
+        System.arraycopy(next.cost,0,cost,0,MAX_SLOTS);
+        slots=next.slots;beginner=next.beginner;reputation=next.reputation;done=next.done;seed=next.seed;
+    }
+
     void write(Map<String, Object> map) {
         for (int k = 0; k < MAX_SLOTS; k++) {
             map.put("hub" + k, biz[k]); map.put("huj" + k, job[k]); map.put("hum" + k, minutes[k]);

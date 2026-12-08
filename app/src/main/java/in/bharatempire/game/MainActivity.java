@@ -1263,17 +1263,58 @@ public class MainActivity extends Activity {
         if(h.active(k)){bar[0]=new FigmaUi.SegmentBar(this,new double[]{0,1},new int[]{SAFFRON,FigmaUi.TINT});LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-1,dp(5));bl.topMargin=dp(6);col.addView(bar[0],bl);}
         boolean ready=h.ready(k,now);TextView btn;
         if(!h.active(k)){btn=pillButton("Start "+money(h.cost[k]),SAFFRON,FigmaUi.ON_ACCENT,()->startHustle(k));sub.setText(NAMES[b]+" · "+h.minutes[k]+" min · pays "+money(h.payout[k]*(1+h.reputationBonus())));
-            TextView skip=FigmaUi.style(text("Skip",11,MUTED,true),FigmaUi.Style.LABEL_S);skip.setPadding(0,dp(4),0,0);skip.setOnClickListener(v->{h.skip(k);save();refreshHustleSurface();});col.addView(skip);}
+            TextView skip=FigmaUi.style(text("Skip",11,MUTED,true),FigmaUi.Style.LABEL_S);skip.setPadding(0,dp(4),0,0);skip.setOnClickListener(v->skipHustle(k));col.addView(skip);}
         else if(ready){btn=pillButton("Collect "+money(h.collectValue(k,now)),SAFFRON,FigmaUi.ON_ACCENT,()->collectHustle(k));sub.setText(h.late(k,now)?"Customer kept waiting · pays 70% now":"Done! Collect within "+FigmaUi.duration(Math.max(0,(h.endsAt(k)+h.graceMs(k)-now)/1000)));sub.setTextColor(h.late(k,now)?RED:GREEN);if(bar[0]!=null)bar[0].setVisibility(View.GONE);}
         else{btn=pillButton("Working…",PANEL2,MUTED,()->toast("Ready in "+BusinessStatus.remainingTime(h.remaining(k,System.currentTimeMillis()))));}
         LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-2,dp(48));bl.leftMargin=dp(8);r.addView(btn,bl);parent.addView(r);
         if(h.active(k)&&!ready){final boolean[] flipped={false};Runnable tick=()->{long tn=System.currentTimeMillis();if(!h.active(k))return;long rem=h.remaining(k,tn);sub.setText((rem>0?"Ready in "+BusinessStatus.remainingTime(rem):"Ready to collect")+" · pays "+money(h.payout[k]*(1+h.reputationBonus())));if(bar[0]!=null){double f=Math.max(0,Math.min(1,1-rem/(double)(h.minutes[k]*60_000L)));bar[0].values[0]=f;bar[0].values[1]=1-f;bar[0].invalidate();}if(rem==0&&!flipped[0]){flipped[0]=true;handler.post(()->{refreshHustleSurface();});}};tick.run();hustleTickers.add(tick);}}
     boolean showingHustles(){return selectedTab==0||(selectedTab==4&&empireView==12);}
     void refreshHustleSurface(){if(showingHustles())showTab(selectedTab);}
-    void startHustle(int k){Hustle h=simulation.hustle;if(!h.hasOffer(k))return;if(taxSuspended(h.biz[k])){closedToast(h.biz[k]);return;}double c=h.start(k,System.currentTimeMillis(),cash);if(c<0){toast("Need "+money(h.cost[k]-cash)+" more to start");return;}cash=Simulation.safe(cash-c);ledger("Started a hustle");Sfx.play(Sfx.BUY);save();refreshHustleSurface();toast("Started: "+Hustle.JOBS[h.biz[k]][h.job[k]]);}
-    void collectHustle(int k){Hustle h=simulation.hustle;long now=System.currentTimeMillis();if(!h.ready(k,now))return;int b=h.biz[k];String name=Hustle.JOBS[b][h.job[k]];Hustle.Result r0=h.collect(k,now,simulation.upgrades[b],random.nextDouble());if(r0==null)return;final Hustle.Result r=festivalNow()>=0?new Hustle.Result(Math.round(r0.paid*FESTIVAL_HUSTLE_BONUS),r0.outcome):r0;
-        cash=Simulation.safe(cash+r.paid);ledger("Hustle payout");simulation.runEarned=Simulation.safe(simulation.runEarned+r.paid);earnXp(15);save();seedMoney();Sfx.play(r.outcome==2?Sfx.CLOSE:Sfx.COIN);refreshHustleSurface();floatText(moneyView,"+"+money(r.paid),GREEN);
-        toast(r.outcome==2?(random.nextBoolean()?"Rain spoiled part of the order":"The customer cancelled half")+": +"+money(r.paid):r.outcome==1?"Paid late: +"+money(r.paid):name+" done! +"+money(r.paid));}
+    /** Commit cash, progression and the exact revised order board before exposing the change. */
+    private boolean commitHustle(Hustle next,double cashAfter,double earningsAfter,double xpAfter,long now){
+        if(cloudRestoring||settlingSales){toast(shell(ShellLanguage.Key.HUSTLE_SAVE_FAILED));return false;}
+        java.util.Map<String,Object> state=snapshot();
+        next.write(state);
+        state.put("cash",Double.doubleToRawLongBits(cashAfter));
+        state.put("runEarned",Double.doubleToRawLongBits(earningsAfter));
+        state.put("xp",Double.doubleToRawLongBits(xpAfter));
+        if(!saveStore.save(state,now)){toast(shell(ShellLanguage.Key.HUSTLE_SAVE_FAILED));return false;}
+        simulation.hustle.apply(next);cash=cashAfter;simulation.runEarned=earningsAfter;xp=xpAfter;
+        lastDiskSave=now;recordClock(lastSaved);saveFailureShown=false;saveAfterSales=false;
+        savedSalesRows();cloudUpload(false);
+        return true;
+    }
+    void startHustle(int k){
+        Hustle h=simulation.hustle;
+        if(!h.hasOffer(k))return;
+        if(taxSuspended(h.biz[k])){closedToast(h.biz[k]);return;}
+        long now=System.currentTimeMillis();
+        Hustle next=h.draft();
+        double c=next.start(k,now,cash);
+        if(c<0){toast("Need "+money(h.cost[k]-cash)+" more to start");return;}
+        if(!commitHustle(next,Simulation.safe(cash-c),simulation.runEarned,xp,now))return;
+        ledger("Started a hustle");Sfx.play(Sfx.BUY);refreshHustleSurface();toast("Started: "+Hustle.JOBS[h.biz[k]][h.job[k]]);
+    }
+    void skipHustle(int k){
+        Hustle h=simulation.hustle;
+        if(!h.hasOffer(k))return;
+        Hustle next=h.draft();next.skip(k);
+        if(commitHustle(next,cash,simulation.runEarned,xp,System.currentTimeMillis()))refreshHustleSurface();
+    }
+    void collectHustle(int k){
+        Hustle h=simulation.hustle;
+        long now=System.currentTimeMillis();
+        if(!h.ready(k,now))return;
+        int b=h.biz[k];
+        String name=Hustle.JOBS[b][h.job[k]];
+        Hustle next=h.draft();
+        Hustle.Result r0=next.collect(k,now,simulation.upgrades[b],random.nextDouble());
+        if(r0==null)return;
+        Hustle.Result r=festivalNow()>=0?new Hustle.Result(Math.round(r0.paid*FESTIVAL_HUSTLE_BONUS),r0.outcome):r0;
+        if(!commitHustle(next,Simulation.safe(cash+r.paid),Simulation.safe(simulation.runEarned+r.paid),Economy.balance(xp+15,0),now))return;
+        ledger("Hustle payout");seedMoney();Sfx.play(r.outcome==2?Sfx.CLOSE:Sfx.COIN);refreshHustleSurface();floatText(moneyView,"+"+money(r.paid),GREEN);
+        toast(r.outcome==2?(random.nextBoolean()?"Rain spoiled part of the order":"The customer cancelled half")+": +"+money(r.paid):r.outcome==1?"Paid late: +"+money(r.paid):name+" done! +"+money(r.paid));
+    }
     // ---- Watch a video for cash (replaces tap-to-earn, which paid far faster than shops) ----
     static final int VIDEO_PER_DAY=5;static final long VIDEO_COOLDOWN_MS=180_000L;static final double VIDEO_MIN=200,VIDEO_MINUTES=10;
     /** About ten minutes of current income, at least ₹300. */
