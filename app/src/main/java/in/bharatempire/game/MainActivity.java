@@ -635,22 +635,16 @@ public class MainActivity extends Activity {
         }
         return earned;
     }
-    /** Watch an optional ad for the amount shown on this return, not a later return. */
+    /** An earned optional reward is saved before appearing in the wallet. */
     void doubleAway(){
+        AwayBonus.Claim earned=awayBonus.earnedClaim();
+        if(earned!=null){saveAwayClaim(earned);return;}
         if(!awayBonus.available())return;
         if(!adReady()){toast("No ad available right now. Try again in a minute.");return;}
         AwayBonus.Claim claim=awayBonus.begin();
         if(claim==null)return;
         showAd(new Ads.Reward(){
-            public void granted(){
-                boolean current=awayBonus.isCurrent(claim);
-                double extra=awayBonus.grant(claim);
-                if(extra<=0)return;
-                cash=Simulation.safe(cash+extra);ledger(supplyTrial()?"Offline business bonus":"Doubled away earnings");
-                simulation.runEarned=Simulation.safe(simulation.runEarned+extra);
-                if(current)awayEarned=Simulation.safe(awayEarned+extra);
-                save();showTab(0);floatText(moneyView,"+"+money(extra),GREEN);toast("Bonus! +"+money(extra));
-            }
+            public void granted(){if(awayBonus.earn(claim))saveAwayClaim(claim);}
             public void dismissed(){if(awayBonus.cancel(claim)&&selectedTab==0)showTab(0);}
             public void unavailable(){
                 if(awayBonus.cancel(claim)){
@@ -659,6 +653,22 @@ public class MainActivity extends Activity {
                 }
             }
         });
+    }
+    private void saveAwayClaim(AwayBonus.Claim claim){
+        if(claim!=awayBonus.earnedClaim()||claim==null)return;
+        boolean current=awayBonus.isCurrent(claim);
+        double extra=claim.amount,cashAfter=Simulation.safe(cash+extra),runAfter=Simulation.safe(simulation.runEarned+extra);
+        long now=System.currentTimeMillis();
+        if(cloudRestoring||settlingSales||!awayBonus.persist(claim,snapshot(),cashAfter,runAfter,state->saveStore.save(state,now))){
+            toast(shell(ShellLanguage.Key.AWAY_RETRY_FAILED));
+            if(selectedTab==0)showTab(0);
+            return;
+        }
+        cash=cashAfter;simulation.runEarned=runAfter;
+        lastDiskSave=now;recordClock(lastSaved);saveFailureShown=false;saveAfterSales=false;
+        savedSalesRows();ledger(supplyTrial()?"Offline business bonus":"Doubled away earnings");cloudUpload(false);
+        if(current)awayEarned=Simulation.safe(awayEarned+extra);
+        showTab(0);floatText(moneyView,"+"+money(extra),GREEN);toast("Bonus! +"+money(extra));
     }
     private static final String SHELL_LANGUAGE_PREF="revamp_display_language";
     private TextView shellWorthLabel;
@@ -1202,10 +1212,10 @@ public class MainActivity extends Activity {
     android.widget.FrameLayout iconTile(String icon,int tint,int soft,int size,int iconSize,int radius){android.widget.FrameLayout f=new android.widget.FrameLayout(this);f.setBackground(shape(soft,radius));f.addView(new FigmaUi.Icon(this,icon,tint),new android.widget.FrameLayout.LayoutParams(dp(iconSize),dp(iconSize),Gravity.CENTER));f.setMinimumWidth(dp(size));f.setMinimumHeight(dp(size));return f;}
     LinearLayout mini(String icon,int tint,int soft,String label,TextView value){LinearLayout m=new LinearLayout(this);m.setGravity(Gravity.CENTER_VERTICAL);m.setPadding(dp(10),dp(10),dp(8),dp(10));m.setBackground(shape(FigmaUi.TINT,12));LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(dp(32),dp(32));tl.rightMargin=dp(10);m.addView(iconTile(icon,tint,soft,32,18,9),tl);LinearLayout col=vertical();m.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text(label,11,MUTED,true),FigmaUi.Style.LABEL_S),3);value.setSingleLine(true);FigmaUi.fitWidth(value,10);add(col,value,0);m.setContentDescription(label);return m;}
     /** Reports the automatic payout and any separate optional reward. */
-    void awayCard(){if(awayDismissed||(awayEarned<1&&awayBonus.unclaimed()<1))return;LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(14),dp(13),dp(13),dp(13));GradientDrawable bg=shape(FigmaUi.PRIMARY_SOFT,16);bg.setStroke(dp(1),SAFFRON);c.setBackground(bg);
+    void awayCard(){AwayBonus.Claim retry=awayBonus.earnedClaim();if(retry==null&&(awayDismissed||(awayEarned<1&&awayBonus.unclaimed()<1)))return;LinearLayout c=new LinearLayout(this);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(14),dp(13),dp(13),dp(13));GradientDrawable bg=shape(FigmaUi.PRIMARY_SOFT,16);bg.setStroke(dp(1),SAFFRON);c.setBackground(bg);
         android.widget.FrameLayout coin=iconTile("coin",FigmaUi.ON_ACCENT,SAFFRON,40,22,20);LinearLayout.LayoutParams cl=new LinearLayout.LayoutParams(dp(40),dp(40));cl.rightMargin=dp(12);c.addView(coin,cl);
-        LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text("While you were away · "+FigmaUi.duration(awaySeconds),12,MUTED,false),FigmaUi.Style.BODY_S),3);TextView amount=FigmaUi.style(text("✓ "+money(awayEarned)+" already in your balance",17,GOLD,true),FigmaUi.Style.TITLE_M);amount.setSingleLine(true);FigmaUi.fitWidth(amount,11);add(col,amount,1);StringBuilder parts=new StringBuilder();if(Math.abs(awayBusinesses)>=1)parts.append("Businesses ").append(money(awayBusinesses));if(Math.abs(awayRent)>=1)parts.append(parts.length()>0?" · ":"").append("Rent ").append(money(awayRent));if(awayDividends>=1)parts.append(parts.length()>0?" · ":"").append("Dividends ").append(money(awayDividends));if(parts.length()>0)add(col,FigmaUi.style(text(parts.toString(),11,MUTED,false),FigmaUi.Style.BODY_S),1);add(col,FigmaUi.style(text(supplyTrial()?shellFormat(ShellLanguage.Key.AWAY_STOCK_TERMS,offlineCap()/3600):"Offline rate 60% · 80% with a manager · up to 8 h",11,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),0);if(awayBonus.available()&&adReady()){TextView dbl=pillButton(shellFormat(adFree()?ShellLanguage.Key.AWAY_CLAIM:ShellLanguage.Key.AWAY_WATCH,money(awayBonus.unclaimed())),FigmaUi.PRIMARY_SOFT,SAFFRON,()->doubleAway());GradientDrawable db=shape(FigmaUi.TINT,12);db.setStroke(dp(1),SAFFRON);dbl.setBackground(db);FigmaUi.fitWidth(dbl,9);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(-1,dp(44));dl.topMargin=dp(8);col.addView(dbl,dl);}
-        TextView ok=FigmaUi.style(text("OK",13,FigmaUi.ON_ACCENT,true),FigmaUi.Style.LABEL_M);ok.setGravity(Gravity.CENTER);ok.setBackground(shape(SAFFRON,12));ok.setMinHeight(dp(44));ok.setPadding(dp(16),0,dp(16),0);ok.setOnClickListener(v->{awayDismissed=true;showTab(0);});LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-2,dp(44));ol.leftMargin=dp(8);c.addView(ok,ol);add(content,c,16);}
+        LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text("While you were away · "+FigmaUi.duration(awaySeconds),12,MUTED,false),FigmaUi.Style.BODY_S),3);TextView amount=FigmaUi.style(text("✓ "+money(awayEarned)+" already in your balance",17,GOLD,true),FigmaUi.Style.TITLE_M);amount.setSingleLine(true);FigmaUi.fitWidth(amount,11);add(col,amount,1);StringBuilder parts=new StringBuilder();if(Math.abs(awayBusinesses)>=1)parts.append("Businesses ").append(money(awayBusinesses));if(Math.abs(awayRent)>=1)parts.append(parts.length()>0?" · ":"").append("Rent ").append(money(awayRent));if(awayDividends>=1)parts.append(parts.length()>0?" · ":"").append("Dividends ").append(money(awayDividends));if(parts.length()>0)add(col,FigmaUi.style(text(parts.toString(),11,MUTED,false),FigmaUi.Style.BODY_S),1);add(col,FigmaUi.style(text(supplyTrial()?shellFormat(ShellLanguage.Key.AWAY_STOCK_TERMS,offlineCap()/3600):"Offline rate 60% · 80% with a manager · up to 8 h",11,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),0);if(retry!=null||awayBonus.available()&&adReady()){TextView dbl=pillButton(retry!=null?shellFormat(ShellLanguage.Key.AWAY_RETRY_SAVE,money(retry.amount)):shellFormat(adFree()?ShellLanguage.Key.AWAY_CLAIM:ShellLanguage.Key.AWAY_WATCH,money(awayBonus.unclaimed())),FigmaUi.PRIMARY_SOFT,SAFFRON,()->doubleAway());GradientDrawable db=shape(FigmaUi.TINT,12);db.setStroke(dp(1),SAFFRON);dbl.setBackground(db);if(retry!=null){dbl.setSingleLine(false);dbl.setMaxLines(2);dbl.setMinHeight(dp(48));}else FigmaUi.fitWidth(dbl,9);LinearLayout.LayoutParams dl=new LinearLayout.LayoutParams(-1,retry==null?dp(44):-2);dl.topMargin=dp(8);col.addView(dbl,dl);}
+        if(retry==null){TextView ok=FigmaUi.style(text("OK",13,FigmaUi.ON_ACCENT,true),FigmaUi.Style.LABEL_M);ok.setGravity(Gravity.CENTER);ok.setBackground(shape(SAFFRON,12));ok.setMinHeight(dp(44));ok.setPadding(dp(16),0,dp(16),0);ok.setOnClickListener(v->{awayDismissed=true;showTab(0);});LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-2,dp(44));ol.leftMargin=dp(8);c.addView(ok,ol);}add(content,c,16);}
     int claimableMissions(){int day=utcDay();int mask=simulation.missionDay<day?0:simulation.missionMask;int employees=0;for(int n:simulation.upgrades)employees=Math.max(employees,n);boolean[] met={totalOwned()>=5,employees>=3,cash>=10000};int n=0;for(int i=0;i<met.length;i++)if(met[i]&&(mask&(1<<i))==0)n++;return n;}
     /** Figma 6:202 Quick actions. */
     void quickActions(){LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.TOP);int daily=dailyClaimDay<utcDay()?1:0;

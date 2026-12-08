@@ -311,6 +311,8 @@ final class ShellLanguage {
         NOT_ENOUGH_SHARES("Not enough shares", "షేర్లు సరిపోవు", "पर्याप्त शेयर नहीं हैं", "Shares kaafi nahi hain"),
         AWAY_STOCK_TERMS("Stocked businesses: 30%% automatically for up to %1$d h. Claim the remaining 70%% as an optional bonus.", "సరుకులున్న వ్యాపారాలకు %1$d గంటల వరకు 30%% ఆటోమేటిక్‌గా వస్తుంది. మిగతా 70%% ఐచ్ఛిక బోనస్‌గా పొందండి.", "स्टॉक वाले कारोबारों से %1$d घंटे तक 30%% अपने आप मिलता है। बचा हुआ 70%% वैकल्पिक बोनस है।", "Stock wale business se %1$d ghante tak 30%% apne aap milta hai. Baaki 70%% optional bonus hai."),
         AWAY_CLAIM("Claim %s bonus", "%s బోనస్ తీసుకోండి", "%s बोनस लें", "%s bonus lo"),
+        AWAY_RETRY_SAVE("Save earned bonus · %s","సంపాదించిన బోనస్ సేవ్ చేయండి · %s","कमाया बोनस सेव करें · %s","Kamaya bonus save karein · %s"),
+        AWAY_RETRY_FAILED("Bonus earned. Keep the game open and retry saving.","బోనస్ సంపాదించారు. గేమ్ తెరిచి ఉంచి మళ్లీ సేవ్ చేయండి.","बोनस मिला। गेम खुला रखें और दोबारा सेव करें।","Bonus mila. Game khula rakhein aur dobara save karein."),
         AWAY_WATCH("Watch ad for %s bonus", "%s బోనస్ కోసం ప్రకటన చూడండి", "%s बोनस के लिए विज्ञापन देखें", "%s bonus ke liye ad dekho"),
         AWAY_MANAGER("+15% income from stocked sales", "సరుకులున్నప్పుడు అమ్మకాల ఆదాయం +15%", "स्टॉक वाली बिक्री की आय +15%", "Stock wali sales se +15% income"),
         STOCK_OPERATIONS("Businesses sell only while stocked. Properties still earn rent separately.", "సరుకులున్నప్పుడే వ్యాపారాల్లో అమ్మకాలు జరుగుతాయి. ఆస్తుల అద్దె వేరుగా వస్తుంది.", "कारोबार में स्टॉक होने पर ही बिक्री होती है। प्रॉपर्टी का किराया अलग मिलता है।", "Business mein stock ho tabhi sales hoti hain. Property ka rent alag milta hai."),
