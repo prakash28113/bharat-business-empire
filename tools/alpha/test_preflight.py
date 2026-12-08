@@ -1,6 +1,6 @@
 import unittest
 from copy import deepcopy
-from preflight import BILLING_METADATA, BILLING_PERMISSION, CHECKS, FLAGS, FLAG_PREFIX, validate_manifest, validate_record
+from preflight import BILLING_METADATA, BILLING_PERMISSION, CHECKS, FLAGS, FLAG_PREFIX, MANAGER_PRODUCTS, validate_manifest, validate_record
 
 A = "a" * 64
 B = "b" * 64
@@ -65,6 +65,41 @@ class PreflightTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "MUMBAI_PHASE3_BUILD differs"):
             validate_manifest(manifest(flags=dict(OFF, MUMBAI_PHASE3_BUILD=True)), 20, OFF)
         self.assertEqual(21, validate_manifest(manifest(flags=reviewed_supply), 20, reviewed_supply))
+
+    def test_paid_managers_need_a_matching_live_catalogue_and_licensed_replay(self):
+        r = verified()
+        flags = r["expected_build_flags"]
+        flags["MANAGER_CHECKOUT_BUILD"] = True
+        with self.assertRaisesRegex(ValueError, "supply build"):
+            validate_record(r, A)
+        flags["SUPPLY_TRIAL_BUILD"] = True
+        with self.assertRaisesRegex(ValueError, "live manager"):
+            validate_record(r, A)
+        ids = sorted(MANAGER_PRODUCTS)
+        r["manager_checkout"] = {
+            "play_catalog_reference": "synthetic catalogue reference",
+            "license_test_reference": "synthetic purchase check reference",
+            "india_price_micros": 199000000, "purchase_option_id": "permanent",
+            "verified_product_ids": ids, "licensed_test_product_ids": ids[:2],
+            "restored_after_restart": True, "test_payment_only": True,
+        }
+        self.assertEqual((20, B, flags), validate_record(r, A))
+        for key,value in [("india_price_micros", 299000000), ("verified_product_ids", ids[:-1]),
+                          ("licensed_test_product_ids", [ids[0], ids[0]]), ("test_payment_only", False)]:
+            wrong = deepcopy(r)
+            wrong["manager_checkout"][key] = value
+            with self.assertRaises(ValueError):
+                validate_record(wrong, A)
+
+    def test_paid_markers_cannot_be_missing_or_differ_from_review(self):
+        expected = dict(OFF, SUPPLY_TRIAL_BUILD=True, MANAGER_CHECKOUT_BUILD=True)
+        without_paid = dict(OFF, SUPPLY_TRIAL_BUILD=True)
+        with self.assertRaisesRegex(ValueError, "MANAGER_CHECKOUT_BUILD differs"):
+            validate_manifest(manifest(flags=without_paid), 20, expected)
+        del without_paid["MANAGER_CHECKOUT_BUILD"]
+        with self.assertRaisesRegex(ValueError, "Missing packaged build flag MANAGER_CHECKOUT_BUILD"):
+            validate_manifest(manifest(flags=without_paid), 20, expected)
+        self.assertEqual(21, validate_manifest(manifest(flags=expected), 20, expected))
 
     def test_rejects_missing_or_outdated_target_sdk(self):
         for target in (None, 35, "next"):

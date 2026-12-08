@@ -17,7 +17,11 @@ MIN_BILLING_MAJOR = 8
 BILLING_METADATA = "com.google.android.play.billingclient.version"
 BILLING_PERMISSION = "com.android.vending.BILLING"
 FLAG_PREFIX = PACKAGE + ".flags."
-FLAGS = ("GATE_TEST_BUILD", "SUPPLY_TRIAL_BUILD", "MUMBAI_PHASE2_BUILD", "MUMBAI_PHASE3_BUILD")
+FLAGS = ("GATE_TEST_BUILD", "SUPPLY_TRIAL_BUILD", "MUMBAI_PHASE2_BUILD", "MUMBAI_PHASE3_BUILD", "MANAGER_CHECKOUT_BUILD")
+MANAGER_PRODUCTS = frozenset("manager_" + slug for slug in (
+    "chai_stall", "kirana_shop", "food_truck", "restaurant", "delivery_fleet", "textile_factory",
+    "it_startup", "shopping_mall", "solar_farm", "business_conglomerate", "pharma_lab", "ev_manufacturing",
+))
 CHECKS = (
     "non_city_scope", "mumbai_hyderabad_scope", "upgrade_and_paid_entitlements",
     "economy_rules_and_supply",
@@ -61,7 +65,31 @@ def validate_record(record, actual_digest):
     require(isinstance(flags, dict) and set(flags) == set(FLAGS)
             and all(type(flag) is bool for flag in flags.values()), "Missing reviewed build flags")
     require(not flags["GATE_TEST_BUILD"], "QA-only gates cannot ship to closed Alpha")
+    if flags["MANAGER_CHECKOUT_BUILD"]:
+        require(flags["SUPPLY_TRIAL_BUILD"], "Permanent managers require the reviewed supply build")
+        verify_managers(record.get("manager_checkout"))
     return maximum, signer, flags
+
+def verify_managers(evidence):
+    require(isinstance(evidence, dict), "Missing live manager checkout evidence")
+    for field in ("play_catalog_reference", "license_test_reference"):
+        loc = evidence.get(field)
+        require(isinstance(loc, str) and len(loc.strip()) >= 8
+                and loc.strip().lower() not in {"not tested", "synthetic", "simulation"},
+                f"Missing specific manager checkout evidence: {field}")
+    price = evidence.get("india_price_micros")
+    require(type(price) is int and price == 199_000_000 and evidence.get("purchase_option_id") == "permanent",
+            "Manager checkout must be the India ₹199 permanent offer")
+    catalog = evidence.get("verified_product_ids")
+    require(isinstance(catalog, list) and len(catalog) == len(MANAGER_PRODUCTS)
+            and all(isinstance(v, str) for v in catalog) and set(catalog) == MANAGER_PRODUCTS,
+            "Inconsistent permanent manager catalogue")
+    tested = evidence.get("licensed_test_product_ids")
+    require(isinstance(tested, list) and all(isinstance(v, str) for v in tested)
+            and 2 <= len(tested) == len(set(tested)) and set(tested) <= MANAGER_PRODUCTS,
+            "Use two different manager products in Play license tests")
+    require(evidence.get("restored_after_restart") is True and evidence.get("test_payment_only") is True,
+            "Manager purchase requires a verified test-payment restore")
 
 def validate_manifest(body, maximum, flags):
     try:

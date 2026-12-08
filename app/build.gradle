@@ -46,9 +46,9 @@ if (closedAlphaSupply) {
     closedAlphaCode = requestedCode.toInteger()
 }
 def revampFlags = [
-    production: [GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: closedAlphaSupply,
+    production: [GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: closedAlphaSupply, MANAGER_CHECKOUT_BUILD: paidManagerAlpha,
                  MUMBAI_PHASE2_BUILD: false, MUMBAI_PHASE3_BUILD: false],
-    qa: [GATE_TEST_BUILD: true, SUPPLY_TRIAL_BUILD: playtestFixes || project.findProperty('gullySupplyTrial') == 'true',
+    qa: [GATE_TEST_BUILD: true, MANAGER_CHECKOUT_BUILD: playtestFixes, SUPPLY_TRIAL_BUILD: playtestFixes || project.findProperty('gullySupplyTrial') == 'true',
          MUMBAI_PHASE2_BUILD: project.findProperty('gullyPhase2') == 'true', MUMBAI_PHASE3_BUILD: travelLab]
 ]
 
@@ -57,7 +57,6 @@ android {
     productFlavors {
         production {
             dimension 'environment'
-            buildConfigField 'boolean', 'MANAGER_CHECKOUT_BUILD', paidManagerAlpha.toString()
             if (closedAlphaSupply) versionCode = closedAlphaCode
             revampFlags.production.each { key, value -> buildConfigField 'boolean', key, value.toString() }
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
@@ -65,7 +64,6 @@ android {
         }
         qa {
             dimension 'environment'
-            buildConfigField 'boolean', 'MANAGER_CHECKOUT_BUILD', playtestFixes.toString()
             applicationIdSuffix playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
             versionNameSuffix playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
             revampFlags.qa.each { key, value -> buildConfigField 'boolean', key, value.toString() }
