@@ -94,3 +94,13 @@ tests cover short wallets, the exact threshold, stocked and prepaid behavior,
 and a shift expiring just as the last supply is used. The production-debug
 suite passed all 169 checks. This is an in-game cash change, not a Play
 price, receipt, subscription, or catalog change.
+
+### Manager copy in all four game languages
+
+The supply sheet, salaried manager panel and permanent manager Store card
+now distinguish in-game salary/refills from the real-money one-time
+purchase in English, Telugu, Hindi and Hinglish. The Store CTA shows the
+unchanged live price supplied by Play. Recovery and unlock messages keep
+the original business mapping, save flow, and price guard. Host tests:
+172 production, 169 QA. On-phone text fit and actual Play checkout remain
+separate; no storefront change or release was made.

@@ -37,4 +37,40 @@ public class ShellLanguageTest {
         assertTrue(ShellLanguage.Key.NET_WORTH.in(ShellLanguage.Language.HI).matches(".*[\u0900-\u097F].*"));
         assertEquals("Meri Empire",ShellLanguage.Key.MY_EMPIRE.in(ShellLanguage.Language.HINGLISH));
     }
+    @Test public void allNewManagerCopyIsAvailableInTheFourLanguages() {
+        int keys=0;
+        for(ShellLanguage.Key key:ShellLanguage.Key.values()){
+            if(!key.name().startsWith("MGR_"))continue;
+            keys++;
+            assertTrue(key.in(ShellLanguage.Language.TE).matches(".*[\\u0C00-\\u0C7F].*"));
+            assertTrue(key.in(ShellLanguage.Language.HI).matches(".*[\\u0900-\\u097F].*"));
+            assertFalse(key.in(ShellLanguage.Language.HINGLISH).trim().isEmpty());
+        }
+        assertEquals(24,keys);
+    }
+
+    @Test public void managerPriceAndSalaryKeepExactlyWhatTheGameSupplies() {
+        for(ShellLanguage.Language language:ShellLanguage.Language.values()){
+            String price="₹199.00";
+            String salary="₹27";
+            String offer=ShellLanguage.Key.MGR_BUY.format(language,price);
+            String wage=ShellLanguage.Key.MGR_SALARY.format(language,salary);
+            assertTrue(offer.contains(price));
+            assertTrue(wage.contains(salary));
+            assertFalse(offer.contains(salary));
+            assertFalse(wage.contains(price));
+            assertFalse(offer.contains("%"));
+            assertFalse(wage.contains("%"));
+            assertTrue(offer.length()<35);
+        }
+    }
+
+    @Test public void titlesAndUnlockMessagesKeepTheCorrectBusiness() {
+        for(ShellLanguage.Language language:ShellLanguage.Language.values()){
+            String name="Kirana Shop";
+            assertTrue(ShellLanguage.Key.MGR_TITLE.format(language,name).contains(name));
+            assertTrue(ShellLanguage.Key.MGR_UNLOCKED.format(language,name).contains(name));
+        }
+    }
+
 }

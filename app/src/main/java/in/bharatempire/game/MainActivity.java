@@ -166,7 +166,7 @@ public class MainActivity extends Activity {
         });
         add(sheet,earn,8);
         if(managedSuppliesEnabled()){
-            TextView manager=pillButton(hasPermanentManager(j)?"Permanent manager active":managedOptIn[j]?"Manage auto-refill":"Hire auto-refill manager",PANEL2,WHITE,
+            TextView manager=pillButton(shell(hasPermanentManager(j)?ShellLanguage.Key.MGR_ACTIVE:managedOptIn[j]?ShellLanguage.Key.MGR_MANAGE:ShellLanguage.Key.MGR_HIRE_AUTO),PANEL2,WHITE,
                 ()->{popup.dismiss();managerSheet(j);});
             add(sheet,manager,8);
         }
@@ -215,19 +215,19 @@ public class MainActivity extends Activity {
         final boolean permanent=hasPermanentManager(j),active=managedOptIn[j];
         android.app.Dialog dialog=new android.app.Dialog(this);dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         LinearLayout body=card();
-        add(body,gameText(NAMES[j]+" manager",24,WHITE,true),8);
-        add(body,text("The manager refills this business when it runs out. Supplies still cost game cash.",15,WHITE,false),10);
-        if(permanent)add(body,text("Permanent manager · No daily salary",15,GREEN,true),10);
+        add(body,gameText(shellFormat(ShellLanguage.Key.MGR_TITLE,NAMES[j]),24,WHITE,true),8);
+        add(body,text(shell(ShellLanguage.Key.MGR_EXPLAIN),15,WHITE,false),10);
+        if(permanent)add(body,text(shell(ShellLanguage.Key.MGR_NO_SALARY),15,GREEN,true),10);
         else{
-            String status=active?(System.currentTimeMillis()<managerPaidUntil[j]?"Salary paid for this shift.":"Auto-refill is on. Salary is due when there is enough cash."):"Auto-refill is off.";
+            String status=shell(active?(System.currentTimeMillis()<managerPaidUntil[j]?ShellLanguage.Key.MGR_SHIFT_PAID:ShellLanguage.Key.MGR_SHIFT_DUE):ShellLanguage.Key.MGR_OFF);
             add(body,text(status,14,MUTED,false),8);
-            add(body,text("Daily in-game salary: "+FinanceDisplay.wallet(dailyManagerSalary(j))+" while the business operates.",14,WHITE,false),10);
-            add(body,gameButton(active?"Pause auto-refill":"Hire manager",true,()->{
+            add(body,text(shellFormat(ShellLanguage.Key.MGR_SALARY,FinanceDisplay.wallet(dailyManagerSalary(j))),14,WHITE,false),10);
+            add(body,gameButton(shell(active?ShellLanguage.Key.MGR_PAUSE:ShellLanguage.Key.MGR_HIRE),true,()->{
                 if(changeManager(j,!active)){dialog.dismiss();supplyPopup(j);}
             }),8);
         }
-        if(!permanent&&BuildConfig.MANAGER_CHECKOUT_BUILD)add(body,pillButton("Permanent managers in Store",PANEL2,WHITE,()->{dialog.dismiss();openEmpire(8);}),8);
-        add(body,pillButton("Back to supplies",PANEL2,WHITE,()->{dialog.dismiss();supplyPopup(j);}),0);
+        if(!permanent&&BuildConfig.MANAGER_CHECKOUT_BUILD)add(body,pillButton(shell(ShellLanguage.Key.MGR_STORE_LINK),PANEL2,WHITE,()->{dialog.dismiss();openEmpire(8);}),8);
+        add(body,pillButton(shell(ShellLanguage.Key.MGR_BACK),PANEL2,WHITE,()->{dialog.dismiss();supplyPopup(j);}),0);
         showEnamelSheet(dialog,body,false);
     }
     boolean changeManager(int j,boolean on){
@@ -239,7 +239,7 @@ public class MainActivity extends Activity {
         if(!saveStore.save(next,now)){toast(shell(ShellLanguage.Key.SUPPLY_SAVE_FAILED));return false;}
         managedOptIn[j]=on;
         lastDiskSave=now;recordClock(lastSaved);savedSalesRows();cloudUpload(false);
-        toast(on?"Auto-refill manager hired":"Manager auto-refill paused");
+        toast(shell(on?ShellLanguage.Key.MGR_HIRED:ShellLanguage.Key.MGR_PAUSED));
         return true;
     }
     android.app.Dialog supplyPopupShown;
@@ -2988,8 +2988,8 @@ public class MainActivity extends Activity {
         TextView restore=FigmaUi.style(text(shell(ShellLanguage.Key.RESTORE_IAP),15,GOLD,true),FigmaUi.Style.TITLE_S);restore.setGravity(Gravity.CENTER);restore.setMinHeight(dp(48));restore.setOnClickListener(v->{Store.restore();toast(shell(ShellLanguage.Key.CHECK_IAP));});add(content,restore,4);
         add(content,FigmaUi.style(text(shell(ShellLanguage.Key.STORE_RULES),12,FigmaUi.TERTIARY_TEXT,false),FigmaUi.Style.BODY_S),16);}
     void permanentManagersCard(){
-        LinearLayout card=card();add(card,gameText("Permanent managers",20,WHITE,true),8);
-        add(card,text("A one-time purchase for one business. No daily salary. Supplies still cost game cash.",14,MUTED,false),10);
+        LinearLayout card=card();add(card,gameText(shell(ShellLanguage.Key.MGR_STORE),20,WHITE,true),8);
+        add(card,text(shell(ShellLanguage.Key.MGR_TERMS),14,MUTED,false),10);
         boolean any=false;
         for(int j=0;j<owned.length;j++){
             final int business=j;
@@ -2998,16 +2998,16 @@ public class MainActivity extends Activity {
             any=true;
             String id=SupplyManager.productId(j),price=Store.managerPrice(id);
             add(card,text(NAMES[j],15,WHITE,true),4);
-            TextView go=gameButton(active?"Owned":price==null?"Unavailable":"Permanent manager · "+price,!active&&price!=null,()->{
+            TextView go=gameButton(active?shell(ShellLanguage.Key.OWNED_MARK):price==null?shell(ShellLanguage.Key.MGR_UNAVAILABLE):shellFormat(ShellLanguage.Key.MGR_BUY,price),!active&&price!=null,()->{
                 String quote=Store.managerPrice(id);
                 if(quote==null||!quote.equals(price)||owned[business]<=0||hasPermanentManager(business)){
-                    toast("Please review the current Store offer.");return;
+                    toast(shell(ShellLanguage.Key.MGR_REVIEW_OFFER));return;
                 }
                 Store.buyManager(this,id,quote);
             });
             add(card,go,8);
         }
-        if(!any)add(card,text("Open a business to see its manager offer.",14,MUTED,false),0);
+        if(!any)add(card,text(shell(ShellLanguage.Key.MGR_EMPTY_STORE),14,MUTED,false),0);
         add(content,card,12);
     }
     View priceButton(String id){boolean own=packOwned(id);String label=own?(id.equals(Shop.PASS)?shell(ShellLanguage.Key.ACTIVE_MARK):shell(ShellLanguage.Key.OWNED_MARK)):priceOf(id).replace("/month","");TextView b=pillButton(label,own?PANEL2:SAFFRON,own?GREEN:FigmaUi.ON_ACCENT,()->buyPack(id));b.setMinWidth(dp(96));b.setContentDescription((own?shellFormat(ShellLanguage.Key.OWN_A11Y,Shop.NAME[Shop.index(id)],label):shellFormat(ShellLanguage.Key.BUY_A11Y,Shop.NAME[Shop.index(id)],label)));return b;}
@@ -3199,10 +3199,10 @@ public class MainActivity extends Activity {
             if(recoveryBlocked||saveStore==null||!PurchaseTokens.valid(token))return;
             boolean already=hasPermanentManager(business);
             if(!already&&!playerPrefs().edit().putBoolean("ent_"+id,true).commit()){
-                toast("Could not save the manager. Restore purchases to retry.");return;
+                toast(shell(ShellLanguage.Key.MGR_SAVE_FAILED));return;
             }
             Store.confirmManagerGranted(id,token);
-            if(!already)toast(NAMES[business]+" permanent manager unlocked");
+            if(!already)toast(shellFormat(ShellLanguage.Key.MGR_UNLOCKED,NAMES[business]));
             if(selectedTab==4&&empireView==8)showTab(4);
         }
         public void managersOwned(java.util.Set<String> ids){
