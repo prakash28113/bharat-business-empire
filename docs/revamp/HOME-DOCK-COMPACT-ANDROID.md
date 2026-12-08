@@ -1,0 +1,7 @@
+# Gully Tycoon home shortcuts below the map
+
+Hustles, Earn, Missions and Shop now use the selected English, Telugu, Hindi and Hinglish labels. Count badges and selected-state accessibility announce the same language. Labels can wrap across two lines and keep a distinct focusable touch target. This does not change routes, the early progression gate, map layout, economy, entitlement, ads, or payments. Before Kirana, the two existing starter shortcuts are preserved rather than unlocking the other two early.
+
+On offline Android 9 at 320 dp and system font scale 1.35, all **440 native checks** passed. Each of the four actual post-Kirana shortcuts was activated in each language. Their labels fit without clipping, touch areas had at least 48 dp on both axes and did not overlap the map or one another. Hustles, Missions and Shop retained their pages and Earn stayed on Home; before Kirana, the starter Hustles action still opened in Home. Merely using the shortcuts did not spend cash. QA host tests 170/170 and production-debug host tests 173/173 passed.
+
+The isolated QA APK fingerprint is `584ed6e3f66a0108cb8a3b7ef4b3e30a1e6848ff45faeda6f3a23dea63b96ff8`. Reproduction: `tools/noncity-native/run-home-dock.sh` on a clean API 28 emulator with compact resolution and large text, using the QA APK and its ephemeral test keystore. The runner refuses an existing app installation and does not use a real Play account. No Alpha upload, real purchases, cloud verification or physical-device claims.
