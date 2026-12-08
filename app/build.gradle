@@ -30,6 +30,7 @@ android { namespace 'in.bharatempire.game'; compileSdk 36
 dependencies { testImplementation 'junit:junit:4.13.2' }
 
 def travelLab = project.findProperty('gullyPhase3') == 'true'
+def playtestFixes = project.findProperty('gullyPlaytestFixes') == 'true'
 def closedAlphaSupply = project.findProperty('gullyClosedAlphaSupply') == 'true'
 def closedAlphaCode = 0
 if (closedAlphaSupply) {
@@ -43,7 +44,7 @@ if (closedAlphaSupply) {
 def revampFlags = [
     production: [GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: closedAlphaSupply,
                  MUMBAI_PHASE2_BUILD: false, MUMBAI_PHASE3_BUILD: false],
-    qa: [GATE_TEST_BUILD: true, SUPPLY_TRIAL_BUILD: project.findProperty('gullySupplyTrial') == 'true',
+    qa: [GATE_TEST_BUILD: true, SUPPLY_TRIAL_BUILD: playtestFixes || project.findProperty('gullySupplyTrial') == 'true',
          MUMBAI_PHASE2_BUILD: project.findProperty('gullyPhase2') == 'true', MUMBAI_PHASE3_BUILD: travelLab]
 ]
 
@@ -55,14 +56,14 @@ android {
             if (closedAlphaSupply) versionCode = closedAlphaCode
             revampFlags.production.each { key, value -> buildConfigField 'boolean', key, value.toString() }
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
-            manifestPlaceholders = revampFlags.production.collectEntries { key, value -> [(key): value.toString()] } + [admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
+            manifestPlaceholders = revampFlags.production.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: 'Gully Tycoon', admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
         }
         qa {
             dimension 'environment'
-            applicationIdSuffix travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
-            versionNameSuffix travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
+            applicationIdSuffix playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
+            versionNameSuffix playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
             revampFlags.qa.each { key, value -> buildConfigField 'boolean', key, value.toString() }
-            manifestPlaceholders = revampFlags.qa.collectEntries { key, value -> [(key): value.toString()] }
+            manifestPlaceholders = revampFlags.qa.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: playtestFixes ? 'Gully Tycoon Fixes Test' : 'Gully Tycoon']
         }
     }
 }

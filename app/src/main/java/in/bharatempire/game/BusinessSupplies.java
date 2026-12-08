@@ -42,6 +42,11 @@ final class BusinessSupplies {
         activate(j, units);
         return Math.max(0, (double) units * MAX_SECONDS - stock[j]);
     }
+    /** Only buy stock already disclosed in the quote; stock used since then is not a price increase. */
+    double quotedRefillCredits(int j,int units,double quotedCredits) {
+        if(!Double.isFinite(quotedCredits)||quotedCredits<=0)return 0;
+        return Math.min(refillCredits(j,units),quotedCredits);
+    }
     double refillPrice(int j, double credits) {
         return credits > 0 ? Math.max(1, Math.ceil(GameContent.BUSINESS_RATE[j] * credits * .20)) : 0;
     }

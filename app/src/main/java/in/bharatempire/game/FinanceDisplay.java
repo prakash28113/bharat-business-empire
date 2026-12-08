@@ -13,6 +13,14 @@ final class FinanceDisplay {
     private static final BigDecimal COMPACT=new BigDecimal("1e16");
     private FinanceDisplay() {}
 
+    /** Spendable in-game cash, without lakh/crore abbreviations. */
+    static String wallet(double value) {
+        java.text.NumberFormat f=java.text.NumberFormat.getNumberInstance(java.util.Locale.US);
+        f.setMinimumFractionDigits(2);
+        f.setMaximumFractionDigits(2);
+        f.setRoundingMode(java.math.RoundingMode.DOWN);
+        return "₹"+f.format(Double.isFinite(value)?Math.max(0,value):0);
+    }
     static String money(double value) {
         return Economy.finite(value)?format(BigDecimal.valueOf(value)):"—";
     }
