@@ -63,3 +63,59 @@ class PlayReportTest(unittest.TestCase):
             r["cloud"][key] = value
             with self.assertRaises(ValueError):
                 validate(r, D)
+
+
+def manager_results():
+    first, second = "manager_chai_stall", "manager_kirana_shop"
+    return {
+        "no_charge_test_instrument": True,
+        "purchase_option_id": "permanent",
+        "price_micros": 199_000_000,
+        "currency": "INR",
+        "tested_product_ids": [first, second],
+        "before_purchase": [],
+        "after_cancel": [],
+        "after_first_purchase": [first],
+        "after_second_purchase": [first, second],
+        "after_restart": [second, first],
+        "after_restore": [first, second],
+    }
+
+
+class ManagerPlayReportTest(unittest.TestCase):
+    def test_manager_report_is_required_for_enabled_candidate(self):
+        with self.assertRaisesRegex(ValueError, "Missing permanent-manager results"):
+            validate(complete(), D, require_managers=True)
+        r = complete()
+        r["managers"] = manager_results()
+        validate(r, D, require_managers=True)
+
+    def test_rejects_wrong_price_plan_and_live_charge(self):
+        for k, v in [
+            ("no_charge_test_instrument", False), ("currency", "USD"),
+            ("price_micros", 200_000_000), ("price_micros", 199_000_000.0),
+            ("purchase_option_id", "other"), ("tested_product_ids", ["manager_chai_stall"] * 2),
+            ("tested_product_ids", ["starter_pack", "manager_kirana_shop"]),
+        ]:
+            with self.subTest(key=k, value=v):
+                r = complete()
+                r["managers"] = manager_results()
+                r["managers"][k] = v
+                with self.assertRaises(ValueError):
+                    validate(r, D, require_managers=True)
+
+    def test_rejects_cross_business_cancel_restart_and_duplicate_grants(self):
+        r = complete()
+        for k, v in [
+            ("before_purchase", ["manager_chai_stall"]), ("after_cancel", ["manager_chai_stall"]),
+            ("after_first_purchase", ["manager_kirana_shop"]),
+            ("after_second_purchase", ["manager_chai_stall"] * 2),
+            ("after_restart", ["manager_chai_stall"]),
+            ("after_restore", ["manager_chai_stall", "manager_kirana_shop", "manager_food_truck"]),
+            ("after_restore", ["manager_chai_stall", {}]),
+        ]:
+            with self.subTest(key=k, value=v):
+                r["managers"] = manager_results()
+                r["managers"][k] = v
+                with self.assertRaises(ValueError):
+                    validate(r, D)

@@ -42,3 +42,29 @@ python tools/alpha/check_play_test.py TEST.apk REAL-RESULTS.json
 ```
 
 The verifier rejects a different APK, missing checks, non-test payment, incorrect skip amounts, short wait, or single-device-only report. It cannot prove the supplied results are genuine, and does not sign or upload anything. Record the observed app states without passwords, account identifiers, receipts or private save files. See [full real-phone QA](ALPHA_REAL_PHONE_GATES.md) and the [release gate](../revamp/ALPHA-LAUNCH-PREFLIGHT.md).
+
+
+## Permanent manager billing gate
+
+For builds with permanent manager checkout enabled, use a clean, authorized
+Google Play **license tester** in India (not only a closed-track tester), on a
+separate device or Play-enabled emulator. Confirm that the payment sheet offers
+a Play test instrument for each transaction. If it offers a real payment method
+only, stop. Use a disposable game save; preserve the normal phone's installs.
+
+1. With no permanent managers, cancel the first checkout and confirm no manager
+   unlocks. Confirm the product is the expected permanent ₹199 option.
+2. Complete a no-charge test checkout for Chai Stall. Only Chai Stall unlocks.
+3. Complete a separate no-charge test checkout for Kirana Shop. Both managers
+   should now be unlocked, with no additional businesses receiving the benefit.
+4. Restart and verify both. On the disposable setup, verify restore also shows
+   exactly those two perks. Do not clear the owner's normal game data.
+
+Add `managers` to the same report with `no_charge_test_instrument`,
+`purchase_option_id`, `currency`, `price_micros`, and `tested_product_ids`
+in the recorded purchase order. Record arrays of actual entitled product IDs at
+`before_purchase`, `after_cancel`, `after_first_purchase`,
+`after_second_purchase`, `after_restart`, and `after_restore`. Include
+`--require-managers` when running the verifier for this APK. Never enter raw Play
+tokens, receipts, account identifiers or credentials in the report. These fields
+capture observations, not proof by themselves.

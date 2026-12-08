@@ -5,10 +5,37 @@ import json
 from pathlib import Path
 import re
 import sys
-from preflight import sha256, require
+from preflight import MANAGER_PRODUCTS, sha256, require
 
 
-def validate(results, apk_digest):
+def validate_manager_results(results):
+    require(isinstance(results, dict), "Missing permanent-manager results")
+    require(results.get("no_charge_test_instrument") is True,
+            "Manager tests must use a no-charge Play test instrument")
+    require(results.get("purchase_option_id") == "permanent"
+            and type(results.get("price_micros")) is int
+            and results["price_micros"] == 199_000_000 and results.get("currency") == "INR",
+            "Expected the permanent INR 199 Play purchase option")
+    products = results.get("tested_product_ids")
+    require(isinstance(products, list) and len(products) == 2
+            and all(isinstance(v, str) and v in MANAGER_PRODUCTS for v in products)
+            and len(set(products)) == 2, "Use two distinct permanent manager products")
+    first, second = products
+    # Use a disposable account with no prior paid managers. Record observed in-game
+    # entitlements, not a raw purchase token, receipt, account, or save file.
+    expected = {
+        "before_purchase": [], "after_cancel": [], "after_first_purchase": [first],
+        "after_second_purchase": [first, second], "after_restart": [first, second],
+        "after_restore": [first, second],
+    }
+    for step, entitlements in expected.items():
+        observed = results.get(step)
+        require(isinstance(observed, list) and all(isinstance(v, str) for v in observed)
+                and sorted(observed) == sorted(entitlements),
+                f"Missing or incorrect permanent manager entitlements: {step}")
+
+
+def validate(results, apk_digest, *, require_managers=False):
     require(isinstance(results, dict), "Expected a test report object")
     require(results.get("apk_sha256") == apk_digest, "Test report refers to a different APK")
     require(re.fullmatch(r"[0-9a-f]{40}", str(results.get("source_commit", ""))),
@@ -30,6 +57,9 @@ def validate(results, apk_digest):
             and all(type(count) is int and count == expected for count in restarts),
             "Expected at least three restarts with exactly five new skips")
 
+    if require_managers or "managers" in results:
+        validate_manager_results(results.get("managers"))
+
     cloud = results.get("cloud")
     require(isinstance(cloud, dict), "Missing Play Games cloud results")
     require(cloud.get("client_setup") in {"two_phones", "phone_and_play_emulator"},
@@ -46,9 +76,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--require-managers", action="store_true",
+                        help="Require the no-charge permanent manager purchase and restore checks")
     args = parser.parse_args()
     try:
-        validate(json.loads(args.report.read_text()), sha256(args.apk))
+        validate(json.loads(args.report.read_text()), sha256(args.apk), require_managers=args.require_managers)
     except (OSError, ValueError) as exc:
         print(f"BLOCKED: {exc}", file=sys.stderr)
         return 1
