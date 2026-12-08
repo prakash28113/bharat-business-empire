@@ -492,7 +492,10 @@ public class MainActivity extends Activity {
         add(sheet,gameText(shell(ShellLanguage.Key.NET_WORTH_DETAIL),25,WHITE,true),4);
         TextView total=gameText(money(sumWorth(parts)),27,WHITE,true);add(sheet,total,10);
         LinearLayout rows=vertical();rows.setBackground(shape(PANEL2,14));rows.setPadding(dp(12),dp(9),dp(12),dp(9));
-        for(int i=0;i<labels.length;i++)breakdownRow(rows,labels[i],money(parts[i]),parts[i]<0?RED:WHITE);
+        // Cash is spendable, not an estimate. Keep its full amount in the breakdown as
+        // well as the headline, while asset and debt totals can stay abbreviated.
+        breakdownRow(rows,labels[0],FinanceDisplay.wallet(parts[0]),WHITE,true);
+        for(int i=1;i<labels.length;i++)breakdownRow(rows,labels[i],money(parts[i]),parts[i]<0?RED:WHITE);
         add(sheet,rows,9);
         add(sheet,text("What you own minus what you owe. Luxuries and unused powers are not counted.",12,MUTED,false),12);
         button(sheet,"Done",d::dismiss);showEnamelSheet(d,sheet,false);
@@ -1559,7 +1562,19 @@ public class MainActivity extends Activity {
         LinearLayout up=vertical();up.setGravity(Gravity.CENTER_HORIZONTAL);LinearLayout.LayoutParams ul=new LinearLayout.LayoutParams(0,-2,1);actionBar.addView(up,ul);double cost=Simulation.Business.upgradeCost(COST[j],lvNow,owned[j]);
         TextView ub=pillButton(maxed?"Fully upgraded":"Upgrade · "+money(cost),maxed?PANEL2:SAFFRON,maxed?MUTED:FigmaUi.ON_ACCENT,()->{if(!maxed)runBusinessAction(j,0);});ub.setBackground(shape(maxed?PANEL2:SAFFRON,14));ub.setAlpha(maxed||Economy.canSpend(cash,cost)?1f:.55f);FigmaUi.fitWidth(ub,10);up.addView(ub,new LinearLayout.LayoutParams(-1,dp(52)));TextView cap=FigmaUi.style(text(maxed?"Buy more units to grow further":"+"+rate(upgradeGain(j))+" after upgrade",11,GREEN,false),FigmaUi.Style.BODY_S);cap.setGravity(Gravity.CENTER);LinearLayout.LayoutParams capl=new LinearLayout.LayoutParams(-1,-2);capl.topMargin=dp(4);up.addView(cap,capl);}
     void statTile(LinearLayout row,String label,String value,int color,boolean second){LinearLayout t=vertical();t.setPadding(dp(12),dp(12),dp(12),dp(12));t.setBackground(shape(PANEL,14));add(t,FigmaUi.style(text(label,11,FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S),4);TextView v=FigmaUi.style(text(value,16,color,true),FigmaUi.Style.NUMBER_M);v.setSingleLine(true);FigmaUi.fitWidth(v,10);add(t,v,0);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);if(second)lp.leftMargin=dp(10);row.addView(t,lp);}
-    void breakdownRow(LinearLayout parent,String label,String value,int color){LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinimumHeight(dp(30));r.addView(FigmaUi.style(text(label,13,MUTED,false),FigmaUi.Style.BODY_S),new LinearLayout.LayoutParams(0,-2,1));((TextView)r.getChildAt(0)).setTextSize(13);TextView v=FigmaUi.style(text(value,13,color,true),FigmaUi.Style.NUMBER_S);v.setGravity(Gravity.END);r.addView(v);parent.addView(r);}
+    void breakdownRow(LinearLayout parent,String label,String value,int color){breakdownRow(parent,label,value,color,false);}
+    private void breakdownRow(LinearLayout parent,String label,String value,int color,boolean preciseCash){
+        LinearLayout r=new LinearLayout(this);r.setGravity(Gravity.CENTER_VERTICAL);r.setMinimumHeight(dp(30));
+        TextView name=FigmaUi.style(text(label,13,MUTED,false),FigmaUi.Style.BODY_S);name.setTextSize(13);
+        r.addView(name,new LinearLayout.LayoutParams(0,-2,1));
+        TextView amount=FigmaUi.style(text(value,13,color,true),FigmaUi.Style.NUMBER_S);amount.setGravity(Gravity.END);
+        if(preciseCash){
+            amount.setSingleLine(false);amount.setEllipsize(null);
+            LinearLayout.LayoutParams room=new LinearLayout.LayoutParams(0,-2,2.6f);
+            room.setMarginStart(dp(6));r.addView(amount,room);
+        }else r.addView(amount);
+        parent.addView(r);
+    }
     TextView actionRow(String title,String subtitle,String price,Runnable action){LinearLayout c=card();c.setOrientation(LinearLayout.HORIZONTAL);c.setGravity(Gravity.CENTER_VERTICAL);c.setPadding(dp(16),dp(14),dp(12),dp(14));LinearLayout col=vertical();c.addView(col,new LinearLayout.LayoutParams(0,-2,1));add(col,FigmaUi.style(text(title,15,WHITE,true),FigmaUi.Style.TITLE_S),3);add(col,FigmaUi.style(text(subtitle,12,MUTED,false),FigmaUi.Style.BODY_S),0);
         TextView b=price==null?pillButton("MAX",PANEL2,FigmaUi.TERTIARY_TEXT,()->{}):pillButton(price,SAFFRON,FigmaUi.ON_ACCENT,action);if(price==null)b.setContentDescription(title+" complete");LinearLayout.LayoutParams bl=new LinearLayout.LayoutParams(-2,dp(44));bl.leftMargin=dp(10);c.addView(b,bl);add(content,c,10);return b;}
     // ---- Markets (Figma 9:2 tab, 19:143 stock detail, 19:270 order sheet) on the deterministic 24/7 Market24 engine ----
