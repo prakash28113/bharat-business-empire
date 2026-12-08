@@ -75,14 +75,18 @@ public final class OwnerMumbaiAuditProbe extends Instrumentation {
         }
     }
     private void pointer(View view) throws Throwable {
-        Rect box=new Rect();
         ui(()->view.requestRectangleOnScreen(new Rect(0,0,view.getWidth(),view.getHeight()),true));
-        ui(()->ok(view.getGlobalVisibleRect(box)&&box.height()>=a.dp(28),"touch visible"));
-        long time=SystemClock.uptimeMillis();
-        MotionEvent down=MotionEvent.obtain(time,time,MotionEvent.ACTION_DOWN,box.centerX(),box.centerY(),0);
-        MotionEvent up=MotionEvent.obtain(time,time+12,MotionEvent.ACTION_UP,box.centerX(),box.centerY(),0);
-        try{sendPointerSync(down);sendPointerSync(up);}finally{down.recycle();up.recycle();}
-        waitForIdleSync();
+        ui(()->{
+            Rect box=new Rect();
+            ok(view.getGlobalVisibleRect(box)&&box.height()>=a.dp(28),"touch visible in the app");
+            int[] origin=new int[2], target=new int[2];a.root.getLocationOnScreen(origin);view.getLocationOnScreen(target);
+            long t=SystemClock.uptimeMillis();
+            float x=target[0]-origin[0]+view.getWidth()/2f,y=target[1]-origin[1]+view.getHeight()/2f;
+            MotionEvent down=MotionEvent.obtain(t,t,MotionEvent.ACTION_DOWN,x,y,0);
+            MotionEvent up=MotionEvent.obtain(t,t+12,MotionEvent.ACTION_UP,x,y,0);
+            try{ok(a.root.dispatchTouchEvent(down)&&a.root.dispatchTouchEvent(up),"the reviewed app owns the touch target");}
+            finally{down.recycle();up.recycle();}
+        });
     }
     @Override public void onStart(){
         Bundle result=new Bundle();
