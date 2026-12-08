@@ -46,7 +46,7 @@ public class ShellLanguageTest {
             assertTrue(key.in(ShellLanguage.Language.HI).matches(".*[\\u0900-\\u097F].*"));
             assertFalse(key.in(ShellLanguage.Language.HINGLISH).trim().isEmpty());
         }
-        assertEquals(24,keys);
+        assertEquals(25,keys);
     }
 
     @Test public void managerPriceAndSalaryKeepExactlyWhatTheGameSupplies() {

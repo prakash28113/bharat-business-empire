@@ -166,7 +166,7 @@ public class MainActivity extends Activity {
         });
         add(sheet,earn,8);
         if(managedSuppliesEnabled()){
-            TextView manager=pillButton(shell(hasPermanentManager(j)?ShellLanguage.Key.MGR_ACTIVE:managedOptIn[j]?ShellLanguage.Key.MGR_MANAGE:ShellLanguage.Key.MGR_HIRE_AUTO),PANEL2,WHITE,
+            TextView manager=managerButton(shell(managerAction(j)),IvoryEnamel.Role.SECONDARY,
                 ()->{popup.dismiss();managerSheet(j);});
             add(sheet,manager,8);
         }
@@ -210,8 +210,30 @@ public class MainActivity extends Activity {
         refresh[0].run();
         supplyPopupShown=popup;
     }
+    private ShellLanguage.Key managerAction(int j){
+        return hasPermanentManager(j)?ShellLanguage.Key.MGR_ACTIVE:managedOptIn[j]?ShellLanguage.Key.MGR_MANAGE:ShellLanguage.Key.MGR_HIRE_AUTO;
+    }
+    private TextView managerButton(String label,IvoryEnamel.Role role,Runnable action){
+        TextView button=gameText(label,14,WHITE,true);
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(14),dp(10),dp(14),dp(10));
+        button.setMinHeight(dp(52));
+        styleEnamel(button,role);
+        button.setContentDescription(label);
+        button.setFocusable(true);
+        button.setOnClickListener(v->{buzz(v);action.run();});
+        pressBounce(button);
+        return button;
+    }
+    private void managedBusinessCard(int j){
+        LinearLayout card=card();card.setTag("managedAutoRefill");
+        add(card,gameText(shell(ShellLanguage.Key.MGR_SETTINGS),17,WHITE,true),6);
+        add(card,text(shell(ShellLanguage.Key.MGR_EXPLAIN),13,MUTED,false),8);
+        add(card,managerButton(shell(managerAction(j)),IvoryEnamel.Role.SECONDARY,()->managerSheet(j)),0);
+        add(content,card,12);
+    }
     void managerSheet(int j){
-        if(!managedSuppliesEnabled()||owned[j]<=0)return;
+        if(!managedSuppliesEnabled()||owned[j]<=0||isFinishing()||(managerPopupShown!=null&&managerPopupShown.isShowing()))return;
         final boolean permanent=hasPermanentManager(j),active=managedOptIn[j];
         android.app.Dialog dialog=new android.app.Dialog(this);dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         LinearLayout body=card();
@@ -222,12 +244,14 @@ public class MainActivity extends Activity {
             String status=shell(active?(System.currentTimeMillis()<managerPaidUntil[j]?ShellLanguage.Key.MGR_SHIFT_PAID:ShellLanguage.Key.MGR_SHIFT_DUE):ShellLanguage.Key.MGR_OFF);
             add(body,text(status,14,MUTED,false),8);
             add(body,text(shellFormat(ShellLanguage.Key.MGR_SALARY,FinanceDisplay.wallet(dailyManagerSalary(j))),14,WHITE,false),10);
-            add(body,gameButton(shell(active?ShellLanguage.Key.MGR_PAUSE:ShellLanguage.Key.MGR_HIRE),true,()->{
+            add(body,managerButton(shell(active?ShellLanguage.Key.MGR_PAUSE:ShellLanguage.Key.MGR_HIRE),IvoryEnamel.Role.PRIMARY,()->{
                 if(changeManager(j,!active)){dialog.dismiss();supplyPopup(j);}
             }),8);
         }
-        if(!permanent&&BuildConfig.MANAGER_CHECKOUT_BUILD)add(body,pillButton(shell(ShellLanguage.Key.MGR_STORE_LINK),PANEL2,WHITE,()->{dialog.dismiss();openEmpire(8);}),8);
-        add(body,pillButton(shell(ShellLanguage.Key.MGR_BACK),PANEL2,WHITE,()->{dialog.dismiss();supplyPopup(j);}),0);
+        if(!permanent&&BuildConfig.MANAGER_CHECKOUT_BUILD)add(body,managerButton(shell(ShellLanguage.Key.MGR_STORE_LINK),IvoryEnamel.Role.SECONDARY,()->{dialog.dismiss();openEmpire(8);}),8);
+        add(body,managerButton(shell(ShellLanguage.Key.MGR_BACK),IvoryEnamel.Role.SECONDARY,()->{dialog.dismiss();supplyPopup(j);}),0);
+        managerPopupShown=dialog;
+        dialog.setOnDismissListener(v->{if(managerPopupShown==dialog)managerPopupShown=null;});
         showEnamelSheet(dialog,body,false);
     }
     boolean changeManager(int j,boolean on){
@@ -242,7 +266,7 @@ public class MainActivity extends Activity {
         toast(shell(on?ShellLanguage.Key.MGR_HIRED:ShellLanguage.Key.MGR_PAUSED));
         return true;
     }
-    android.app.Dialog supplyPopupShown;
+    android.app.Dialog supplyPopupShown,managerPopupShown;
     void refreshSupplyCards(){showTab(selectedTab);}
     void supplyCard(int j){
         if(!supplyTrial()||owned[j]<=0)return;
@@ -370,7 +394,7 @@ public class MainActivity extends Activity {
     void tradeStock(int j,boolean buy){final double quote=prices[j];confirm((buy?"Buy ":"Sell ")+STOCKS[j]+"?",money(quote)+" for one fictional share",()->{if(prices[j]!=quote){toast("Price moved. Please review a new quote.");return;}if(buy){if(shares[j]>=1000000)return;if(!spend(quote,"Bought "+STOCKS[j]))return;shares[j]++;simulation.basis[j]=Simulation.safe(simulation.basis[j]+quote);}else{if(shares[j]<=0){toast("No shares owned");return;}settle();double unit=simulation.basis[j]/shares[j];shares[j]--;simulation.basis[j]=Math.max(0,simulation.basis[j]-unit);simulation.realized=Simulation.safe(simulation.realized+quote);cash=Simulation.safe(cash+quote);ledger("Sold "+STOCKS[j]);}earnXp(buy?5:2);complete(2);});}
     void complete(int tab){save();showTab(tab);}
     void businessActions(int j){openBusiness(j);}
-    void runBusinessAction(int j,int which){if(owned[j]<=0)return;if(taxSuspended(j)){closedToast(j);return;}switch(which){case 0:if(simulation.upgrades[j]>=Simulation.Business.MAX_LEVEL)return;if(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j],owned[j]),"Upgraded "+NAMES[j]))return;simulation.upgrades[j]++;break;case 1:case 2:return;case 3:if(simulation.managers[j]>0)return;if(!spend(COST[j]*.8))return;simulation.managers[j]=1;break;case 4:return;case 5:confirm("Sell one "+NAMES[j]+"?","Sale returns "+money(Simulation.Business.saleValue(RESALE[j],1,simulation.upgrades[j]))+". Selling the last unit resets its upgrades.",()->{settle();owned[j]--;if(owned[j]==0){managedOptIn[j]=false;managerPaidUntil[j]=0;}cash=Simulation.safe(cash+Simulation.Business.saleValue(RESALE[j],1,simulation.upgrades[j]));ledger("Sold "+NAMES[j]);if(owned[j]==0){simulation.staff[j]=0;simulation.training[j]=0;simulation.managers[j]=0;simulation.automation[j]=0;simulation.upgrades[j]=0;}complete(1);});return;}earnXp(20);complete(1);}
+    void runBusinessAction(int j,int which){if(owned[j]<=0)return;if(taxSuspended(j)){closedToast(j);return;}switch(which){case 0:if(simulation.upgrades[j]>=Simulation.Business.MAX_LEVEL)return;if(!spend(Simulation.Business.upgradeCost(COST[j],simulation.upgrades[j],owned[j]),"Upgraded "+NAMES[j]))return;simulation.upgrades[j]++;break;case 1:case 2:return;case 3:if(managedSuppliesEnabled()){managerSheet(j);return;}if(simulation.managers[j]>0)return;if(!spend(COST[j]*.8))return;simulation.managers[j]=1;break;case 4:return;case 5:confirm("Sell one "+NAMES[j]+"?","Sale returns "+money(Simulation.Business.saleValue(RESALE[j],1,simulation.upgrades[j]))+". Selling the last unit resets its upgrades.",()->{settle();owned[j]--;if(owned[j]==0){managedOptIn[j]=false;managerPaidUntil[j]=0;}cash=Simulation.safe(cash+Simulation.Business.saleValue(RESALE[j],1,simulation.upgrades[j]));ledger("Sold "+NAMES[j]);if(owned[j]==0){simulation.staff[j]=0;simulation.training[j]=0;simulation.managers[j]=0;simulation.automation[j]=0;simulation.upgrades[j]=0;}complete(1);});return;}earnXp(20);complete(1);}
     /** Quick property actions as a game sheet: upgrade or sell one. */
     void propertyActions(int j){if(properties[j]<=0)return;android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);LinearLayout sh=vertical();sh.setPadding(dp(20),dp(14),dp(20),dp(22));
         TextView t=FigmaUi.style(text(PROPERTIES[j],20,WHITE,true),FigmaUi.Style.TITLE_M);t.setGravity(Gravity.CENTER);add(sh,t,14);int lv=simulation.propertyUpgrades[j];boolean maxed=lv>=Simulation.Property.MAX_LEVEL;
@@ -1520,11 +1544,13 @@ public class MainActivity extends Activity {
         if(supplyTrial())add(hero,text("Rate when stocked",12,MUTED,false),0);
         add(content,hero,12);
         detailExtras(j);
-        // Manager: one switch-like row.
-        boolean hasManager=simulation.managers[j]>0;LinearLayout mgr=new LinearLayout(this);mgr.setGravity(Gravity.CENTER_VERTICAL);mgr.setPadding(dp(14),dp(12),dp(12),dp(12));GradientDrawable mb=shape(PANEL,18);mb.setStroke(dp(1),FigmaDarkTheme.BORDER);mgr.setBackground(mb);LinearLayout.LayoutParams avl=new LinearLayout.LayoutParams(dp(40),dp(40));avl.rightMargin=dp(12);mgr.addView(iconTile("users",FigmaUi.LUXURY,FigmaUi.LUXURY_SOFT,40,20,14),avl);LinearLayout mc=vertical();mgr.addView(mc,new LinearLayout.LayoutParams(0,-2,1));
-        add(mc,FigmaUi.style(text("Manager",15,WHITE,true),FigmaUi.Style.TITLE_S),1);add(mc,FigmaUi.style(text(supplyTrial()?shell(ShellLanguage.Key.AWAY_MANAGER):hasManager?"+15% income · 80% while you're away":"+15% income · keeps 80% while away",12,MUTED,false),FigmaUi.Style.BODY_S),0);
-        if(hasManager){TextView act=FigmaUi.style(text("✓ Hired",12,GREEN,true),FigmaUi.Style.LABEL_M);act.setLetterSpacing(0);act.setPadding(dp(10),dp(6),dp(10),dp(6));act.setBackground(shape(FigmaUi.GAIN_SOFT,999));mgr.addView(act);}else mgr.addView(pillButton("Hire "+money(COST[j]*.8),SAFFRON,FigmaUi.ON_ACCENT,()->runBusinessAction(j,3)),new LinearLayout.LayoutParams(-2,dp(44)));
-        add(content,mgr,12);
+        if(managedSuppliesEnabled())managedBusinessCard(j);
+        else{
+            boolean hasManager=simulation.managers[j]>0;LinearLayout mgr=new LinearLayout(this);mgr.setGravity(Gravity.CENTER_VERTICAL);mgr.setPadding(dp(14),dp(12),dp(12),dp(12));GradientDrawable mb=shape(PANEL,18);mb.setStroke(dp(1),FigmaDarkTheme.BORDER);mgr.setBackground(mb);LinearLayout.LayoutParams avl=new LinearLayout.LayoutParams(dp(40),dp(40));avl.rightMargin=dp(12);mgr.addView(iconTile("users",FigmaUi.LUXURY,FigmaUi.LUXURY_SOFT,40,20,14),avl);LinearLayout mc=vertical();mgr.addView(mc,new LinearLayout.LayoutParams(0,-2,1));
+            add(mc,FigmaUi.style(text("Manager",15,WHITE,true),FigmaUi.Style.TITLE_S),1);add(mc,FigmaUi.style(text(hasManager?"+15% income · 80% while you're away":"+15% income · keeps 80% while away",12,MUTED,false),FigmaUi.Style.BODY_S),0);
+            if(hasManager){TextView act=FigmaUi.style(text("✓ Hired",12,GREEN,true),FigmaUi.Style.LABEL_M);act.setLetterSpacing(0);act.setPadding(dp(10),dp(6),dp(10),dp(6));act.setBackground(shape(FigmaUi.GAIN_SOFT,999));mgr.addView(act);}else mgr.addView(pillButton("Hire "+money(COST[j]*.8),SAFFRON,FigmaUi.ON_ACCENT,()->runBusinessAction(j,3)),new LinearLayout.LayoutParams(-2,dp(44)));
+            add(content,mgr,12);
+        }
         // Details are optional.
         boolean open=detailTab==9;TextView more=FigmaUi.style(text(open?"Hide details ▴":"Details ▾",13,GOLD,true),FigmaUi.Style.LABEL_M);more.setLetterSpacing(0);more.setGravity(Gravity.CENTER);more.setMinHeight(dp(44));more.setOnClickListener(v->{detailTab=open?0:9;showTab(1);});add(content,more,open?6:12);
         if(open){double nextPrice=Economy.price(COST[j],1.16,owned[j]);double per=unitNet(j);LinearLayout p=card();breakdownRow(p,"Income per unit",rate(per),per<0?RED:GREEN);breakdownRow(p,"Next unit price",money(nextPrice),WHITE);breakdownRow(p,"Next unit pays back in",per>0?FigmaUi.duration((long)Math.min(9e15,nextPrice/per)):"—",WHITE);breakdownRow(p,"Sell value per unit",money(Simulation.Business.saleValue(RESALE[j],1,lvNow)),WHITE);add(content,p,12);}
@@ -2046,7 +2072,7 @@ public class MainActivity extends Activity {
     /** Dark status / navigation bar icons over the light game theme. */
     @SuppressWarnings("deprecation") void lightSystemBars(){getWindow().getDecorView();if(android.os.Build.VERSION.SDK_INT>=30){android.view.WindowInsetsController c=getWindow().getDecorView().getWindowInsetsController();if(c!=null)c.setSystemBarsAppearance(android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);}else{int f=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;if(android.os.Build.VERSION.SDK_INT>=26)f|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;getWindow().getDecorView().setSystemUiVisibility(getWindow().getDecorView().getSystemUiVisibility()|f);}}
     void buzz(View v){if(playerPrefs().getBoolean("haptics",true))v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);}
-    @Override protected void onDestroy(){awayBonus.clear();if(shellLanguagePicker!=null)shellLanguagePicker.dismiss();if(pendingCloudChoice!=null){pendingCloudChoice.cancel();pendingCloudChoice=null;}super.onDestroy();if(isFinishing())Sfx.release();}
+    @Override protected void onDestroy(){awayBonus.clear();if(managerPopupShown!=null)managerPopupShown.dismiss();if(shellLanguagePicker!=null)shellLanguagePicker.dismiss();if(pendingCloudChoice!=null){pendingCloudChoice.cancel();pendingCloudChoice=null;}super.onDestroy();if(isFinishing())Sfx.release();}
     /** Game-styled confirmation (replaces the grey system dialog). */
     void confirm(String title,String description,Runnable action){android.widget.FrameLayout tile=iconTile("check",SAFFRON,FigmaUi.PRIMARY_SOFT,64,30,20);tile.setLayoutParams(new LinearLayout.LayoutParams(dp(64),dp(64)));confirmSheet(tile,title,description,new String[0],new String[0],new int[0],"Confirm",true,SAFFRON,action);}
     /** In-game message strip just above the bottom bar (system toasts covered buttons and sheets). */
@@ -2998,7 +3024,9 @@ public class MainActivity extends Activity {
             any=true;
             String id=SupplyManager.productId(j),price=Store.managerPrice(id);
             add(card,text(NAMES[j],15,WHITE,true),4);
-            TextView go=gameButton(active?shell(ShellLanguage.Key.OWNED_MARK):price==null?shell(ShellLanguage.Key.MGR_UNAVAILABLE):shellFormat(ShellLanguage.Key.MGR_BUY,price),!active&&price!=null,()->{
+            String label=active?shell(ShellLanguage.Key.OWNED_MARK):price==null?shell(ShellLanguage.Key.MGR_UNAVAILABLE):shellFormat(ShellLanguage.Key.MGR_BUY,price);
+            TextView go=managerButton(label,!active&&price!=null?IvoryEnamel.Role.PRIMARY:IvoryEnamel.Role.UNAVAILABLE,()->{
+                if(active||price==null){toast(label);return;}
                 String quote=Store.managerPrice(id);
                 if(quote==null||!quote.equals(price)||owned[business]<=0||hasPermanentManager(business)){
                     toast(shell(ShellLanguage.Key.MGR_REVIEW_OFFER));return;

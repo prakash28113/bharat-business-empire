@@ -344,6 +344,7 @@ final class ShellLanguage {
         SUPPLY_INPUT_9("Operating supplies · Service contracts", "నిర్వహణ సరుకులు · సేవా ఒప్పందాలు", "संचालन का सामान · सेवा अनुबंध", "Kaam ka samaan · Service contracts"),
         SUPPLY_INPUT_10("Reagents · Packaging", "రసాయన పదార్థాలు · ప్యాకింగ్", "अभिकर्मक · पैकिंग", "Reagents · Packing"),
         SUPPLY_INPUT_11("Battery cells · Components", "బ్యాటరీ సెల్స్ · విడిభాగాలు", "बैटरी सेल · पुर्जे", "Battery cells · Purze"),
+        MGR_SETTINGS("Manager & auto-refill", "మేనేజర్, ఆటో రీఫిల్", "मैनेजर और ऑटो-रिफ़िल", "Manager aur auto-refill"),
         MGR_ACTIVE("Permanent manager active", "శాశ్వత మేనేజర్ పనిచేస్తున్నారు", "स्थायी मैनेजर सक्रिय है", "Permanent manager active hai"),
         MGR_MANAGE("Manage auto-refill", "ఆటో రీఫిల్ సెట్టింగ్‌లు", "ऑटो-रिफ़िल सेटिंग", "Auto-refill settings"),
         MGR_HIRE_AUTO("Hire auto-refill manager", "ఆటో రీఫిల్ మేనేజర్‌ని తీసుకోండి", "ऑटो-रिफ़िल मैनेजर रखें", "Auto-refill manager rakho"),
