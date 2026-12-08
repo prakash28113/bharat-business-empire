@@ -9,3 +9,7 @@ Built exact draft source `540ab12961dd70446c1bf7b19cd2937a122b1c32` with product
 - For cloud verification, use two independent clients (phone plus Play-enabled emulator, or two phones) with a disposable account. Wait at least 61 seconds after the newer save; verify stale-client prompt, cancel, explicit restore, and account isolation. Do not record purchase tokens, logins, save files or credentials in the report.
 
 Closed Alpha remains on build 19; no release action was taken.
+
+## Latest candidate: unified Manager panel
+
+Use the newer test bundle from exact draft source `65fa82bfdd5f90ccc3c3739905a3016fedc10a4b`, superseding the prior fingerprint above. The APK now includes the localized Manager panel from both Business Details and Supplies, without the old one-off game-cash charge. APK SHA-256: `558470d54d0aafc4235ae69a8617c83678e71bdd04502e5394d88345ba6f69bb` (35,842,018 bytes). Production-debug JUnit passed 172/172. Build retains the two manager/supply flags enabled, city flags off, test ads, and provisional code 22. Copy the new bundled blank report with the new APK; the earlier report refers to different bytes. This is still a same-package debug test; no physical, live purchase, cloud, or release gate was passed.
