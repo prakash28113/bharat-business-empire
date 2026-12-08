@@ -68,3 +68,22 @@ disabled Play Store/Play services, and any existing or retained Gully Tycoon
 package. Use a fresh single-profile emulator instead of deleting anything. It checks prerequisite
 signals, not Play account eligibility, pricing, or cloud sync. It never installs
 or deletes an app and does not read account details.
+
+### Choose the emulator host before the billing session
+
+The cloud QA machine's existing API 28 AOSP image does not include the
+Play Store. Android SDK Manager could not retrieve the Google image
+index in that environment, even with its available proxy configured.
+A direct, read-only lookup of Google's official API 28 Play archive
+reported 1,037,659,724 download bytes and about 2.88 GB expanded before
+any emulator data, SDK tools, or test APK. That only confirms image
+availability, not a ready Play emulator. Nothing was installed or signed
+in on a Play image.
+
+Use a fresh, Play-marked Android Studio virtual device on an authorized
+computer where the SDK installer works and the account owner can sign in
+privately. Run the device check above first. Keep both existing installs
+and their saves on the owner's phone; do not replace either with the debug
+billing APK. If no eligible emulator is available, the purchase and cloud
+checks both remain open. An SDK listing, an offline test, or a closed
+Alpha install alone cannot satisfy those checks.
