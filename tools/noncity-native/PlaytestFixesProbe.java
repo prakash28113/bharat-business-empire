@@ -137,7 +137,7 @@ public final class PlaytestFixesProbe extends Instrumentation {
                 ok(a.changeManager(0,false)&&!a.managedOptIn[0],"manager pauses without deleting remaining paid time");
                 a.openEmpire(8);
                 String price=Store.managerPrice(SupplyManager.productId(0));
-                click(a.content,"Permanent manager · "+price,false);
+                click(a.content,a.shellFormat(ShellLanguage.Key.MGR_BUY,price),false);
                 ok(a.hasPermanentManager(0)&&!a.hasPermanentManager(1),"fake purchase only grants Chai manager");
                 Store.buyManager(a,SupplyManager.productId(1),Store.managerPrice(SupplyManager.productId(1)));
                 ok(a.hasPermanentManager(0)&&a.hasPermanentManager(1),"separate purchase grants second manager");
