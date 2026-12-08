@@ -9,3 +9,6 @@ Using the previous City Review app at 320 dp, 1.3× font and Android status bar 
 Local build: both QA and production debug unit suites passed, 190 and 193 tests respectively; QA APK assembly passed. Includes old record migration, repeated tiny ticks across 17 shops, 30/70 exactly, no stock/no sales, and reloading a consumed claim. The paired `MumbaiAwayReviewProbe` checks compact rendered controls and the simulated payout in an isolated offline emulator.
 
 The full playable Mumbai QA district is still distinct from the 12-business live game. Do not enable the district for live players until starting balances, 17-shop managers, old-save transition, paid entitlements, cloud and production review have passed. This work does not add other cities to Alpha. Separate on-phone and Play gates remain open.
+
+## Compact native result
+The signed offline QA APK SHA-256 `7f9c24bea89e4ed40d7acd4d467ed5478b24639955f00884ed2bd61f67200bbc` passed all 17 instrumented checks at 320 dp and 1.3× system text on Android 9. The visible start and Chai/expand targets, failed simulated ad, successful 70% payoff, persisted balance and stale replay were verified. This binary predates the separate salaried-manager implementation; it is not a physical-phone, manager-UI or live Play verification.
