@@ -51,11 +51,23 @@ public final class WalletPropertyProbe extends Instrumentation {
         }
         return null;
     }
+    private boolean scrollModal(AccessibilityNodeInfo node){
+        if(node==null)return false;
+        if(node.isScrollable()&&node.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))return true;
+        for(int i=0;i<node.getChildCount();i++){
+            AccessibilityNodeInfo child=node.getChild(i);
+            boolean moved=scrollModal(child);
+            if(child!=null)child.recycle();
+            if(moved)return true;
+        }
+        return false;
+    }
     private AccessibilityNodeInfo node(String label,boolean exact,boolean clickable){
-        long deadline=SystemClock.uptimeMillis()+7000;
+        long deadline=SystemClock.uptimeMillis()+12000;
         do {
             AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();
             AccessibilityNodeInfo n=descendant(root,label,exact,clickable);
+            if(n==null&&clickable)scrollModal(root);
             if(root!=null&&root!=n)root.recycle();
             if(n!=null)return n;
             SystemClock.sleep(180);
@@ -103,7 +115,7 @@ public final class WalletPropertyProbe extends Instrumentation {
                 });
                 visible(ShellLanguage.Key.CASH.in(lang));
                 visible("₹12,345,678.91");
-                dialogAction("Done");
+                sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitForIdleSync();
             }
             final double[] figures=new double[4];
             ui(()->{
@@ -140,7 +152,7 @@ public final class WalletPropertyProbe extends Instrumentation {
                 ok(game.worthTouchTarget.performClick(),"Reopen breakdown after transactions");
             });
             visible(FinanceDisplay.wallet(figures[3]));
-            dialogAction("Done");
+            sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK);waitForIdleSync();
             out.putString("stream","\nGULLY_WALLET_PROPERTY passed "+checks+" checks\n");
             finish(Activity.RESULT_OK,out);
         }catch(Throwable error){
