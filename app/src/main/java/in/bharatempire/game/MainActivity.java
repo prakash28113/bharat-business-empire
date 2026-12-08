@@ -1956,7 +1956,7 @@ public class MainActivity extends Activity {
                 FigmaUi.Icon menuArt=new FigmaUi.Icon(this,icons[i],0xff573322);
                 if(locked[i]!=null)menuArt.setAlpha(.62f);
                 tile.addView(menuArt,new LinearLayout.LayoutParams(dp(37),dp(37)));
-                TextView label=gameText(names[i],13,WHITE,true);label.setGravity(Gravity.CENTER);label.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
+                TextView label=gameText(names[i],13,WHITE,true);label.setGravity(Gravity.CENTER);label.setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_SIMPLE); // Compile-time int; no new API call.
                 label.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);tile.addView(label,new LinearLayout.LayoutParams(-1,-2));
                 String reason=locked[i];
                 if(reason!=null){TextView state=text(i==7?shell(ShellLanguage.Key.COMING_SOON):shell(ShellLanguage.Key.LOCKED),11,MUTED,false);state.setGravity(Gravity.CENTER);tile.addView(state);}

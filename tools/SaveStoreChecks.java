@@ -70,6 +70,12 @@ public class SaveStoreChecks {
   Files.write(dir.resolve("empire_v2.previous"),Files.readAllBytes(dir.resolve("empire_v2.save")));
   Files.write(dir.resolve("empire_v2.save"),bad);
   check(marker.equals(new SaveStore(context).load(Collections.emptyMap(),1000).get(MumbaiProgressCapsule.KEY)));
+  Path oldPreferences=Files.createTempDirectory("old-preferences-");
+  SaveStore invalidLegacy=new SaveStore(new android.content.Context(oldPreferences.toFile()));
+  try{invalidLegacy.load(Collections.singletonMap(MumbaiProgressCapsule.KEY,""),1000);throw new AssertionError("Malformed legacy checkpoint must enter recovery");}
+  catch(SaveStore.RecoveryRequiredException expected){check(expected.getMessage().contains("Mumbai"));}
+  check(!invalidLegacy.save(Collections.singletonMap("b0",99),1000));
+  check(!Files.exists(oldPreferences.resolve("empire_v2.save")));
   System.out.println("PASS: "+checks+" SaveStore host recovery contract assertions (Android shims; no durability claim)");
  }
 }

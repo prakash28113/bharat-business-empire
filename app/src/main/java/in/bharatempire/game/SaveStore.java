@@ -33,7 +33,8 @@ final class SaveStore {
         catch(IOException|RuntimeException e){Log.i("EmpireSave","Snapshot unavailable; trying recovery");}
         if(recovered!=null)return recovered;
         if(existing){recoveryBlocked=true;throw new RecoveryRequiredException();}
-        return SaveCodec.normalize(legacy,now);
+        try{return SaveCodec.normalize(legacy,now);}
+        catch(IllegalArgumentException invalidCheckpoint){recoveryBlocked=true;throw new RecoveryRequiredException("A Mumbai district checkpoint needs recovery. Original progress has been preserved.");}
     }
     private void write(AtomicFile file,byte[] bytes) throws IOException {FileOutputStream out=null;try{out=file.startWrite();out.write(bytes);file.finishWrite(out);}catch(IOException|RuntimeException e){if(out!=null)file.failWrite(out);throw e;}}
     /** Test hook: makes every save report failure, to prove a failed save never consumes a purchase. */

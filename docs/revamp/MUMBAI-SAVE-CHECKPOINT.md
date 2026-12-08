@@ -9,3 +9,5 @@ On launch, the game applies a verified district checkpoint only to an empty dist
 These are offline protections, not verified multi-device Google Play Games behavior. The full Mumbai feature remains disabled outside QA. The live Alpha was not touched; exact Android recovery, distinct district-choice UI and actual licensed Play/cloud verification still gate rollout.
 
 Verification: 205 QA and 208 production debug unit tests passed. The host SaveStore shim passed 33 checks, including retaining both file generations when a checksummed V4 capsule is malformed and recovering a valid combined save from the previous generation. The existing host regression runner passed after updating old wording expectations and compiling the new pure dependencies. No real Android disk-write interruption or cross-device sync is claimed.
+
+Follow-up: the unrecognized legacy-preferences capsule is also held without manufacturing a replacement; 36 host recovery assertions pass. The production release source passes Gradle lint using the Android SDK's recognized constant for simple Menu wrapping, with no change to the wrapping value. No production bundle was signed or uploaded.
