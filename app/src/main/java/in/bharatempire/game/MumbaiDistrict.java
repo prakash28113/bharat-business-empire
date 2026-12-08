@@ -6,7 +6,7 @@ import java.util.Map;
 /** All expansion records and transactions are QA-only, independent of legacy money and plots. */
 final class MumbaiDistrict {
     static final int SIZE=17;
-    static final long STOCK=600_000, WINDOW=28_800_000, DEN=300_000;
+    static final long STOCK=600_000, WINDOW=28_800_000, DEN=600_000, OLD_DEN=300_000;
     static final long START=2_000_000L, TEST_TOP_UP=2_000_000_000_000L, LIMIT=90_000_000_000_000L;
     static final long TEST_LOAN=500_000L, TEST_LOAN_DUE=525_000L, TEST_TAX=25_000L, TAX_DELAY=259_200_000L;
     static final String RECORD="mumbai:district:v1";
@@ -23,6 +23,7 @@ final class MumbaiDistrict {
     }
     final Shop[] shops=new Shop[SIZE];
     long funds=START, earned, spent, clock, borrowed;
+    private long awayBonus, awayBonusRemainder;
     final long[] loans=new long[3];
     final MumbaiDistrictInvestments investments=new MumbaiDistrictInvestments();
     final MumbaiDistrictMissions missions=new MumbaiDistrictMissions();
@@ -30,6 +31,12 @@ final class MumbaiDistrict {
     long operatingAssets(){long n=0;for(int i=0;i<SIZE;i++)for(int l=0;l<shops[i].level;l++)n+=paise(MumbaiDistrictData.ROWS[i].cost[l]);return n;}
     long worth(){return wallet()+investments.assets()+operatingAssets()-debt()-taxDebt();}
     boolean allPrestige(){for(Shop s:shops)if(s.level<10)return false;return true;}
+    long availableAwayBonus(){return Math.min(awayBonus,LIMIT-earned);}
+    /** The caller must have received the optional reward; it commits this change before reporting success. */
+    boolean claimAwayBonus(long quoted){
+        if(quoted<=0||quoted>availableAwayBonus())return false;
+        earned+=quoted;awayBonus-=quoted;return true;
+    }
     long debt(){return loans[0]+loans[1]+loans[2];}
     boolean borrow(){
         if(borrowed>LIMIT-TEST_LOAN)return false;
@@ -120,9 +127,16 @@ final class MumbaiDistrict {
         long elapsed=(s.tax>0?Math.min(end,s.taxDue):end)-start;
         if(elapsed<=0||!s.selling())return;
         long used=Math.min(s.stock,elapsed);s.stock-=used;
-        long value=used*rate(i)*(offline?3:5)+s.remainder;
+        // Integer paise accounting preserves partial sales across frequent saves.
+        long stockValue=used*rate(i);
+        long value=stockValue*(offline?3L:10L)+s.remainder;
         earned+=Math.min(LIMIT-earned,value/DEN);
         s.remainder=value%DEN;
+        if(offline){
+            long remaining=stockValue*7L+awayBonusRemainder;
+            awayBonus+=Math.min(LIMIT-awayBonus,remaining/DEN);
+            awayBonusRemainder=remaining%DEN;
+        }
     }
     static boolean isUnplayedReviewSave(String persisted){
         if(persisted==null)return true;
@@ -148,8 +162,9 @@ final class MumbaiDistrict {
         return out;
     }
     String serialize(){
-        StringBuilder b=new StringBuilder("4|").append(clock).append('|').append(funds).append('|').append(earned).append('|').append(spent).append('|').append(borrowed);
+        StringBuilder b=new StringBuilder("5|").append(clock).append('|').append(funds).append('|').append(earned).append('|').append(spent).append('|').append(borrowed);
         for(long loan:loans)b.append('|').append(loan);
+        b.append('|').append(awayBonus).append('|').append(awayBonusRemainder);
         for(int i=0;i<SIZE;i++){
             Shop s=shops[i];b.append('\n').append(MumbaiDistrictData.ROWS[i].id).append('|').append(s.level).append('|').append(s.target).append('|').append(s.due)
              .append('|').append(s.stock).append('|').append(s.remainder).append('|').append(s.licence?1:0).append('|').append(s.closed?1:0);
@@ -160,8 +175,8 @@ final class MumbaiDistrict {
         if(raw==null||raw.length()>10_000)return null;
         try{
             String[] lines=raw.split("\\n",-1);if(lines.length<SIZE+1||lines.length>SIZE+3)return null;
-            String[] t=lines[0].split("\\|",-1);boolean v1=t.length==5&&"1".equals(t[0]), v2=t.length==9&&"2".equals(t[0]), v3=t.length==9&&"3".equals(t[0]), v4=t.length==9&&"4".equals(t[0]);
-            if(!v1&&!v2&&!v3&&!v4 || lines.length!=SIZE+(v4?3:v3?2:1))return null;
+            String[] t=lines[0].split("\\|",-1);boolean v1=t.length==5&&"1".equals(t[0]), v2=t.length==9&&"2".equals(t[0]), v3=t.length==9&&"3".equals(t[0]), v4=t.length==9&&"4".equals(t[0]), v5=t.length==11&&"5".equals(t[0]);
+            if(!v1&&!v2&&!v3&&!v4&&!v5 || lines.length!=SIZE+(v4||v5?3:v3?2:1))return null;
             MumbaiDistrict out=new MumbaiDistrict();out.clock=number(t[1],Long.MAX_VALUE);
             out.funds=number(t[2],LIMIT);out.earned=number(t[3],LIMIT);
             if(!v1){out.borrowed=number(t[5],LIMIT);for(int j=0;j<3;j++){
@@ -169,15 +184,19 @@ final class MumbaiDistrict {
                 if(out.loans[j]!=0&&out.loans[j]!=TEST_LOAN_DUE)return null;
             }}
             if(out.borrowed<out.debt()/TEST_LOAN_DUE*TEST_LOAN)return null;
-            if(v3||v4)out.investments.decode(lines[SIZE+1]);
-            if(v4)out.missions.decode(lines[SIZE+2]);
+            if(v3||v4||v5)out.investments.decode(lines[SIZE+1]);
+            if(v4||v5)out.missions.decode(lines[SIZE+2]);
+            if(v5){
+                out.awayBonus=number(t[9],LIMIT);
+                out.awayBonusRemainder=number(t[10],DEN-1);
+            }
             out.spent=number(t[4],out.funds+out.earned+out.borrowed+out.investments.proceeds+out.investments.rent+out.missions.rewards);
             Map<String,Integer> ids=new HashMap<>();for(int i=0;i<SIZE;i++)ids.put(MumbaiDistrictData.ROWS[i].id,i);
             for(int k=1;k<=SIZE;k++){
                 String[] p=lines[k].split("\\|",-1);if(p.length!=(v1?12:15))return null;
                 Integer idx=ids.remove(p[0]);if(idx==null)return null;
                 Shop s=out.shops[idx];s.level=(int)number(p[1],10);s.target=(int)number(p[2],10);s.due=number(p[3],Long.MAX_VALUE);
-                s.stock=number(p[4],STOCK);s.remainder=number(p[5],DEN-1);s.licence=number(p[6],1)==1;s.closed=number(p[7],1)==1;
+                s.stock=number(p[4],STOCK);s.remainder=v5?number(p[5],DEN-1):number(p[5],OLD_DEN-1)*2;s.licence=number(p[6],1)==1;s.closed=number(p[7],1)==1;
                 for(int j=0;j<4;j++)s.staff[j]=(int)number(p[8+j],j<out.capacity(idx)?10:0);
                 if(!v1){
                     s.licenseHold=number(p[12],1)==1;s.tax=number(p[13],TEST_TAX);s.taxDue=number(p[14],Long.MAX_VALUE);

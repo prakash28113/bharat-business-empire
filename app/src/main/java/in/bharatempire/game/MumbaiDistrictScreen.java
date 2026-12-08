@@ -24,6 +24,7 @@ final class MumbaiDistrictScreen {
     private long storedAt;
     private TextView headline;
     private int previousLevel,previousTarget;
+    private Object pendingAwayReward;
     MumbaiDistrictScreen(MainActivity app){this.app=app;}
     private static SharedPreferences districtPrefs(MainActivity app){return app.getSharedPreferences("mumbai_phase2_preview",0);}
     private SharedPreferences prefs(){return districtPrefs(app);}
@@ -76,11 +77,18 @@ final class MumbaiDistrictScreen {
         if(now<0)return false;
         load();
         if(district==null)return false;
-        String original=district.serialize();
+        String original=district.serialize(), expected=loadedRecord;
         district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
         if(store(wall))return true;
-        district=MumbaiDistrict.read(original);
+        rollback(original,expected);
         return false;
+    }
+    // A failed write can be either I/O or an external replacement. Never
+    // attach stale in-memory progress to the newly loaded record on conflict.
+    private void rollback(String before,String expected){
+        if(java.util.Objects.equals(prefs().getString(MumbaiDistrict.RECORD,null),expected))
+            district=MumbaiDistrict.read(before);
+        else load();
     }
     private Board activeBoard;
     private static boolean suppliesOut(MumbaiDistrict.Shop s,long now){
@@ -129,6 +137,12 @@ final class MumbaiDistrictScreen {
         app.add(info,app.gameText("QA wallet: "+money(district.wallet()),18,app.GOLD,true),7);
         app.add(info,app.text("District net worth: "+money(district.worth()),13,app.MUTED,false),6);
         app.add(info,app.text("Funding "+money(district.funds)+" • Sales "+money(district.earned)+" • Spent "+money(district.spent),13,app.MUTED,false),8);
+        long awayBonus=district.availableAwayBonus();
+        if(awayBonus>0){
+            app.add(info,app.text("30% of stocked offline sales is already in the wallet.",13,app.MUTED,false),6);
+            if(Ads.TEST_MODE&&pendingAwayReward==null)
+                app.button(info,"Optional reward test · "+money(awayBonus),()->claimAwayTestReward(awayBonus));
+        }
         app.button(info,"District accounts (QA)",()->app.openEmpire(15));
         app.button(info,"Missions and construction credits",()->app.openEmpire(17));
         app.button(info,"Add sandbox test funds",()->change(7,0));
@@ -260,6 +274,35 @@ final class MumbaiDistrictScreen {
             public void unavailable(){app.toast("Optional reward unavailable. No changes made.");}
         });
     }
+    private void claimAwayTestReward(long amount){
+        if(!BuildConfig.MUMBAI_PHASE2_BUILD||!Ads.TEST_MODE||pendingAwayReward!=null||district==null)return;
+        // Sanity-check the displayed quote and bind the reward callback to this district history.
+        if(amount<=0||amount!=district.availableAwayBonus()){app.showTab(4);return;}
+        final String eligibleRecord=loadedRecord;
+        final Object ticket=new Object();
+        pendingAwayReward=ticket;
+        Ads.show(app,new Ads.Reward(){
+            public void granted(){
+                if(pendingAwayReward!=ticket)return;
+                pendingAwayReward=null;
+                if(!java.util.Objects.equals(prefs().getString(MumbaiDistrict.RECORD,null),loadedRecord)
+                        ||!java.util.Objects.equals(eligibleRecord,loadedRecord)){
+                    load();app.toast("District progress changed. Review the bonus again.");return;
+                }
+                long now=System.currentTimeMillis();
+                if(district==null||districtNow(now)<0)return;
+                String original=district.serialize(), expected=loadedRecord;
+                if(!district.claimAwayBonus(amount)){app.toast("This reward is no longer available.");return;}
+                if(!store(now)){rollback(original,expected);app.toast("The bonus was not saved. You can try again.");return;}
+                if(app.selectedTab==4&&app.empireView==13)app.showTab(4);
+            }
+            public void unavailable(){
+                if(pendingAwayReward!=ticket)return;
+                pendingAwayReward=null;
+                app.toast("Optional reward unavailable. No changes made.");
+            }
+        });
+    }
     private String role(int i,int j){
         String sector=entries[i].sector;
         if(j==0){
@@ -287,7 +330,7 @@ final class MumbaiDistrictScreen {
         long now=districtNow(wall);
         if(now<0){app.toast("Return to Mumbai to change this district.");return;}
         if(action!=13&&action!=14)district.advance(now,false,app.selectedTab==4&&app.empireView>=13&&app.empireView<=17);
-        String before=district.serialize();
+        String before=district.serialize(), expected=loadedRecord;
         boolean changed;
         switch(action){
             case 0:changed=district.license(active);break;
@@ -314,7 +357,7 @@ final class MumbaiDistrictScreen {
             default:changed=false;
         }
         if(!changed){app.toast("Not available or not enough QA funds.");return;}
-        if(!store(wall)){district=MumbaiDistrict.read(before);app.toast("The district change could not be saved.");return;}
+        if(!store(wall)){rollback(before,expected);app.toast("The district change could not be saved.");return;}
         app.showTab(4);
     }
 

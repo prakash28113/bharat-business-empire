@@ -25,7 +25,9 @@ public class MumbaiDistrictInvestmentsTest {
     }
     @Test public void previousVersionKeepsDistrictOwnershipAndLoans(){
         MumbaiDistrict d=new MumbaiDistrict();assertTrue(d.license(0));assertTrue(d.borrow());
-        String[] rows=d.serialize().split("\n");rows[0]="2"+rows[0].substring(1);
+        String[] rows=d.serialize().split("\n");
+        String[] header=rows[0].split("\\|");header[0]="2";
+        rows[0]=String.join("|",java.util.Arrays.copyOf(header,9));
         String old=String.join("\n",java.util.Arrays.copyOf(rows,MumbaiDistrict.SIZE+1));MumbaiDistrict restored=MumbaiDistrict.read(old);
         assertNotNull(restored);assertTrue(restored.shops[0].licence);assertEquals(d.wallet(),restored.wallet());assertEquals(d.debt(),restored.debt());
         assertEquals(0,restored.investments.assets());assertEquals(d.serialize(),restored.serialize());
