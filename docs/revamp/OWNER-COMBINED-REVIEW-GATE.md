@@ -1,0 +1,5 @@
+# Combined owner review: package and release boundary
+
+Explicit QA flags `-PgullyCombinedOwnerReview=true -PgullyHyderabadReview=true -PgullyPhase2=true -PgullyPhase3=true -PgullyPlaytestFixes=true -PgullyOwnerReview=true` reserve version code 24 of the **Gully Tycoon Fixes Review** APK, package `in.gullytycoon.game.qa.ownerreview24`. This is a separate Android app and save, not an update to the owner's existing APKs or Play version. Normal and earlier QA IDs remain unchanged. The additional flag alone is rejected. Hyderabad remains inside the QA preview, never a request to launch any other city.
+
+Before sharing the one owner APK, confirm the actual build bytes, APK signer/package, no INTERNET permission and simulated billing/cloud, plus small-screen Welcome and Mumbai map edges, full below-map shortcuts and cash after Kirana, actual refill/Hustle/Real Estate controls, one-business manager isolation and restarts, preserved legacy and district progress, and the intended playable Hyderabad preview. Test real Play purchase/restore and two-client cloud flow separately when authorized. Keep Closed Alpha held; no Production or unattended upload.

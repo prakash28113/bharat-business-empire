@@ -102,7 +102,8 @@ final class SaveCodec {
         String version=props.getProperty("version");
         boolean district=MumbaiProgressCapsule.SAVE_VERSION.equals(version);
         if(!"1".equals(version)&&!"2".equals(version)&&!"3".equals(version)&&!district)throw new UnsupportedVersionException();
-        if(district!=props.containsKey(MumbaiProgressCapsule.KEY))throw new CheckpointException();
+        if(district!=props.containsKey(MumbaiProgressCapsule.KEY)
+                ||(!district&&props.containsKey(MumbaiProgressCapsule.APPLY_KEY)))throw new CheckpointException();
         Map<String,String> source=new HashMap<>();for(String key:props.stringPropertyNames())source.put(key,props.getProperty(key));
         try{return normalize(source,now);}catch(IllegalArgumentException e){if(district)throw new CheckpointException();throw new IOException("Unusable save contents",e);}
     }

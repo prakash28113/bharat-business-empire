@@ -6,6 +6,7 @@ import java.util.Map;
 /** Optional protected Mumbai QA checkpoint embedded in a complete save, not a second wallet payout. */
 final class MumbaiProgressCapsule {
     static final String KEY="mumbaiDistrictCapsule";
+    static final String APPLY_KEY="mumbaiDistrictApplyOnLoad";
     static final String SAVE_VERSION="4";
     private static final int MAX_RECORD_BYTES=10_000;
     private MumbaiProgressCapsule(){}
@@ -26,10 +27,17 @@ final class MumbaiProgressCapsule {
     }
 
     static void includeValidated(Map<String,?> input,Map<String,String> output){
-        if(!input.containsKey(KEY))return;
+        if(!input.containsKey(KEY)){
+            if(input.containsKey(APPLY_KEY))throw new IllegalArgumentException("No district to apply");
+            return;
+        }
         Object wire=input.get(KEY);
         unpack(wire);
         output.put(KEY,(String)wire);
+        if(input.containsKey(APPLY_KEY)){
+            if(!"1".equals(input.get(APPLY_KEY)))throw new IllegalArgumentException("Invalid restore marker");
+            output.put(APPLY_KEY,"1");
+        }
     }
 
     /** A legacy-only candidate cannot silently replace a complete acknowledged cloud revision. */
@@ -41,6 +49,20 @@ final class MumbaiProgressCapsule {
     static boolean compatibleDistrictCopies(Map<String,String> first,Map<String,String> second){
         return first==null||second==null||!first.containsKey(KEY)||!second.containsKey(KEY)
                 ||java.util.Objects.equals(first.get(KEY),second.get(KEY));
+    }
+
+    /** Captures exactly the two district checkpoints shown for an explicit whole-save choice. */
+    static final class RestoreChoice {
+        private final String before,selected;
+        RestoreChoice(Map<String,String> local,Map<String,String> cloud){
+            before=local.get(KEY);selected=cloud.get(KEY);
+            if(before==null||selected==null||before.equals(selected))
+                throw new IllegalArgumentException("No distinct districts to choose");
+            unpack(before);unpack(selected);
+        }
+        boolean matches(Map<String,String> local,Map<String,String> cloud){
+            return before.equals(local.get(KEY))&&selected.equals(cloud.get(KEY));
+        }
     }
 
     /** A deliberately selected legacy-only restore never erases a separate local district. */

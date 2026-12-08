@@ -29,7 +29,8 @@ public class SupplyBuildPolicyTest {
     }
     @Test public void explicitOwnerHyderabadBuildNeverUsesThePlayPackage() {
         if (BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD) {
-            assertEquals("in.gullytycoon.game.qa.ownerreview23",BuildConfig.APPLICATION_ID);
+            assertTrue(BuildConfig.VERSION_CODE==23||BuildConfig.VERSION_CODE==24);
+            assertEquals("in.gullytycoon.game.qa.ownerreview"+BuildConfig.VERSION_CODE,BuildConfig.APPLICATION_ID);
             assertTrue(BuildConfig.MUMBAI_PHASE2_BUILD&&BuildConfig.MUMBAI_PHASE3_BUILD);
             assertFalse(BuildConfig.GATE_TEST_BUILD);
         }

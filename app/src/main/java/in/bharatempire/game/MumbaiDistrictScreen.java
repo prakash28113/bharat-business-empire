@@ -36,6 +36,21 @@ final class MumbaiDistrictScreen {
         if(store.contains(MumbaiDistrict.RECORD)||store.contains(MumbaiVadaPav.ID))return true;
         return store.edit().putString(MumbaiDistrict.RECORD,record).commit();
     }
+    static boolean applySelectedCheckpoint(MainActivity app,String record){
+        if(MumbaiDistrict.read(record)==null)return false;
+        SharedPreferences prefs=districtPrefs(app);
+        String previous=prefs.getString(MumbaiDistrict.RECORD,null);
+        if(record.equals(previous))return true;
+        SharedPreferences.Editor edit=prefs.edit().putString(MumbaiDistrict.RECORD,record);
+        if(previous!=null)edit.putString("mumbai:district:before-restore",previous);
+        return edit.commit();
+    }
+    static boolean keepViewedCheckpoint(MainActivity app,String record,boolean providerConflict){
+        if(record==null)return true;
+        if(MumbaiDistrict.read(record)==null)return false;
+        String slot=providerConflict?"mumbai:district:before-provider-choice":"mumbai:district:before-phone-upload";
+        return districtPrefs(app).edit().putString(slot,record).commit();
+    }
     static boolean canPrepareFreshHyderabadReview(MainActivity app){
         if(!CityTravelPreview.CONNECTED)return false;
         SharedPreferences save=districtPrefs(app);

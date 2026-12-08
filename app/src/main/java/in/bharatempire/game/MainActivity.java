@@ -310,17 +310,18 @@ public class MainActivity extends Activity {
     boolean cloudReconciled,cloudBusy,cloudRestoring;long cloudLastUpload;
     byte[] cloudExpected;
     private String retainedMumbaiCheckpoint;
+    private boolean pendingMumbaiChoice, reviewingMumbaiCopies;
     private CloudConflictChoice pendingCloudChoice;
     private boolean chosenProviderCopy;
     double awayEarned,awayBusinesses,awayRent,awayDividends,awaySaleBonus;long awaySeconds;boolean awayDismissed=true;
     int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
     boolean running=false;
-    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
+    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
 
     @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();Store.init(this,storeListener);ledgerStart();long now=System.currentTimeMillis();double offline=settleAwayOffer(guardedAway(now),now);lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
-    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now),now);Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
-    @Override protected void onPause(){Music.onPause();if(recoveryBlocked){super.onPause();return;}if(BuildConfig.MUMBAI_PHASE2_BUILD)vadaTrial.pause(System.currentTimeMillis());settle();flushFlow(null);running=false;handler.removeCallbacks(tick);lastSaved=System.currentTimeMillis();hasBeenPaused=true;save();cloudUpload(true);if(playerPrefs().getBoolean("reminders",true)&&totalOwned()>0)Reminders.scheduleAll(this,ReminderPlan.plan(System.currentTimeMillis(),offlineCap()*1000L,owned,NAMES,simulation.tax,java.util.TimeZone.getDefault(),loanDueTimes()));super.onPause();}
+    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now),now);Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
+    @Override protected void onPause(){Music.onPause();if(recoveryBlocked){super.onPause();return;}if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.pause(System.currentTimeMillis());settle();flushFlow(null);running=false;handler.removeCallbacks(tick);lastSaved=System.currentTimeMillis();hasBeenPaused=true;save();cloudUpload(true);if(playerPrefs().getBoolean("reminders",true)&&totalOwned()>0)Reminders.scheduleAll(this,ReminderPlan.plan(System.currentTimeMillis(),offlineCap()*1000L,owned,NAMES,simulation.tax,java.util.TimeZone.getDefault(),loanDueTimes()));super.onPause();}
     void settle(){
         long wall=System.currentTimeMillis(),elapsed=android.os.SystemClock.elapsedRealtime();
         simulation.progress.tickTasks(wall);
@@ -370,9 +371,13 @@ public class MainActivity extends Activity {
     String rate(double perSecond){return FinanceDisplay.perMinute(perSecond);}
     void load(){java.util.Map<String,String> state=saveStore.load(prefs.getAll(),System.currentTimeMillis());
         retainedMumbaiCheckpoint=state.get(MumbaiProgressCapsule.KEY);
-        if(BuildConfig.MUMBAI_PHASE2_BUILD&&retainedMumbaiCheckpoint!=null
-                &&!MumbaiDistrictScreen.recoverEmptyDistrict(this,retainedMumbaiCheckpoint))
-            throw new SaveStore.RecoveryRequiredException("Could not restore Mumbai district safely. The backup is preserved.");
+        pendingMumbaiChoice="1".equals(state.get(MumbaiProgressCapsule.APPLY_KEY));
+        if(BuildConfig.MUMBAI_PHASE2_BUILD&&retainedMumbaiCheckpoint!=null){
+            boolean loaded=pendingMumbaiChoice?MumbaiDistrictScreen.applySelectedCheckpoint(this,retainedMumbaiCheckpoint)
+                    :MumbaiDistrictScreen.recoverEmptyDistrict(this,retainedMumbaiCheckpoint);
+            if(!loaded)throw new SaveStore.RecoveryRequiredException("Could not restore Mumbai district safely. The backup is preserved.");
+            pendingMumbaiChoice=false;
+        }
         cash=Double.longBitsToDouble(Long.parseLong(state.get("cash")));xp=Double.longBitsToDouble(Long.parseLong(state.get("xp")));
         tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));dailyStreak=Integer.parseInt(state.get("dailyStreak"));
         simulation.load(state);supplies.load(state);
@@ -390,7 +395,10 @@ public class MainActivity extends Activity {
             String local=MumbaiDistrictScreen.committedProgress(this);
             if(MumbaiDistrict.read(local)!=null)mumbai=local;
         }
-        if(mumbai!=null)state.put(MumbaiProgressCapsule.KEY,mumbai);
+        if(mumbai!=null){
+            state.put(MumbaiProgressCapsule.KEY,mumbai);
+            if(pendingMumbaiChoice)state.put(MumbaiProgressCapsule.APPLY_KEY,"1");
+        }
         state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("dailyStreak",recordedDailyStreak());state.put("saved",lastSaved);state.put("market",lastMarket);state.put("packTokens",packTokens);
         for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);supplies.save(state);
         for(int i=0;i<owned.length;i++){
@@ -752,7 +760,7 @@ public class MainActivity extends Activity {
     }
     /** Review the cloud revision before any uploads; a different device's progress is never silently replaced. */
     void cloudReconcile(boolean manual){
-        if(!CloudSave.available()||cloudBackupPaused()||cloudBusy||cloudRestoring||recoveryBlocked)return;
+        if(!CloudSave.available()||cloudBackupPaused()||cloudBusy||cloudRestoring||reviewingMumbaiCopies||recoveryBlocked)return;
         cloudReconciled=false;chosenProviderCopy=false;cloudBusy=true;
         CloudSave.check(this,new CloudSave.Result<Boolean>(){
             public void ok(Boolean signed){if(!signed){cloudBusy=false;if(manual)toast(shell(ShellLanguage.Key.CLOUD_LOGIN_FIRST));return;}cloudDownload(manual);}
@@ -787,23 +795,26 @@ public class MainActivity extends Activity {
         try{
             long now=System.currentTimeMillis();
             java.util.Map<String,String> first=SaveCodec.decode(choice.bytes(0),now),second=SaveCodec.decode(choice.bytes(1),now);
-            if(!MumbaiProgressCapsule.compatibleDistrictCopies(first,second)
-                    ||!MumbaiProgressCapsule.doesNotOmitDistrict(first,second)
-                    ||!MumbaiProgressCapsule.doesNotOmitDistrict(second,first)){
-                choice.cancel();toast("Two Mumbai district histories need review. Neither was changed.");return;
-            }
-            boolean[] allowed={CloudMerge.preservesReceipts(first,second),CloudMerge.preservesReceipts(second,first)};
+            boolean[] allowed={CloudMerge.preservesReceipts(first,second)&&MumbaiProgressCapsule.doesNotOmitDistrict(first,second),
+                CloudMerge.preservesReceipts(second,first)&&MumbaiProgressCapsule.doesNotOmitDistrict(second,first)};
             if(!allowed[0]&&!allowed[1]){choice.cancel();toast(shell(ShellLanguage.Key.RECEIPTS_CONFLICT));return;}
             String prefix=shell(ShellLanguage.Key.CLOUD_BRANCH);
-            String[] options={String.format(java.util.Locale.ROOT,prefix,1)+": "+localizedCloudSummary(first)+" · "+money(CloudMerge.cash(first)),
-                String.format(java.util.Locale.ROOT,prefix,2)+": "+localizedCloudSummary(second)+" · "+money(CloudMerge.cash(second))};
+            String[] options={String.format(java.util.Locale.ROOT,prefix,1)+": "+localizedCloudSummary(first)+" · "+money(CloudMerge.cash(first))+mumbaiCloudSummary(first),
+                String.format(java.util.Locale.ROOT,prefix,2)+": "+localizedCloudSummary(second)+" · "+money(CloudMerge.cash(second))+mumbaiCloudSummary(second)};
             for(int i=0;i<options.length;i++)if(!allowed[i])options[i]+=" · "+shell(ShellLanguage.Key.RECEIPTS_BLOCKED);
             int[] selected={-1};
             android.app.AlertDialog dialog=new android.app.AlertDialog.Builder(this)
                 .setTitle(shell(ShellLanguage.Key.CLOUD_PICK))
                 .setSingleChoiceItems(options,-1,(d,i)->{selected[0]=i;((android.app.AlertDialog)d).getButton(-1).setEnabled(allowed[i]);})
                 .setNegativeButton(shell(ShellLanguage.Key.NOT_NOW),null)
-                .setPositiveButton(shell(ShellLanguage.Key.CLOUD_KEEP_ONE),(d,i)->{if(selected[0]>=0&&allowed[selected[0]]){chosenProviderCopy=true;choice.select(selected[0]);}})
+                .setPositiveButton(shell(ShellLanguage.Key.CLOUD_KEEP_ONE),(d,i)->{
+                    if(selected[0]<0||!allowed[selected[0]])return;
+                    java.util.Map<String,String> unselected=selected[0]==0?second:first;
+                    if(!MumbaiDistrictScreen.keepViewedCheckpoint(this,unselected.get(MumbaiProgressCapsule.KEY),true)){
+                        choice.cancel();toast(shell(ShellLanguage.Key.CLOUD_RESTORE_FAILED));return;
+                    }
+                    chosenProviderCopy=true;choice.select(selected[0]);
+                })
                 .create();
             // Closing the dialog without choosing leaves both cloud copies untouched.
             pendingCloudChoice=choice;
@@ -816,30 +827,45 @@ public class MainActivity extends Activity {
     }
     void cloudAskRestore(java.util.Map<String,String> local,java.util.Map<String,String> cloud){
         if(isFinishing()||isDestroyed())return;
-        if(!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud)){
-            toast("Two Mumbai district histories need review. Neither was changed.");return;
-        }
+        boolean distinct=!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud);
+        MumbaiProgressCapsule.RestoreChoice districtChoice=distinct?new MumbaiProgressCapsule.RestoreChoice(local,cloud):null;
+        reviewingMumbaiCopies=distinct;
         boolean keepCloud=CloudMerge.preservesReceipts(cloud,local),keepLocal=CloudMerge.preservesReceipts(local,cloud)
                 &&MumbaiProgressCapsule.doesNotOmitDistrict(local,cloud);
         android.app.AlertDialog restoreDialog=new android.app.AlertDialog.Builder(this,android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(shell(ShellLanguage.Key.CLOUD_USE_QUESTION))
-            .setMessage(shell(ShellLanguage.Key.CLOUD_COPY)+":\n"+localizedCloudSummary(cloud)
-                +"\n\n"+shell(ShellLanguage.Key.CLOUD_PHONE_COPY)+":\n"+localizedCloudSummary(local)
+            .setMessage(shell(ShellLanguage.Key.CLOUD_COPY)+":\n"+localizedCloudSummary(cloud)+mumbaiCloudSummary(cloud)
+                +"\n\n"+shell(ShellLanguage.Key.CLOUD_PHONE_COPY)+":\n"+localizedCloudSummary(local)+mumbaiCloudSummary(local)
                 +"\n\n"+shell(ShellLanguage.Key.CLOUD_RESTORE_IMPACT)
+                +(distinct?"\n\nThe selected copy also replaces the other Mumbai district. This phone keeps its previous district as a backup.":"")
                 +((keepCloud&&keepLocal)?"":"\n\n"+shell(ShellLanguage.Key.RECEIPTS_BLOCKED)))
             .setCancelable(false)
-            .setPositiveButton(shell(ShellLanguage.Key.CLOUD_USE),(dialog,which)->cloudRestore(cloud))
-            .setNegativeButton(shell(ShellLanguage.Key.CLOUD_KEEP_PHONE),(dialog,which)->{cloudReconciled=true;cloudLastUpload=0;cloudUpload(true);})
+            .setPositiveButton(shell(ShellLanguage.Key.CLOUD_USE),(dialog,which)->cloudRestore(cloud,districtChoice))
+            .setNegativeButton(shell(ShellLanguage.Key.CLOUD_KEEP_PHONE),(dialog,which)->{
+                if(distinct&&!MumbaiDistrictScreen.keepViewedCheckpoint(this,cloud.get(MumbaiProgressCapsule.KEY),false)){
+                    toast(shell(ShellLanguage.Key.CLOUD_RESTORE_FAILED));return;
+                }
+                cloudReconciled=true;cloudLastUpload=0;cloudUpload(true);
+            })
             .setNeutralButton(shell(ShellLanguage.Key.NOT_NOW),(dialog,which)->{}).show();
+        restoreDialog.setOnDismissListener(d->reviewingMumbaiCopies=false);
         restoreDialog.getButton(-1).setEnabled(keepCloud);
         restoreDialog.getButton(-2).setEnabled(keepLocal);
     }
-    void cloudRestore(java.util.Map<String,String> cloud){
+    private String mumbaiCloudSummary(java.util.Map<String,String> save){
+        MumbaiDistrict d=MumbaiDistrict.read(save.get(MumbaiProgressCapsule.KEY));if(d==null)return "";
+        int built=0,managers=0;for(MumbaiDistrict.Shop shop:d.shops){if(shop.level>0)built++;if(shop.salariedManager)managers++;}
+        return "\nMumbai district: "+built+" / 17 businesses · "+money(d.wallet()/100d)+" cash · "+managers+" managers";
+    }
+    void cloudRestore(java.util.Map<String,String> cloud){cloudRestore(cloud,null);}
+    void cloudRestore(java.util.Map<String,String> cloud,MumbaiProgressCapsule.RestoreChoice choice){
         long now=System.currentTimeMillis();
         // Billing may deliver while the dialog is on-screen: compare this phone again before replacing it.
         java.util.Map<String,String> local=SaveCodec.normalize(snapshot(),now);
         if(!CloudMerge.preservesReceipts(cloud,local)){toast(shell(ShellLanguage.Key.RECEIPTS_CONFLICT));return;}
-        if(!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud)){toast("Mumbai progress has changed. Neither copy was overwritten.");return;}
-        if(!saveStore.save(CloudMerge.restored(local,cloud),now)){toast(shell(ShellLanguage.Key.CLOUD_RESTORE_FAILED));return;}setCloudSyncedRev(CloudMerge.rev(cloud));
+        if(!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud)&&(choice==null||!choice.matches(local,cloud))){
+            toast("Mumbai progress has changed. Neither copy was overwritten.");return;
+        }
+        if(!saveStore.save(CloudMerge.restored(local,cloud,choice),now)){toast(shell(ShellLanguage.Key.CLOUD_RESTORE_FAILED));return;}setCloudSyncedRev(CloudMerge.rev(cloud));
         // The new save is on disk; stop this screen writing its old state over it, then reload from disk.
         cloudRestoring=true;recreate();
     }
@@ -860,6 +886,7 @@ public class MainActivity extends Activity {
                     return;
                 }
             }
+            mine.remove(MumbaiProgressCapsule.APPLY_KEY); // local-only restore instruction
             mine.put("rev",Long.toString(now));
             byte[] data=SaveCodec.encode(mine,now);
             cloudLastUpload=now;cloudBusy=true;final long stamp=now;

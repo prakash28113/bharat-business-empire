@@ -56,10 +56,10 @@ final class CloudMerge {
             String key = e.getKey();
             if ("packTokens".equals(key)) {
                 if (!preservesReceipts(a,b)||!preservesReceipts(b,a))return false;
-            } else if (!"saved".equals(key) && !"rev".equals(key) && !java.util.Objects.equals(e.getValue(), b.get(key))) return false;
+            } else if (!"saved".equals(key) && !"rev".equals(key) && !MumbaiProgressCapsule.APPLY_KEY.equals(key) && !java.util.Objects.equals(e.getValue(), b.get(key))) return false;
         }
         for (String key : b.keySet()) {
-            if (!"saved".equals(key) && !"rev".equals(key) && !a.containsKey(key)) return false;
+            if (!"saved".equals(key) && !"rev".equals(key) && !MumbaiProgressCapsule.APPLY_KEY.equals(key) && !a.containsKey(key)) return false;
         }
         return true;
     }
@@ -83,12 +83,21 @@ final class CloudMerge {
 
     /** The save to write when the player accepts the cloud save: the cloud save, keeping every reward claimed here. */
     static Map<String, String> restored(Map<String, String> local, Map<String, String> cloud) {
+        return restored(local,cloud,null);
+    }
+
+    static Map<String, String> restored(Map<String, String> local, Map<String, String> cloud,
+                                       MumbaiProgressCapsule.RestoreChoice choice) {
         if(!preservesReceipts(cloud,local))throw new IllegalArgumentException("Keep both purchase histories");
-        if(!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud))
+        boolean different=!MumbaiProgressCapsule.compatibleDistrictCopies(local,cloud);
+        if(different&&(choice==null||!choice.matches(local,cloud)))
             throw new IllegalArgumentException("Keep both Mumbai district histories");
         Map<String, String> out = new java.util.TreeMap<>(cloud);
+        // Only this app's explicit local selection can schedule a district replacement.
+        out.remove(MumbaiProgressCapsule.APPLY_KEY);
         out.put("rewardMask", Integer.toString(mergedRewardMask(local, cloud)));
         MumbaiProgressCapsule.keepLocalIfOmitted(local,out);
+        if(different)out.put(MumbaiProgressCapsule.APPLY_KEY,"1");
         return out;
     }
 
