@@ -40,7 +40,7 @@ mkdir "$temp/classes" "$temp/dex" "$temp/src"
 } >"$temp/AndroidManifest.xml"
 while read -r name suffix marker;do
   file="$here/../$name.java";if [ -f "$here/$name.java" ]; then file="$here/$name.java"; elif [ -f "$here/../review24/$name.java" ]; then file="$here/../review24/$name.java"; fi
-  sed -e "s/in.gullytycoon.game.qa.ownerreview23/$target/g" -e "s/in.gullytycoon.game.qa.playtestfixes/$target/g" "$file" >"$temp/src/$name.java"
+  sed -e "s/in.gullytycoon.game.qa.ownerreview24/$target/g" -e "s/in.gullytycoon.game.qa.ownerreview23/$target/g" -e "s/in.gullytycoon.game.qa.playtestfixes/$target/g" "$file" >"$temp/src/$name.java"
 done <"$here/checks.list"
 "$j/javac" -source 8 -target 8 -cp "$android:$classes" -d "$temp/classes" "$temp"/src/*.java
 mapfile -t class_files < <(find "$temp/classes" -name '*.class')
