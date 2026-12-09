@@ -53,6 +53,33 @@ final class CityView extends View {
     static final int MAP_RESIZE_SIZE=48, MAP_RESIZE_MARGIN=12;
     /** Buildable plots on the wide map: any business can stand on any free plot (12 businesses, 2 spare). */
     static final int PLOTS = 19;
+    /** The existing pad just east of the fountain: never allocated to a shop. */
+    static final int HQ_PLOT = 0;
+    private static final int HQ_DRAW_ITEM = 90;
+    static boolean isBusinessPlot(int p) { return p >= 0 && p < PLOTS && p != HQ_PLOT; }
+
+    /** Keep all valid saved assignments; relocate only missing, invalid, or conflicting ones. */
+    static int assignBusinessPlots(int[] assignments, boolean[] active, int preferred) {
+        boolean[] used=new boolean[PLOTS];
+        for (int j=0;j<assignments.length;j++) {
+            int p=assignments[j];
+            if (!active[j] || !isBusinessPlot(p) || used[p]) assignments[j]=-1;
+            else used[p]=true;
+        }
+        if (!isBusinessPlot(preferred) || used[preferred]) preferred=-1;
+        for (int j=0;j<assignments.length;j++) {
+            if (!active[j] || assignments[j]>=0) continue;
+            int pick=preferred;
+            if (pick<0) for (int p=0;p<PLOTS;p++) {
+                if (isBusinessPlot(p) && !used[p]) {pick=p;break;}
+            }
+            if (pick>=0) {
+                assignments[j]=pick;used[pick]=true;
+                if (preferred==pick) preferred=-1;
+            }
+        }
+        return preferred;
+    }
     /** Plot pitch S (plot 1 + road), road width ROAD with a sidewalk SW on each side, view aspect. The town is WORLD_W screens wide; a tile is TWU of the view width. */
     static final float S = 1.8f, ROAD = 0.62f, SW = 0.07f, ASPECT = 1.114f, WORLD_W = 2.6f, TWU = .355f;
     /** Painted ground map (3024x1296): plot pad centres as fractions of the map, nearest the middle first. */
@@ -296,21 +323,21 @@ final class CityView extends View {
     }
     boolean occupied(int j) { return j >= 0 && j < LOTS && plotOf[j] >= 0 && (owned[j] > 0 || constructing[j]); }
     /** Plot of business j (its own, else the one it would get). */
-    int plot(int j) { return plotOf[j] >= 0 ? plotOf[j] : Math.max(0, Math.min(PLOTS - 1, j)); }
+    int plot(int j) { return isBusinessPlot(plotOf[j]) ? plotOf[j] : Math.min(PLOTS - 1, j + 1); }
     private void rebuildOcc() { Arrays.fill(occ, -1); for (int j = 0; j < LOTS; j++) if (occupied(j)) occ[plotOf[j]] = j; }
     /** Which plot each business stands on (index per business, -1 = none). */
     void setPlots(int[] p) {
-        for (int j = 0; j < LOTS; j++) plotOf[j] = p != null && j < p.length && p[j] >= 0 && p[j] < PLOTS ? p[j] : -1;
+        for (int j = 0; j < LOTS; j++) plotOf[j] = p != null && j < p.length && isBusinessPlot(p[j]) ? p[j] : -1;
         rebuildOcc(); invalidate();
     }
     /** Free plot nearest the centre, or -1. */
     int freePlot() { rebuildOcc(); for (int p = 0; p < PLOTS; p++) if (occ[p] < 0 && !plotTaken(p)) return p; return -1; }
-    private boolean plotTaken(int p) { for (int j = 0; j < LOTS; j++) if (plotOf[j] == p) return true; return false; }
+    private boolean plotTaken(int p) { if (!isBusinessPlot(p)) return true; for (int j = 0; j < LOTS; j++) if (plotOf[j] == p) return true; return false; }
     int plotCount() { return PLOTS; }
     int plotOfLot(int j) { return plotOf[j]; }
     RectF lotRectOf(int j) { return lotRect[j]; }
     float worldWidth() { return ww > 0 ? ww : getWidth(); }
-    boolean plotFree(int p) { return p >= 0 && p < PLOTS && !plotTaken(p); }
+    boolean plotFree(int p) { return isBusinessPlot(p) && !plotTaken(p); }
     /** Business plot under a screen point at the current zoom, or -1. */
     int lotAt(float sxp, float syp) {
         float x = (sxp - panX) / zoom, y = (syp - panY) / zoom;
@@ -328,6 +355,7 @@ final class CityView extends View {
     /** Empty plot under a screen point, or -1. */
     int plotAt(float sxp, float syp) {
         float x = (sxp - panX) / zoom, y = (syp - panY) / zoom;
+        if (hqGroundAt(x,y)) return -1;
         int hit = -1; float best = -1;
         for (int p = 0; p < PLOTS; p++) {
             if (plotTaken(p) || !plotRect[p].contains(x, y)) continue;
@@ -489,7 +517,7 @@ final class CityView extends View {
             rect.set(left, skyH - skyHh, left + skyW, skyH); canvas.drawBitmap(sky, null, rect, paint);
         }
         drawRoads(canvas, w, h, now);
-        drawHeadquarters(canvas);
+        headquartersBounds.setEmpty();
         float tFest = now / 1000f; drawFestivalBack(canvas, w, tFest, dt, now);
         if (painted()) {
             streetVignettes.draw(canvas, getResources(), ww, ww * MAP_RATIO, tFest, animations, standingHeight());
@@ -500,6 +528,9 @@ final class CityView extends View {
         int count = 0;
         float vx0 = -panX / zoom - tw * 1.6f, vx1 = (w - panX) / zoom + tw * 1.6f;
         for (int i = 0; i < LOTS; i++) { if (!occupied(i)) continue; order[count] = i; depth[count++] = plotU[plotOf[i]] + plotV[plotOf[i]] + 1f; }
+        if (headquartersStage>=0) {
+            order[count]=HQ_DRAW_ITEM;depth[count++]=plotU[HQ_PLOT]+plotV[HQ_PLOT]+1.11f;
+        }
         int shown = parkPropsShown();
         for (int d = 0; d < shown; d++) { float[] pp = parkProps.get(d); float px = sx(pp[0], pp[1]); if (px < vx0 || px > vx1) continue; order[count] = 100 + d; depth[count++] = pp[0] + pp[1]; }
         float t = now / 1000f;
@@ -524,7 +555,8 @@ final class CityView extends View {
         Arrays.sort(idx, (a, b) -> Float.compare(dd[a], dd[b]));
         for (Integer k : idx) {
             int item = items[k];
-            if (item < LOTS) drawLot(canvas, item, now);
+            if (item == HQ_DRAW_ITEM) drawHeadquarters(canvas);
+            else if (item < LOTS) drawLot(canvas, item, now);
             else if (item < 200) drawParkProp(canvas, item - 100);
             else if (item < 300) drawVehicle(canvas, item - 200, t);
             else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], p[2] == 1, t * 9 + walkers.get(item - 300)[5], true); }
@@ -563,8 +595,20 @@ final class CityView extends View {
     /** True while the painted ground map is usable. */
     private boolean painted() { return !mapFailed; }
 
-    // The landscaped island west of the fountain. It is not one of the 19 saleable lots.
-    static final float HQ_MAP_X=.365f, HQ_MAP_Y=.46f, HQ_MAP_WIDTH=.052f;
+    // Ground the painted plinth just forward of the reserved pad's measured centre.
+    static final float HQ_MAP_X=MAP_PLOTS[HQ_PLOT][0], HQ_MAP_Y=MAP_PLOTS[HQ_PLOT][1]+.014f, HQ_MAP_WIDTH=.066f;
+    static boolean onHeadquartersPad(float x,float y) {
+        float[] q=PAD_QUADS[HQ_PLOT];boolean pos=false,neg=false;
+        for (int i=0;i<4;i++) {
+            int a=i*2,b=((i+1)%4)*2;
+            float cross=(q[b]-q[a])*(y-q[a+1])-(q[b+1]-q[a+1])*(x-q[a]);
+            pos|=cross>0;neg|=cross<0;
+        }
+        return !(pos&&neg);
+    }
+    private boolean hqGroundAt(float x,float y) {
+        return ww>0 && onHeadquartersPad(x/ww,y/(ww*MAP_RATIO));
+    }
     private final int headquartersAction=View.generateViewId();
     private int headquartersStage=-1;
     private String headquartersLabel;
@@ -590,15 +634,14 @@ final class CityView extends View {
     }
 
     private void drawHeadquarters(Canvas canvas) {
-        headquartersBounds.setEmpty();
-        if (!painted() || headquartersStage<0 || headquartersStage>=CityArt.HQ.length) return;
+        if (headquartersStage<0 || headquartersStage>=CityArt.HQ.length) return;
         final float x=HQ_MAP_X*ww, foot=HQ_MAP_Y*ww*MAP_RATIO, width=HQ_MAP_WIDTH*ww;
         if ((x+width)*zoom+panX < 0 || (x-width)*zoom+panX > getWidth()) return;
         Bitmap art=bitmap(CityArt.HQ[headquartersStage]);
         if (art==null) return;
         float height=width*art.getHeight()/art.getWidth();
         headquartersBounds.set(x-width*.5f,foot-height,x+width*.5f,foot);
-        paint.setColorFilter(null);paint.setColor(0x30392718);
+        paint.setColorFilter(null);paint.setStyle(Paint.Style.FILL);paint.setColor(0x30392718);
         canvas.drawOval(x-width*.42f,foot-width*.12f,x+width*.49f,foot+width*.035f,paint);
         paint.setColorFilter(night?buildingNight():null);paint.setAlpha(255);
         canvas.drawBitmap(art,null,headquartersBounds,paint);
@@ -1428,14 +1471,14 @@ final class CityView extends View {
                 float x = (e.getX() - panX) / zoom, y = (e.getY() - panY) / zoom;
                 for (int k = 0; k < LOTS; k++) if (bubble[k] && bubbleRect[k].contains(x, y)) { collect(k); performClick(); return true; }
                 int hit = lotAt(e.getX(), e.getY());
+                if (host != null && (hqGroundAt(x,y) || (hit<0 && headquartersBounds.contains(x,y)))) {
+                    host.headquartersTapped();performClick();return true;
+                }
                 // Only the visible tip takes priority over a business. The extra 48dp
                 // touch area helps when the player taps just outside it on the map.
                 if (hit < 0) {
                     int tip = nearestTipTarget(x, y);
                     if (tip >= 0) { collect(tip); performClick(); return true; }
-                }
-                if (hit < 0 && host != null && headquartersBounds.contains(x,y)) {
-                    host.headquartersTapped();performClick();return true;
                 }
                 if (hit < 0 && tapPerson(x, y, SystemClock.uptimeMillis() / 1000f)) { performClick(); return true; }
                 if (hit >= 0) tapLot(hit);
@@ -1465,7 +1508,7 @@ final class CityView extends View {
 
     /** Bounce an empty plot, then let the host offer what to build there. */
     void tapPlot(int p) {
-        if (p < 0 || p >= PLOTS) return;
+        if (!plotFree(p)) return;
         plotBounce[p] = SystemClock.uptimeMillis();
         invalidate();
         final int plot = p;

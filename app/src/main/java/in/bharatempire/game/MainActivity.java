@@ -1087,7 +1087,7 @@ public class MainActivity extends Activity {
     /** The home map card is this much taller than the painted map's own proportions; the town is scaled up to fill it. */
     static final float CITY_TALL=1.25f;
     void cityCard(){android.widget.FrameLayout f=new android.widget.FrameLayout(this);boolean edge=false;GradientDrawable bg=shape(0xffe6cfa6,20);f.setBackground(bg);f.setClipToOutline(true);
-        cityView=new CityView(this);cityView.host=cityHost;cityView.focusFirst=preKirana();int[] crowd=new int[owned.length];for(int k=0;k<crowd.length;k++)crowd[k]=Math.min(6,simulation.upgrades[k]/3);cityView.setStaff(crowd);cityView.set(owned,cityBuildable(),cityClosed(),false);boolean[] cons=new boolean[CityView.LOTS];for(int j=0;j<cons.length&&j<owned.length;j++)cons[j]=building(j);cityView.setConstruction(cons);syncPlots();cityView.festival=tutorialActive()?-1:festivalNow();cityView.neighbourhood=neighbourhoodLevel();neighbourhoodCelebrate();{int tl=tutorialActive()?tutorialLot():-1;boolean placed=tl>=0&&tl<plotOf.length&&plotOf[tl]>=0;cityView.highlightLot=placed?tl:-1;cityView.highlightPlot=tl>=0&&!placed?Math.max(0,cityView.freePlot()):-1;}for(int j=0;j<CityView.LOTS;j++){if(freshClosed[j]){freshClosed[j]=false;cityView.markClosed(j);}if(freshReopened[j]){freshReopened[j]=false;final int b=j;cityView.post(()->cityView.markReopened(b));}}
+        cityView=new CityView(this);cityView.host=cityHost;cityView.focusFirst=preKirana();int[] crowd=new int[owned.length];for(int k=0;k<crowd.length;k++)crowd[k]=Math.min(6,simulation.upgrades[k]/3);cityView.setStaff(crowd);cityView.set(owned,cityBuildable(),cityClosed(),false);boolean[] cons=new boolean[CityView.LOTS];for(int j=0;j<cons.length&&j<owned.length;j++)cons[j]=building(j);cityView.setConstruction(cons);syncPlots();cityView.festival=tutorialActive()?-1:festivalNow();cityView.neighbourhood=neighbourhoodLevel();neighbourhoodCelebrate();{int tl=tutorialActive()?tutorialLot():-1;boolean placed=tl>=0&&tl<plotOf.length&&plotOf[tl]>=0;cityView.highlightLot=placed?tl:-1;cityView.highlightPlot=tl>=0&&!placed?cityView.freePlot():-1;}for(int j=0;j<CityView.LOTS;j++){if(freshClosed[j]){freshClosed[j]=false;cityView.markClosed(j);}if(freshReopened[j]){freshReopened[j]=false;final int b=j;cityView.post(()->cityView.markReopened(b));}}
         cityView.setHeadquartersStage(headquartersStage(empireTier(cash+assets())));
         cityView.setHeadquartersLabel(shell(ShellLanguage.Key.HEADQUARTERS));
         int types=typesOwned();cityView.setContentDescription("Mumbai city: "+types+" of "+NAMES.length+" businesses built. Tap a building to open it, or an empty plot to build.");
@@ -1149,7 +1149,7 @@ public class MainActivity extends Activity {
         }
         public String lotLabel(int j){if(j>=owned.length||owned[j]>0)return null;if(building(j))return FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[j],simulation.buildUntil[j],System.currentTimeMillis())/1000+1));return null;}
         public String plotLabel(){int j=nextToBuild();if(j<0)return null;if(level()<LEVEL_REQ[j])return "Lv "+LEVEL_REQ[j];if(!licensed(j))return "Licence "+licenceRep()+"/"+Construction.licenceNeed(j);return "Build "+money(COST[j]);}
-        public void plotTapped(int p){buzz(root);pendingPlot=p;pickBusinessFor(p);}
+        public void plotTapped(int p){if(cityView==null||!cityView.plotFree(p))return;buzz(root);pendingPlot=p;pickBusinessFor(p);}
         public void headquartersTapped(){
             final double worth=cash+assets();final int tier=empireTier(worth);
             buzz(root);hqSheet(headquartersStage(tier),tier,worth);
@@ -1198,10 +1198,11 @@ public class MainActivity extends Activity {
     /** First business, in game order, that is neither built nor under construction (-1 when all are placed). */
     int nextToBuild(){for(int j=0;j<owned.length&&j<CityView.LOTS;j++)if(owned[j]==0&&!building(j))return j;return -1;}
     void syncPlots(){if(cityView==null)return;if(plotOf==null){plotOf=new int[CityView.LOTS];java.util.Arrays.fill(plotOf,-1);String sv=playerPrefs().getString("plotOf","");if(!sv.isEmpty()){String[] a=sv.split(",");for(int k=0;k<a.length&&k<plotOf.length;k++)try{plotOf[k]=Integer.parseInt(a[k].trim());}catch(Exception e){}}}
-        boolean ch=false;boolean[] used=new boolean[cityView.plotCount()];
-        for(int j=0;j<plotOf.length;j++){boolean has=j<owned.length&&(owned[j]>0||building(j));if(plotOf[j]>=used.length||(plotOf[j]>=0&&(!has||used[plotOf[j]]))){plotOf[j]=-1;ch=true;}if(plotOf[j]>=0)used[plotOf[j]]=true;}
-        for(int j=0;j<plotOf.length;j++){boolean has=j<owned.length&&(owned[j]>0||building(j));if(!has||plotOf[j]>=0)continue;int pick=-1;if(pendingPlot>=0&&pendingPlot<used.length&&!used[pendingPlot]){pick=pendingPlot;pendingPlot=-1;}else for(int q=0;q<used.length;q++)if(!used[q]){pick=q;break;}if(pick>=0){plotOf[j]=pick;used[pick]=true;ch=true;}}
-        if(ch)playerPrefs().edit().putString("plotOf",joinInts(plotOf)).apply();
+        int[] previous=plotOf.clone();
+        boolean[] active=new boolean[plotOf.length];
+        for(int j=0;j<active.length;j++)active[j]=j<owned.length&&(owned[j]>0||building(j));
+        pendingPlot=CityView.assignBusinessPlots(plotOf,active,pendingPlot);
+        if(!java.util.Arrays.equals(previous,plotOf))playerPrefs().edit().putString("plotOf",joinInts(plotOf)).apply();
         cityView.setPlots(plotOf);}
     /** Tap on an empty plot: pick what to build there (straight to the purchase sheet when only one choice exists). */
     void pickBusinessFor(int plot){java.util.List<Integer> opts=new java.util.ArrayList<>();for(int j=0;j<owned.length&&j<CityView.LOTS;j++)if(owned[j]==0&&!building(j))opts.add(j);

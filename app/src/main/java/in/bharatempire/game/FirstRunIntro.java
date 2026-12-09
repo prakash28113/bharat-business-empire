@@ -44,20 +44,16 @@ final class FirstRunIntro {
         // Consume before playing so Home/interruption, a load error or Back never
         // traps a newcomer in a replay loop. A new game keeps this app-level flag.
         prefs.edit().putBoolean(SEEN_KEY,true).apply();
-        FrameLayout overlay=new FrameLayout(a);
+        CoverFrame overlay=new CoverFrame(a);
         overlay.setBackgroundColor(BACKDROP);
         overlay.setClickable(true);
-        overlay.setOnApplyWindowInsetsListener((v,insets)->{
-            v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
-                         insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
-            return insets;
-        });
         layer=overlay;
         previousAccessibility=a.root.getImportantForAccessibility();
         a.root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         video=new VideoView(a);
         video.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         if(Build.VERSION.SDK_INT>=26)video.setAudioFocusRequest(AudioManager.AUDIOFOCUS_NONE);
+        overlay.movie=video;
         overlay.addView(video,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
         TextView skip=a.pillButton(skipLabel(prefs.getString("revamp_display_language","en")),
                 a.PANEL2,a.WHITE,this::close);
@@ -67,11 +63,22 @@ final class FirstRunIntro {
         FrameLayout.LayoutParams pos=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);
         pos.setMarginEnd(a.dp(14));pos.topMargin=a.dp(16);
         overlay.addView(skip,pos);
+        overlay.setOnApplyWindowInsetsListener((v,insets)->{
+            // Insets protect the Skip control only. The movie goes behind them.
+            int side=v.getLayoutDirection()==View.LAYOUT_DIRECTION_RTL
+                    ?insets.getSystemWindowInsetLeft():insets.getSystemWindowInsetRight();
+            int end=a.dp(14)+side,top=a.dp(16)+insets.getSystemWindowInsetTop();
+            if(pos.getMarginEnd()!=end||pos.topMargin!=top){
+                pos.setMarginEnd(end);pos.topMargin=top;skip.setLayoutParams(pos);
+            }
+            return insets;
+        });
         a.addContentView(overlay,new ViewGroup.LayoutParams(-1,-1));
         overlay.requestApplyInsets();
         skip.requestFocus();
         video.setOnPreparedListener(player->{
-            if(video==null)return;
+            if(layer!=overlay)return;
+            overlay.sourceSize(player.getVideoWidth(),player.getVideoHeight());
             AudioManager audio=(AudioManager)a.getSystemService(Context.AUDIO_SERVICE);
             boolean audible=prefs.getBoolean("sound",true)
                     &&(audio==null||audio.getRingerMode()==AudioManager.RINGER_MODE_NORMAL);
@@ -103,6 +110,37 @@ final class FirstRunIntro {
         if(current.getParent() instanceof ViewGroup)((ViewGroup)current.getParent()).removeView(current);
         if(a.root!=null)a.root.setImportantForAccessibility(previousAccessibility);
         return true;
+    }
+
+    /** Center-crop without stretching. This uses the exact existing local motion artwork. */
+    static int[] coverSize(int width,int height,int sourceWidth,int sourceHeight){
+        if(width<=0||height<=0||sourceWidth<=0||sourceHeight<=0)return new int[]{width,height};
+        if((long)width*sourceHeight>=(long)height*sourceWidth)
+            return new int[]{width,(int)(((long)width*sourceHeight+sourceWidth-1)/sourceWidth)};
+        return new int[]{(int)(((long)height*sourceWidth+sourceHeight-1)/sourceHeight),height};
+    }
+
+    private static final class CoverFrame extends FrameLayout {
+        VideoView movie;
+        int sourceWidth=720,sourceHeight=1280;
+        CoverFrame(Context c){super(c);setClipChildren(true);}
+        void sourceSize(int w,int h){
+            if(w<=0||h<=0||(w==sourceWidth&&h==sourceHeight))return;
+            sourceWidth=w;sourceHeight=h;requestLayout();
+        }
+        @Override protected void onMeasure(int widthSpec,int heightSpec){
+            super.onMeasure(widthSpec,heightSpec);
+            if(movie==null)return;
+            int[] cover=coverSize(getMeasuredWidth(),getMeasuredHeight(),sourceWidth,sourceHeight);
+            movie.measure(MeasureSpec.makeMeasureSpec(cover[0],MeasureSpec.EXACTLY),
+                          MeasureSpec.makeMeasureSpec(cover[1],MeasureSpec.EXACTLY));
+        }
+        @Override protected void onLayout(boolean changed,int l,int t,int r,int b){
+            super.onLayout(changed,l,t,r,b);
+            if(movie==null)return;
+            int x=(r-l-movie.getMeasuredWidth())/2,y=(b-t-movie.getMeasuredHeight())/2;
+            movie.layout(x,y,x+movie.getMeasuredWidth(),y+movie.getMeasuredHeight());
+        }
     }
 
     static String skipLabel(String lang){
