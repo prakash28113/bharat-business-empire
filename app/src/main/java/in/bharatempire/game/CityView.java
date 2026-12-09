@@ -565,7 +565,7 @@ final class CityView extends View {
 
     // The landscaped island west of the fountain. It is not one of the 19 saleable lots.
     static final float HQ_MAP_X=.365f, HQ_MAP_Y=.46f, HQ_MAP_WIDTH=.052f;
-    private static final int HQ_ACTION=View.generateViewId();
+    private final int headquartersAction=View.generateViewId();
     private int headquartersStage=-1;
     private String headquartersLabel;
     private final RectF headquartersBounds=new RectF();
@@ -581,11 +581,11 @@ final class CityView extends View {
     @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
         super.onInitializeAccessibilityNodeInfo(info);
         if (headquartersStage>=0 && headquartersLabel!=null && host!=null)
-            info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(HQ_ACTION,headquartersLabel));
+            info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(headquartersAction,headquartersLabel));
     }
 
     @Override public boolean performAccessibilityAction(int action,android.os.Bundle args) {
-        if (action==HQ_ACTION && headquartersStage>=0 && host!=null) { host.headquartersTapped(); return true; }
+        if (action==headquartersAction && headquartersStage>=0 && host!=null) { host.headquartersTapped(); return true; }
         return super.performAccessibilityAction(action,args);
     }
 

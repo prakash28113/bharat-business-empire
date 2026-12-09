@@ -27,4 +27,16 @@ public class OwnerPrelaunchPresentationTest {
         assertEquals("Available to use: ₹30 crore",
                 ShellLanguage.Key.AVAILABLE_TO_USE.format(ShellLanguage.Language.EN,FinanceDisplay.walletHeadline(300_000_000)));
     }
+    @Test public void headquartersAnchorIsNotAnyOfTheBuildablePlotFootprints() {
+        for (float[] polygon : CityView.PAD_QUADS) {
+            boolean positive=false, negative=false;
+            for (int i=0;i<4;i++) {
+                int a=2*i,b=2*((i+1)%4);
+                float cross=(polygon[b]-polygon[a])*(CityView.HQ_MAP_Y-polygon[a+1])
+                        -(polygon[b+1]-polygon[a+1])*(CityView.HQ_MAP_X-polygon[a]);
+                positive |= cross>0; negative |= cross<0;
+            }
+            assertTrue("The HQ must not occupy a shop pad",positive && negative);
+        }
+    }
 }
