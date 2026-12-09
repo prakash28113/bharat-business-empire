@@ -7,25 +7,28 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 W, H, FPS, SECONDS = 720, 1280, 24, 6
-TITLE = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 LABEL = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
 def center(draw, y, line, font, color, stroke=0, stroke_fill=None):
     draw.text((W/2,y),line,anchor="mt",font=font,fill=color,
               stroke_width=stroke,stroke_fill=stroke_fill)
 
-def fixed_image(src):
+def fixed_image(src, wordmark):
     card = ImageOps.fit(Image.open(src).convert("RGB"),(W,H),Image.Resampling.LANCZOS).convert("RGBA")
     title = Image.new("RGBA",(W,H))
+    art = Image.open(wordmark)
+    if art.mode != "RGBA":
+        raise ValueError("The custom illustrated wordmark must have genuine alpha")
+    alpha = art.getchannel("A")
+    visible = alpha.point(lambda n: 255 if n>=28 else 0).getbbox()
+    if visible is None or visible[0] < 2 or visible[1] < 2 or visible[2] > art.width-2 or visible[3] > art.height-2:
+        raise ValueError("Missing or clipped lettering")
+    # Preserve the hand-lettered shapes. Crop only transparent safety padding.
+    art = art.crop((visible[0]-2,visible[1]-2,visible[2]+2,visible[3]+2))
+    art.thumbnail((616,252),Image.Resampling.LANCZOS)
+    title.alpha_composite(art,((W-art.width)//2,196-art.height//2))
     d = ImageDraw.Draw(title)
-    tall = ImageFont.truetype(TITLE,105)
-    wide = ImageFont.truetype(TITLE,102)
     small = ImageFont.truetype(LABEL,25)
-    for dy in range(10,0,-1):
-        center(d,120+dy,"GULLY",tall,(53,33,37,255),3,(31,20,36,255))
-        center(d,221+dy,"TYCOON",wide,(51,30,34,255),3,(31,20,36,255))
-    center(d,120,"GULLY",tall,(255,235,196,255),2,(93,49,39,255))
-    center(d,221,"TYCOON",wide,(255,198,90,255),2,(92,48,37,255))
     center(d,345,"Start with chai. Build an empire.",small,(255,230,210,248),1,(62,41,69,255))
     return Image.alpha_composite(card,title)
 
@@ -61,9 +64,9 @@ def animation(base, frame):
     out=Image.alpha_composite(out,steam.filter(ImageFilter.GaussianBlur(2.2)))
     return out.convert("RGB")
 
-def render(source, output):
+def render(source, wordmark, output):
     assert Image.open(source).size==(941,1672), "Unreviewed art dimensions"
-    base=fixed_image(source)
+    base=fixed_image(source,wordmark)
     ffmpeg=subprocess.Popen(["ffmpeg","-hide_banner","-loglevel","error","-y",
         "-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","pipe:0",
         "-an","-c:v","libx264","-preset","fast","-crf","19","-pix_fmt","yuv420p",
@@ -82,5 +85,6 @@ def render(source, output):
 if __name__=="__main__":
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source",type=Path)
+    cli.add_argument("wordmark",type=Path)
     cli.add_argument("output",type=Path)
     render(**vars(cli.parse_args()))
