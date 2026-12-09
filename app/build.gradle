@@ -1,7 +1,11 @@
+import groovy.json.JsonSlurper
+import groovy.xml.MarkupBuilder
+
 plugins { id 'com.android.application' }
 android { namespace 'in.bharatempire.game'; compileSdk 36
     defaultConfig { applicationId 'in.gullytycoon.game'; minSdk 24; targetSdk 36; versionCode 20; versionName '1.0.9'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
     buildFeatures { buildConfig true }
+    defaultConfig { buildConfigField 'boolean', 'OWNER_TELEMETRY_PILOT', 'false' }
     signingConfigs {
         release {
             def ks = System.getenv('BBE_KEYSTORE_FILE')
@@ -45,6 +49,9 @@ if (combinedOwnerReview && !hyderabadReview)
 if (hyderabadReview && (!ownerReview || !travelLab || project.findProperty('gullyPhase2') != 'true'))
     throw new GradleException('Hyderabad review needs Owner Review and connected Mumbai/Hyderabad QA flags.');
 if (ownerReview && !playtestFixes) throw new GradleException('Owner Review requires explicit Playtest Fixes mode.');
+def telemetryPilot = project.findProperty('gullyTelemetryPilot') == 'true'
+if (telemetryPilot && (playtestFixes || ownerReview || introReview || travelLab || project.hasProperty('gullyClosedAlphaSupply') || project.hasProperty('gullyPermanentManagers')))
+    throw new GradleException('Telemetry pilot may not be combined with owner-review, Play release, or billing flags.')
 def closedAlphaSupply = project.findProperty('gullyClosedAlphaSupply') == 'true'
 def paidManagerAlpha = project.findProperty('gullyPermanentManagers') == 'true'
 if (paidManagerAlpha && !closedAlphaSupply) {
@@ -78,11 +85,12 @@ android {
         }
         qa {
             dimension 'environment'
-            applicationIdSuffix introReview ? '.qa.intro28' : mumbaiOwnerAudit ? '.qa.ownerreview25' : combinedOwnerReview ? '.qa.ownerreview24' : hyderabadReview ? '.qa.ownerreview23' : ownerReview ? '.qa.ownerreview22' : playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
+            if (telemetryPilot) buildConfigField 'boolean', 'OWNER_TELEMETRY_PILOT', 'true'
+            applicationIdSuffix telemetryPilot ? '.qa.telemetry' : introReview ? '.qa.intro28' : mumbaiOwnerAudit ? '.qa.ownerreview25' : combinedOwnerReview ? '.qa.ownerreview24' : hyderabadReview ? '.qa.ownerreview23' : ownerReview ? '.qa.ownerreview22' : playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
             if (ownerReview) versionCode = introReview ? 28 : mumbaiOwnerAudit ? 25 : combinedOwnerReview ? 24 : hyderabadReview ? 23 : 22
-            versionNameSuffix introReview ? '-cinematic-review' : mumbaiOwnerAudit ? '-mumbai-audit' : combinedOwnerReview ? '-fixes-review' : ownerReview ? '-owner-review' : playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
+            versionNameSuffix telemetryPilot ? '-qa-telemetry' : introReview ? '-cinematic-review' : mumbaiOwnerAudit ? '-mumbai-audit' : combinedOwnerReview ? '-fixes-review' : ownerReview ? '-owner-review' : playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
             revampFlags.qa.each { key, value -> buildConfigField 'boolean', key, value.toString() }
-            manifestPlaceholders = revampFlags.qa.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: introReview ? 'Gully Tycoon Cinematic Review' : mumbaiOwnerAudit ? 'Gully Tycoon Mumbai Review' : combinedOwnerReview ? 'Gully Tycoon Fixes Review' : hyderabadReview ? 'Gully Tycoon City Review' : ownerReview ? 'Gully Tycoon Review' : playtestFixes ? 'Gully Tycoon Fixes Test' : 'Gully Tycoon']
+            manifestPlaceholders = revampFlags.qa.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: telemetryPilot ? 'Gully Tycoon Analytics Test' : introReview ? 'Gully Tycoon Cinematic Review' : mumbaiOwnerAudit ? 'Gully Tycoon Mumbai Review' : combinedOwnerReview ? 'Gully Tycoon Fixes Review' : hyderabadReview ? 'Gully Tycoon City Review' : ownerReview ? 'Gully Tycoon Review' : playtestFixes ? 'Gully Tycoon Fixes Test' : 'Gully Tycoon']
         }
     }
 }
@@ -96,4 +104,49 @@ dependencies {
     androidTestImplementation 'androidx.test:rules:1.6.1'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
+}
+
+// The pilot accepts only a local Android app-config file for a separate Firebase project.
+// This mode has no production/release variant, no live billing, and test ads only.
+if (telemetryPilot) {
+    def cfgPath = providers.environmentVariable('GULLY_PILOT_ANDROID_CONFIG').orNull
+    def pilotProject = providers.gradleProperty('gullyPilotFirebaseProject').orNull
+    if (!cfgPath || !file(cfgPath).isFile() || !pilotProject ||
+        pilotProject in ['gully-tycoon-analytics', 'gully-tycoon'] || !pilotProject.endsWith('-test')) {
+        throw new GradleException('Give the isolated *-test Firebase project ID and its local Android app configuration.')
+    }
+    def cfg = new JsonSlurper().parse(file(cfgPath))
+    if (cfg.type == 'service_account' || cfg.private_key || cfg.project_info?.project_id != pilotProject)
+        throw new GradleException('Expected the Android client configuration from the selected test project, not a service key.')
+    def clients = (cfg.client ?: []).findAll { it.client_info?.android_client_info?.package_name == 'in.gullytycoon.game.qa.telemetry' }
+    if (clients.size() != 1) throw new GradleException('Test config must contain the exact isolated Android client.')
+    def client = clients[0]
+    def fields = [google_app_id: client.client_info?.mobilesdk_app_id, google_api_key: client.api_key?.getAt(0)?.current_key,
+                  project_id: pilotProject, gcm_defaultSenderId: cfg.project_info?.project_number]
+    if (fields.values().any { !it }) throw new GradleException('Android client configuration is incomplete.')
+    def generatePilotResources = tasks.register('generateOwnerTelemetryResources') {
+        outputs.dir(layout.buildDirectory.dir('generated/ownerTelemetry/res'))
+        doLast {
+            File out = layout.buildDirectory.file('generated/ownerTelemetry/res/values/firebase_owner.xml').get().asFile
+            out.parentFile.mkdirs()
+            out.withWriter('UTF-8') { writer ->
+                new MarkupBuilder(writer).resources {
+                    fields.each { key, value -> string(name: key, translatable: 'false', value.toString()) }
+                }
+            }
+        }
+    }
+    android.sourceSets.maybeCreate('qaDebug').with {
+        java.srcDir 'src/telemetryPilot/java'
+        manifest.srcFile 'src/telemetryPilot/AndroidManifest.xml'
+        res.srcDir layout.buildDirectory.dir('generated/ownerTelemetry/res')
+    }
+    tasks.configureEach { if (name == 'mergeQaDebugResources') dependsOn generatePilotResources }
+    androidComponents.beforeVariants(androidComponents.selector().all()) { v ->
+        if (v.name != 'qaDebug') v.enable = false
+    }
+    dependencies {
+        qaImplementation platform('com.google.firebase:firebase-bom:34.0.0')
+        qaImplementation 'com.google.firebase:firebase-analytics'
+    }
 }

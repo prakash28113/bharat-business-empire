@@ -1,0 +1,11 @@
+# Owner-only Android telemetry pilot (not the Mumbai release)
+
+The private dashboard already has a Google Analytics Realtime panel. This isolated Android debug pilot is for proving event delivery before any decision to add analytics to a release. It cannot build a production or release APK while the pilot is selected, uses the QA flavor and test ads, and cannot use the existing live Firebase project.
+
+1. In a separately authorized, no-billing Firebase test project ending in `-test`, register `in.gullytycoon.game.qa.telemetry` and link a **test** Google Analytics property. Keep production data separate. Download that client's ordinary Android app configuration (not a service-account key) to a private local path.
+2. Build with `GULLY_PILOT_ANDROID_CONFIG=/path/to/local/google-services.json ./gradlew -PgullyTelemetryPilot=true -PgullyPilotFirebaseProject=YOUR_PROJECT_ID :app:assembleQaDebug`. Do not upload this APK to Play. The file is read locally; do not commit it, service identities or keys.
+3. Install only on an approved owner test device. Leave Settings → Share test analytics off, play and rotate/background the app. Check that neither pilot custom event fires. Toggle on, return to the foreground, then leave after a minute. Check `gt_pilot_open` and `gt_foreground_time` first in DebugView, then in normal Realtime; DebugView alone isn't dashboard evidence. Toggle off and repeat. Consent must never be set from a game or cloud save.
+4. The duration is time with the Activity in foreground, not active touches; it can include menus. The pilot sends no custom personal identifiers, saves or purchase data. Analytics SDK uses its standard device/app metadata when opted in; ad consent and advertising ID are disabled for the pilot. Before considering distribution, complete data safety/privacy disclosures and independently validate withdrawal and Android behavior.
+5. The dashboard must query the intended property and Android stream using a dedicated read-only server identity. Do not point a production dashboard at synthetic traffic without a clear test label. Leave the existing Mumbai release and production analytics surface unchanged.
+
+No new game build has been released. Realtime delivery and Android installation require the real isolated configuration and a test device.

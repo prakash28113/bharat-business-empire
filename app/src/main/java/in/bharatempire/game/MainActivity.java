@@ -318,11 +318,46 @@ public class MainActivity extends Activity {
     int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
     boolean running=false;
-    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
+    private OwnerTelemetryBridge ownerTelemetry;
+    private final OwnerTelemetryGate ownerTelemetryGate = new OwnerTelemetryGate();
+    private long ownerTelemetryNow(){ return android.os.SystemClock.elapsedRealtime(); }
+    private void ownerTelemetryResumed(){
+        if (!BuildConfig.OWNER_TELEMETRY_PILOT) return;
+        if (ownerTelemetry == null) ownerTelemetry = OwnerTelemetryBridge.load(this);
+        ownerTelemetryGate.setOptIn(ownerTelemetry.optedIn(), ownerTelemetryNow(), ownerTelemetry);
+        ownerTelemetryGate.setForeground(true, ownerTelemetryNow(), ownerTelemetry);
+    }
+    private void ownerTelemetryPaused(){
+        if (ownerTelemetry != null)
+            ownerTelemetryGate.setForeground(false, ownerTelemetryNow(), ownerTelemetry);
+    }
+    private void ownerTelemetryTick(){
+        if (ownerTelemetry != null) ownerTelemetryGate.tick(ownerTelemetryNow(), ownerTelemetry);
+    }
+    private void addOwnerTelemetrySetting(){
+        if (ownerTelemetry == null || !ownerTelemetry.available()) return;
+        LinearLayout card = card();
+        android.widget.Switch control = new android.widget.Switch(this);
+        control.setText("Share test analytics");
+        control.setChecked(ownerTelemetry.optedIn());
+        control.setOnCheckedChangeListener((button, on) -> {
+            boolean saved = ownerTelemetry.setOptIn(on);
+            ownerTelemetryGate.setOptIn(ownerTelemetry.optedIn(), ownerTelemetryNow(), ownerTelemetry);
+            if (!saved) {
+                toast("Could not save the analytics choice.");
+                showTab(4);
+            }
+        });
+        add(card,control,6);
+        line(card,"Optional. Sends app-open and foreground timing to the separate Google Analytics test project. No account details, game saves or purchase records. You can turn this off at any time.",MUTED);
+        add(content,card,12);
+    }
+
+    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();ownerTelemetryTick();finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
 
     @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();Store.init(this,storeListener);ledgerStart();long now=System.currentTimeMillis();double offline=settleAwayOffer(guardedAway(now),now);lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
-    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now),now);Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
-    @Override protected void onPause(){firstRunIntro.close();Music.onPause();if(recoveryBlocked){super.onPause();return;}if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.pause(System.currentTimeMillis());settle();flushFlow(null);running=false;handler.removeCallbacks(tick);lastSaved=System.currentTimeMillis();hasBeenPaused=true;save();cloudUpload(true);if(playerPrefs().getBoolean("reminders",true)&&totalOwned()>0)Reminders.scheduleAll(this,ReminderPlan.plan(System.currentTimeMillis(),offlineCap()*1000L,owned,NAMES,simulation.tax,java.util.TimeZone.getDefault(),loanDueTimes()));super.onPause();}
+    @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;ownerTelemetryResumed();if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now),now);Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
+    @Override protected void onPause(){ownerTelemetryPaused();firstRunIntro.close();Music.onPause();if(recoveryBlocked){super.onPause();return;}if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.pause(System.currentTimeMillis());settle();flushFlow(null);running=false;handler.removeCallbacks(tick);lastSaved=System.currentTimeMillis();hasBeenPaused=true;save();cloudUpload(true);if(playerPrefs().getBoolean("reminders",true)&&totalOwned()>0)Reminders.scheduleAll(this,ReminderPlan.plan(System.currentTimeMillis(),offlineCap()*1000L,owned,NAMES,simulation.tax,java.util.TimeZone.getDefault(),loanDueTimes()));super.onPause();}
     void settle(){
         long wall=System.currentTimeMillis(),elapsed=android.os.SystemClock.elapsedRealtime();
         simulation.progress.tickTasks(wall);
@@ -820,6 +855,7 @@ public class MainActivity extends Activity {
         add(language,text(shell(ShellLanguage.Key.LANGUAGE_SCOPE),12,MUTED,false),9);
         add(content,language,12);
         LinearLayout c=card();add(c,FigmaUi.style(text(shell(ShellLanguage.Key.GAME),11,GOLD,true),FigmaUi.Style.LABEL_S),6);toggleRow(c,shell(ShellLanguage.Key.SFX),shell(ShellLanguage.Key.SFX_SUB),"sound");toggleRow(c,shell(ShellLanguage.Key.MUSIC),shell(ShellLanguage.Key.MUSIC_SUB),"music",false);toggleRow(c,shell(ShellLanguage.Key.AMBIENCE),shell(ShellLanguage.Key.AMBIENCE_SUB),"ambience",false);toggleRow(c,shell(ShellLanguage.Key.HAPTICS),shell(ShellLanguage.Key.HAPTICS_SUB),"haptics");toggleRow(c,shell(ShellLanguage.Key.REMINDERS),shell(ShellLanguage.Key.REMINDERS_SUB),"reminders",true);if(playerPrefs().getBoolean("reminders",true)){if(!Reminders.allowed(this)){line(c,"Notifications are switched off for this game on your phone, so no reminder can arrive.",RED);TextView on=pillButton("TURN ON NOTIFICATIONS",SAFFRON,FigmaUi.ON_ACCENT,this::openNotificationSettings);LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(-1,dp(46));ol.topMargin=dp(6);c.addView(on,ol);}TextView test=pillButton("SEND A TEST REMINDER",PANEL2,WHITE,()->{if(Reminders.allowed(this))Reminders.test(this);else{askNotifications();toast("Allow notifications first");}});LinearLayout.LayoutParams tl=new LinearLayout.LayoutParams(-1,dp(46));tl.topMargin=dp(6);c.addView(test,tl);}toggleRow(c,shell(ShellLanguage.Key.POWER),shell(ShellLanguage.Key.POWER_SUB),"lowPower",false);toggleRow(c,shell(ShellLanguage.Key.MOTION),shell(ShellLanguage.Key.MOTION_SUB),"reduceMotion",false);add(content,c,12);cloudCard();
+        addOwnerTelemetrySetting();
         LinearLayout ap=card();add(ap,FigmaUi.style(text(shell(ShellLanguage.Key.APPEARANCE),11,GOLD,true),FigmaUi.Style.LABEL_S),8);LinearLayout seg=new LinearLayout(this);String[] modes={shell(ShellLanguage.Key.SYSTEM),shell(ShellLanguage.Key.LIGHT),shell(ShellLanguage.Key.DARK)};int cur=themeChoice();for(int m=0;m<3;m++){final int v=m;TextView o=pillButton(modes[m],m==cur?SAFFRON:PANEL2,m==cur?FigmaUi.ON_ACCENT:WHITE,()->chooseAppearance(v));o.setContentDescription(modes[m]+" theme"+(m==cur?", selected":""));LinearLayout.LayoutParams ol=new LinearLayout.LayoutParams(0,dp(46),1);if(m>0)ol.leftMargin=dp(8);seg.addView(o,ol);}ap.addView(seg);add(content,ap,12);
         LinearLayout n=card();add(n,FigmaUi.style(text("COMPANY NAME",11,GOLD,true),FigmaUi.Style.LABEL_S),8);android.widget.EditText field=new android.widget.EditText(this);field.setSingleLine(true);field.setText(companyName());field.setTextColor(WHITE);field.setTextSize(16);field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(28)});field.setBackground(shape(FigmaUi.TINT,12));field.setPadding(dp(14),dp(12),dp(14),dp(12));n.addView(avatarPicker(),new LinearLayout.LayoutParams(-1,-2));n.addView(field,new LinearLayout.LayoutParams(-1,-2));
         TextView save=pillButton("SAVE NAME",SAFFRON,FigmaUi.ON_ACCENT,()->{String v=field.getText().toString().trim();if(v.isEmpty()){toast("Enter a name");return;}playerPrefs().edit().putString("company",v).apply();toast("Renamed to "+v);showTab(4);});styleEnamel(save,IvoryEnamel.Role.PRIMARY);LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(-1,dp(46));sl.topMargin=dp(10);n.addView(save,sl);add(content,n,12);
