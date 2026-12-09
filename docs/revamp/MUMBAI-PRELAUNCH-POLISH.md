@@ -15,3 +15,7 @@ Build and run the targeted regression tests:
 ```
 
 Phone scan: tap Net Worth, verify the wallet against the breakdown after a purchase, use all three bottom icons and open Settings. Tap Mumbai in both map sizes and check other cities are not actionable. Pan/zoom to the dedicated pad directly east of the fountain; the HQ should stay on the island and open its details. Also check large font, dark mode, and the four display languages.
+
+### Company listing retired
+
+The Home goal, HQ action and confirmation, historical listing banner, and listing-triggered restart no longer exist. Help and Munim no longer direct players to the old action. Previously earned Founder Shares and legacy save migration retain their existing income multiplier. Stocks, regular business progress, and net-worth/price checks are unchanged. Luxury items no longer require a prestige action that cannot be performed.
