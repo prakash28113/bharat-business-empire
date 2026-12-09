@@ -1,3 +1,5 @@
+> Historical multi-shot concept. The active draft now uses the [single-scene motion intro](SINGLE-SCENE-MOTION-INTRO.md).
+
 # From Chai to Crores
 
 A six-second portrait, offline first-launch cinematic for Gully Tycoon. A chai seller raises his last cup like a trophy and suddenly faces a whole queue. Both camera views are original illustrations with their own perspective and original characters. No gameplay map, original app layout, or other game's footage, characters or branding appears in the movie. The animation uses camera movement, timing, the reaction cut and an animated wordmark. Music, kettle and horn sounds were synthesized for this intro; there is no voice-over or outside recording.
