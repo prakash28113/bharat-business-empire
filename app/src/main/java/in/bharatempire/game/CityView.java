@@ -44,6 +44,7 @@ final class CityView extends View {
         default String personTapped() { return null; }
         /** An empty plot was tapped (plot index 0..PLOTS-1). */
         default void plotTapped(int plot) {}
+        default void headquartersTapped() {}
         /** Chip shown on the next free plot ("Build ₹5,000", "Lv 3"), or null. */
         default String plotLabel() { return null; }
     }
@@ -488,6 +489,7 @@ final class CityView extends View {
             rect.set(left, skyH - skyHh, left + skyW, skyH); canvas.drawBitmap(sky, null, rect, paint);
         }
         drawRoads(canvas, w, h, now);
+        drawHeadquarters(canvas);
         float tFest = now / 1000f; drawFestivalBack(canvas, w, tFest, dt, now);
         if (painted()) {
             streetVignettes.draw(canvas, getResources(), ww, ww * MAP_RATIO, tFest, animations, standingHeight());
@@ -560,6 +562,48 @@ final class CityView extends View {
     private Bitmap[] mapDay, mapNight; private boolean mapFailed; private int mapScaledW = -1;
     /** True while the painted ground map is usable. */
     private boolean painted() { return !mapFailed; }
+
+    // The landscaped island west of the fountain. It is not one of the 19 saleable lots.
+    static final float HQ_MAP_X=.365f, HQ_MAP_Y=.46f, HQ_MAP_WIDTH=.052f;
+    private static final int HQ_ACTION=View.generateViewId();
+    private int headquartersStage=-1;
+    private String headquartersLabel;
+    private final RectF headquartersBounds=new RectF();
+
+    void setHeadquartersStage(int stage) {
+        if (stage == headquartersStage) return;
+        headquartersStage=stage;
+        invalidate();
+    }
+
+    void setHeadquartersLabel(String label) { headquartersLabel=label; }
+
+    @Override public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        if (headquartersStage>=0 && headquartersLabel!=null && host!=null)
+            info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(HQ_ACTION,headquartersLabel));
+    }
+
+    @Override public boolean performAccessibilityAction(int action,android.os.Bundle args) {
+        if (action==HQ_ACTION && headquartersStage>=0 && host!=null) { host.headquartersTapped(); return true; }
+        return super.performAccessibilityAction(action,args);
+    }
+
+    private void drawHeadquarters(Canvas canvas) {
+        headquartersBounds.setEmpty();
+        if (!painted() || headquartersStage<0 || headquartersStage>=CityArt.HQ.length) return;
+        final float x=HQ_MAP_X*ww, foot=HQ_MAP_Y*ww*MAP_RATIO, width=HQ_MAP_WIDTH*ww;
+        if ((x+width)*zoom+panX < 0 || (x-width)*zoom+panX > getWidth()) return;
+        Bitmap art=bitmap(CityArt.HQ[headquartersStage]);
+        if (art==null) return;
+        float height=width*art.getHeight()/art.getWidth();
+        headquartersBounds.set(x-width*.5f,foot-height,x+width*.5f,foot);
+        paint.setColorFilter(null);paint.setColor(0x30392718);
+        canvas.drawOval(x-width*.42f,foot-width*.12f,x+width*.49f,foot+width*.035f,paint);
+        paint.setColorFilter(night?buildingNight():null);paint.setAlpha(255);
+        canvas.drawBitmap(art,null,headquartersBounds,paint);
+        paint.setColorFilter(null);
+    }
     /** Cuts the map into three strips pre-scaled to the screen, so each frame only blits (no per-frame scaling) and every GPU texture stays small.
      *  The full-size source is dropped straight away; the night copy is dimmed once, only when first needed. */
     private void ensureScaledMap() {
@@ -1389,6 +1433,9 @@ final class CityView extends View {
                 if (hit < 0) {
                     int tip = nearestTipTarget(x, y);
                     if (tip >= 0) { collect(tip); performClick(); return true; }
+                }
+                if (hit < 0 && host != null && headquartersBounds.contains(x,y)) {
+                    host.headquartersTapped();performClick();return true;
                 }
                 if (hit < 0 && tapPerson(x, y, SystemClock.uptimeMillis() / 1000f)) { performClick(); return true; }
                 if (hit >= 0) tapLot(hit);

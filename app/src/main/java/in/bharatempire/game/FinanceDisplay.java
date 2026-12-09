@@ -21,6 +21,21 @@ final class FinanceDisplay {
         f.setRoundingMode(java.math.RoundingMode.DOWN);
         return "₹"+f.format(Double.isFinite(value)?Math.max(0,value):0);
     }
+    /** The wallet headline may abbreviate but never round an amount up. */
+    static String walletHeadline(double value) {
+        if (!Double.isFinite(value) || value <= 0) return "₹0";
+        BigDecimal amount=BigDecimal.valueOf(value);
+        if (amount.compareTo(LAKH)<0)
+            return "₹"+group(decimal(amount.setScale(2,RoundingMode.DOWN)));
+        if (amount.compareTo(COMPACT)>=0) {
+            int exponent=amount.precision()-amount.scale()-1;
+            return "₹"+decimal(amount.movePointLeft(exponent).setScale(2,RoundingMode.DOWN))+"×10^"+exponent;
+        }
+        boolean crore=amount.compareTo(CRORE)>=0;
+        String units=group(decimal(amount.divide(crore?CRORE:LAKH,2,RoundingMode.DOWN)));
+        return "₹"+units+(crore?" crore":" lakh");
+    }
+
     static String money(double value) {
         return Economy.finite(value)?format(BigDecimal.valueOf(value)):"—";
     }
@@ -69,3 +84,4 @@ final class FinanceDisplay {
         return grouped.append(integer.substring(head)).append(fraction).toString();
     }
 }
+

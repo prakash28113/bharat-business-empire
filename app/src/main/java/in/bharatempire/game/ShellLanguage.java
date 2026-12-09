@@ -18,6 +18,16 @@ final class ShellLanguage {
         NET_WORTH("NET WORTH","నికర సంపద","कुल संपत्ति","NET WORTH"),
         NET_WORTH_DETAIL("Net Worth","నికర సంపద","कुल संपत्ति","Net worth"),
         CASH("Cash","నగదు","नकद","Cash"),
+        AVAILABLE_TO_USE("Available to use: %s","వాడటానికి అందుబాటులో: %s","खर्च के लिए उपलब्ध: %s","Kharche ke liye: %s"),
+        OPEN_WORTH_DETAIL("Open net worth breakdown","నికర సంపద వివరాలు తెరవండి","कुल संपत्ति का विवरण खोलें","Net worth ki details kholo"),
+        YOUR_CITIES("Your cities","మీ నగరాలు","आपके शहर","Aapke shehar"),
+        OPEN_CITIES("%s, view cities","%s, నగరాలు చూడండి","%s, शहर देखें","%s, shehar dekho"),
+        CITY_MUMBAI("Mumbai","ముంబై","मुंबई","Mumbai"),
+        CITY_HYDERABAD("Hyderabad","హైదరాబాద్","हैदराबाद","Hyderabad"),
+        CITY_BENGALURU("Bengaluru","బెంగళూరు","बेंगलुरु","Bengaluru"),
+        CITY_DELHI("Delhi","ఢిల్లీ","दिल्ली","Delhi"),
+        CURRENT_CITY("Current city","ప్రస్తుత నగరం","मौजूदा शहर","Current city"),
+        HEADQUARTERS("Headquarters","ప్రధాన కార్యాలయం","मुख्यालय","Headquarters"),
         SAVINGS("Bank savings","బ్యాంక్ పొదుపు","बैंक बचत","Bank savings"),
         LOANS_DUE("Loans due","చెల్లించాల్సిన రుణాలు","बकाया ऋण","Loan baki"),
         TAX_DUE("Tax bills due","చెల్లించాల్సిన పన్నులు","बकाया कर बिल","Tax baki"),
@@ -387,3 +397,4 @@ final class ShellLanguage {
     }
     private ShellLanguage(){}
 }
+

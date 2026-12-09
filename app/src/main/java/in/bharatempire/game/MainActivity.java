@@ -520,7 +520,7 @@ public class MainActivity extends Activity {
         header.addView(worth,new LinearLayout.LayoutParams(0,-2,1));
         View worthIcon=new FigmaUi.Icon(this,"chart",uiSoft);
         worthIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int worthIconSize=20;
+        int worthIconSize=28;
         LinearLayout.LayoutParams iconLp=new LinearLayout.LayoutParams(dp(worthIconSize),dp(worthIconSize));
         iconLp.setMarginEnd(dp(6));worth.addView(worthIcon,iconLp);
         LinearLayout value=vertical();value.setGravity(Gravity.CENTER_VERTICAL);
@@ -528,7 +528,7 @@ public class MainActivity extends Activity {
         LinearLayout worthRow=new LinearLayout(this);worthRow.setGravity(Gravity.CENTER_VERTICAL);
         add(value,worthRow,0);
         shellWorthLabel=text(shell(ShellLanguage.Key.NET_WORTH),10,uiSoft,true);
-        shellWorthLabel.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        shellWorthLabel.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));
         shellWorthLabel.setIncludeFontPadding(false);shellWorthLabel.setSingleLine(true);
         shellWorthLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);FigmaUi.fitWidth(shellWorthLabel,9);
         LinearLayout.LayoutParams labelLp=new LinearLayout.LayoutParams(0,-2,4);
@@ -541,15 +541,15 @@ public class MainActivity extends Activity {
         walletCashView=text("",11,uiSoft,true);walletCashView.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         walletCashView.setIncludeFontPadding(false);
         walletCashView.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);walletCashView.setSingleLine(true);
-        FigmaUi.fitWidth(walletCashView,8);add(value,walletCashView,0);
+        walletCashView.setEllipsize(android.text.TextUtils.TruncateAt.END);FigmaUi.fitWidth(walletCashView,8);add(value,walletCashView,0);
         worth.setFocusable(true);worth.setOnClickListener(v->{buzz(v);netWorthSheet();});
         moneyView.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{if(r-l!=or-ol)fitMoney();});
         updateHeader();scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setVerticalScrollBarEnabled(false);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));content=vertical();content.setPadding(dp(16),dp(landscape?6:13),dp(16),dp(landscape?12:30));if(landscape){LinearLayout body=vertical();body.addView(header);body.addView(content);scroll.addView(body);}else scroll.addView(content);actionBar=new LinearLayout(this);actionBar.setVisibility(View.GONE);root.addView(actionBar);root.setFocusableInTouchMode(true);root.requestFocus();View navRule=new View(this);navRule.setBackgroundColor(FigmaDarkTheme.BORDER);root.addView(navRule,new LinearLayout.LayoutParams(-1,1));nav=new LinearLayout(this);nav.setPadding(dp(4),0,dp(4),0);nav.setBackgroundColor(PANEL);root.addView(nav);}
     void drawNav(){nav.removeAllViews();boolean landscape=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;String[] icons={"business","empire","menu"};String[] tabs={shell(ShellLanguage.Key.BUSINESSES),shell(ShellLanguage.Key.MY_EMPIRE),shell(ShellLanguage.Key.MENU)};int[] ids={1,0,4};
-        for(int k=0;k<tabs.length;k++){final int i=ids[k];final int idx=i;boolean on=selectedTab==i||(i==4&&(selectedTab==2||selectedTab==3));boolean locked=!tabUnlocked(i)&&!on;LinearLayout cell=vertical();if(locked)cell.setAlpha(.55f);cell.setGravity(Gravity.CENTER);cell.setPadding(dp(1),dp(landscape?3:8),dp(1),dp(landscape?3:8));cell.setMinimumHeight(dp(landscape?48:64));
+        for(int k=0;k<tabs.length;k++){final int i=ids[k];final int idx=i;boolean on=selectedTab==i||(i==4&&(selectedTab==2||selectedTab==3));boolean locked=!tabUnlocked(i)&&!on;LinearLayout cell=vertical();if(locked)cell.setAlpha(.55f);cell.setGravity(Gravity.CENTER);cell.setPadding(dp(1),dp(4),dp(1),dp(4));cell.setMinimumHeight(dp(landscape?48:56));
             android.widget.FrameLayout pill=new android.widget.FrameLayout(this);if(on){GradientDrawable selected=shape(0xffe8f3cf,13);selected.setStroke(dp(1),0xffa0b67a);pill.setBackground(selected);}pill.addView(new FigmaUi.Icon(this,locked?"lock":icons[k],0xff573322),new android.widget.FrameLayout.LayoutParams(dp(landscape?24:32),dp(landscape?24:32),Gravity.CENTER));
-            LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(56),dp(landscape?27:36));pp.gravity=Gravity.CENTER_HORIZONTAL;pp.bottomMargin=dp(landscape?2:4);cell.addView(pill,pp);
-            TextView label=FigmaUi.style(text(tabs[k],11,on?0xff285733:FigmaUi.TERTIARY_TEXT,true),FigmaUi.Style.LABEL_S);label.setLetterSpacing(0);label.setSingleLine(true);label.setGravity(Gravity.CENTER);FigmaUi.fitWidth(label,6);cell.addView(label,new LinearLayout.LayoutParams(-1,-2));
+            LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(dp(56),dp(landscape?34:40));pp.gravity=Gravity.CENTER_HORIZONTAL;cell.addView(pill,pp);
+            cell.setSelected(on);if(android.os.Build.VERSION.SDK_INT>=26)cell.setTooltipText(tabs[k]);
             nav.addView(cell,new LinearLayout.LayoutParams(0,-2,1));cell.setFocusable(true);cell.setContentDescription(tabs[k]+(on?", "+shell(ShellLanguage.Key.SELECTED):locked?", "+shell(ShellLanguage.Key.LOCKED):""));cell.setOnClickListener(v->{if(!tabUnlocked(idx)&&selectedTab!=idx){toast(unlockHint(idx));return;}if(idx==1)detailBusiness=-1;if(idx==2)stockDetail=-1;if(idx==3){propertyDetail=-1;propertyUpgradeView=false;}if(idx==4)empireView=0;showTab(idx);});}}
     /** Display only; existing unlock, credit and legacy save valuations remain unchanged. */
     double[] worthParts(long now){
@@ -594,17 +594,20 @@ public class MainActivity extends Activity {
         if(moneyView==null)return;
         levelUpCheck();checkChapter();
         String amount=money(displayWorth());
-        String wallet=shell(ShellLanguage.Key.CASH)+" "+FinanceDisplay.wallet(cash);
+        String wallet=shellFormat(ShellLanguage.Key.AVAILABLE_TO_USE,FinanceDisplay.walletHeadline(cash));
         if(walletCashView!=null&&!wallet.contentEquals(walletCashView.getText()))walletCashView.setText(wallet);
         if(!amount.contentEquals(moneyView.getText())){
             moneyView.setText(amount);fitMoney();
         }
-        String worthLabel=shell(ShellLanguage.Key.NET_WORTH)+" "+amount;
-        String worthDescription=worthLabel+". "+wallet+". Open breakdown";
+        String worthLabel=shell(ShellLanguage.Key.NET_WORTH_DETAIL)+" "+amount;
+        String worthDescription=worthLabel+". "+shellFormat(ShellLanguage.Key.AVAILABLE_TO_USE,FinanceDisplay.wallet(cash))+". "+shell(ShellLanguage.Key.OPEN_WORTH_DETAIL);
         if(worthTouchTarget!=null&&!worthDescription.contentEquals(worthTouchTarget.getContentDescription()==null?"":worthTouchTarget.getContentDescription()))
             worthTouchTarget.setContentDescription(worthDescription);
         if(fullMoney!=null){fullMoney.setText(worthLabel+"\n"+wallet);fullMoney.setContentDescription(worthDescription);}
-        if(selectedTab==0&&cityView!=null)cityView.refreshSupplyWarnings();
+        if(selectedTab==0&&cityView!=null){
+            cityView.setHeadquartersStage(headquartersStage(empireTier(cash+assets())));
+            cityView.refreshSupplyWarnings();
+        }
         if(avatarView!=null&&avatarId()<0)avatarView.setText(initials());
         if(selectedTab==0||(selectedTab==4&&empireView==12))for(Runnable r:new java.util.ArrayList<>(hustleTickers))r.run();
         for(Runnable r:new java.util.ArrayList<>(liveTickers))r.run();
@@ -1063,8 +1066,7 @@ public class MainActivity extends Activity {
         cityView.setLayoutParams(mapLp);cityView.setFill(true);
         fullMapLayer.addView(f,new android.widget.FrameLayout.LayoutParams(-1,-1));
         if(mapWorthPocket!=null){
-            fullMoney=gameText("Net Worth "+money(displayWorth()),15,G_INK,true);fullMoney.setFocusable(true);
-            fullMoney.setContentDescription("Net Worth "+money(displayWorth())+". Open breakdown");
+            fullMoney=gameText("",15,G_INK,true);fullMoney.setFocusable(true);
             fullMoney.setOnClickListener(v->netWorthSheet());fullMoney.setGravity(Gravity.CENTER);
             fullMoney.setPadding(dp(8),dp(4),dp(8),dp(4));fullMoney.setBackground(gamePanel(18));
             fullMoney.setMaxLines(2);fullMoney.setTextSize(12);FigmaUi.fitWidth(fullMoney,8);
@@ -1086,6 +1088,8 @@ public class MainActivity extends Activity {
     static final float CITY_TALL=1.25f;
     void cityCard(){android.widget.FrameLayout f=new android.widget.FrameLayout(this);boolean edge=false;GradientDrawable bg=shape(0xffe6cfa6,20);f.setBackground(bg);f.setClipToOutline(true);
         cityView=new CityView(this);cityView.host=cityHost;cityView.focusFirst=preKirana();int[] crowd=new int[owned.length];for(int k=0;k<crowd.length;k++)crowd[k]=Math.min(6,simulation.upgrades[k]/3);cityView.setStaff(crowd);cityView.set(owned,cityBuildable(),cityClosed(),false);boolean[] cons=new boolean[CityView.LOTS];for(int j=0;j<cons.length&&j<owned.length;j++)cons[j]=building(j);cityView.setConstruction(cons);syncPlots();cityView.festival=tutorialActive()?-1:festivalNow();cityView.neighbourhood=neighbourhoodLevel();neighbourhoodCelebrate();{int tl=tutorialActive()?tutorialLot():-1;boolean placed=tl>=0&&tl<plotOf.length&&plotOf[tl]>=0;cityView.highlightLot=placed?tl:-1;cityView.highlightPlot=tl>=0&&!placed?Math.max(0,cityView.freePlot()):-1;}for(int j=0;j<CityView.LOTS;j++){if(freshClosed[j]){freshClosed[j]=false;cityView.markClosed(j);}if(freshReopened[j]){freshReopened[j]=false;final int b=j;cityView.post(()->cityView.markReopened(b));}}
+        cityView.setHeadquartersStage(headquartersStage(empireTier(cash+assets())));
+        cityView.setHeadquartersLabel(shell(ShellLanguage.Key.HEADQUARTERS));
         int types=typesOwned();cityView.setContentDescription("Mumbai city: "+types+" of "+NAMES.length+" businesses built. Tap a building to open it, or an empty plot to build.");
         cityView.setFill(true);int cardW=getResources().getDisplayMetrics().widthPixels-dp(32);
         boolean guide=tutorialActive();
@@ -1110,8 +1114,11 @@ public class MainActivity extends Activity {
         mapWorthPocket=new android.widget.FrameLayout(this);
         LinearLayout.LayoutParams middle=new LinearLayout.LayoutParams(0,dp(52),1);
         middle.setMarginStart(dp(8));middle.setMarginEnd(dp(8));tools.addView(mapWorthPocket,middle);
-        TextView city=gameText("Mumbai",13,G_INK,true);city.setGravity(Gravity.CENTER);city.setBackground(IvoryEnamel.inset(this,false));
-        city.setContentDescription("Mumbai");city.setMinWidth(0);city.setEllipsize(android.text.TextUtils.TruncateAt.END);FigmaUi.fitWidth(city,9);
+        TextView city=gameText(shell(ShellLanguage.Key.CITY_MUMBAI)+" ▾",13,G_INK,true);city.setGravity(Gravity.CENTER);city.setBackground(IvoryEnamel.inset(this,false));
+        city.setContentDescription(shellFormat(ShellLanguage.Key.OPEN_CITIES,shell(ShellLanguage.Key.CITY_MUMBAI)));
+        city.setFocusable(true);if(android.os.Build.VERSION.SDK_INT>=26)city.setTooltipText(shell(ShellLanguage.Key.YOUR_CITIES));
+        city.setOnClickListener(v->{buzz(v);citySelectionSheet();});
+        city.setMinWidth(0);city.setEllipsize(android.text.TextUtils.TruncateAt.END);FigmaUi.fitWidth(city,9);
         tools.addView(city,new LinearLayout.LayoutParams(dp(96),dp(48)));
         android.widget.FrameLayout.LayoutParams toolLp=new android.widget.FrameLayout.LayoutParams(-1,dp(52),Gravity.TOP);
         toolLp.topMargin=dp(8);f.addView(tools,toolLp);
@@ -1143,6 +1150,10 @@ public class MainActivity extends Activity {
         public String lotLabel(int j){if(j>=owned.length||owned[j]>0)return null;if(building(j))return FigmaUi.duration(Math.max(1,Construction.remainingMs(simulation.building[j],simulation.buildUntil[j],System.currentTimeMillis())/1000+1));return null;}
         public String plotLabel(){int j=nextToBuild();if(j<0)return null;if(level()<LEVEL_REQ[j])return "Lv "+LEVEL_REQ[j];if(!licensed(j))return "Licence "+licenceRep()+"/"+Construction.licenceNeed(j);return "Build "+money(COST[j]);}
         public void plotTapped(int p){buzz(root);pendingPlot=p;pickBusinessFor(p);}
+        public void headquartersTapped(){
+            final double worth=cash+assets();final int tier=empireTier(worth);
+            buzz(root);hqSheet(headquartersStage(tier),tier,worth);
+        }
         public String money(double v){return MainActivity.this.money(v);}
         public String personTapped(){return tipFromPerson();}};
     // ---- Ask Munim-ji: offline helper + one-time tips the first time a feature is opened ----
@@ -2141,15 +2152,15 @@ public class MainActivity extends Activity {
         revampMenu();}
     void revampMenu(){
         heading(shell(ShellLanguage.Key.MENU),shell(ShellLanguage.Key.MENU_SUB));
-        String[] names={shell(ShellLanguage.Key.BANK),shell(ShellLanguage.Key.STOCKS),shell(ShellLanguage.Key.REAL_ESTATE),shell(ShellLanguage.Key.LUXURIES),shell(ShellLanguage.Key.MISSIONS),shell(ShellLanguage.Key.STORE),shell(ShellLanguage.Key.LICENCES),shell(ShellLanguage.Key.TAXES)};
-        String[] icons={"bank","chart","home","gem","mission","shop","license","tax"};
+        String[] names={shell(ShellLanguage.Key.BANK),shell(ShellLanguage.Key.STOCKS),shell(ShellLanguage.Key.REAL_ESTATE),shell(ShellLanguage.Key.LUXURIES),shell(ShellLanguage.Key.MISSIONS),shell(ShellLanguage.Key.STORE),shell(ShellLanguage.Key.LICENCES),shell(ShellLanguage.Key.TAXES),shell(ShellLanguage.Key.SETTINGS)};
+        String[] icons={"bank","chart","home","gem","mission","shop","license","tax","gear"};
         int stage=revealStage();boolean operating=typesOwned()>=1;
         String[] locked={stage>=2?null:shell(ShellLanguage.Key.ONE_LAKH),tabUnlocked(2)?null:unlockHint(2),
                 tabUnlocked(3)?null:unlockHint(3),stage>=3?null:shell(ShellLanguage.Key.TEN_LAKH),
                 operating?null:shell(ShellLanguage.Key.OPEN_FIRST),null,operating?null:shell(ShellLanguage.Key.OPEN_FIRST),
-                operating||simulation.tax.totalOwed(System.currentTimeMillis())>0?null:shell(ShellLanguage.Key.OPEN_FIRST)};
+                operating||simulation.tax.totalOwed(System.currentTimeMillis())>0?null:shell(ShellLanguage.Key.OPEN_FIRST),null};
         Runnable[] routes={()->banking(),()->{stockDetail=-1;showTab(2);},()->{propertyDetail=-1;propertyUpgradeView=false;showTab(3);},
-                ()->openEmpire(1),()->openEmpire(3),()->openEmpire(8),()->openEmpire(9),()->openEmpire(6)};
+                ()->openEmpire(1),()->openEmpire(3),()->openEmpire(8),()->openEmpire(9),()->openEmpire(6),()->openEmpire(5)};
         for(int row=0;row<3;row++){
             LinearLayout strip=new LinearLayout(this);
             for(int col=0;col<3;col++){
@@ -2176,7 +2187,6 @@ public class MainActivity extends Activity {
         if(CityTravelPreview.ENABLED&&BuildConfig.MUMBAI_PHASE3_BUILD){spacer(content,8);button(content,BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD?"Hyderabad preview":"Four-city travel lab",()->openEmpire(18));}
         if(operating)button(content,"Hustles & extras",()->openEmpire(12));
         spacer(content,7);button(content,"Headquarters",()->openEmpire(11));
-        spacer(content,7);button(content,shell(ShellLanguage.Key.SETTINGS),()->openEmpire(5));
     }
     void mumbaiCatalogueScreen(){
         add(content,backTitle("Mumbai expansion","Back to Menu"),10);
@@ -2218,18 +2228,17 @@ public class MainActivity extends Activity {
             if(dailyClaimDay<utcDay())dailyReward();
         }
     }
+    /** The public city picker is descriptive only: no travel, unlocks or state writes. */
     void citySelectionSheet(){
-        if(!CityTravelPreview.ENABLED)return;
-        if(BuildConfig.OWNER_HYDERABAD_REVIEW_BUILD&&CityTravelPreview.CONNECTED){openEmpire(18);return;}
         android.app.Dialog d=new android.app.Dialog(this);d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         LinearLayout body=vertical();body.setPadding(dp(20),dp(19),dp(20),dp(22));
-        add(body,gameText("Your cities",24,WHITE,true),8);
-        breakdownRow(body,"Mumbai","Current city",GREEN);
-        breakdownRow(body,"Hyderabad","Coming soon",MUTED);
-        breakdownRow(body,"Bangalore","Coming soon",MUTED);
-        breakdownRow(body,"Delhi","Coming soon",MUTED);
-        add(body,text("The other cities are not playable in this build.",12,MUTED,false),9);
-        button(body,"Back to Mumbai",d::dismiss);showEnamelSheet(d,body,false);
+        add(body,gameText(shell(ShellLanguage.Key.YOUR_CITIES),24,WHITE,true),12);
+        breakdownRow(body,shell(ShellLanguage.Key.CITY_MUMBAI),shell(ShellLanguage.Key.CURRENT_CITY),GREEN,true);
+        for(ShellLanguage.Key name:new ShellLanguage.Key[]{ShellLanguage.Key.CITY_HYDERABAD,
+                ShellLanguage.Key.CITY_BENGALURU,ShellLanguage.Key.CITY_DELHI})
+            breakdownRow(body,shell(name),shell(ShellLanguage.Key.COMING_SOON),MUTED,true);
+        spacer(body,12);
+        button(body,shell(ShellLanguage.Key.BACK),d::dismiss);showEnamelSheet(d,body,false);
     }
     /** Prestige reset card: List on the Bharat Exchange. */
     void listingCard(){int claim=Prestige.sharesFor(simulation.runEarned);boolean can=Prestige.canList(simulation.runEarned,simulation.debt);LinearLayout c=vertical();c.setPadding(dp(16),dp(16),dp(16),dp(16));GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{FigmaUi.GAIN_SOFT,FigmaUi.GAIN_SOFT});bg.setCornerRadius(dp(20));bg.setStroke(dp(1),can?SAFFRON:FigmaUi.SECONDARY);c.setBackground(bg);
@@ -2913,11 +2922,18 @@ public class MainActivity extends Activity {
         c.setContentDescription(NAMES[i]+", "+rib.toLowerCase(Locale.US)+", "+info);c.setOnClickListener(v->{buzz(v);if(own)openBusiness(i);else if(bld)constructionSheet(i);else if(noLic)licenceSheet(i);else buySheet(i);});return c;}
 
     // ---- Empire headquarters ----
+    private static int empireTier(double worth){
+        int tier=0;while(tier<EMPIRE_TIER_AT.length-1&&worth>=EMPIRE_TIER_AT[tier+1])tier++;
+        return tier;
+    }
+    private static int headquartersStage(int tier){
+        return Math.round(tier*(CityArt.HQ.length-1)/(float)(EMPIRE_TIERS.length-1));
+    }
     void empireHQ(){LinearLayout titleRow=new LinearLayout(this);titleRow.setGravity(Gravity.CENTER_VERTICAL);TextView title=gameText("Empire",24,WHITE,true);title.setMinHeight(dp(44));title.setGravity(Gravity.CENTER_VERTICAL);titleRow.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         android.widget.FrameLayout gear=iconTile("gear",WHITE,PANEL2,44,22,22);gear.setContentDescription("Settings");gear.setClickable(true);gear.setOnClickListener(v->openEmpire(5));titleRow.addView(gear,new LinearLayout.LayoutParams(dp(44),dp(44)));add(content,titleRow,12);
-        double worth=cash+assets();if(CityTravelPreview.ENABLED)simulation.city=Math.max(simulation.city,Simulation.Progression.cityFor(worth));int tier=0;while(tier<EMPIRE_TIER_AT.length-1&&worth>=EMPIRE_TIER_AT[tier+1])tier++;int hq=1+tier*3/(EMPIRE_TIERS.length-1);
-        // One original Mumbai scene, with the HQ grounded and its identity kept off the artwork.
-        final int hqStage=Math.min(CityArt.HQ.length-1,Math.round(tier*(CityArt.HQ.length-1)/(float)(EMPIRE_TIERS.length-1)));
+        double worth=cash+assets();if(CityTravelPreview.ENABLED)simulation.city=Math.max(simulation.city,Simulation.Progression.cityFor(worth));int tier=empireTier(worth);
+        // Match the HQ sprite on the map.
+        final int hqStage=headquartersStage(tier);
         hqCelebrate(hqStage,tier);
         final int tierF=tier;final double worthF=worth;
         final boolean dark=FigmaDarkTheme.dark;
