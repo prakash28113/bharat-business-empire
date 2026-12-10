@@ -1,0 +1,43 @@
+{
+  "raw_size": [
+    1254,
+    1254
+  ],
+  "raw_sha256": "9a5bebccb387b2c354c05a729960bca39caad23c37f75059a2e4ef399a6807d6",
+  "raw_opaque_bbox": [
+    265,
+    196,
+    982,
+    1087
+  ],
+  "raw_ground_slopes": [
+    0.49537,
+    -0.50405
+  ],
+  "alpha_range": [
+    0,
+    255
+  ],
+  "packed_size": [
+    340,
+    323
+  ],
+  "packed_sha256": "a46a06dcda8ad72f66969fe735aea998396be87ed0247bf39a6cbdce2f6a7189",
+  "packed_alpha_bbox": [
+    91,
+    95,
+    248,
+    290
+  ],
+  "packed_ground_slopes": [
+    0.49922,
+    -0.50078
+  ],
+  "packed_ground_front_px": [
+    169.064,
+    290
+  ],
+  "logical_width": 26.734,
+  "other_plot_stage_pairs": 48,
+  "opaque_pair_intersections": []
+}
