@@ -1,0 +1,119 @@
+{
+  "scope": "Source art only; no runtime placement, city unlock, or Alpha change.",
+  "draft_base": "7b635a89926117e042250e6069838982d103ac50",
+  "source": "Original generated candidate with an existing Mumbai shop as painting reference only",
+  "raw_sha256": "cea4be381d0ab0b69a8a9440afd4bc914af27bbd1a20dea50889038c6729f2c0",
+  "entries": [
+    {
+      "file": "old_city_lantern.webp",
+      "status": "candidate",
+      "rgba_size": [
+        220,
+        524
+      ],
+      "bbox": [
+        12,
+        12,
+        208,
+        512
+      ],
+      "suggested_anchor": [
+        83,
+        511
+      ],
+      "review_game_width": 8,
+      "sha256": "72e82e705522ba4f3651ba76e19ad7230e41b7d48441909e141487af003b35b5",
+      "preview_anchor_logical": [
+        366,
+        250
+      ],
+      "preview_box_native": [
+        522,
+        332,
+        534,
+        361
+      ]
+    },
+    {
+      "file": "teal_timber_bench.webp",
+      "status": "candidate",
+      "rgba_size": [
+        415,
+        412
+      ],
+      "bbox": [
+        12,
+        12,
+        403,
+        400
+      ],
+      "suggested_anchor": [
+        262,
+        399
+      ],
+      "review_game_width": 14,
+      "sha256": "e6e3c5d356d7fe426c91ddadf632de9253d568515a99d412b9eec09e7db4f464",
+      "preview_anchor_logical": [
+        399,
+        250
+      ],
+      "preview_box_native": [
+        562,
+        341,
+        582,
+        361
+      ]
+    },
+    {
+      "file": "bougainvillea_planter.webp",
+      "status": "candidate",
+      "rgba_size": [
+        452,
+        477
+      ],
+      "bbox": [
+        12,
+        12,
+        440,
+        465
+      ],
+      "suggested_anchor": [
+        230,
+        464
+      ],
+      "review_game_width": 12,
+      "sha256": "e22f6961cbb999793fdca59cb7fc23d3dccfe087d39b6d71511f92ded14535e0",
+      "preview_anchor_logical": [
+        431,
+        250
+      ],
+      "preview_box_native": [
+        612,
+        343,
+        629,
+        361
+      ]
+    },
+    {
+      "file": "sandstone_rail_study.webp",
+      "status": "concept; rail line needs 2:1 projection correction",
+      "rgba_size": [
+        524,
+        386
+      ],
+      "bbox": [
+        12,
+        12,
+        512,
+        374
+      ],
+      "suggested_anchor": [
+        97,
+        373
+      ],
+      "review_game_width": 20,
+      "sha256": "2187e699d9c0e5194daf44cbf925e566540151ac282a4aa81aff4baf5ddfef5a"
+    }
+  ],
+  "preview_scope": "Three-prop projection onto the archived 450\u00d7265 Hyderabad QA board reference; intentionally not a runtime build. Rail excluded."
+}
