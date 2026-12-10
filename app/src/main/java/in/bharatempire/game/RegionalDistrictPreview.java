@@ -360,7 +360,8 @@ final class RegionalDistrictPreview {
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path plot=new Path();
         private final RectF sceneryBounds=new RectF();
-        private final Bitmap scenery,terrain,lakeshore;
+        private final Bitmap scenery,terrain,lakeshore,chaiCandidate;
+        private final Bitmap[] streetscape=new Bitmap[HyderabadPreviewArt.PROPS.length];
         private final RectF spriteBounds=new RectF();
         private final android.graphics.Rect sourceBounds=new android.graphics.Rect();
         private final boolean hyderabad;
@@ -376,6 +377,13 @@ final class RegionalDistrictPreview {
             hyderabad=terrain!=null;
             Bitmap tile=hyderabad?qaBitmap("hyderabad/terrain_lakeshore.webp"):null;
             lakeshore=tile!=null&&tile.getWidth()==162&&tile.getHeight()==106?tile:null;
+            Bitmap chai=hyderabad?qaBitmap(HyderabadPreviewArt.STAGE_ONE_CHAI):null;
+            chaiCandidate=chai!=null&&HyderabadPreviewArt.stageOneSize(chai.getWidth(),chai.getHeight())?chai:null;
+            if(hyderabad)for(int i=0;i<streetscape.length;i++){
+                HyderabadPreviewArt.Prop prop=HyderabadPreviewArt.PROPS[i];
+                Bitmap art=qaBitmap(prop.path);
+                if(art!=null&&prop.accepts(art.getWidth(),art.getHeight()))streetscape[i]=art;
+            }
             refresh(d);
             setContentDescription(name(d.city)+(hyderabad?" district. 17 business plots. A business list follows.":" district. 17 numbered plots. A list follows."));
         }
@@ -395,7 +403,8 @@ final class RegionalDistrictPreview {
             String asset=HyderabadArtGeometry.asset(i,levels[i]);
             int slot=HyderabadArtGeometry.atlasSlot(i,levels[i]);
             if(asset==null&&slot<0)return;
-            Bitmap bitmap=qaBitmap(asset==null?"hyderabad/district_stages.png":"hyderabad/"+asset);
+            Bitmap bitmap=chaiCandidate!=null&&HyderabadPreviewArt.usesChaiCandidate(i,HyderabadArtGeometry.stage(levels[i]))
+                    ?chaiCandidate:qaBitmap(asset==null?"hyderabad/district_stages.png":"hyderabad/"+asset);
             if(bitmap==null)return;
             if(slot>=0&&(bitmap.getWidth()!=HyderabadArtGeometry.ATLAS_WIDTH||bitmap.getHeight()!=HyderabadArtGeometry.ATLAS_HEIGHT))return;
             float x=HyderabadArtGeometry.left(i),y=HyderabadArtGeometry.top(i);
@@ -425,6 +434,19 @@ final class RegionalDistrictPreview {
             p.setColor(0xffffffff);p.setFilterBitmap(true);
             c.drawBitmap(scenery,null,sceneryBounds,p);
         }
+        private void drawStreetscape(Canvas c){
+            for(int i=0;i<streetscape.length;i++){
+                Bitmap bitmap=streetscape[i];
+                if(bitmap==null)continue;
+                HyderabadPreviewArt.Prop prop=HyderabadPreviewArt.PROPS[i];
+                p.setColor(0x354c442f);
+                c.drawOval(prop.x-prop.shadowW,prop.y-prop.shadowH,prop.x+prop.shadowW,prop.y+prop.shadowH,p);
+                sourceBounds.set(prop.l,prop.t,prop.r,prop.b);
+                spriteBounds.set(prop.left(),prop.top(),prop.right(),prop.bottom());
+                p.setColor(0xffffffff);p.setFilterBitmap(true);
+                c.drawBitmap(bitmap,sourceBounds,spriteBounds,p);
+            }
+        }
         @Override protected void onMeasure(int width,int height){int w=MeasureSpec.getSize(width);setMeasuredDimension(w,Math.round(w*(float)RegionalPlotGeometry.HEIGHT/RegionalPlotGeometry.WIDTH));}
         @Override protected void onDraw(Canvas c){
             c.drawColor(city==CityTravelState.City.HYDERABAD?0xffe9ddaf:city==CityTravelState.City.BENGALURU?0xffc7dfbe:0xffefd4b3);
@@ -444,6 +466,7 @@ final class RegionalDistrictPreview {
                 }
             }
             drawScenery(c);
+            if(hyderabad)drawStreetscape(c);
             p.setTextAlign(Paint.Align.CENTER);p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);p.setTextSize(16);
             for(int i=0;i<RegionalPlotGeometry.COUNT;i++){
                 float x=RegionalPlotGeometry.centerX(i),y=RegionalPlotGeometry.centerY(i);
