@@ -1,0 +1,3 @@
+# Hyderabad: clear districts art study
+The owner found the previous distinctive layout too confusing. This follow-up redraw replaces the maze with one continuous dominant street and two secondary branches dividing the 17 open turf lots into visible 6/5/6 groups. Charminar, the lake and the stepwell remain painted accents. The separate layout-guide file is a design aid, not the background artwork.
+The final art is an opaque 1905 by 825 asset. All 17 interiors were visually inspected and detected. The candidate's plot coordinates and possible old IDs are only diagnostic, not approved hit regions or spawn locations. No game wiring, APK, production, or Alpha changes. Do not integrate a rejected or unresolved visual direction.

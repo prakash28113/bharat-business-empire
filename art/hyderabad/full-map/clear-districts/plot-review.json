@@ -1,0 +1,424 @@
+{
+  "image_size": [
+    1905,
+    825
+  ],
+  "num_detected": 17,
+  "row_groups": [
+    9,
+    8
+  ],
+  "plots": [
+    {
+      "art_order": 1,
+      "center_xy": [
+        129,
+        304
+      ],
+      "visible_turf_bounds": [
+        49,
+        259,
+        209,
+        351
+      ],
+      "detected_turf_pixels": 7757,
+      "provisional_existing_plot_id": 8,
+      "old_board_center": [
+        56.0,
+        125.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        30.472,
+        97.648
+      ],
+      "displacement_old_board_units": 37.41
+    },
+    {
+      "art_order": 2,
+      "center_xy": [
+        308,
+        281
+      ],
+      "visible_turf_bounds": [
+        231,
+        239,
+        385,
+        326
+      ],
+      "detected_turf_pixels": 7138,
+      "provisional_existing_plot_id": 4,
+      "old_board_center": [
+        75.0,
+        81.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        72.756,
+        90.261
+      ],
+      "displacement_old_board_units": 9.53
+    },
+    {
+      "art_order": 3,
+      "center_xy": [
+        483,
+        305
+      ],
+      "visible_turf_bounds": [
+        401,
+        258,
+        566,
+        353
+      ],
+      "detected_turf_pixels": 8052,
+      "provisional_existing_plot_id": 0,
+      "old_board_center": [
+        56.0,
+        37.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        114.094,
+        97.97
+      ],
+      "displacement_old_board_units": 84.22
+    },
+    {
+      "art_order": 4,
+      "center_xy": [
+        759,
+        298
+      ],
+      "visible_turf_bounds": [
+        679,
+        253,
+        839,
+        346
+      ],
+      "detected_turf_pixels": 8018,
+      "provisional_existing_plot_id": 5,
+      "old_board_center": [
+        173.0,
+        81.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        179.291,
+        95.721
+      ],
+      "displacement_old_board_units": 16.01
+    },
+    {
+      "art_order": 5,
+      "center_xy": [
+        939,
+        267
+      ],
+      "visible_turf_bounds": [
+        853,
+        219,
+        1025,
+        317
+      ],
+      "detected_turf_pixels": 8900,
+      "provisional_existing_plot_id": 1,
+      "old_board_center": [
+        154.0,
+        37.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        221.811,
+        85.764
+      ],
+      "displacement_old_board_units": 83.52
+    },
+    {
+      "art_order": 6,
+      "center_xy": [
+        1118,
+        302
+      ],
+      "visible_turf_bounds": [
+        1036,
+        255,
+        1201,
+        350
+      ],
+      "detected_turf_pixels": 8389,
+      "provisional_existing_plot_id": 6,
+      "old_board_center": [
+        271.0,
+        81.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        264.094,
+        97.006
+      ],
+      "displacement_old_board_units": 17.43
+    },
+    {
+      "art_order": 7,
+      "center_xy": [
+        1384,
+        304
+      ],
+      "visible_turf_bounds": [
+        1303,
+        259,
+        1465,
+        351
+      ],
+      "detected_turf_pixels": 7776,
+      "provisional_existing_plot_id": 2,
+      "old_board_center": [
+        252.0,
+        37.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        326.929,
+        97.648
+      ],
+      "displacement_old_board_units": 96.4
+    },
+    {
+      "art_order": 8,
+      "center_xy": [
+        1567,
+        285
+      ],
+      "visible_turf_bounds": [
+        1488,
+        242,
+        1648,
+        330
+      ],
+      "detected_turf_pixels": 7407,
+      "provisional_existing_plot_id": 7,
+      "old_board_center": [
+        369.0,
+        81.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        370.157,
+        91.545
+      ],
+      "displacement_old_board_units": 10.61
+    },
+    {
+      "art_order": 9,
+      "center_xy": [
+        1753,
+        307
+      ],
+      "visible_turf_bounds": [
+        1670,
+        262,
+        1836,
+        354
+      ],
+      "detected_turf_pixels": 8076,
+      "provisional_existing_plot_id": 3,
+      "old_board_center": [
+        350.0,
+        37.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        414.094,
+        98.612
+      ],
+      "displacement_old_board_units": 88.91
+    },
+    {
+      "art_order": 10,
+      "center_xy": [
+        127,
+        554
+      ],
+      "visible_turf_bounds": [
+        40,
+        500,
+        216,
+        610
+      ],
+      "detected_turf_pixels": 10249,
+      "provisional_existing_plot_id": 16,
+      "old_board_center": [
+        56.0,
+        213.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        30.0,
+        177.952
+      ],
+      "displacement_old_board_units": 43.64
+    },
+    {
+      "art_order": 11,
+      "center_xy": [
+        311,
+        538
+      ],
+      "visible_turf_bounds": [
+        231,
+        492,
+        392,
+        588
+      ],
+      "detected_turf_pixels": 8423,
+      "provisional_existing_plot_id": 12,
+      "old_board_center": [
+        75.0,
+        169.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        73.465,
+        172.812
+      ],
+      "displacement_old_board_units": 4.11
+    },
+    {
+      "art_order": 12,
+      "center_xy": [
+        492,
+        562
+      ],
+      "visible_turf_bounds": [
+        405,
+        509,
+        579,
+        617
+      ],
+      "detected_turf_pixels": 9792,
+      "provisional_existing_plot_id": 9,
+      "old_board_center": [
+        154.0,
+        125.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        116.22,
+        180.521
+      ],
+      "displacement_old_board_units": 67.16
+    },
+    {
+      "art_order": 13,
+      "center_xy": [
+        741,
+        567
+      ],
+      "visible_turf_bounds": [
+        661,
+        515,
+        821,
+        620
+      ],
+      "detected_turf_pixels": 8957,
+      "provisional_existing_plot_id": 13,
+      "old_board_center": [
+        173.0,
+        169.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        175.039,
+        182.127
+      ],
+      "displacement_old_board_units": 13.28
+    },
+    {
+      "art_order": 14,
+      "center_xy": [
+        1146,
+        567
+      ],
+      "visible_turf_bounds": [
+        1068,
+        517,
+        1225,
+        620
+      ],
+      "detected_turf_pixels": 8660,
+      "provisional_existing_plot_id": 14,
+      "old_board_center": [
+        271.0,
+        169.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        270.709,
+        182.127
+      ],
+      "displacement_old_board_units": 13.13
+    },
+    {
+      "art_order": 15,
+      "center_xy": [
+        1395,
+        560
+      ],
+      "visible_turf_bounds": [
+        1305,
+        507,
+        1486,
+        617
+      ],
+      "detected_turf_pixels": 10534,
+      "provisional_existing_plot_id": 10,
+      "old_board_center": [
+        252.0,
+        125.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        329.528,
+        179.879
+      ],
+      "displacement_old_board_units": 94.99
+    },
+    {
+      "art_order": 16,
+      "center_xy": [
+        1588,
+        536
+      ],
+      "visible_turf_bounds": [
+        1504,
+        487,
+        1672,
+        587
+      ],
+      "detected_turf_pixels": 8870,
+      "provisional_existing_plot_id": 15,
+      "old_board_center": [
+        369.0,
+        169.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        375.118,
+        172.17
+      ],
+      "displacement_old_board_units": 6.89
+    },
+    {
+      "art_order": 17,
+      "center_xy": [
+        1775,
+        564
+      ],
+      "visible_turf_bounds": [
+        1685,
+        512,
+        1864,
+        619
+      ],
+      "detected_turf_pixels": 10192,
+      "provisional_existing_plot_id": 11,
+      "old_board_center": [
+        350.0,
+        125.0
+      ],
+      "new_art_center_in_old_board_normalized": [
+        419.291,
+        181.164
+      ],
+      "displacement_old_board_units": 89.19
+    }
+  ],
+  "review_status": "17 open parcels, visually checked and detected. Centers and tentative old IDs are not touch/footprint polygons.",
+  "source_sha256": "873dd444faf9d2bffe92f2885420529bae8dc24632dbaa025a7a52e24ebfe53c",
+  "integration": "No direct replacement: trace individual polygons and validate parcel overlays, business bases/pivots, HQ reservation, road graph, viewport scaling, and save IDs. Keep this art-only until the candidate meets those guards."
+}
