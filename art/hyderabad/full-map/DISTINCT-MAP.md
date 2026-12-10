@@ -1,0 +1,4 @@
+# Hyderabad: Old City, stepwell square and Hussain Sagar
+The owner said the previous Mumbai-style layout still needs fixes. This new art is an independent street plan, not a reskin. The composition moves Charminar into the Old City court to the left, limits Hussain Sagar to the opposite side and uses a small civic stepwell square between them. The actual Mumbai art is used for directional depth, finish and material reference only. Do not treat the older versions as approved.
+
+Exactly 17 visually clear turf plots in a 1896×830 full-bleed opaque board. The tagged layout and numeric data are diagnostic, not tap polygons. Minimum-distance old-ID pairing remains tentative; no save or in-game anchors changed. Final HUD and existing upgradeable businesses should stay as separate layers. This art is not packaged into the test app and has not been on Android.
