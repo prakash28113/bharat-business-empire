@@ -360,7 +360,7 @@ final class RegionalDistrictPreview {
         private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path plot=new Path();
         private final RectF sceneryBounds=new RectF();
-        private final Bitmap scenery,terrain;
+        private final Bitmap scenery,terrain,lakeshore;
         private final RectF spriteBounds=new RectF();
         private final android.graphics.Rect sourceBounds=new android.graphics.Rect();
         private final boolean hyderabad;
@@ -374,6 +374,8 @@ final class RegionalDistrictPreview {
             scenery=city==CityTravelState.City.HYDERABAD?qaBitmap("hyderabad_old_city.webp"):null;
             terrain=city==CityTravelState.City.HYDERABAD?qaBitmap("hyderabad/terrain.png"):null;
             hyderabad=terrain!=null;
+            Bitmap tile=hyderabad?qaBitmap("hyderabad/terrain_lakeshore.webp"):null;
+            lakeshore=tile!=null&&tile.getWidth()==162&&tile.getHeight()==106?tile:null;
             refresh(d);
             setContentDescription(name(d.city)+(hyderabad?" district. 17 business plots. A business list follows.":" district. 17 numbered plots. A list follows."));
         }
@@ -435,6 +437,11 @@ final class RegionalDistrictPreview {
                 p.setColor(0xffffffff);p.setFilterBitmap(true);
                 spriteBounds.set(0,0,RegionalPlotGeometry.WIDTH,RegionalPlotGeometry.HEIGHT);
                 c.drawBitmap(terrain,null,spriteBounds,p);
+                if(lakeshore!=null){
+                    // Scenery-only tile, below the Old City layer, with no business footprint.
+                    spriteBounds.set(116,203,197,256);
+                    c.drawBitmap(lakeshore,null,spriteBounds,p);
+                }
             }
             drawScenery(c);
             p.setTextAlign(Paint.Align.CENTER);p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);p.setTextSize(16);
