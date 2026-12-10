@@ -1,428 +1,428 @@
 {
   "image_size": [
-    1915,
+    1916,
     821
   ],
   "num_detected": 17,
   "row_groups": [
+    5,
+    1,
+    3,
+    2,
     4,
-    4,
-    4,
-    4,
-    1
+    2
   ],
   "plots": [
     {
       "art_order": 1,
       "center_xy": [
-        684,
-        143
+        250,
+        280
       ],
       "visible_turf_bounds": [
-        565,
-        93,
-        803,
-        196
+        142,
+        221,
+        356,
+        341
       ],
-      "detected_turf_pixels": 12710,
-      "existing_plot_id": 0,
+      "detected_turf_pixels": 13930,
+      "provisional_existing_plot_id": 0,
       "old_board_center": [
-        56,
-        37
+        56.0,
+        37.0
       ],
       "new_art_center_in_old_board_normalized": [
-        160.731,
-        46.157
+        58.716,
+        90.378
       ],
-      "displacement_old_board_units": 105.13
+      "displacement_old_board_units": 53.45
     },
     {
       "art_order": 2,
       "center_xy": [
-        1001,
-        143
+        595,
+        287
       ],
       "visible_turf_bounds": [
-        885,
-        93,
-        1119,
-        196
+        487,
+        225,
+        705,
+        351
       ],
-      "detected_turf_pixels": 12544,
-      "existing_plot_id": 1,
+      "detected_turf_pixels": 15202,
+      "provisional_existing_plot_id": 1,
       "old_board_center": [
-        154,
-        37
+        154.0,
+        37.0
       ],
       "new_art_center_in_old_board_normalized": [
-        235.222,
-        46.157
+        139.744,
+        92.637
       ],
-      "displacement_old_board_units": 81.74
+      "displacement_old_board_units": 57.43
     },
     {
       "art_order": 3,
       "center_xy": [
-        1320,
-        144
+        969,
+        308
       ],
       "visible_turf_bounds": [
-        1207,
-        93,
-        1438,
-        196
+        848,
+        242,
+        1093,
+        378
       ],
-      "detected_turf_pixels": 12452,
-      "existing_plot_id": 2,
+      "detected_turf_pixels": 17670,
+      "provisional_existing_plot_id": 5,
       "old_board_center": [
-        252,
-        37
+        173.0,
+        81.0
       ],
       "new_art_center_in_old_board_normalized": [
-        310.183,
-        46.48
+        227.584,
+        99.415
       ],
-      "displacement_old_board_units": 58.95
+      "displacement_old_board_units": 57.61
     },
     {
       "art_order": 4,
       "center_xy": [
-        1635,
-        144
+        1156,
+        215
       ],
       "visible_turf_bounds": [
-        1519,
-        93,
-        1751,
-        196
+        1044,
+        152,
+        1273,
+        281
       ],
-      "detected_turf_pixels": 12159,
-      "existing_plot_id": 3,
+      "detected_turf_pixels": 16237,
+      "provisional_existing_plot_id": 2,
       "old_board_center": [
-        350,
-        37
+        252.0,
+        37.0
       ],
       "new_art_center_in_old_board_normalized": [
-        384.204,
-        46.48
+        271.503,
+        69.397
       ],
-      "displacement_old_board_units": 35.49
+      "displacement_old_board_units": 37.81
     },
     {
       "art_order": 5,
       "center_xy": [
-        682,
-        279
+        1519,
+        236
       ],
       "visible_turf_bounds": [
-        562,
-        227,
-        805,
-        332
+        1409,
+        174,
+        1633,
+        302
       ],
-      "detected_turf_pixels": 12952,
-      "existing_plot_id": 4,
+      "detected_turf_pixels": 15493,
+      "provisional_existing_plot_id": 3,
       "old_board_center": [
-        75,
-        81
+        350.0,
+        37.0
       ],
       "new_art_center_in_old_board_normalized": [
-        160.261,
-        90.055
+        356.759,
+        76.175
       ],
-      "displacement_old_board_units": 85.74
+      "displacement_old_board_units": 39.75
     },
     {
       "art_order": 6,
       "center_xy": [
-        1002,
-        279
+        1349,
+        325
       ],
       "visible_turf_bounds": [
-        889,
-        227,
-        1124,
-        332
+        1233,
+        260,
+        1464,
+        392
       ],
-      "detected_turf_pixels": 12778,
-      "existing_plot_id": 5,
+      "detected_turf_pixels": 16267,
+      "provisional_existing_plot_id": 6,
       "old_board_center": [
-        173,
-        81
+        271.0,
+        81.0
       ],
       "new_art_center_in_old_board_normalized": [
-        235.457,
-        90.055
+        316.832,
+        104.903
       ],
-      "displacement_old_board_units": 63.11
+      "displacement_old_board_units": 51.69
     },
     {
       "art_order": 7,
       "center_xy": [
-        1323,
-        278
+        419,
+        382
       ],
       "visible_turf_bounds": [
-        1208,
-        227,
-        1444,
-        332
+        313,
+        321,
+        521,
+        445
       ],
-      "detected_turf_pixels": 13204,
-      "existing_plot_id": 6,
+      "detected_turf_pixels": 14123,
+      "provisional_existing_plot_id": 4,
       "old_board_center": [
-        271,
-        81
+        75.0,
+        81.0
       ],
       "new_art_center_in_old_board_normalized": [
-        310.888,
-        89.732
+        98.408,
+        123.301
       ],
-      "displacement_old_board_units": 40.83
+      "displacement_old_board_units": 48.35
     },
     {
       "art_order": 8,
       "center_xy": [
-        1642,
-        278
+        1168,
+        428
       ],
       "visible_turf_bounds": [
-        1530,
-        227,
-        1750,
-        332
+        1049,
+        357,
+        1288,
+        504
       ],
-      "detected_turf_pixels": 12731,
-      "existing_plot_id": 7,
+      "detected_turf_pixels": 18265,
+      "provisional_existing_plot_id": 10,
       "old_board_center": [
-        369,
-        81
+        252.0,
+        125.0
       ],
       "new_art_center_in_old_board_normalized": [
-        385.849,
-        89.732
+        274.322,
+        138.149
       ],
-      "displacement_old_board_units": 18.98
+      "displacement_old_board_units": 25.91
     },
     {
       "art_order": 9,
       "center_xy": [
-        663,
-        420
+        1542,
+        445
       ],
       "visible_turf_bounds": [
-        543,
-        365,
-        787,
-        476
+        1422,
+        376,
+        1664,
+        515
       ],
-      "detected_turf_pixels": 13618,
-      "existing_plot_id": 8,
+      "detected_turf_pixels": 17819,
+      "provisional_existing_plot_id": 11,
       "old_board_center": [
-        56,
-        125
+        350.0,
+        125.0
       ],
       "new_art_center_in_old_board_normalized": [
-        155.796,
-        135.566
+        362.161,
+        143.636
       ],
-      "displacement_old_board_units": 100.35
+      "displacement_old_board_units": 22.25
     },
     {
       "art_order": 10,
       "center_xy": [
-        993,
-        419
-      ],
-      "visible_turf_bounds": [
-        872,
-        365,
-        1118,
+        227,
         476
       ],
-      "detected_turf_pixels": 14113,
-      "existing_plot_id": 9,
+      "visible_turf_bounds": [
+        85,
+        409,
+        343,
+        556
+      ],
+      "detected_turf_pixels": 17029,
+      "provisional_existing_plot_id": 8,
       "old_board_center": [
-        154,
-        125
+        56.0,
+        125.0
       ],
       "new_art_center_in_old_board_normalized": [
-        233.342,
-        135.244
+        53.314,
+        153.642
       ],
-      "displacement_old_board_units": 80.0
+      "displacement_old_board_units": 28.77
     },
     {
       "art_order": 11,
       "center_xy": [
-        1319,
-        418
+        593,
+        496
       ],
       "visible_turf_bounds": [
-        1203,
-        365,
-        1442,
-        475
+        478,
+        428,
+        706,
+        565
       ],
-      "detected_turf_pixels": 13982,
-      "existing_plot_id": 10,
+      "detected_turf_pixels": 16341,
+      "provisional_existing_plot_id": 12,
       "old_board_center": [
-        252,
-        125
+        75.0,
+        169.0
       ],
       "new_art_center_in_old_board_normalized": [
-        309.948,
-        134.921
+        139.275,
+        160.097
       ],
-      "displacement_old_board_units": 58.79
+      "displacement_old_board_units": 64.89
     },
     {
       "art_order": 12,
       "center_xy": [
-        1648,
-        419
+        375,
+        607
       ],
       "visible_turf_bounds": [
-        1525,
-        365,
-        1773,
-        475
+        237,
+        525,
+        505,
+        692
       ],
-      "detected_turf_pixels": 13967,
-      "existing_plot_id": 11,
+      "detected_turf_pixels": 23692,
+      "provisional_existing_plot_id": 16,
       "old_board_center": [
-        350,
-        125
+        56.0,
+        213.0
       ],
       "new_art_center_in_old_board_normalized": [
-        387.258,
-        135.244
+        88.074,
+        195.926
       ],
-      "displacement_old_board_units": 38.64
+      "displacement_old_board_units": 36.34
     },
     {
       "art_order": 13,
       "center_xy": [
-        292,
-        578
+        792,
+        610
       ],
       "visible_turf_bounds": [
-        164,
-        520,
-        425,
-        637
+        664,
+        538,
+        920,
+        686
       ],
-      "detected_turf_pixels": 16017,
-      "existing_plot_id": 12,
+      "detected_turf_pixels": 18800,
+      "provisional_existing_plot_id": 13,
       "old_board_center": [
-        75,
-        169
+        173.0,
+        169.0
       ],
       "new_art_center_in_old_board_normalized": [
-        68.616,
-        186.565
+        186.013,
+        196.894
       ],
-      "displacement_old_board_units": 18.69
+      "displacement_old_board_units": 30.78
     },
     {
       "art_order": 14,
       "center_xy": [
-        657,
-        575
+        1353,
+        547
       ],
       "visible_turf_bounds": [
-        531,
-        519,
-        784,
-        632
+        1226,
+        473,
+        1481,
+        623
       ],
-      "detected_turf_pixels": 14853,
-      "existing_plot_id": 13,
+      "detected_turf_pixels": 20537,
+      "provisional_existing_plot_id": 14,
       "old_board_center": [
-        173,
-        169
+        271.0,
+        169.0
       ],
       "new_art_center_in_old_board_normalized": [
-        154.386,
-        185.597
+        317.771,
+        176.559
       ],
-      "displacement_old_board_units": 24.94
+      "displacement_old_board_units": 47.38
     },
     {
       "art_order": 15,
       "center_xy": [
-        994,
-        574
+        1736,
+        562
       ],
       "visible_turf_bounds": [
-        868,
-        518,
-        1121,
-        632
+        1622,
+        498,
+        1847,
+        629
       ],
-      "detected_turf_pixels": 14856,
-      "existing_plot_id": 14,
+      "detected_turf_pixels": 15603,
+      "provisional_existing_plot_id": 7,
       "old_board_center": [
-        271,
-        169
+        369.0,
+        81.0
       ],
       "new_art_center_in_old_board_normalized": [
-        233.577,
-        185.274
+        407.724,
+        181.401
       ],
-      "displacement_old_board_units": 40.81
+      "displacement_old_board_units": 107.61
     },
     {
       "art_order": 16,
       "center_xy": [
-        1639,
-        574
+        979,
+        713
       ],
       "visible_turf_bounds": [
-        1518,
-        519,
-        1759,
-        632
+        835,
+        623,
+        1121,
+        804
       ],
-      "detected_turf_pixels": 14678,
-      "existing_plot_id": 15,
+      "detected_turf_pixels": 27923,
+      "provisional_existing_plot_id": 9,
       "old_board_center": [
-        369,
-        169
+        154.0,
+        125.0
       ],
       "new_art_center_in_old_board_normalized": [
-        385.144,
-        185.274
+        229.932,
+        230.14
       ],
-      "displacement_old_board_units": 22.92
+      "displacement_old_board_units": 129.69
     },
     {
       "art_order": 17,
       "center_xy": [
-        263,
-        726
+        1539,
+        666
       ],
       "visible_turf_bounds": [
-        141,
-        671,
-        390,
-        782
+        1405,
+        588,
+        1673,
+        747
       ],
-      "detected_turf_pixels": 14524,
-      "existing_plot_id": 16,
+      "detected_turf_pixels": 22487,
+      "provisional_existing_plot_id": 15,
       "old_board_center": [
-        56,
-        213
+        369.0,
+        169.0
       ],
       "new_art_center_in_old_board_normalized": [
-        61.802,
-        234.336
+        361.456,
+        214.97
       ],
-      "displacement_old_board_units": 22.11
+      "displacement_old_board_units": 46.58
     }
   ],
-  "review_status": "17 visually verified empty parcels. Center detections are candidate seeds only, not hit shapes.",
-  "map_source_sha256": "9f6ba729e3d2ee66d9b8e53ec03c6551bd241077017efa5c603aaf8f4401bf0c",
-  "asset_sha256": "ce709714c3f8c037fa364814cb9b2b1a935d0d52d53e7030aa9a9f48cb6f2fc8",
-  "integration": "Do not replace the QA terrain file directly. Plot polygons, sprite placement, road paths and camera must be mapped together; preserve existing plot IDs and save behavior."
+  "review_status": "17 open parcels, visually checked and detected. Centers and tentative old IDs are not touch/footprint polygons.",
+  "source_sha256": "10120cd550d0ab037f286b6686f9fcca3f0184bd704734726e13e9a198d32942",
+  "integration": "No direct replacement: trace individual polygons and validate parcel overlays, business bases/pivots, HQ reservation, road graph, viewport scaling, and save IDs. Keep this art-only until the candidate meets those guards."
 }
