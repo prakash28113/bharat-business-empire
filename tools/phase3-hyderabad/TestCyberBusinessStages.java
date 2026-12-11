@@ -1,0 +1,23 @@
+package in.bharatempire.game;
+final class TestCyberBusinessStages {
+    private static int checks;
+    private static void check(boolean ok,String what){checks++;if(!ok)throw new AssertionError(what);}
+    public static void main(String[] args){
+        int[] expected={-1,0,0,0,0,1,1,1,1,1,2};
+        for(int slot=-1;slot<=17;slot++)for(int level=-1;level<=11;level++){
+            int target=level<1||level>10?-1:slot==0?expected[level]:slot==2?3:-1;
+            check(HyderabadCyberBuildings.fitIndex(slot,level)==target,"level-to-sprite mapping");
+        }
+        float px=0,py=0;
+        for(int i=0;i<HyderabadCyberBuildings.count();i++){
+            HyderabadCyberBuildings.Fit f=HyderabadCyberBuildings.fit(i);
+            float x=f.left()+f.pivotX*f.scale,y=f.top()+f.pivotY*f.scale;
+            check(HyderabadCyberPlots.hit(x,y,1200,514)==f.shop,"pivot is in the intended lot");
+            if(i==0){px=x;py=y;}
+            if(i<3)check(Math.abs(px-x)<.0001f&&Math.abs(py-y)<.0001f,"Chai pivot stays fixed across stages");
+            check(f.accepts(f.width,f.height)&&!f.accepts(f.width+1,f.height),"exact source dimensions");
+            check(f.left()>=0&&f.top()>=0&&f.right()<1200&&f.bottom()<514,"canvas bounds");
+        }
+        System.out.println(checks+" host checks: committed levels, shared pivot and source bounds.");
+    }
+}

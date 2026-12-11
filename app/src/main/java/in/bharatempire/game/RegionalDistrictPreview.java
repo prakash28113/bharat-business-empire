@@ -62,19 +62,8 @@ final class RegionalDistrictPreview {
         app.add(app.content,app.text(live.active==CityTravelState.City.HYDERABAD
             ?"QA only · Hyderabad neighborhood and business stages · provisional prices"
             :"QA only · schematic plots · provisional prices",13,app.MUTED,true),7);
-        if(BuildConfig.MUMBAI_PHASE3_BUILD&&live.active==CityTravelState.City.HYDERABAD){
-            Bitmap map=qaBitmap("hyderabad/cyber_metro_map.webp");
-            Bitmap train=qaBitmap("hyderabad/cyber_metro_car.webp");
-            if(HyderabadMetroPreview.available(map,train)){
-                boolean mapped=d.catalogue.length==HyderabadCyberPlots.COUNT;
-                for(int i=0;mapped&&i<d.catalogue.length;i++){
-                    RegionalCatalogue.Spec spec=d.catalogue[i];
-                    mapped=HyderabadCyberPlots.slotMatches(i,spec.id,spec.plot);
-                }
-                app.add(app.content,app.text(mapped?"Hyderabad metro · tap a business plot":"Hyderabad metro · animated map preview",14,app.MUTED,true),5);
-                app.add(app.content,new HyderabadMetroPreview(app,map,train,mapped?selected:-1,mapped?this::openPlot:null),8);
-            }
-        }
+        final HyderabadMetroPreview cyber=cyberPreview(d);
+        if(cyber!=null)app.add(app.content,cyber,8);
         PlotBoard board=new PlotBoard(d);
         app.add(app.content,board,12);
         LinearLayout card=app.card();
@@ -142,6 +131,7 @@ final class RegionalDistrictPreview {
             RegionalDistrict q=s.regions.get(starter.city);if(q==null)q=starter;
             q.advance(s.state.tick(System.currentTimeMillis()).account(starter.city).activeMillis);
             board.refresh(q);
+            if(cyber!=null)cyber.refreshBuildings(q.shops[0].level,q.shops[2].level);
             RegionalDistrict.Shop shop=q.shops[selected];
             wallet.setText("District cash "+money(q.cash));
             String text=shop.target>0?"Building level "+shop.target+" · "+Math.max(0,(shop.due-q.clock+999)/1000)+"s"
@@ -357,6 +347,23 @@ final class RegionalDistrictPreview {
         }
         if(!ok||!store.commitDistrict(s,d,live))app.toast("No district change was saved.");
         app.openEmpire(19);
+    }
+    private HyderabadMetroPreview cyberPreview(RegionalDistrict d){
+        if(!BuildConfig.MUMBAI_PHASE3_BUILD||d.city!=CityTravelState.City.HYDERABAD)return null;
+        Bitmap map=qaBitmap("hyderabad/cyber_metro_map.webp");
+        Bitmap train=qaBitmap("hyderabad/cyber_metro_car.webp");
+        if(!HyderabadMetroPreview.available(map,train))return null;
+        boolean mapped=d.catalogue.length==HyderabadCyberPlots.COUNT;
+        for(int i=0;mapped&&i<d.catalogue.length;i++){
+            RegionalCatalogue.Spec spec=d.catalogue[i];
+            mapped=HyderabadCyberPlots.slotMatches(i,spec.id,spec.plot);
+        }
+        Bitmap[] art=mapped?new Bitmap[HyderabadCyberBuildings.count()]:null;
+        if(art!=null)for(int i=0;i<art.length;i++)art[i]=qaBitmap(HyderabadCyberBuildings.fit(i).path);
+        app.add(app.content,app.text(mapped?"Hyderabad metro · tap a business plot":"Hyderabad metro · animated map preview",14,app.MUTED,true),5);
+        HyderabadMetroPreview view=new HyderabadMetroPreview(app,map,train,mapped?selected:-1,mapped?this::openPlot:null,art);
+        if(mapped)view.refreshBuildings(d.shops[0].level,d.shops[2].level);
+        return view;
     }
     // Tiny and QA-only; decode a named bitmap at most once per app process.
     private static final java.util.Map<String,Bitmap> ART=new java.util.HashMap<>();

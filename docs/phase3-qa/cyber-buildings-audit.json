@@ -1,0 +1,86 @@
+{
+  "checks": 2339,
+  "train_track_samples": 535,
+  "placements": [
+    {
+      "shop": 0,
+      "stage": 1,
+      "image": [
+        416,
+        475
+      ],
+      "foot_width": 45.12,
+      "pixel_pivot": [
+        208,
+        360
+      ],
+      "offset": [
+        9,
+        9
+      ],
+      "scale": 0.26857142857142857,
+      "asset": "cyber_chai_1.webp",
+      "sha256": "c2474e457935ee2f16f4ca86157620be94023e9a025570df1702bbfd50113312"
+    },
+    {
+      "shop": 0,
+      "stage": 5,
+      "image": [
+        416,
+        475
+      ],
+      "foot_width": 51.33,
+      "pixel_pivot": [
+        208,
+        360
+      ],
+      "offset": [
+        9,
+        9
+      ],
+      "scale": 0.24857142857142858,
+      "asset": "cyber_chai_5.webp",
+      "sha256": "15d5c7b8bcadd68460b3ed2f3258b9eabb425ae53468fa98f18256460e817060"
+    },
+    {
+      "shop": 0,
+      "stage": 10,
+      "image": [
+        416,
+        475
+      ],
+      "foot_width": 52.5,
+      "pixel_pivot": [
+        208,
+        360
+      ],
+      "offset": [
+        9,
+        9
+      ],
+      "scale": 0.21428571428571427,
+      "asset": "cyber_chai_10.webp",
+      "sha256": "106120e0ba5c8aeeb8cb6276a56b57eaa41d7b3a80b6b2f764d3e689888c4763"
+    },
+    {
+      "shop": 2,
+      "stage": 1,
+      "image": [
+        340,
+        323
+      ],
+      "foot_width": 54.95,
+      "pixel_pivot": [
+        169.064,
+        250.75
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.35,
+      "asset": "cyber_kirana_1.webp",
+      "sha256": "3b3bb95f0c2f9eb512374ac7f4b7c02d13f6509ec1fe451d9635bae45f8970e2"
+    }
+  ]
+}

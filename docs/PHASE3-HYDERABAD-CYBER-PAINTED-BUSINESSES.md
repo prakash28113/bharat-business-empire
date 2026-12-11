@@ -1,0 +1,5 @@
+# Hyderabad Cyber map: first grounded business art (QA only)
+
+The real sandbox Chai Stall (lot 01) now displays original Irani Chai artwork for completed levels 1, 5 and 10. Completed levels 2–4 or 6–9 retain the previous art. All three Chai drawings use one shared ground contact, inset 9 logical pixels on both axes to protect the rail. The second pilot, Kirana (lot 03), displays its fitted starter art, pending new painted upgrades. Empty plots stay empty; the current committed level drives the art, not pending construction. No prices, shops, saved data, touch polygons or other regions changed. The existing fallback board is intact.
+
+2,339 art and alpha checks covered eight widths, other plot polygons, and 535 rail samples. No business sprite or sampled train silhouette collisions occurred. 262 host Java assertions covered stage mapping, fixed pivots, source dimensions and bounds. The WebP files preserve the decoded pixels exactly. Actual Android compile, Canvas, frame-rate and device testing are open. No live Alpha change.
