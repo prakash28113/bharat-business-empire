@@ -16,8 +16,8 @@ import android.view.ViewConfiguration;
 /** QA Cyber map: painted metro plus taps into the existing Hyderabad business controls. */
 final class HyderabadMetroPreview extends View {
     private final Bitmap background;
-    private final Bitmap[] train=new Bitmap[2];
-    private static final float BODY_NEAR_BIAS=5.0f;
+    private final Bitmap[] train=new Bitmap[3];
+    private static final float BODY_NEAR_BIAS=-1.0f;
     private final Paint jointPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint selectionPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path selection=new Path();
@@ -120,7 +120,7 @@ final class HyderabadMetroPreview extends View {
             values[2]-=BODY_NEAR_BIAS*(float)(dy/length);
             values[5]+=BODY_NEAR_BIAS*(float)(dx/length);
             transform.setValues(values);
-            canvas.drawBitmap(train[i==0?0:1],transform,paint);
+            canvas.drawBitmap(train[i],transform,paint);
         }
         canvas.restore();
         selectionPaint.setColor(0xb03c2a1d);selectionPaint.setStrokeWidth(6f);
