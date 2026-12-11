@@ -1,0 +1,24 @@
+package in.bharatempire.game;
+
+/** Exact bogie-to-rail alignment in the QA map projection; independent of Android. */
+final class HyderabadMetroProjection {
+    static final int MAP_W=1200, MAP_H=514, CAR_W=444, CAR_H=222;
+    static final double AX=198.0*CAR_W/1774, AY=793.0*CAR_H/887;
+    static final double BX=1554.0*CAR_W/1774, BY=405.0*CAR_H/887;
+    private static final double DX=BX-AX, DY=BY-AY, SOURCE=Math.hypot(DX,DY);
+    private static final double CS=DX/SOURCE, SS=DY/SOURCE;
+    private static final double PROFILE=1.12;
+    private HyderabadMetroProjection(){}
+
+    static void matrix(HyderabadMetroMotion.Car car,float[] out){
+        double dx=car.frontX-car.rearX,dy=car.frontY-car.rearY;
+        // Compose target rotation, longitudinal/perpendicular scale, source rotation.
+        double a=(dx*CS+dy*PROFILE*SS)/SOURCE;
+        double b=(dx*SS-dy*PROFILE*CS)/SOURCE;
+        double c=(dy*CS-dx*PROFILE*SS)/SOURCE;
+        double d=(dy*SS+dx*PROFILE*CS)/SOURCE;
+        out[0]=(float)a;out[1]=(float)b;out[2]=(float)(car.rearX-a*AX-b*AY);
+        out[3]=(float)c;out[4]=(float)d;out[5]=(float)(car.rearY-c*AX-d*AY);
+        out[6]=0;out[7]=0;out[8]=1;
+    }
+}

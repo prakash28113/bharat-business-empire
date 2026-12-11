@@ -62,6 +62,14 @@ final class RegionalDistrictPreview {
         app.add(app.content,app.text(live.active==CityTravelState.City.HYDERABAD
             ?"QA only · Hyderabad neighborhood and business stages · provisional prices"
             :"QA only · schematic plots · provisional prices",13,app.MUTED,true),7);
+        if(BuildConfig.MUMBAI_PHASE3_BUILD&&live.active==CityTravelState.City.HYDERABAD){
+            Bitmap map=qaBitmap("hyderabad/cyber_metro_map.webp");
+            Bitmap train=qaBitmap("hyderabad/cyber_metro_car.webp");
+            if(HyderabadMetroPreview.available(map,train)){
+                app.add(app.content,app.text("Hyderabad metro · animated map preview",14,app.MUTED,true),5);
+                app.add(app.content,new HyderabadMetroPreview(app,map,train),8);
+            }
+        }
         PlotBoard board=new PlotBoard(d);
         app.add(app.content,board,12);
         LinearLayout card=app.card();
