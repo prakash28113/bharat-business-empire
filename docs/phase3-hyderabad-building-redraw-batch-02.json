@@ -1,0 +1,189 @@
+{
+  "status": "desktop candidates only; stage 1/5 and Android remain",
+  "map_size": [
+    1200,
+    514
+  ],
+  "fits": [
+    {
+      "id": "vegetable",
+      "lot": 2,
+      "stage": 10,
+      "axis_target": [
+        0.5714284857142858,
+        -0.5263159875347305
+      ],
+      "axis_raw": [
+        0.45200698080279234,
+        -0.47282608695652173
+      ],
+      "y_stretch": 1.1869649902426525,
+      "y_shear": 0.03491202415608863,
+      "fit_inset_map": 0.08706024601587938,
+      "lot_inset_map": 12.576999523591713,
+      "ground_footprint_width_map": 60.38469387755106,
+      "footprint_map": [
+        [
+          341.1550930612245,
+          174.04282573663704
+        ],
+        [
+          371.9110304761905,
+          191.6176444803944
+        ],
+        [
+          401.53978693877553,
+          176.02355626336293
+        ],
+        [
+          370.7838495238095,
+          158.44873751960557
+        ]
+      ],
+      "asset_png": "fitted/vegetable-l10-fitted.png",
+      "png_sha256": "d33ebd5a7c9d0e6dbe565b048fa1c2665e46c97c5a759f8d945895104cf1bf8a",
+      "asset_webp": "fitted/vegetable-l10-fitted.webp",
+      "webp_sha256": "fcb71a7cacc1bd96e93dd7bac9089e09d284fe7938bca56f985ba76aca05e727",
+      "input_sha256": "ab7dad3bb5faca65cd99a0f9371a3459895df8be55321b4fdacc9ec2c73bf310",
+      "image": [
+        360,
+        314
+      ],
+      "pixel_pivot": [
+        180.31386224934613,
+        202.62554732763584
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.17101541698160744,
+      "position1200": [
+        340.510989659864,
+        140.3810985326379
+      ],
+      "alpha_clearance_checks": 50,
+      "bridge_render_clip_intersection_px": 0
+    },
+    {
+      "id": "kirana",
+      "lot": 3,
+      "stage": 10,
+      "axis_target": [
+        0.49999948108136166,
+        -0.5294113738756624
+      ],
+      "axis_raw": [
+        0.4206896551724138,
+        -0.4298245614035088
+      ],
+      "y_stretch": 1.2103393863318592,
+      "y_shear": -0.009177777996179082,
+      "fit_inset_map": 0.10844144915562562,
+      "lot_inset_map": 13.52149748280046,
+      "ground_footprint_width_map": 71.6608163265305,
+      "footprint_map": [
+        [
+          569.9222718367348,
+          192.8436713266161
+        ],
+        [
+          606.0642487666371,
+          210.91464103682185
+        ],
+        [
+          641.5830881632653,
+          192.11056347338388
+        ],
+        [
+          605.441111233363,
+          174.03959376317815
+        ]
+      ],
+      "asset_png": "fitted/kirana-l10-fitted.png",
+      "png_sha256": "45ea919d79083ceb3c1007c4282bf215a9701119ab1057e2e736d9b43992906c",
+      "asset_webp": "fitted/kirana-l10-fitted.webp",
+      "webp_sha256": "e6a76bd247ed049af3d8c377542047dda6e1db637c6e68ac356626d92b2436bf",
+      "input_sha256": "854f091d3803bcadc166f6a1ed866b9b8dbed854020c719025e406a71d536b9a",
+      "image": [
+        360,
+        305
+      ],
+      "pixel_pivot": [
+        179.70099667774087,
+        207.39233459641935
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.20840488612836433,
+      "position1200": [
+        568.3021142502218,
+        149.2555415245376
+      ],
+      "alpha_clearance_checks": 49,
+      "bridge_render_clip_intersection_px": 0
+    },
+    {
+      "id": "restaurant",
+      "lot": 4,
+      "stage": 10,
+      "axis_target": [
+        0.5522396282027633,
+        -0.48648615054802674
+      ],
+      "axis_raw": [
+        0.45652173913043476,
+        -0.5637342908438061
+      ],
+      "y_stretch": 1.0181030527964783,
+      "y_shear": 0.0874534519261102,
+      "fit_inset_map": 0.1724625595870629,
+      "lot_inset_map": 10.664559716645543,
+      "ground_footprint_width_map": 67.92163265306112,
+      "footprint_map": [
+        [
+          691.2704636734694,
+          129.5074731485139
+        ],
+        [
+          728.8534039546339,
+          150.26226211615088
+        ],
+        [
+          759.1920963265305,
+          135.50290845148612
+        ],
+        [
+          721.609156045366,
+          114.74811948384914
+        ]
+      ],
+      "asset_png": "fitted/restaurant-l10-fitted.png",
+      "png_sha256": "d9eb17414cdeac14da14b7cdfcaad1ee5cf4733d31285524afc5d5b3d68e1716",
+      "asset_webp": "fitted/restaurant-l10-fitted.webp",
+      "webp_sha256": "308f33a871e71b30a6603b899d96576f9a9c41a3db387415cc97b1207423f3a0",
+      "input_sha256": "69b62d69e759bd5ce794bcce993717b916a271a938781c9ac76395658f7859a2",
+      "image": [
+        360,
+        291
+      ],
+      "pixel_pivot": [
+        180.0,
+        177.69438504763215
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.19260500393688618,
+      "position1200": [
+        690.5623792913605,
+        98.28036306833825
+      ],
+      "alpha_clearance_checks": 48,
+      "bridge_render_clip_intersection_px": 0
+    }
+  ]
+}
