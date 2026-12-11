@@ -34,7 +34,10 @@ final class HyderabadCyberBuildings {
         new Fit(4,10,560,592,"hyderabad/cyber_clothing_10.webp",249f,462f,0f,0f,.2857142857f),
         new Fit(5,1,560,592,"hyderabad/cyber_salon_1.webp",268f,462f,0f,0f,.2857142857f),
         new Fit(5,5,560,592,"hyderabad/cyber_salon_5.webp",237.5f,462f,0f,0f,.2857142857f),
-        new Fit(5,10,560,592,"hyderabad/cyber_salon_10.webp",232f,462f,0f,0f,.2857142857f)
+        new Fit(5,10,560,592,"hyderabad/cyber_salon_10.webp",232f,462f,0f,0f,.2857142857f),
+        new Fit(6,1,560,592,"hyderabad/cyber_gym_1.webp",266f,462f,0f,0f,.2857142857f),
+        new Fit(6,5,560,592,"hyderabad/cyber_gym_5.webp",223.5f,462f,0f,0f,.2857142857f),
+        new Fit(6,10,560,592,"hyderabad/cyber_gym_10.webp",208f,462f,0f,0f,.2857142857f)
     };
     private static final int[] DRAW_SHOPS=drawOrder();
     private HyderabadCyberBuildings(){}
