@@ -1,0 +1,118 @@
+{
+  "status": "art-only QA candidate; no runtime slot assignment or Android verification",
+  "placement": {
+    "lot": 13,
+    "hit_polygon_uv": [
+      [
+        0.4125,
+        0.6653696
+      ],
+      [
+        0.4725,
+        0.7256809
+      ],
+      [
+        0.3983333,
+        0.8268482
+      ],
+      [
+        0.3458333,
+        0.7684825
+      ]
+    ],
+    "building_ground_anchor_uv": [
+      0.4052142,
+      0.7484173
+    ],
+    "green_share": 0.9954,
+    "native_hit_area_px": 15597
+  },
+  "source_map_sha256": "d9a731c9b9371c790afc580e970afdd27caf00503426a3f0c00329a78b502edf",
+  "checked_viewport_widths": [
+    320,
+    360,
+    412,
+    648,
+    900,
+    1915,
+    7680
+  ],
+  "ground_footprint_assertions": 168,
+  "stages": [
+    {
+      "stage": 1,
+      "source": "irani-stage1-ref.png",
+      "source_sha256": "061241879eaa458435df6d3afa93188afc9c1dcebb9df457c80293a6bfbf37fe",
+      "source_size": [
+        340,
+        323
+      ],
+      "candidate": "irani-chai-stage-1-cyber-fit.png",
+      "asset_sha256": "aa5be67dace3d11c02d006ed10f6f762c3ba9bc9d6ee96ce6af4a8b9fee6befc",
+      "ground_pixel": [
+        208,
+        360
+      ],
+      "canvas_size": [
+        416,
+        475
+      ],
+      "measured_base_slopes_after_projection": [
+        0.4937,
+        -0.5063
+      ],
+      "footprint_width_at_1200": 48,
+      "preview_lot": 13
+    },
+    {
+      "stage": 5,
+      "source": "irani-stage5-master.png",
+      "source_sha256": "31c401916f80251237e8f32d48ed85b420e8cfe9bdc8e9cf7750146b5803a421",
+      "source_size": [
+        1336,
+        1177
+      ],
+      "candidate": "irani-chai-stage-5-cyber-fit.png",
+      "asset_sha256": "fca5b35fda6a7899a076425d13caccead3d3562c18f193b1a43c9395b390d055",
+      "ground_pixel": [
+        208,
+        360
+      ],
+      "canvas_size": [
+        416,
+        475
+      ],
+      "measured_base_slopes_after_projection": [
+        0.4869,
+        -0.5131
+      ],
+      "footprint_width_at_1200": 59,
+      "preview_lot": 13
+    },
+    {
+      "stage": 10,
+      "source": "irani-stage10-master.png",
+      "source_sha256": "e44688b396453e7dc933c4c8a780a474ce49a5674188b145887e9f0cdd8100ee",
+      "source_size": [
+        1316,
+        1195
+      ],
+      "candidate": "irani-chai-stage-10-cyber-fit.png",
+      "asset_sha256": "d7353d51d7117c6a91bab05ff71908610df28a834ea488ea33d737272b5fa433",
+      "ground_pixel": [
+        208,
+        360
+      ],
+      "canvas_size": [
+        416,
+        475
+      ],
+      "measured_base_slopes_after_projection": [
+        0.4666,
+        -0.5334
+      ],
+      "footprint_width_at_1200": 70,
+      "preview_lot": 13
+    }
+  ]
+}
