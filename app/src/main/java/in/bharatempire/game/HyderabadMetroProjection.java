@@ -7,7 +7,9 @@ final class HyderabadMetroProjection {
     static final double BX=1554.0*CAR_W/1774, BY=405.0*CAR_H/887;
     private static final double DX=BX-AX, DY=BY-AY, SOURCE=Math.hypot(DX,DY);
     private static final double CS=DX/SOURCE, SS=DY/SOURCE;
-    private static final double PROFILE=1.12;
+    // Deepen the visible roof and side around the bogie line. The wheels,
+    // coupler positions and edge-to-edge timing must stay exactly on the route.
+    private static final double PROFILE=1.68;
     private HyderabadMetroProjection(){}
 
     static void matrix(HyderabadMetroMotion.Car car,float[] out){

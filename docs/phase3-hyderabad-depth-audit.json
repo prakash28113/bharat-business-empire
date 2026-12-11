@@ -1,0 +1,461 @@
+[
+  {
+    "name": "Irani Chai",
+    "stage": 1,
+    "visible_w": 45.9,
+    "visible_h": 52.1,
+    "height_over_width": 1.13,
+    "ground_width": 45.12,
+    "ground_to_plot_width": 0.39
+  },
+  {
+    "name": "Irani Chai",
+    "stage": 5,
+    "visible_w": 52.7,
+    "visible_h": 68.6,
+    "height_over_width": 1.3,
+    "ground_width": 51.33,
+    "ground_to_plot_width": 0.44
+  },
+  {
+    "name": "Irani Chai",
+    "stage": 10,
+    "visible_w": 55.9,
+    "visible_h": 87.9,
+    "height_over_width": 1.57,
+    "ground_width": 52.5,
+    "ground_to_plot_width": 0.45
+  },
+  {
+    "name": "Vegetable Shop",
+    "stage": 1,
+    "visible_w": 47.1,
+    "visible_h": 60.6,
+    "height_over_width": 1.28,
+    "ground_width": 47.0,
+    "ground_to_plot_width": 0.34
+  },
+  {
+    "name": "Vegetable Shop",
+    "stage": 5,
+    "visible_w": 56.0,
+    "visible_h": 61.4,
+    "height_over_width": 1.1,
+    "ground_width": 56.0,
+    "ground_to_plot_width": 0.4
+  },
+  {
+    "name": "Vegetable Shop",
+    "stage": 10,
+    "visible_w": 66.0,
+    "visible_h": 101.7,
+    "height_over_width": 1.54,
+    "ground_width": 66.0,
+    "ground_to_plot_width": 0.47
+  },
+  {
+    "name": "Kirana",
+    "stage": 1,
+    "visible_w": 54.9,
+    "visible_h": 68.2,
+    "height_over_width": 1.24,
+    "ground_width": 54.95,
+    "ground_to_plot_width": 0.39
+  },
+  {
+    "name": "Kirana",
+    "stage": 5,
+    "visible_w": 62.9,
+    "visible_h": 70.6,
+    "height_over_width": 1.12,
+    "ground_width": 63.0,
+    "ground_to_plot_width": 0.44
+  },
+  {
+    "name": "Kirana",
+    "stage": 10,
+    "visible_w": 72.0,
+    "visible_h": 107.4,
+    "height_over_width": 1.49,
+    "ground_width": 72.0,
+    "ground_to_plot_width": 0.51
+  },
+  {
+    "name": "Restaurant",
+    "stage": 1,
+    "visible_w": 48.0,
+    "visible_h": 65.7,
+    "height_over_width": 1.37,
+    "ground_width": 48.0,
+    "ground_to_plot_width": 0.34
+  },
+  {
+    "name": "Restaurant",
+    "stage": 5,
+    "visible_w": 58.0,
+    "visible_h": 65.7,
+    "height_over_width": 1.13,
+    "ground_width": 58.0,
+    "ground_to_plot_width": 0.41
+  },
+  {
+    "name": "Restaurant",
+    "stage": 10,
+    "visible_w": 68.3,
+    "visible_h": 93.4,
+    "height_over_width": 1.37,
+    "ground_width": 68.0,
+    "ground_to_plot_width": 0.48
+  },
+  {
+    "name": "Clothing Store",
+    "stage": 1,
+    "visible_w": 48.0,
+    "visible_h": 73.4,
+    "height_over_width": 1.53,
+    "ground_width": 48.0,
+    "ground_to_plot_width": 0.35
+  },
+  {
+    "name": "Clothing Store",
+    "stage": 5,
+    "visible_w": 58.0,
+    "visible_h": 55.7,
+    "height_over_width": 0.96,
+    "ground_width": 58.0,
+    "ground_to_plot_width": 0.42
+  },
+  {
+    "name": "Clothing Store",
+    "stage": 10,
+    "visible_w": 68.3,
+    "visible_h": 111.7,
+    "height_over_width": 1.64,
+    "ground_width": 68.0,
+    "ground_to_plot_width": 0.49
+  },
+  {
+    "name": "Salon",
+    "stage": 1,
+    "visible_w": 48.3,
+    "visible_h": 70.6,
+    "height_over_width": 1.46,
+    "ground_width": 48.0,
+    "ground_to_plot_width": 0.39
+  },
+  {
+    "name": "Salon",
+    "stage": 5,
+    "visible_w": 58.0,
+    "visible_h": 79.1,
+    "height_over_width": 1.36,
+    "ground_width": 58.0,
+    "ground_to_plot_width": 0.48
+  },
+  {
+    "name": "Salon",
+    "stage": 10,
+    "visible_w": 68.0,
+    "visible_h": 104.3,
+    "height_over_width": 1.53,
+    "ground_width": 68.0,
+    "ground_to_plot_width": 0.56
+  },
+  {
+    "name": "Gym",
+    "stage": 1,
+    "visible_w": 48.0,
+    "visible_h": 77.1,
+    "height_over_width": 1.61,
+    "ground_width": 48.0,
+    "ground_to_plot_width": 0.36
+  },
+  {
+    "name": "Gym",
+    "stage": 5,
+    "visible_w": 58.0,
+    "visible_h": 68.9,
+    "height_over_width": 1.19,
+    "ground_width": 58.0,
+    "ground_to_plot_width": 0.43
+  },
+  {
+    "name": "Gym",
+    "stage": 10,
+    "visible_w": 68.0,
+    "visible_h": 102.3,
+    "height_over_width": 1.5,
+    "ground_width": 68.0,
+    "ground_to_plot_width": 0.51
+  },
+  {
+    "name": "Pharmacy",
+    "stage": 1,
+    "visible_w": 48.3,
+    "visible_h": 68.3,
+    "height_over_width": 1.41,
+    "ground_width": 48.0,
+    "ground_to_plot_width": 0.4
+  },
+  {
+    "name": "Pharmacy",
+    "stage": 5,
+    "visible_w": 58.0,
+    "visible_h": 69.4,
+    "height_over_width": 1.2,
+    "ground_width": 58.0,
+    "ground_to_plot_width": 0.48
+  },
+  {
+    "name": "Pharmacy",
+    "stage": 10,
+    "visible_w": 68.3,
+    "visible_h": 88.3,
+    "height_over_width": 1.29,
+    "ground_width": 68.0,
+    "ground_to_plot_width": 0.56
+  },
+  {
+    "name": "Hotel",
+    "stage": 1,
+    "visible_w": 36.9,
+    "visible_h": 78.3,
+    "height_over_width": 2.12,
+    "ground_width": 37.0,
+    "ground_to_plot_width": 0.29
+  },
+  {
+    "name": "Hotel",
+    "stage": 5,
+    "visible_w": 50.0,
+    "visible_h": 75.4,
+    "height_over_width": 1.51,
+    "ground_width": 50.0,
+    "ground_to_plot_width": 0.39
+  },
+  {
+    "name": "Hotel",
+    "stage": 10,
+    "visible_w": 54.0,
+    "visible_h": 102.0,
+    "height_over_width": 1.89,
+    "ground_width": 54.0,
+    "ground_to_plot_width": 0.42
+  },
+  {
+    "name": "Cinema",
+    "stage": 1,
+    "visible_w": 42.0,
+    "visible_h": 58.6,
+    "height_over_width": 1.39,
+    "ground_width": 42.0,
+    "ground_to_plot_width": 0.33
+  },
+  {
+    "name": "Cinema",
+    "stage": 5,
+    "visible_w": 52.0,
+    "visible_h": 60.3,
+    "height_over_width": 1.16,
+    "ground_width": 52.0,
+    "ground_to_plot_width": 0.41
+  },
+  {
+    "name": "Cinema",
+    "stage": 10,
+    "visible_w": 62.0,
+    "visible_h": 84.6,
+    "height_over_width": 1.36,
+    "ground_width": 62.0,
+    "ground_to_plot_width": 0.49
+  },
+  {
+    "name": "Shopping Mall",
+    "stage": 1,
+    "visible_w": 44.0,
+    "visible_h": 42.6,
+    "height_over_width": 0.97,
+    "ground_width": 44.0,
+    "ground_to_plot_width": 0.34
+  },
+  {
+    "name": "Shopping Mall",
+    "stage": 5,
+    "visible_w": 55.1,
+    "visible_h": 49.1,
+    "height_over_width": 0.89,
+    "ground_width": 55.0,
+    "ground_to_plot_width": 0.43
+  },
+  {
+    "name": "Shopping Mall",
+    "stage": 10,
+    "visible_w": 64.0,
+    "visible_h": 63.1,
+    "height_over_width": 0.99,
+    "ground_width": 64.0,
+    "ground_to_plot_width": 0.5
+  },
+  {
+    "name": "Hospital",
+    "stage": 1,
+    "visible_w": 43.1,
+    "visible_h": 38.9,
+    "height_over_width": 0.9,
+    "ground_width": 43.0,
+    "ground_to_plot_width": 0.25
+  },
+  {
+    "name": "Hospital",
+    "stage": 5,
+    "visible_w": 54.0,
+    "visible_h": 44.9,
+    "height_over_width": 0.83,
+    "ground_width": 54.0,
+    "ground_to_plot_width": 0.31
+  },
+  {
+    "name": "Hospital",
+    "stage": 10,
+    "visible_w": 60.9,
+    "visible_h": 49.1,
+    "height_over_width": 0.81,
+    "ground_width": 61.0,
+    "ground_to_plot_width": 0.35
+  },
+  {
+    "name": "Factory",
+    "stage": 1,
+    "visible_w": 42.0,
+    "visible_h": 50.3,
+    "height_over_width": 1.2,
+    "ground_width": 42.0,
+    "ground_to_plot_width": 0.28
+  },
+  {
+    "name": "Factory",
+    "stage": 5,
+    "visible_w": 52.0,
+    "visible_h": 63.4,
+    "height_over_width": 1.22,
+    "ground_width": 52.0,
+    "ground_to_plot_width": 0.34
+  },
+  {
+    "name": "Factory",
+    "stage": 10,
+    "visible_w": 62.0,
+    "visible_h": 52.9,
+    "height_over_width": 0.85,
+    "ground_width": 62.0,
+    "ground_to_plot_width": 0.41
+  },
+  {
+    "name": "IT Company",
+    "stage": 1,
+    "visible_w": 39.1,
+    "visible_h": 38.6,
+    "height_over_width": 0.99,
+    "ground_width": 39.0,
+    "ground_to_plot_width": 0.25
+  },
+  {
+    "name": "IT Company",
+    "stage": 5,
+    "visible_w": 48.0,
+    "visible_h": 48.6,
+    "height_over_width": 1.01,
+    "ground_width": 48.0,
+    "ground_to_plot_width": 0.31
+  },
+  {
+    "name": "IT Company",
+    "stage": 10,
+    "visible_w": 54.3,
+    "visible_h": 69.7,
+    "height_over_width": 1.28,
+    "ground_width": 54.0,
+    "ground_to_plot_width": 0.35
+  },
+  {
+    "name": "Bank",
+    "stage": 1,
+    "visible_w": 42.0,
+    "visible_h": 43.1,
+    "height_over_width": 1.03,
+    "ground_width": 42.0,
+    "ground_to_plot_width": 0.3
+  },
+  {
+    "name": "Bank",
+    "stage": 5,
+    "visible_w": 50.0,
+    "visible_h": 36.9,
+    "height_over_width": 0.74,
+    "ground_width": 50.0,
+    "ground_to_plot_width": 0.36
+  },
+  {
+    "name": "Bank",
+    "stage": 10,
+    "visible_w": 58.0,
+    "visible_h": 59.4,
+    "height_over_width": 1.02,
+    "ground_width": 58.0,
+    "ground_to_plot_width": 0.41
+  },
+  {
+    "name": "Pharma Lab",
+    "stage": 1,
+    "visible_w": 44.0,
+    "visible_h": 34.0,
+    "height_over_width": 0.77,
+    "ground_width": 44.0,
+    "ground_to_plot_width": 0.25
+  },
+  {
+    "name": "Pharma Lab",
+    "stage": 5,
+    "visible_w": 54.0,
+    "visible_h": 46.0,
+    "height_over_width": 0.85,
+    "ground_width": 54.0,
+    "ground_to_plot_width": 0.31
+  },
+  {
+    "name": "Pharma Lab",
+    "stage": 10,
+    "visible_w": 64.0,
+    "visible_h": 42.9,
+    "height_over_width": 0.67,
+    "ground_width": 64.0,
+    "ground_to_plot_width": 0.37
+  },
+  {
+    "name": "EV Manufacturing",
+    "stage": 1,
+    "visible_w": 55.4,
+    "visible_h": 44.9,
+    "height_over_width": 0.81,
+    "ground_width": 46.0,
+    "ground_to_plot_width": 0.25
+  },
+  {
+    "name": "EV Manufacturing",
+    "stage": 5,
+    "visible_w": 56.0,
+    "visible_h": 54.6,
+    "height_over_width": 0.97,
+    "ground_width": 56.0,
+    "ground_to_plot_width": 0.3
+  },
+  {
+    "name": "EV Manufacturing",
+    "stage": 10,
+    "visible_w": 66.0,
+    "visible_h": 59.4,
+    "height_over_width": 0.9,
+    "ground_width": 66.0,
+    "ground_to_plot_width": 0.35
+  }
+]
