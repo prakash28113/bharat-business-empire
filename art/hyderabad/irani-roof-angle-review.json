@@ -1,0 +1,41 @@
+[
+  {
+    "level": 1,
+    "approx_projected_eaves_slope_magnitudes": [
+      0.487,
+      0.487
+    ],
+    "projected_wall_base_slope": [
+      0.4937,
+      -0.5063
+    ],
+    "verdict": "close",
+    "scope": "Visually marked eave edges, not a calibrated cadastral survey; target slope magnitude 0.5."
+  },
+  {
+    "level": 5,
+    "approx_projected_eaves_slope_magnitudes": [
+      0.443,
+      0.483
+    ],
+    "projected_wall_base_slope": [
+      0.4869,
+      -0.5131
+    ],
+    "verdict": "uneven; revision required",
+    "scope": "Visually marked eave edges, not a calibrated cadastral survey; target slope magnitude 0.5."
+  },
+  {
+    "level": 10,
+    "approx_projected_eaves_slope_magnitudes": [
+      0.316,
+      0.344
+    ],
+    "projected_wall_base_slope": [
+      0.4666,
+      -0.5334
+    ],
+    "verdict": "too shallow; revision required",
+    "scope": "Visually marked eave edges, not a calibrated cadastral survey; target slope magnitude 0.5."
+  }
+]
