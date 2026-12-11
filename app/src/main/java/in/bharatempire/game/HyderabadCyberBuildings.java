@@ -25,16 +25,41 @@ final class HyderabadCyberBuildings {
         new Fit(2,10,520,620,"hyderabad/cyber_kirana_10.webp",260f,500f,0f,0f,.2857142857f),
         new Fit(1,1,520,620,"hyderabad/cyber_vegetable_1.webp",254f,500f,0f,0f,.2857142857f),
         new Fit(1,5,520,620,"hyderabad/cyber_vegetable_5.webp",219.5f,500f,0f,0f,.2857142857f),
-        new Fit(1,10,520,620,"hyderabad/cyber_vegetable_10.webp",239f,500f,0f,0f,.2857142857f)
+        new Fit(1,10,520,620,"hyderabad/cyber_vegetable_10.webp",239f,500f,0f,0f,.2857142857f),
+        new Fit(3,1,560,592,"hyderabad/cyber_restaurant_1.webp",265f,462f,0f,0f,.2857142857f),
+        new Fit(3,5,560,592,"hyderabad/cyber_restaurant_5.webp",241.5f,462f,0f,0f,.2857142857f),
+        new Fit(3,10,560,592,"hyderabad/cyber_restaurant_10.webp",220.5f,462f,0f,0f,.2857142857f)
     };
+    private static final int[] DRAW_SHOPS=drawOrder();
     private HyderabadCyberBuildings(){}
     static int count(){return FITS.length;}
     static Fit fit(int index){return FITS[index];}
+    static int drawShopCount(){return DRAW_SHOPS.length;}
+    static int drawShop(int i){return DRAW_SHOPS[i];}
     static int fitIndex(int shop,int level){
         if(level<1||level>10)return -1;
-        if(shop==0)return level==10?2:level>=5?1:0;
-        if(shop==2)return level==10?5:level>=5?4:3;
-        if(shop==1)return level==10?8:level>=5?7:6;
-        return -1;
+        int best=-1;
+        for(int i=0;i<FITS.length;i++){
+            Fit f=FITS[i];
+            if(f.shop==shop&&f.stage<=level&&(best<0||f.stage>FITS[best].stage))best=i;
+        }
+        return best;
+    }
+    private static int[] drawOrder(){
+        boolean[] seen=new boolean[HyderabadCyberPlots.COUNT];
+        int n=0;
+        for(Fit f:FITS)if(!seen[f.shop]){seen[f.shop]=true;n++;}
+        int[] rows=new int[n];int filled=0;
+        for(int shop=0;shop<seen.length;shop++){
+            if(!seen[shop])continue;
+            int i=filled++;
+            while(i>0&&depth(rows[i-1])>depth(shop)){rows[i]=rows[i-1];i--;}
+            rows[i]=shop;
+        }
+        return rows;
+    }
+    private static float depth(int shop){
+        Fit ground=FITS[fitIndex(shop,1)];
+        return HyderabadCyberPlots.anchorY(shop)+ground.offsetY;
     }
 }

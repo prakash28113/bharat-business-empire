@@ -131,7 +131,7 @@ final class RegionalDistrictPreview {
             RegionalDistrict q=s.regions.get(starter.city);if(q==null)q=starter;
             q.advance(s.state.tick(System.currentTimeMillis()).account(starter.city).activeMillis);
             board.refresh(q);
-            if(cyber!=null)cyber.refreshBuildings(q.shops[0].level,q.shops[1].level,q.shops[2].level);
+            if(cyber!=null)cyber.refreshBuildings(q);
             RegionalDistrict.Shop shop=q.shops[selected];
             wallet.setText("District cash "+money(q.cash));
             String text=shop.target>0?"Building level "+shop.target+" · "+Math.max(0,(shop.due-q.clock+999)/1000)+"s"
@@ -362,7 +362,7 @@ final class RegionalDistrictPreview {
         if(art!=null)for(int i=0;i<art.length;i++)art[i]=qaBitmap(HyderabadCyberBuildings.fit(i).path);
         app.add(app.content,app.text(mapped?"Hyderabad metro · tap a business plot":"Hyderabad metro · animated map preview",14,app.MUTED,true),5);
         HyderabadMetroPreview view=new HyderabadMetroPreview(app,map,train,mapped?selected:-1,mapped?this::openPlot:null,art);
-        if(mapped)view.refreshBuildings(d.shops[0].level,d.shops[1].level,d.shops[2].level);
+        if(mapped)view.refreshBuildings(d);
         return view;
     }
     // Tiny and QA-only; decode a named bitmap at most once per app process.

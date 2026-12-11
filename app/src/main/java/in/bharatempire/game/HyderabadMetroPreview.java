@@ -24,7 +24,7 @@ final class HyderabadMetroPreview extends View {
     private final int touchSlop;
     private final RectF buildingBounds=new RectF();
     private final Bitmap[] buildings;
-    private int chaiFit=-1,vegetableFit=-1,kiranaFit=-1;
+    private final int[] activeFits=new int[HyderabadCyberBuildings.drawShopCount()];
     private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Rect visible=new Rect();
     private final RectF box=new RectF(0,0,HyderabadMetroProjection.MAP_W,HyderabadMetroProjection.MAP_H);
@@ -35,6 +35,7 @@ final class HyderabadMetroPreview extends View {
     HyderabadMetroPreview(Context context,Bitmap map,Bitmap rollingStock,int selected,Selection openBusiness,Bitmap[] buildingArt){
         super(context);background=map;train=rollingStock;this.openBusiness=openBusiness;
         buildings=buildingArt;
+        java.util.Arrays.fill(activeFits,-1);
         touchSlop=ViewConfiguration.get(context).getScaledTouchSlop();
         selectionPaint.setStyle(Paint.Style.STROKE);selectionPaint.setStrokeWidth(3f);
         if(selected>=0&&selected<HyderabadCyberPlots.COUNT){
@@ -53,13 +54,16 @@ final class HyderabadMetroPreview extends View {
         int w=MeasureSpec.getSize(width);
         setMeasuredDimension(w,Math.round(w*HyderabadMetroProjection.MAP_H/(float)HyderabadMetroProjection.MAP_W));
     }
-    void refreshBuildings(int chaiLevel,int vegetableLevel,int kiranaLevel){
-        int nextChai=HyderabadCyberBuildings.fitIndex(0,chaiLevel);
-        int nextVegetable=HyderabadCyberBuildings.fitIndex(1,vegetableLevel);
-        int nextKirana=HyderabadCyberBuildings.fitIndex(2,kiranaLevel);
-        if(nextChai!=chaiFit||nextVegetable!=vegetableFit||nextKirana!=kiranaFit){
-            chaiFit=nextChai;vegetableFit=nextVegetable;kiranaFit=nextKirana;invalidate();
+    void refreshBuildings(RegionalDistrict district){
+        if(buildings==null)return;
+        boolean changed=false;
+        for(int i=0;i<activeFits.length;i++){
+            int shop=HyderabadCyberBuildings.drawShop(i);
+            int frame=HyderabadCyberBuildings.fitIndex(shop,district.shops[shop].level);
+            if(frame==activeFits[i])continue;
+            activeFits[i]=frame;changed=true;
         }
+        if(changed)invalidate();
     }
     private void drawBusiness(Canvas canvas,int frame){
         if(buildings==null||frame<0||frame>=buildings.length)return;
@@ -90,10 +94,7 @@ final class HyderabadMetroPreview extends View {
         canvas.drawPath(selection,selectionPaint);
         selectionPaint.setColor(0xffffe08d);selectionPaint.setStrokeWidth(3f);
         canvas.drawPath(selection,selectionPaint);
-        // The first three business candidates are painted back-to-front.
-        drawBusiness(canvas,vegetableFit);
-        drawBusiness(canvas,chaiFit);
-        drawBusiness(canvas,kiranaFit);
+        for(int frame:activeFits)drawBusiness(canvas,frame);
         canvas.restore();
         if(getWindowVisibility()==VISIBLE&&isShown()&&getLocalVisibleRect(visible))postInvalidateDelayed(33);
     }

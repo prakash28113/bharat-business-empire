@@ -5,7 +5,7 @@ final class TestCyberBusinessStages {
     public static void main(String[] args){
         int[] expected={-1,0,0,0,0,1,1,1,1,1,2};
         for(int slot=-1;slot<=17;slot++)for(int level=-1;level<=11;level++){
-            int target=level<1||level>10?-1:slot==0?expected[level]:slot==2?(expected[level]+3):slot==1?(expected[level]+6):-1;
+            int target=level<1||level>10?-1:slot==0?expected[level]:slot==2?(expected[level]+3):slot==1?(expected[level]+6):slot==3?(expected[level]+9):-1;
             check(HyderabadCyberBuildings.fitIndex(slot,level)==target,"level-to-sprite mapping");
         }
         float px=0,py=0;
@@ -17,6 +17,18 @@ final class TestCyberBusinessStages {
             check(Math.abs(px-x)<.0001f&&Math.abs(py-y)<.0001f,"each shop pivot stays fixed across stages");
             check(f.accepts(f.width,f.height)&&!f.accepts(f.width+1,f.height),"exact source dimensions");
             check(f.left()>=0&&f.top()>=0&&f.right()<1200&&f.bottom()<514,"canvas bounds");
+        }
+        boolean[] seen=new boolean[HyderabadCyberPlots.COUNT];
+        float last=-1;
+        check(HyderabadCyberBuildings.drawShopCount()==4,"four painted business types");
+        for(int i=0;i<HyderabadCyberBuildings.drawShopCount();i++){
+            int shop=HyderabadCyberBuildings.drawShop(i);
+            check(!seen[shop],"only one draw slot per business");
+            seen[shop]=true;
+            HyderabadCyberBuildings.Fit f=HyderabadCyberBuildings.fit(HyderabadCyberBuildings.fitIndex(shop,1));
+            float y=HyderabadCyberPlots.anchorY(shop)+f.offsetY;
+            check(y>=last,"sorted from back to front");
+            last=y;
         }
         System.out.println(checks+" host checks: committed levels, shared pivot and source bounds.");
     }
