@@ -7,7 +7,7 @@ public final class TestMetro {
   var c=new HyderabadMetroMotion.Car();
   var previous=new HyderabadMetroMotion.Car();
   if(HyderabadMetroMotion.at(-1,0,c) || HyderabadMetroMotion.at(Double.NaN,0,c)
-   || HyderabadMetroMotion.at(Double.POSITIVE_INFINITY,0,c) || HyderabadMetroMotion.at(1,6,c) || c.active)
+   || HyderabadMetroMotion.at(Double.POSITIVE_INFINITY,0,c) || HyderabadMetroMotion.at(1,12,c) || c.active)
    throw new AssertionError("Invalid times/IDs must remain hidden");
   long ok=5;
   try(BufferedReader in=Files.newBufferedReader(Path.of(args[0]))) {

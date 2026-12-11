@@ -1,0 +1,15 @@
+{
+  "cars": 12,
+  "car_pitch": 29,
+  "half_bogie_pitch": 12.4,
+  "track_visible_length": 320.22,
+  "formation_between_end_bogies": 343.8,
+  "span_key_seconds": 7.144259259259258,
+  "validation_checks": 42722,
+  "full_formation_samples": 290,
+  "max_manual_track_error": 0.7532,
+  "max_bogie_midpoint_drift": 1.3973,
+  "crosswise_profile_scale": 1.12,
+  "android_integrated": false,
+  "map_sha256": "d9a731c9b9371c790afc580e970afdd27caf00503426a3f0c00329a78b502edf"
+}

@@ -6,8 +6,10 @@ package in.bharatempire.game;
  * touch handling, allocations per frame, or writes to business or economy data.
  */
 final class HyderabadMetroMotion {
-    static final int CARS=5;
-    static final double PITCH=27, HALF_SUPPORT=11.5, SPEED=49;
+    static final int CARS=12;
+    // Preview renderer scales perpendicular to the wheel baseline only.
+    static final double PROFILE_SCALE=1.12;
+    static final double PITCH=29, HALF_SUPPORT=12.4, SPEED=54;
     static final double VIEW_W=1200, VIEW_H=514;
     private static final double[] WAY={
         -59,204, 0,174, 30,159, 60,144, 100,124, 140,103, 180,83, 200,72,
