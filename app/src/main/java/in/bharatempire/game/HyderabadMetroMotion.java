@@ -1,0 +1,72 @@
+package in.bharatempire.game;
+
+/**
+ * QA-only animation model for the 1200 by 514 projection of the Cyber Towers map.
+ * Call with monotonic elapsed animation time, not wall-clock time. No game state,
+ * touch handling, allocations per frame, or writes to business or economy data.
+ */
+final class HyderabadMetroMotion {
+    static final int CARS=5;
+    static final double PITCH=27, HALF_SUPPORT=11.5, SPEED=49;
+    static final double VIEW_W=1200, VIEW_H=514;
+    private static final double[] WAY={
+        -59,204, 0,174, 30,159, 60,144, 100,124, 140,103, 180,83, 200,72,
+        219,59, 236,44, 249,27, 256,12, 259,0, 261,-54
+    };
+    private static final double[] PATH=smooth(smooth(WAY));
+    private static final double[] LENGTH=cumulative(PATH);
+    static final double TOTAL=LENGTH[LENGTH.length-1];
+    private static final double PERIOD=TOTAL+(CARS-1)*PITCH+40;
+
+    static final class Car {
+        boolean active;
+        double rearX,rearY,frontX,frontY,distance;
+        double x(){return (rearX+frontX)/2;}
+        double y(){return (rearY+frontY)/2;}
+        double angleRadians(){return Math.atan2(frontY-rearY,frontX-rearX);}
+    }
+    private HyderabadMetroMotion(){}
+
+    /** Returns false and marks output inactive for off-track and invalid cars. */
+    static boolean at(double seconds,int index,Car out){
+        if(out==null)return false;
+        out.active=false;
+        if(!(seconds>=0) || !Double.isFinite(seconds) || index<0 || index>=CARS)return false;
+        double s=(seconds%(PERIOD/SPEED))*SPEED-index*PITCH;
+        if(s<HALF_SUPPORT || s>TOTAL-HALF_SUPPORT)return false;
+        out.distance=s;
+        support(s-HALF_SUPPORT,out,false);
+        support(s+HALF_SUPPORT,out,true);
+        out.active=true;
+        return true;
+    }
+    private static void support(double s,Car c,boolean front) {
+        // Binary search produces the same samples as the art QA preview.
+        int lo=0, hi=LENGTH.length-1;
+        while (hi-lo>1) {
+            int m=(lo+hi)>>>1;
+            if(LENGTH[m]<=s)lo=m;else hi=m;
+        }
+        double t=(s-LENGTH[lo])/(LENGTH[hi]-LENGTH[lo]);
+        double x=lerp(PATH[lo*2],PATH[hi*2],t);
+        double y=lerp(PATH[lo*2+1],PATH[hi*2+1],t);
+        if(front){c.frontX=x;c.frontY=y;}
+        else{c.rearX=x;c.rearY=y;}
+    }
+    private static double lerp(double a,double b,double t){ return a+(b-a)*t; }
+    private static double[] cumulative(double[] p) {
+        double[] result=new double[p.length/2];
+        for(int i=1;i<result.length;i++)result[i]=result[i-1]
+            +Math.hypot(p[2*i]-p[2*i-2],p[2*i+1]-p[2*i-1]);
+        return result;
+    }
+    private static double[] smooth(double[] p) {
+        double[] q=new double[p.length*2];int j=0;
+        q[j++]=p[0];q[j++]=p[1];
+        for(int i=0;i<p.length-2;i+=2)for(double t:new double[]{.25,.75}){
+            q[j++]=lerp(p[i],p[i+2],t);q[j++]=lerp(p[i+1],p[i+3],t);
+        }
+        q[j++]=p[p.length-2];q[j]=p[p.length-1];
+        return q;
+    }
+}

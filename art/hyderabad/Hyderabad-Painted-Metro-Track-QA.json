@@ -1,0 +1,68 @@
+{
+  "cars": 5,
+  "rendered_formation_arc_length": 131.0,
+  "checked_frames": 600,
+  "fully_present_samples": 275,
+  "sampled_assertions": 5566,
+  "manual_track_ruler_marks": [
+    [
+      0,
+      174
+    ],
+    [
+      30,
+      159
+    ],
+    [
+      60,
+      144
+    ],
+    [
+      90,
+      129
+    ],
+    [
+      120,
+      114
+    ],
+    [
+      150,
+      98
+    ],
+    [
+      180,
+      83
+    ],
+    [
+      210,
+      66
+    ],
+    [
+      230,
+      49
+    ],
+    [
+      246,
+      32
+    ],
+    [
+      255,
+      15
+    ],
+    [
+      259,
+      0
+    ]
+  ],
+  "max_manual_mark_error_1200px": 0.753,
+  "max_bogie_angle_change_half_pixel_deg": 0.498,
+  "uses_native_runtime": false,
+  "city_map_sha256": "d9a731c9b9371c790afc580e970afdd27caf00503426a3f0c00329a78b502edf",
+  "middle_car_art_available": false,
+  "prefiltered_car_pixel_buffers": [
+    [
+      236,
+      118
+    ]
+  ]
+}

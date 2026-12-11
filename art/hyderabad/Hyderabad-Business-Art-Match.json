@@ -1,0 +1,42 @@
+[
+  {
+    "stage": 5,
+    "version": "old",
+    "normalized_eaves": [
+      0.443,
+      0.483
+    ],
+    "draw_vertical_factor": 1.2709,
+    "source": "irani-stage5-master.png"
+  },
+  {
+    "stage": 5,
+    "version": "new",
+    "normalized_eaves": [
+      0.396,
+      0.428
+    ],
+    "draw_vertical_factor": 1.2257,
+    "source": "Hyderabad-irani-stage5-painted-v2.png"
+  },
+  {
+    "stage": 10,
+    "version": "old",
+    "normalized_eaves": [
+      0.316,
+      0.344
+    ],
+    "draw_vertical_factor": 1.2977,
+    "source": "irani-stage10-master.png"
+  },
+  {
+    "stage": 10,
+    "version": "new",
+    "normalized_eaves": [
+      0.558,
+      0.556
+    ],
+    "draw_vertical_factor": 1.5653,
+    "source": "Hyderabad-irani-stage10-painted-v2.png"
+  }
+]
