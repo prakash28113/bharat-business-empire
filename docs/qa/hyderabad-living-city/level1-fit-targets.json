@@ -1,0 +1,608 @@
+{
+  "only_level1": true,
+  "map": [
+    1200,
+    514
+  ],
+  "tests": {
+    "no_footprint_encroachment": 17,
+    "art_verified": 0
+  },
+  "targets": [
+    {
+      "lot": 1,
+      "business": "Irani Chai",
+      "shape": "low L-cafe plus veranda",
+      "local_axis_slopes": [
+        0.5357145117350168,
+        -0.5666661533333338
+      ],
+      "target_ground_width_px": 80.04,
+      "lot_width_fraction": 0.69,
+      "minimum_ground_to_plot_edge_px": 6.711,
+      "anchor_px": [
+        150.04776,
+        175.10181
+      ],
+      "ground_corners": [
+        [
+          110.02778760000002,
+          174.83880704544308
+        ],
+        [
+          148.44696110400002,
+          153.06796178168545
+        ],
+        [
+          190.06773239999998,
+          175.3648129545569
+        ],
+        [
+          151.648558896,
+          197.13565821831452
+        ]
+      ],
+      "example_eave_rise_px": 10
+    },
+    {
+      "lot": 2,
+      "business": "Vegetable Shop",
+      "shape": "open corner pavilion with produce stalls",
+      "local_axis_slopes": [
+        0.5714284857142858,
+        -0.5263159875347305
+      ],
+      "target_ground_width_px": 84.46,
+      "lot_width_fraction": 0.608,
+      "minimum_ground_to_plot_edge_px": 6.11,
+      "anchor_px": [
+        371.34744,
+        175.033191
+      ],
+      "ground_corners": [
+        [
+          329.1181106040965,
+          173.1535154681844
+        ],
+        [
+          369.6582668241639,
+          151.81658311240744
+        ],
+        [
+          413.5767693959035,
+          176.9128665318156
+        ],
+        [
+          373.0366131758361,
+          198.24979888759256
+        ]
+      ],
+      "example_eave_rise_px": 10
+    },
+    {
+      "lot": 3,
+      "business": "Kirana",
+      "shape": "low corner shop with attached stockroom",
+      "local_axis_slopes": [
+        0.49999948108136166,
+        -0.5294113738756624
+      ],
+      "target_ground_width_px": 97.98,
+      "lot_width_fraction": 0.69,
+      "minimum_ground_to_plot_edge_px": 8.222,
+      "anchor_px": [
+        605.75268,
+        192.4771174
+      ],
+      "ground_corners": [
+        [
+          556.7626524000001,
+          192.18894479595883
+        ],
+        [
+          603.7930788960001,
+          167.2905020907531
+        ],
+        [
+          654.7427076000001,
+          192.76529000404116
+        ],
+        [
+          607.7122811040001,
+          217.6637327092469
+        ]
+      ],
+      "example_eave_rise_px": 10
+    },
+    {
+      "lot": 4,
+      "business": "Restaurant",
+      "shape": "dining courtyard and rear kitchen",
+      "local_axis_slopes": [
+        0.5522396282027633,
+        -0.48648615054802674
+      ],
+      "target_ground_width_px": 90.64,
+      "lot_width_fraction": 0.643,
+      "minimum_ground_to_plot_edge_px": 6.003,
+      "anchor_px": [
+        725.23128,
+        132.5051908
+      ],
+      "ground_corners": [
+        [
+          679.9110201151129,
+          130.0737020073338
+        ],
+        [
+          723.4184696046044,
+          108.90793038502832
+        ],
+        [
+          770.551539884887,
+          134.93667959266622
+        ],
+        [
+          727.0440903953955,
+          156.10245121497167
+        ]
+      ],
+      "example_eave_rise_px": 13
+    },
+    {
+      "lot": 5,
+      "business": "Clothing Store",
+      "shape": "street arcade with recessed windows and awnings",
+      "local_axis_slopes": [
+        0.5074632969930132,
+        -0.5277780555555557
+      ],
+      "target_ground_width_px": 95.91,
+      "lot_width_fraction": 0.69,
+      "minimum_ground_to_plot_edge_px": 7.825,
+      "anchor_px": [
+        946.47828,
+        146.02940460000002
+      ],
+      "ground_corners": [
+        [
+          898.5232938,
+          145.52360188775882
+        ],
+        [
+          944.560080552,
+          121.2263960917625
+        ],
+        [
+          994.4332662,
+          146.5352073122412
+        ],
+        [
+          948.396479448,
+          170.83241310823752
+        ]
+      ],
+      "example_eave_rise_px": 10
+    },
+    {
+      "lot": 6,
+      "business": "Salon",
+      "shape": "low verandah over stepped shop wings",
+      "local_axis_slopes": [
+        0.4843745226568462,
+        -0.7241387649232861
+      ],
+      "target_ground_width_px": 84.18,
+      "lot_width_fraction": 0.69,
+      "minimum_ground_to_plot_edge_px": 6.992,
+      "anchor_px": [
+        256.48272,
+        236.27613680000002
+      ],
+      "ground_corners": [
+        [
+          214.39270619999996,
+          240.3046501138359
+        ],
+        [
+          254.79911944799994,
+          211.04479992944925
+        ],
+        [
+          298.5727337999999,
+          232.24762348616417
+        ],
+        [
+          258.16632055199995,
+          261.5074736705508
+        ]
+      ],
+      "example_eave_rise_px": 10
+    },
+    {
+      "lot": 7,
+      "business": "Gym",
+      "shape": "long gym hall with bright lobby",
+      "local_axis_slopes": [
+        0.5901642328945803,
+        -0.5479454235317371
+      ],
+      "target_ground_width_px": 92.63,
+      "lot_width_fraction": 0.691,
+      "minimum_ground_to_plot_edge_px": 6.225,
+      "anchor_px": [
+        838.43616,
+        203.046705
+      ],
+      "ground_corners": [
+        [
+          792.1200723745321,
+          201.01474423156517
+        ],
+        [
+          836.5835164949813,
+          176.6512035113059
+        ],
+        [
+          884.7522476254678,
+          205.07866576843483
+        ],
+        [
+          840.2888035050187,
+          229.4422064886941
+        ]
+      ],
+      "example_eave_rise_px": 13
+    },
+    {
+      "lot": 8,
+      "business": "Pharmacy",
+      "shape": "small corner pharmacy with covered entry",
+      "local_axis_slopes": [
+        0.5714284857142856,
+        -0.5063292943439468
+      ],
+      "target_ground_width_px": 57.01,
+      "lot_width_fraction": 0.471,
+      "minimum_ground_to_plot_edge_px": 6.185,
+      "anchor_px": [
+        139.28304,
+        293.689834
+      ],
+      "ground_corners": [
+        [
+          110.77643057929141,
+          292.14749098727583
+        ],
+        [
+          138.14277562317164,
+          278.29110881243514
+        ],
+        [
+          167.78964942070857,
+          295.23217701272415
+        ],
+        [
+          140.42330437682836,
+          309.0885591875649
+        ]
+      ],
+      "example_eave_rise_px": 10
+    },
+    {
+      "lot": 9,
+      "business": "Hotel",
+      "shape": "stepped twin-wing hotel and porte-coch\u00e8re",
+      "local_axis_slopes": [
+        0.6229507134103033,
+        -0.6176462249139852
+      ],
+      "target_ground_width_px": 90.81,
+      "lot_width_fraction": 0.704,
+      "minimum_ground_to_plot_edge_px": 6.231,
+      "anchor_px": [
+        362.02368,
+        309.07678380000004
+      ],
+      "ground_corners": [
+        [
+          316.61848446000005,
+          307.82976719987374
+        ],
+        [
+          360.2074721784,
+          280.9071934877819
+        ],
+        [
+          407.42887554000004,
+          310.32380040012634
+        ],
+        [
+          363.8398878216001,
+          337.2463741122182
+        ]
+      ],
+      "example_eave_rise_px": 18
+    },
+    {
+      "lot": 10,
+      "business": "Cinema",
+      "shape": "rounded Art Deco cinema and lower ticket annex",
+      "local_axis_slopes": [
+        0.6410265333333328,
+        -0.4886366584712087
+      ],
+      "target_ground_width_px": 51.84,
+      "lot_width_fraction": 0.408,
+      "minimum_ground_to_plot_edge_px": 6.127,
+      "anchor_px": [
+        730.14444,
+        282.4677234
+      ],
+      "ground_corners": [
+        [
+          704.2227055173853,
+          279.9069618767376
+        ],
+        [
+          729.1075706206952,
+          267.7473045461496
+        ],
+        [
+          756.0661744826148,
+          285.02848492326234
+        ],
+        [
+          731.1813093793047,
+          297.1881422538504
+        ]
+      ],
+      "example_eave_rise_px": 13
+    },
+    {
+      "lot": 11,
+      "business": "Shopping Mall",
+      "shape": "multi-wing mall and street atrium",
+      "local_axis_slopes": [
+        0.6666665666666659,
+        -0.5733334186666685
+      ],
+      "target_ground_width_px": 71.71,
+      "lot_width_fraction": 0.556,
+      "minimum_ground_to_plot_edge_px": 6.32,
+      "anchor_px": [
+        950.5444799999999,
+        277.203027
+      ],
+      "ground_corners": [
+        [
+          914.6890536021882,
+          274.64056252655683
+        ],
+        [
+          949.1102629440874,
+          254.90573289992466
+        ],
+        [
+          986.3999063978115,
+          279.7654914734432
+        ],
+        [
+          951.9786970559123,
+          299.5003211000753
+        ]
+      ],
+      "example_eave_rise_px": 18
+    },
+    {
+      "lot": 12,
+      "business": "Hospital",
+      "shape": "broad wings around an ambulance court",
+      "local_axis_slopes": [
+        0.5058826662977256,
+        -0.5505619008710563
+      ],
+      "target_ground_width_px": 122.49,
+      "lot_width_fraction": 0.704,
+      "minimum_ground_to_plot_edge_px": 6.19,
+      "anchor_px": [
+        227.22816,
+        380.19901519999996
+      ],
+      "ground_corners": [
+        [
+          165.98394276000002,
+          380.27316516268894
+        ],
+        [
+          224.77839131039997,
+          347.90318180811516
+        ],
+        [
+          288.47237723999996,
+          380.124865237311
+        ],
+        [
+          229.67792868959998,
+          412.49484859188476
+        ]
+      ],
+      "example_eave_rise_px": 18
+    },
+    {
+      "lot": 13,
+      "business": "Factory",
+      "shape": "wide sawtooth production halls and loading annex",
+      "local_axis_slopes": [
+        0.4761899968253973,
+        -0.58426931268795
+      ],
+      "target_ground_width_px": 94.23,
+      "lot_width_fraction": 0.62,
+      "minimum_ground_to_plot_edge_px": 6.026,
+      "anchor_px": [
+        486.25704,
+        384.6864922
+      ],
+      "ground_corners": [
+        [
+          439.1441270871765,
+          386.2332313560212
+        ],
+        [
+          484.3725234834871,
+          359.8076672795706
+        ],
+        [
+          533.3699529128236,
+          383.1397530439788
+        ],
+        [
+          488.14155651651294,
+          409.56531712042937
+        ]
+      ],
+      "example_eave_rise_px": 18
+    },
+    {
+      "lot": 14,
+      "business": "IT Company",
+      "shape": "twin stepped towers on a low podium",
+      "local_axis_slopes": [
+        0.5000006388888897,
+        -0.5000002309523801
+      ],
+      "target_ground_width_px": 107.84,
+      "lot_width_fraction": 0.691,
+      "minimum_ground_to_plot_edge_px": 6.289,
+      "anchor_px": [
+        842.01588,
+        338.92245080000004
+      ],
+      "ground_corners": [
+        [
+          788.0956263940801,
+          337.8440337918203
+        ],
+        [
+          839.8590698557633,
+          311.96230010608826
+        ],
+        [
+          895.9361336059201,
+          340.00086780817975
+        ],
+        [
+          844.1726901442369,
+          365.8826014939118
+        ]
+      ],
+      "example_eave_rise_px": 18
+    },
+    {
+      "lot": 15,
+      "business": "Bank",
+      "shape": "columned bank lobby with separate service wing",
+      "local_axis_slopes": [
+        0.6896541177184596,
+        -0.5365861739444746
+      ],
+      "target_ground_width_px": 75.05,
+      "lot_width_fraction": 0.536,
+      "minimum_ground_to_plot_edge_px": 6.079,
+      "anchor_px": [
+        1079.1354000000001,
+        344.1675638
+      ],
+      "ground_corners": [
+        [
+          1041.610778822946,
+          340.3753714494314
+        ],
+        [
+          1077.6344151529179,
+          321.04558625956446
+        ],
+        [
+          1116.6600211770542,
+          347.9597561505686
+        ],
+        [
+          1080.6363848470826,
+          367.2895413404355
+        ]
+      ],
+      "example_eave_rise_px": 13
+    },
+    {
+      "lot": 16,
+      "business": "Pharma Lab",
+      "shape": "U-shaped low lab campus with clear entry",
+      "local_axis_slopes": [
+        0.5797100579710147,
+        -0.4476191028571429
+      ],
+      "target_ground_width_px": 100.3,
+      "lot_width_fraction": 0.576,
+      "minimum_ground_to_plot_edge_px": 6.082,
+      "anchor_px": [
+        946.10964,
+        419.2599826
+      ],
+      "ground_corners": [
+        [
+          895.9572707954906,
+          414.9171855979082
+        ],
+        [
+          944.1035452318197,
+          393.36599342880476
+        ],
+        [
+          996.2620092045096,
+          423.6027796020918
+        ],
+        [
+          948.1157347681805,
+          445.15397177119524
+        ]
+      ],
+      "example_eave_rise_px": 18
+    },
+    {
+      "lot": 17,
+      "business": "EV Manufacturing",
+      "shape": "wide multi-bay EV plant and loading yard",
+      "local_axis_slopes": [
+        0.5625003175003173,
+        -0.5566029063374288
+      ],
+      "target_ground_width_px": 121.76,
+      "lot_width_fraction": 0.655,
+      "minimum_ground_to_plot_edge_px": 6.289,
+      "anchor_px": [
+        599.91276,
+        444.8345152
+      ],
+      "ground_corners": [
+        [
+          539.0327471546782,
+          443.29237759347495
+        ],
+        [
+          597.4775594861873,
+          410.7618251894113
+        ],
+        [
+          660.7927728453219,
+          446.37665280652504
+        ],
+        [
+          602.3479605138128,
+          478.9072052105887
+        ]
+      ],
+      "example_eave_rise_px": 18
+    }
+  ]
+}
