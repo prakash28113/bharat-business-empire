@@ -1,0 +1,116 @@
+{
+  "candidates": [
+    {
+      "shop": 0,
+      "stage": 10,
+      "asset": "cyber_chai_10.webp",
+      "scale": 0.25,
+      "pixel_pivot": [
+        143.23076923076923,
+        166.06228129349006
+      ],
+      "plot_slopes": [
+        0.5357145117350168,
+        -0.5666661533333338
+      ],
+      "ground_inset": 9.024835369115674,
+      "atlas_size": [
+        294,
+        232
+      ],
+      "source": "Previously fitted reference redraw",
+      "sha256": "2a8549c0a6b97a6ca30cce15dd46032d620c097f233a3a2a23cf28e49064a0c0"
+    },
+    {
+      "shop": 0,
+      "stage": 5,
+      "asset": "cyber_chai_5.webp",
+      "scale": 0.17857142857142858,
+      "pixel_pivot": [
+        161.58446601941745,
+        226.6661120737237
+      ],
+      "atlas_size": [
+        336,
+        306
+      ],
+      "plot_slopes": [
+        0.5357145117350168,
+        -0.5666661533333338
+      ],
+      "ground_inset": 12.975016553076426,
+      "source": "chai5",
+      "sha256": "f4cdc67cc1b5081103ee90440acba18cca30a1058fe6b423ca8b1b149eeddb7a"
+    },
+    {
+      "shop": 0,
+      "stage": 1,
+      "asset": "cyber_chai_1.webp",
+      "scale": 0.12202380952380952,
+      "pixel_pivot": [
+        177.89550748752077,
+        223.15050162693038
+      ],
+      "atlas_size": [
+        336,
+        302
+      ],
+      "plot_slopes": [
+        0.5357145117350168,
+        -0.5666661533333338
+      ],
+      "ground_inset": 14.977682741169058,
+      "source": "chai1",
+      "sha256": "eb9d1d52b29efe13644d4670af76fa7cd0dab5b5904e9e3e5e9590b5bef29cca"
+    },
+    {
+      "shop": 9,
+      "stage": 10,
+      "asset": "cyber_cinema_10.webp",
+      "scale": 0.20238095238095238,
+      "pixel_pivot": [
+        141.0451253481894,
+        166.08770371164468
+      ],
+      "atlas_size": [
+        336,
+        240
+      ],
+      "plot_slopes": [
+        0.6410265333333328,
+        -0.4886366584712087
+      ],
+      "ground_inset": 4.188339130251955,
+      "source": "cinema10",
+      "sha256": "782a95507be08f4d91355eb09bfb60c366b076739b07ce84e2c6fdeceb2d67b0"
+    },
+    {
+      "shop": 11,
+      "stage": 10,
+      "asset": "cyber_hospital_10.webp",
+      "scale": 0.2916666666666667,
+      "pixel_pivot": [
+        166.34808259587018,
+        188.833390319944
+      ],
+      "atlas_size": [
+        336,
+        250
+      ],
+      "plot_slopes": [
+        0.5058826662977256,
+        -0.5505619008710563
+      ],
+      "ground_inset": 10.518225712815667,
+      "source": "hospital10",
+      "sha256": "3f3c68a1f527fd3c6db27320d045cbcfb16bb76a5933954583bf36ffd715f98b"
+    }
+  ],
+  "collision_checks": 2465,
+  "map": [
+    1200,
+    514
+  ],
+  "train_frames": 715,
+  "state": "desktop fit only, unchanged gameplay IDs, no Android or release"
+}

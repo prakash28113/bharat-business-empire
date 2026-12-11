@@ -1,6 +1,6 @@
 package in.bharatempire.game;
 
-/** Safe painted-stage placement for two verified businesses on the Cyber map. */
+/** Safe painted-stage placement for all 17 Cyber map businesses. */
 final class HyderabadCyberBuildings {
     static final class Fit {
         final int shop,stage,width,height;
@@ -17,9 +17,9 @@ final class HyderabadCyberBuildings {
         boolean accepts(int w,int h){return width==w&&height==h;}
     }
     private static final Fit[] FITS={
-        new Fit(0,1,416,475,"hyderabad/cyber_chai_1.webp",208f,360f,9f,9f,0.2685714286f),
-        new Fit(0,5,416,475,"hyderabad/cyber_chai_5.webp",208f,360f,9f,9f,0.2485714286f),
-        new Fit(0,10,416,475,"hyderabad/cyber_chai_10.webp",208f,360f,9f,9f,0.2142857143f),
+        new Fit(0,1,336,302,"hyderabad/cyber_chai_1.webp",177.89550749f,223.15050163f,0f,0f,0.1220238095f),
+        new Fit(0,5,336,306,"hyderabad/cyber_chai_5.webp",161.58446602f,226.66611207f,0f,0f,0.1785714286f),
+        new Fit(0,10,294,232,"hyderabad/cyber_chai_10.webp",143.23076923f,166.06228129f,0f,0f,0.2500000000f),
         new Fit(2,1,340,323,"hyderabad/cyber_kirana_1.webp",169.064f,250.75f,0f,0f,0.3500000000f),
         new Fit(2,5,520,620,"hyderabad/cyber_kirana_5.webp",260f,500f,0f,0f,.2857142857f),
         new Fit(2,10,520,620,"hyderabad/cyber_kirana_10.webp",260f,500f,0f,0f,.2857142857f),
@@ -46,13 +46,13 @@ final class HyderabadCyberBuildings {
         new Fit(8,10,560,592,"hyderabad/cyber_hotel_10.webp",238.5f,462f,0f,0f,.2857142857f),
         new Fit(9,1,560,592,"hyderabad/cyber_cinema_1.webp",255.5f,462f,0f,0f,.2857142857f),
         new Fit(9,5,560,592,"hyderabad/cyber_cinema_5.webp",241.0f,462f,0f,0f,.2857142857f),
-        new Fit(9,10,560,592,"hyderabad/cyber_cinema_10.webp",229.5f,462f,0f,0f,.2857142857f),
+        new Fit(9,10,336,240,"hyderabad/cyber_cinema_10.webp",141.04512535f,166.08770371f,0f,0f,0.2023809524f),
         new Fit(10,1,560,592,"hyderabad/cyber_mall_1.webp",247.0f,462f,0f,0f,.2857142857f),
         new Fit(10,5,560,592,"hyderabad/cyber_mall_5.webp",226.5f,462f,0f,0f,.2857142857f),
         new Fit(10,10,560,592,"hyderabad/cyber_mall_10.webp",241.0f,462f,0f,0f,.2857142857f),
         new Fit(11,1,560,592,"hyderabad/cyber_hospital_1.webp",247.5f,462f,0f,0f,.2857142857f),
         new Fit(11,5,560,592,"hyderabad/cyber_hospital_5.webp",232.5f,462f,0f,0f,.2857142857f),
-        new Fit(11,10,560,592,"hyderabad/cyber_hospital_10.webp",206.5f,462f,0f,0f,.2857142857f),
+        new Fit(11,10,336,250,"hyderabad/cyber_hospital_10.webp",166.34808260f,188.83339032f,0f,0f,0.2916666667f),
         new Fit(12,1,560,592,"hyderabad/cyber_factory_1.webp",276.5f,462f,0f,0f,.2857142857f),
         new Fit(12,5,560,592,"hyderabad/cyber_factory_5.webp",274.0f,462f,0f,0f,.2857142857f),
         new Fit(12,10,560,592,"hyderabad/cyber_factory_10.webp",262.5f,462f,0f,0f,.2857142857f),
