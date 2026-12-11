@@ -24,7 +24,7 @@ final class HyderabadMetroPreview extends View {
     private final int touchSlop;
     private final RectF buildingBounds=new RectF();
     private final Bitmap[] buildings;
-    private int chaiFit=-1,kiranaFit=-1;
+    private int chaiFit=-1,vegetableFit=-1,kiranaFit=-1;
     private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Rect visible=new Rect();
     private final RectF box=new RectF(0,0,HyderabadMetroProjection.MAP_W,HyderabadMetroProjection.MAP_H);
@@ -53,11 +53,12 @@ final class HyderabadMetroPreview extends View {
         int w=MeasureSpec.getSize(width);
         setMeasuredDimension(w,Math.round(w*HyderabadMetroProjection.MAP_H/(float)HyderabadMetroProjection.MAP_W));
     }
-    void refreshBuildings(int chaiLevel,int kiranaLevel){
+    void refreshBuildings(int chaiLevel,int vegetableLevel,int kiranaLevel){
         int nextChai=HyderabadCyberBuildings.fitIndex(0,chaiLevel);
+        int nextVegetable=HyderabadCyberBuildings.fitIndex(1,vegetableLevel);
         int nextKirana=HyderabadCyberBuildings.fitIndex(2,kiranaLevel);
-        if(nextChai!=chaiFit||nextKirana!=kiranaFit){
-            chaiFit=nextChai;kiranaFit=nextKirana;invalidate();
+        if(nextChai!=chaiFit||nextVegetable!=vegetableFit||nextKirana!=kiranaFit){
+            chaiFit=nextChai;vegetableFit=nextVegetable;kiranaFit=nextKirana;invalidate();
         }
     }
     private void drawBusiness(Canvas canvas,int frame){
@@ -89,7 +90,8 @@ final class HyderabadMetroPreview extends View {
         canvas.drawPath(selection,selectionPaint);
         selectionPaint.setColor(0xffffe08d);selectionPaint.setStrokeWidth(3f);
         canvas.drawPath(selection,selectionPaint);
-        // The two non-overlapping candidates are painted back-to-front.
+        // The first three business candidates are painted back-to-front.
+        drawBusiness(canvas,vegetableFit);
         drawBusiness(canvas,chaiFit);
         drawBusiness(canvas,kiranaFit);
         canvas.restore();

@@ -22,7 +22,10 @@ final class HyderabadCyberBuildings {
         new Fit(0,10,416,475,"hyderabad/cyber_chai_10.webp",208f,360f,9f,9f,0.2142857143f),
         new Fit(2,1,340,323,"hyderabad/cyber_kirana_1.webp",169.064f,250.75f,0f,0f,0.3500000000f),
         new Fit(2,5,520,620,"hyderabad/cyber_kirana_5.webp",260f,500f,0f,0f,.2857142857f),
-        new Fit(2,10,520,620,"hyderabad/cyber_kirana_10.webp",260f,500f,0f,0f,.2857142857f)
+        new Fit(2,10,520,620,"hyderabad/cyber_kirana_10.webp",260f,500f,0f,0f,.2857142857f),
+        new Fit(1,1,520,620,"hyderabad/cyber_vegetable_1.webp",254f,500f,0f,0f,.2857142857f),
+        new Fit(1,5,520,620,"hyderabad/cyber_vegetable_5.webp",219.5f,500f,0f,0f,.2857142857f),
+        new Fit(1,10,520,620,"hyderabad/cyber_vegetable_10.webp",239f,500f,0f,0f,.2857142857f)
     };
     private HyderabadCyberBuildings(){}
     static int count(){return FITS.length;}
@@ -31,6 +34,7 @@ final class HyderabadCyberBuildings {
         if(level<1||level>10)return -1;
         if(shop==0)return level==10?2:level>=5?1:0;
         if(shop==2)return level==10?5:level>=5?4:3;
+        if(shop==1)return level==10?8:level>=5?7:6;
         return -1;
     }
 }

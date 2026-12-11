@@ -1,0 +1,77 @@
+[
+  {
+    "stage": 1,
+    "width": 47,
+    "pivot": [
+      260,
+      500
+    ],
+    "native_scale": 0.2857142857142857,
+    "source_slopes": [
+      0.4002747634131966,
+      -0.48136256633839825
+    ],
+    "fitted_slopes": [
+      0.4986314525810337,
+      -0.4992248062015504
+    ],
+    "source_sha256": "b65d92bb97fe09ba87ef49da02e94d0a7261e792933d9f9e7f446c6ad31106cb",
+    "packed_sha256": "34ddae2f50a8bc28e66140966a86e893f42a923f068ac9e689c6f23442bdfd9e",
+    "alpha_bounds": [
+      86,
+      329,
+      440,
+      544
+    ]
+  },
+  {
+    "stage": 5,
+    "width": 56,
+    "pivot": [
+      260,
+      500
+    ],
+    "native_scale": 0.2857142857142857,
+    "source_slopes": [
+      0.2750175168857104,
+      -0.476999752901082
+    ],
+    "fitted_slopes": [
+      0.5002344116268167,
+      -0.501099706744865
+    ],
+    "source_sha256": "80d270618d5add19fa993612aa2ba22e10e0aee1c797017d7b2739822b2da765",
+    "packed_sha256": "2ca0482ea5487ef60801c8173497155972ce5695d464675c4b8a5ab2a0e3778f",
+    "alpha_bounds": [
+      73,
+      333,
+      333,
+      550
+    ]
+  },
+  {
+    "stage": 10,
+    "width": 66,
+    "pivot": [
+      260,
+      500
+    ],
+    "native_scale": 0.2857142857142857,
+    "source_slopes": [
+      0.30541871271270726,
+      -0.41910121264959904
+    ],
+    "fitted_slopes": [
+      0.5001051579998945,
+      -0.4981240981240985
+    ],
+    "source_sha256": "f9f5dade71500f54fd8e82e0712a30754dff9df3d36a0d5e6b3eb4fe50fe36fc",
+    "packed_sha256": "fc0b46ba357ee180ac7eadd8d1eb4199276e68fa40e28db3ac9d3fe9cce245d6",
+    "alpha_bounds": [
+      22,
+      199,
+      488,
+      560
+    ]
+  }
+]
