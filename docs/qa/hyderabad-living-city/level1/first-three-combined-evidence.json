@@ -1,0 +1,16 @@
+{
+  "replacements": [
+    1,
+    2,
+    3
+  ],
+  "exact_neighbor_masks_checked": 48,
+  "neighbor_collisions": [],
+  "metro_clip_overlap": [
+    0,
+    0,
+    0
+  ],
+  "art_approved": false,
+  "native_integration": false
+}

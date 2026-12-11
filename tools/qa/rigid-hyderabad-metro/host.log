@@ -1,0 +1,1 @@
+PASS frames=715 poses=1815 joints=1105 curvedPairs=466 straightPairs=525 leftCrossings=169 topCrossings=234 simultaneous=0 oldMinBody=45.6091 fixedBody=47 maxEndDelta=0.6955 maxScaleError=0.0000188 maxAngleErrorDeg=0.0000338 maxHingeDeg=35.661 worstFrame=618 maxSocketGap=2.9530 maxHingeLeg=1.7551

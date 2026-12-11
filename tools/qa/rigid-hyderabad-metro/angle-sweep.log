@@ -1,0 +1,6 @@
+weight=0.00 hinge=35.66deg offTangent=0.00deg offRail=0.70px socketGap=2.95px smoothStep=0.78deg
+weight=0.08 hinge=31.24deg offTangent=2.85deg offRail=1.22px socketGap=3.19px smoothStep=0.81deg
+weight=0.12 hinge=29.02deg offTangent=4.28deg offRail=1.76px socketGap=3.28px smoothStep=1.55deg
+weight=0.16 hinge=26.81deg offTangent=5.71deg offRail=2.34px socketGap=3.39px smoothStep=2.29deg
+weight=0.20 hinge=24.60deg offTangent=7.13deg offRail=2.92px socketGap=3.51px smoothStep=3.04deg
+weight=0.24 hinge=22.44deg offTangent=8.56deg offRail=3.50px socketGap=3.79px smoothStep=3.78deg

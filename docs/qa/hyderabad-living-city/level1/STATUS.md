@@ -1,0 +1,5 @@
+# First wider Level 1 candidates: not integrated
+
+Chai, Vegetable and Kirana are painted as three distinct storefronts. They preserve exact curb orientation at roofline and ground after projection; target span 80.04, 84.46 and 97.98 logical px. Minimum ground inset 6.87 px; 48 pair checks against the current Level 1 scene had no intersection, with zero overlaps into the metro bridge clip. No Android or owner acceptance; 14 businesses remain. Hold the full map image until all 17 and HQ/metro fixes are verified and don't draw higher stage arts yet.
+
+Fixed-length metro QA prototype in tools keeps independent rigid bodies, original atlas and rail centerline, and hinges only at couplers. 715 raster views; 225 fully visible single connected train; max endpoint displacement 0.696 px; no overlap with the sampled old-buildings masks. 35.66-degree heading difference naturally remains on the sharpest curve; softer method not adopted because it drifts from rail. Not integrated. HQ geometry prototype matched both curb axes but its old foundation seam is still held; no unapproved patch added.

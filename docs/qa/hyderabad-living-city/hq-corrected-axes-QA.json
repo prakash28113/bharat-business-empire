@@ -1,0 +1,29 @@
+{
+  "axes": [
+    0.5194805194805194,
+    -0.5897435897435898
+  ],
+  "angle_errors": {
+    "front eave": 0.0,
+    "right eave": 0.0,
+    "front foot": 0.0,
+    "right foot": 0.0,
+    "painted threshold": 3.54
+  },
+  "origin_xy": [
+    703,
+    350
+  ],
+  "pixel_size": [
+    100,
+    80
+  ],
+  "body_opaque_bbox": [
+    250,
+    26,
+    881,
+    591
+  ],
+  "change_pixels_native": 2779,
+  "placed_full_map_preview_only": true
+}
