@@ -5,14 +5,23 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.SystemClock;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 
-/** Noninteractive Hyderabad QA artwork; the sandbox business board is separate. */
+/** QA Cyber map: painted metro plus taps into the existing Hyderabad business controls. */
 final class HyderabadMetroPreview extends View {
     private final Bitmap background,train;
+    private final Paint selectionPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path selection=new Path();
+    private final HyderabadCyberPlots.Tap tap=new HyderabadCyberPlots.Tap();
+    interface Selection { void open(int shop); }
+    private final Selection openBusiness;
+    private final int touchSlop;
     private final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Rect visible=new Rect();
     private final RectF box=new RectF(0,0,HyderabadMetroProjection.MAP_W,HyderabadMetroProjection.MAP_H);
@@ -20,9 +29,16 @@ final class HyderabadMetroPreview extends View {
     private final Matrix transform=new Matrix();
     private final float[] values=new float[9];
     private long firstFrame=-1;
-    HyderabadMetroPreview(Context context,Bitmap map,Bitmap rollingStock){
-        super(context);background=map;train=rollingStock;
-        setContentDescription("Hyderabad metro, animated map preview. Business plots are on the board below.");
+    HyderabadMetroPreview(Context context,Bitmap map,Bitmap rollingStock,int selected,Selection openBusiness){
+        super(context);background=map;train=rollingStock;this.openBusiness=openBusiness;
+        touchSlop=ViewConfiguration.get(context).getScaledTouchSlop();
+        selectionPaint.setStyle(Paint.Style.STROKE);selectionPaint.setStrokeWidth(3f);
+        if(selected>=0&&selected<HyderabadCyberPlots.COUNT){
+            selection.moveTo(HyderabadCyberPlots.x(selected,0),HyderabadCyberPlots.y(selected,0));
+            for(int i=1;i<4;i++)selection.lineTo(HyderabadCyberPlots.x(selected,i),HyderabadCyberPlots.y(selected,i));
+            selection.close();
+        }
+        setContentDescription("Hyderabad map and metro. Use the numbered business list below for accessible selection.");
     }
     static boolean available(Bitmap map,Bitmap train){
         return map!=null&&train!=null
@@ -49,7 +65,30 @@ final class HyderabadMetroPreview extends View {
             transform.setValues(values);
             canvas.drawBitmap(train,transform,paint);
         }
+        selectionPaint.setColor(0xb03c2a1d);selectionPaint.setStrokeWidth(6f);
+        canvas.drawPath(selection,selectionPaint);
+        selectionPaint.setColor(0xffffe08d);selectionPaint.setStrokeWidth(3f);
+        canvas.drawPath(selection,selectionPaint);
         canvas.restore();
         if(getWindowVisibility()==VISIBLE&&isShown()&&getLocalVisibleRect(visible))postInvalidateDelayed(33);
     }
+    @Override public boolean onTouchEvent(MotionEvent event){
+        if(openBusiness==null)return false;
+        float x=event.getX(),y=event.getY();
+        int shop=HyderabadCyberPlots.hit(x,y,getWidth(),getHeight());
+        switch(event.getActionMasked()){
+            case MotionEvent.ACTION_DOWN:return tap.down(shop,x,y);
+            case MotionEvent.ACTION_MOVE:tap.move(shop,x,y,touchSlop);return true;
+            case MotionEvent.ACTION_UP:
+                int result=tap.up(shop,x,y,touchSlop);
+                if(result>=0){performClick();openBusiness.open(result);}
+                return true;
+            case MotionEvent.ACTION_POINTER_DOWN:
+            case MotionEvent.ACTION_POINTER_UP:
+            case MotionEvent.ACTION_CANCEL:tap.cancel();return true;
+            default:return true;
+        }
+    }
+    @Override public boolean performClick(){return super.performClick();}
+
 }

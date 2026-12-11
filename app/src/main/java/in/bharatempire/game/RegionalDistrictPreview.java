@@ -66,8 +66,13 @@ final class RegionalDistrictPreview {
             Bitmap map=qaBitmap("hyderabad/cyber_metro_map.webp");
             Bitmap train=qaBitmap("hyderabad/cyber_metro_car.webp");
             if(HyderabadMetroPreview.available(map,train)){
-                app.add(app.content,app.text("Hyderabad metro · animated map preview",14,app.MUTED,true),5);
-                app.add(app.content,new HyderabadMetroPreview(app,map,train),8);
+                boolean mapped=d.catalogue.length==HyderabadCyberPlots.COUNT;
+                for(int i=0;mapped&&i<d.catalogue.length;i++){
+                    RegionalCatalogue.Spec spec=d.catalogue[i];
+                    mapped=HyderabadCyberPlots.slotMatches(i,spec.id,spec.plot);
+                }
+                app.add(app.content,app.text(mapped?"Hyderabad metro · tap a business plot":"Hyderabad metro · animated map preview",14,app.MUTED,true),5);
+                app.add(app.content,new HyderabadMetroPreview(app,map,train,mapped?selected:-1,mapped?this::openPlot:null),8);
             }
         }
         PlotBoard board=new PlotBoard(d);

@@ -1,0 +1,5 @@
+# Hyderabad Cyber map: business selection (QA only)
+
+The Cyber Towers map takes a same-plot tap to the existing business management page. Each numbered polygon uses the current Hyderabad catalogue identity (lot 01 Chai Stall through lot 17 EV Manufacturing). The selected map polygon is outlined; the numbered accessible business list and the previous board remain as fallbacks. A mismatch in the current shop or plot IDs leaves a scenery-only panorama rather than selecting the wrong business. Road and rail taps are noninteractive, and leaving the plot, dragging, cancellation, and multi-touch cannot activate it. No shop ID, price, save file, or other city changed. This is selection wiring, not building-render integration.
+
+8,721 host assertions covered all exact shop/plot pairs, mismatch rejection, non-overlapping polygons, interior touch targets across 240–1440 px widths, the separate rail, and tap/drag/cancel transitions. The Java test uses the production catalogue constants. Android compile, installation, native tap interaction, and painted building stages on the Cyber map remain open. Nothing distributed or released.
