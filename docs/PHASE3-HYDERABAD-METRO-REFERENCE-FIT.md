@@ -1,0 +1,5 @@
+# Hyderabad QA — match the visible train to the owner reference
+
+The prior wheel guide used lane midpoints but the sprite's opaque body sat well above them, and the rendered cars were undersized against the bridge in the reference. Keep one compact three-car train. Fit the leading cab to the middle-car roof height and increase the consist to approximately 141 logical pixels (the bridge remains much longer). Move only train artwork 5.0 px on the near normal to the shared centerline. Trace the near parapet and clip the train art behind it, separately from the vehicle path and business taps. Align both running rails, including the bend, without moving or redrawing the rail map.
+
+Latest Java run: 33,741 matrix and coupling assertions passed. 715 frames sampled on desktop; every one of the 225 fully onscreen frames kept a connected silhouette, and there were no collisions against 51 current building assets. The guardrail covers the lower edge so it reads inside the deck instead of floating along its far side. Android and full scene review remain open; Mumbai and Alpha untouched.

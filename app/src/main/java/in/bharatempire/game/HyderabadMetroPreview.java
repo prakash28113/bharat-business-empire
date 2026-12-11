@@ -17,9 +17,11 @@ import android.view.ViewConfiguration;
 final class HyderabadMetroPreview extends View {
     private final Bitmap background;
     private final Bitmap[] train=new Bitmap[2];
+    private static final float BODY_NEAR_BIAS=5.0f;
     private final Paint jointPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint selectionPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path selection=new Path();
+    private final Path metroInsideDeck=new Path();
     private final HyderabadCyberPlots.Tap tap=new HyderabadCyberPlots.Tap();
     interface Selection { void open(int shop); }
     private final Selection openBusiness;
@@ -39,6 +41,10 @@ final class HyderabadMetroPreview extends View {
         for(int i=0;i<train.length;i++)
             train[i]=Bitmap.createBitmap(rollingStock,0,i*HyderabadMetroProjection.CAR_H,
                 HyderabadMetroProjection.CAR_W,HyderabadMetroProjection.CAR_H);
+        float[] edge=HyderabadMetroMotion.FRONT_EDGE;
+        metroInsideDeck.moveTo(0,0);
+        for(int i=0;i<edge.length;i+=2)metroInsideDeck.lineTo(edge[i],edge[i+1]);
+        metroInsideDeck.close();
         jointPaint.setColor(0xff344456);jointPaint.setStrokeWidth(3.2f);
         jointPaint.setStrokeCap(Paint.Cap.ROUND);
         buildings=buildingArt;
@@ -91,6 +97,8 @@ final class HyderabadMetroPreview extends View {
                      getHeight()/(float)HyderabadMetroProjection.MAP_H);
         canvas.clipRect(box);
         canvas.drawBitmap(background,null,box,paint);
+        canvas.save();
+        canvas.clipPath(metroInsideDeck);
         // Each neighboring car meets the exact same rail point. Draw the dark
         // vestibule beneath the sprites so the consist reads continuously on bends.
         for(int i=0;i<HyderabadMetroMotion.CARS-1;i++){
@@ -99,15 +107,22 @@ final class HyderabadMetroPreview extends View {
             double h=Math.hypot(dx,dy);
             if(h<=0)continue;
             float ux=(float)(dx/h),uy=(float)(dy/h);
-            float x=(float)car.frontX+3*uy,y=(float)car.frontY-3*ux;
+            float x=(float)car.frontX+(3-BODY_NEAR_BIAS)*uy,y=(float)car.frontY-(3-BODY_NEAR_BIAS)*ux;
             canvas.drawLine(x-3.8f*ux,y-3.8f*uy,x+3.8f*ux,y+3.8f*uy,jointPaint);
         }
         for(int i=HyderabadMetroMotion.CARS-1;i>=0;i--){
             if(!HyderabadMetroMotion.at(seconds,i,car))continue;
             HyderabadMetroProjection.matrix(car,values);
+            // Align the visible body, not the top-down support line, with the
+            // center of the deck. Hide its lower edge behind the foreground rail.
+            double dx=car.frontX-car.rearX,dy=car.frontY-car.rearY;
+            double length=Math.hypot(dx,dy);
+            values[2]-=BODY_NEAR_BIAS*(float)(dy/length);
+            values[5]+=BODY_NEAR_BIAS*(float)(dx/length);
             transform.setValues(values);
             canvas.drawBitmap(train[i==0?0:1],transform,paint);
         }
+        canvas.restore();
         selectionPaint.setColor(0xb03c2a1d);selectionPaint.setStrokeWidth(6f);
         canvas.drawPath(selection,selectionPaint);
         selectionPaint.setColor(0xffffe08d);selectionPaint.setStrokeWidth(3f);

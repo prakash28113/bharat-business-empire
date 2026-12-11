@@ -7,13 +7,19 @@ package in.bharatempire.game;
  */
 final class HyderabadMetroMotion {
     static final int CARS=3;
-    static final double PITCH=26, HALF_SUPPORT=PITCH/2, SPEED=50;
+    static final double PITCH=47, HALF_SUPPORT=PITCH/2, SPEED=50;
     static final double VIEW_W=1200, VIEW_H=514;
     // Centers measured between the two painted rails on the runtime map.
     // These points use map pixels: x-major on the straight, y-major on the curve.
     private static final double[] WAY={
         -59,210.5, 0,180, 30,165, 60,149, 100,128, 140,106.5, 180,85.5, 200,74.5,
         221.5,60, 240,44, 253.5,27, 259.5,12, 260,0, 260,-54
+    };
+    // Near rail / top of foreground parapet, traced on the 1200x514 painted map.
+    // Occlusion is separate from the route, so painted wheels sit inside the deck.
+    static final float[] FRONT_EDGE={
+        0,185, 30,170, 60,154, 100,133, 140,111, 180,90, 200,79,
+        227,60, 246,44, 260,27, 265,12, 266,0
     };
     private static final double[] PATH=smooth(smooth(WAY));
     private static final double[] LENGTH=cumulative(PATH);
