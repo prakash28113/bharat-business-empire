@@ -1,0 +1,1026 @@
+{
+  "checks": 31008,
+  "train_track_samples": 535,
+  "placements": [
+    {
+      "shop": 0,
+      "stage": 1,
+      "image": [
+        416,
+        475
+      ],
+      "foot_width": 45.12,
+      "pixel_pivot": [
+        208,
+        360
+      ],
+      "offset": [
+        9,
+        9
+      ],
+      "scale": 0.26857142857142857,
+      "asset": "cyber_chai_1.webp",
+      "sha256": "c2474e457935ee2f16f4ca86157620be94023e9a025570df1702bbfd50113312"
+    },
+    {
+      "shop": 0,
+      "stage": 5,
+      "image": [
+        416,
+        475
+      ],
+      "foot_width": 51.33,
+      "pixel_pivot": [
+        208,
+        360
+      ],
+      "offset": [
+        9,
+        9
+      ],
+      "scale": 0.24857142857142858,
+      "asset": "cyber_chai_5.webp",
+      "sha256": "15d5c7b8bcadd68460b3ed2f3258b9eabb425ae53468fa98f18256460e817060"
+    },
+    {
+      "shop": 0,
+      "stage": 10,
+      "image": [
+        416,
+        475
+      ],
+      "foot_width": 52.5,
+      "pixel_pivot": [
+        208,
+        360
+      ],
+      "offset": [
+        9,
+        9
+      ],
+      "scale": 0.21428571428571427,
+      "asset": "cyber_chai_10.webp",
+      "sha256": "106120e0ba5c8aeeb8cb6276a56b57eaa41d7b3a80b6b2f764d3e689888c4763"
+    },
+    {
+      "shop": 2,
+      "stage": 1,
+      "image": [
+        340,
+        323
+      ],
+      "foot_width": 54.95,
+      "pixel_pivot": [
+        169.064,
+        250.75
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.35,
+      "asset": "cyber_kirana_1.webp",
+      "sha256": "3b3bb95f0c2f9eb512374ac7f4b7c02d13f6509ec1fe451d9635bae45f8970e2"
+    },
+    {
+      "shop": 2,
+      "stage": 5,
+      "image": [
+        520,
+        620
+      ],
+      "foot_width": 63.0,
+      "pixel_pivot": [
+        260,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_kirana_5.webp",
+      "sha256": "2afed5934b333d12f02fef4504199fe04bd246fcbd5d3ca3a3ff0f08b665fd34"
+    },
+    {
+      "shop": 2,
+      "stage": 10,
+      "image": [
+        520,
+        620
+      ],
+      "foot_width": 72.0,
+      "pixel_pivot": [
+        260,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_kirana_10.webp",
+      "sha256": "ce4243cd3c839f925d3944185fbfc9add2dbc3228c88a86b273203ecc4d73b96"
+    },
+    {
+      "shop": 1,
+      "stage": 1,
+      "image": [
+        520,
+        620
+      ],
+      "foot_width": 47.0,
+      "pixel_pivot": [
+        254,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_vegetable_1.webp",
+      "sha256": "6643a5606f7f7eb2b34e1bab60e7085faa91249178cd4017620ccec7e9335e12"
+    },
+    {
+      "shop": 1,
+      "stage": 5,
+      "image": [
+        520,
+        620
+      ],
+      "foot_width": 56.0,
+      "pixel_pivot": [
+        219.5,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_vegetable_5.webp",
+      "sha256": "2032841e7533c27b40ed0f6d80a89f3b195a20a5c2420fa01038750ca2a2642c"
+    },
+    {
+      "shop": 1,
+      "stage": 10,
+      "image": [
+        520,
+        620
+      ],
+      "foot_width": 66.0,
+      "pixel_pivot": [
+        239,
+        500
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_vegetable_10.webp",
+      "sha256": "f9606c4efa7e32d55c0cd9da69dab5e0801d0faaa054f65c0345bd7fa09a3590"
+    },
+    {
+      "shop": 3,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 48.0,
+      "pixel_pivot": [
+        265,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_restaurant_1.webp",
+      "sha256": "844f88bf4fe486bd7920da00e31f368bd77563d37289706314320fc8d22be755"
+    },
+    {
+      "shop": 3,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 58.0,
+      "pixel_pivot": [
+        241.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_restaurant_5.webp",
+      "sha256": "f711b4e8e11487390860b94eccd4cc5d9b3625dd90c0f9f96f78a61603b8e7aa"
+    },
+    {
+      "shop": 3,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 68.0,
+      "pixel_pivot": [
+        220.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_restaurant_10.webp",
+      "sha256": "83a67e4042ed6b3402e84a1f1578b34313de30ea2815a896cd5369fd956c1a2d"
+    },
+    {
+      "shop": 4,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 48.0,
+      "pixel_pivot": [
+        263,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_clothing_1.webp",
+      "sha256": "3655f83514c5374aa0c61b28c54df8ef2876a49374a23bc506e886ec4ef605dd"
+    },
+    {
+      "shop": 4,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 58.0,
+      "pixel_pivot": [
+        240.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_clothing_5.webp",
+      "sha256": "9c17c538c90f8761a42fed2ae2a3d626d900ace1b1dd1a4e8fb9e4f1c2bdf41a"
+    },
+    {
+      "shop": 4,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 68.0,
+      "pixel_pivot": [
+        249,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_clothing_10.webp",
+      "sha256": "5c0c2076ea308c2a09783fc6bcc5a896216767e863fabe776e70add21a29a1b6"
+    },
+    {
+      "shop": 5,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 48.0,
+      "pixel_pivot": [
+        268,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_salon_1.webp",
+      "sha256": "d76e5afc94e09380e23e3a91d223e6b68eae85df20dd8d061dd9411f54f61862"
+    },
+    {
+      "shop": 5,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 58.0,
+      "pixel_pivot": [
+        237.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_salon_5.webp",
+      "sha256": "6f69eb4cfb5cd8924bf755af7fba4c526e90eda395e7740aa6837b1d5c4f61e0"
+    },
+    {
+      "shop": 5,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 68.0,
+      "pixel_pivot": [
+        232,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_salon_10.webp",
+      "sha256": "3ec80d73a521f6377e6d695d4d13f456bba5cc01af140857876acbe566d2009a"
+    },
+    {
+      "shop": 6,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 48.0,
+      "pixel_pivot": [
+        266,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_gym_1.webp",
+      "sha256": "aba157eb2499f1693fda70e796e24dfe90f146328c2dd36589587e21d0da066b"
+    },
+    {
+      "shop": 6,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 58.0,
+      "pixel_pivot": [
+        223.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_gym_5.webp",
+      "sha256": "e6396218335e30f3eb4e98f060cec4bb8ab9623e3dde5e016fdaeee0345bb76f"
+    },
+    {
+      "shop": 6,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 68.0,
+      "pixel_pivot": [
+        208,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_gym_10.webp",
+      "sha256": "7669020166475ec35a0e1b616f7fdac077d5845a0fd7135a446fe6948b0b3099"
+    },
+    {
+      "shop": 7,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 48.0,
+      "pixel_pivot": [
+        266.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_pharmacy_1.webp",
+      "sha256": "1a105802d251a93d1488735b4f8a192274048fdd37f80479f3bc842740f7e6b7"
+    },
+    {
+      "shop": 7,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 58.0,
+      "pixel_pivot": [
+        240.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_pharmacy_5.webp",
+      "sha256": "b653a7dd25bd71e3697c078a6bae0353e33be34eef133ce99a14d772f957b4e9"
+    },
+    {
+      "shop": 7,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 68.0,
+      "pixel_pivot": [
+        246.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_pharmacy_10.webp",
+      "sha256": "377da985e18a48db8133435e0cb9255c0e4936fc7e0153410856c7924b1b6426"
+    },
+    {
+      "shop": 8,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 37.0,
+      "pixel_pivot": [
+        261.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_hotel_1.webp",
+      "sha256": "c728a6eb5eac499984bd7f5fc69e38e5a12209e239a412cf9e9193313eb2932b"
+    },
+    {
+      "shop": 8,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 50.0,
+      "pixel_pivot": [
+        229.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_hotel_5.webp",
+      "sha256": "53b0ad815709692a3adde60f9320e9544bb1135b016841297b435408c9670131"
+    },
+    {
+      "shop": 8,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 54.0,
+      "pixel_pivot": [
+        238.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_hotel_10.webp",
+      "sha256": "d36316c4e3e6a2aed020d2ec6f8529ac4fb767802816fea0a6ff9fad3a726c66"
+    },
+    {
+      "shop": 9,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 42.0,
+      "pixel_pivot": [
+        255.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_cinema_1.webp",
+      "sha256": "7c040c841336187b25f1ded348db7c7e9f5f6a4f4a83142e2905a57c3f42310c"
+    },
+    {
+      "shop": 9,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 52.0,
+      "pixel_pivot": [
+        241.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_cinema_5.webp",
+      "sha256": "38494531bbf31dab1ec0803b1af37b98a36bb03a7e9a8d849c227c9536aff313"
+    },
+    {
+      "shop": 9,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 62.0,
+      "pixel_pivot": [
+        229.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_cinema_10.webp",
+      "sha256": "9750e58c3befdc18a4377849a4a4ef1eb2bb50253d3bc0d31a3771439741eed2"
+    },
+    {
+      "shop": 10,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 44.0,
+      "pixel_pivot": [
+        247.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_mall_1.webp",
+      "sha256": "efe4dd38945d59399d4c8f779bfd4f50b5dea1737c71b388d7b8a6b4f43a0ff7"
+    },
+    {
+      "shop": 10,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 55.0,
+      "pixel_pivot": [
+        226.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_mall_5.webp",
+      "sha256": "37828ed312be7a6e8ea907f886b6ef2586f25a0678d1e69e7063bcfccfd6c2d3"
+    },
+    {
+      "shop": 10,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 64.0,
+      "pixel_pivot": [
+        241.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_mall_10.webp",
+      "sha256": "9976a5ae3c3939d08e62828c7e07d40a7e680676116e63f9c1e977893cf4674e"
+    },
+    {
+      "shop": 11,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 43.0,
+      "pixel_pivot": [
+        247.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_hospital_1.webp",
+      "sha256": "eeb0bef276179d2efc8f561efd5d797a494c3db8eca0fc5678da14066f649d53"
+    },
+    {
+      "shop": 11,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 54.0,
+      "pixel_pivot": [
+        232.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_hospital_5.webp",
+      "sha256": "97be5acab7e0a4b39a3e71057838a167acb0798be0138dd244ad7cb8e995a3db"
+    },
+    {
+      "shop": 11,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 61.0,
+      "pixel_pivot": [
+        206.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_hospital_10.webp",
+      "sha256": "b6698fa435fcbf27399791344c822352a39dd27fae60c744f3d518fbf8c57f9c"
+    },
+    {
+      "shop": 12,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 42.0,
+      "pixel_pivot": [
+        276.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_factory_1.webp",
+      "sha256": "2a2c4c4695e97b04ba00caa5af17f4d205bb76699fa56e7db2c9e253f65c1c7d"
+    },
+    {
+      "shop": 12,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 52.0,
+      "pixel_pivot": [
+        274.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_factory_5.webp",
+      "sha256": "b18d4f3874af88211dadb523ceebea227594ca39bc2312473e87d59c302eaeef"
+    },
+    {
+      "shop": 12,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 62.0,
+      "pixel_pivot": [
+        262.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_factory_10.webp",
+      "sha256": "b4e362e2a3bb4260f494ec939a277f75e2de3faa93e3256c1d77555f139bdd16"
+    },
+    {
+      "shop": 13,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 39.0,
+      "pixel_pivot": [
+        250.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_itoffice_1.webp",
+      "sha256": "67ab539af5bb4eb3855c10d60f1c8f8d5204c117b3a029515eb2bc7cfe9f308e"
+    },
+    {
+      "shop": 13,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 48.0,
+      "pixel_pivot": [
+        237.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_itoffice_5.webp",
+      "sha256": "5cb3d4c30133725a749314118ae501ad796174e9a6cab12de6880b30dd36aca2"
+    },
+    {
+      "shop": 13,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 54.0,
+      "pixel_pivot": [
+        225.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_itoffice_10.webp",
+      "sha256": "e17633b373aa30c2abf32c0c639bf8953d3ea36edfc784e4ffa394f26d627351"
+    },
+    {
+      "shop": 14,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 42.0,
+      "pixel_pivot": [
+        237.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_bank_1.webp",
+      "sha256": "6a7de9073759168b9bba627f1966f3f5527eb16ed7f1109e1638b7120b0863c7"
+    },
+    {
+      "shop": 14,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 50.0,
+      "pixel_pivot": [
+        210.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_bank_5.webp",
+      "sha256": "11b6db7ed759b63efd6ec195ced96ac12b4eb6789649d9fcf9f5ed4393a51159"
+    },
+    {
+      "shop": 14,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 58.0,
+      "pixel_pivot": [
+        198.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_bank_10.webp",
+      "sha256": "7879f2ad3e68fd2826dcf280ae35267b0129573009cca857118156e5fec77f60"
+    },
+    {
+      "shop": 15,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 44.0,
+      "pixel_pivot": [
+        239.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_lab_1.webp",
+      "sha256": "58d8f6c7861e75062aa30690df75a31ce003d16dae4dd1822cd2661c2c818ebc"
+    },
+    {
+      "shop": 15,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 54.0,
+      "pixel_pivot": [
+        230.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_lab_5.webp",
+      "sha256": "5213ac88a8613b68d967f73d76c3327844e19509d6644a78901c4b12132b2e7c"
+    },
+    {
+      "shop": 15,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 64.0,
+      "pixel_pivot": [
+        243.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_lab_10.webp",
+      "sha256": "ddfa28783bc673182a869e1e71eaa15fcef6c3a912dacf8bed5af531e31153bd"
+    },
+    {
+      "shop": 16,
+      "stage": 1,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 46.0,
+      "pixel_pivot": [
+        292.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_ev_1.webp",
+      "sha256": "d02ced8110926b83a4697c8a12a3ff3cf2108c0d3a902ecb897bd80d473f8da5"
+    },
+    {
+      "shop": 16,
+      "stage": 5,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 56.0,
+      "pixel_pivot": [
+        261.0,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_ev_5.webp",
+      "sha256": "8385e0185a2c0fc0f2e8d31473576e14dedd5b970cba2e3c87ab7ed23d9388f8"
+    },
+    {
+      "shop": 16,
+      "stage": 10,
+      "image": [
+        560,
+        592
+      ],
+      "foot_width": 66.0,
+      "pixel_pivot": [
+        250.5,
+        462
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.2857142857142857,
+      "asset": "cyber_ev_10.webp",
+      "sha256": "6717174b41ef91b1d960ccf77f550d3cb68837a4e9abe6a326f340a57d63034c"
+    }
+  ]
+}
