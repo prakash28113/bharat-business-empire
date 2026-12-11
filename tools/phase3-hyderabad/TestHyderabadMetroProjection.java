@@ -1,30 +1,45 @@
 package in.bharatempire.game;
 final class TestHyderabadMetroProjection {
     public static void main(String[] args) {
-        float[] values=new float[9];
+        final var lead=new HyderabadMetroMotion.Car();
+        final var next=new HyderabadMetroMotion.Car();
+        final float[] m=new float[9];
+        if(HyderabadMetroMotion.CARS!=3)throw new AssertionError("not three cars");
+        int checks=1, both=0, left=0, top=0;
         double worst=0;
-        int states=0,spans=0,checks=0;
-        HyderabadMetroMotion.Car car=new HyderabadMetroMotion.Car();
-        for(int t=0;t<4800;t++){
-            boolean left=false,top=false;
-            for(int i=0;i<HyderabadMetroMotion.CARS;i++){
-                if(!HyderabadMetroMotion.at(t/120.0,i,car))continue;
-                HyderabadMetroProjection.matrix(car,values);
-                worst=Math.max(worst,error(values,HyderabadMetroProjection.AX,HyderabadMetroProjection.AY,car.rearX,car.rearY));
-                worst=Math.max(worst,error(values,HyderabadMetroProjection.BX,HyderabadMetroProjection.BY,car.frontX,car.frontY));
-                if(!(values[0]*values[4]-values[1]*values[3]>0))throw new AssertionError("Mirrored transform");
-                if(worst>.0002)throw new AssertionError("Wheel no longer on rail: "+worst);
-                left|=car.rearX<0&&car.frontX>=0;
-                top|=car.rearY>=0&&car.frontY<0;
-                checks+=3;
-                states++;
+        for(int i=0;i<2880;i++){
+            double t=i/240.0; int previous=-1; boolean leftEdge=false,topEdge=false;
+            for(int car=0;car<3;car++){
+                if(!HyderabadMetroMotion.at(t,car,lead))continue;
+                if(previous>=0&&car!=previous+1)throw new AssertionError("second detached group");
+                previous=car;
+                HyderabadMetroProjection.matrix(lead,m);
+                if(m[0]*m[4]-m[1]*m[3]<=0)throw new AssertionError("mirrored");
+                double a=err(m,HyderabadMetroProjection.AX,HyderabadMetroProjection.AY,lead.rearX,lead.rearY);
+                double b=err(m,HyderabadMetroProjection.BX,HyderabadMetroProjection.BY,lead.frontX,lead.frontY);
+                worst=Math.max(worst,Math.max(a,b));
+                if(worst>.0002)throw new AssertionError("anchor error "+worst);
+                leftEdge|=lead.rearX<0&&lead.frontX>=0;
+                topEdge|=lead.rearY>=0&&lead.frontY<0;
+                if(car<2&&HyderabadMetroMotion.at(t,car+1,next)){
+                    if(Math.hypot(lead.frontX-next.rearX,lead.frontY-next.rearY)>.0001)
+                        throw new AssertionError("coupler separated");
+                    checks++;
+                }
+                if(args.length==1&&i%4==0){
+                    System.out.print(i+","+car+","+lead.rearX+","+lead.rearY+","+lead.frontX+","+lead.frontY);
+                    for(int k=0;k<6;k++)System.out.print(","+m[k]);
+                    System.out.println();
+                }
+                checks+=4;
             }
-            if(left&&top)spans++;
+            if(leftEdge)left++; if(topEdge)top++; if(leftEdge&&topEdge)both++;
         }
-        if(spans==0)throw new AssertionError("No edge-to-edge span");
-        System.out.println("matrix checks="+(checks+1)+"; active cars="+states+"; both edges="+spans+"; maximum rail error="+worst);
+        if(left==0||top==0||both>0)throw new AssertionError("short train must cross each edge separately");
+        if(HyderabadMetroMotion.at(-1,0,lead)||HyderabadMetroMotion.at(Double.NaN,0,lead)||HyderabadMetroMotion.at(0,3,lead))throw new AssertionError("invalid input");
+        System.err.println("checks="+(checks+6)+"; left frames="+left+"; top frames="+top+"; greatest anchor error="+worst);
     }
-    private static double error(float[] a,double x,double y,double expectX,double expectY){
+    private static double err(float[] a,double x,double y,double expectX,double expectY){
         return Math.hypot(a[0]*x+a[1]*y+a[2]-expectX,a[3]*x+a[4]*y+a[5]-expectY);
     }
 }

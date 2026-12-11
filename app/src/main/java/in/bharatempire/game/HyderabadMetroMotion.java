@@ -6,8 +6,8 @@ package in.bharatempire.game;
  * touch handling, allocations per frame, or writes to business or economy data.
  */
 final class HyderabadMetroMotion {
-    static final int CARS=12;
-    static final double PITCH=29, HALF_SUPPORT=12.4, SPEED=54;
+    static final int CARS=3;
+    static final double PITCH=26, HALF_SUPPORT=PITCH/2, SPEED=50;
     static final double VIEW_W=1200, VIEW_H=514;
     private static final double[] WAY={
         -59,204, 0,174, 30,159, 60,144, 100,124, 140,103, 180,83, 200,72,
@@ -16,7 +16,20 @@ final class HyderabadMetroMotion {
     private static final double[] PATH=smooth(smooth(WAY));
     private static final double[] LENGTH=cumulative(PATH);
     static final double TOTAL=LENGTH[LENGTH.length-1];
-    private static final double PERIOD=TOTAL+(CARS-1)*PITCH+40;
+    private static final double ENTRY=edge(false)+HALF_SUPPORT+11;
+    private static final double EXIT=edge(true)-HALF_SUPPORT-(CARS-1)*PITCH-10;
+    static final double PERIOD=(ENTRY-EXIT)/SPEED;
+
+    private static double edge(boolean left){
+        int axis=left?0:1;
+        int stride=PATH.length/2;
+        for(int i=1;i<stride;i++){
+            double a=PATH[2*(i-1)+axis],b=PATH[2*i+axis];
+            if((left&&a<=0&&b>0)||(!left&&a>=0&&b<0))
+                return lerp(LENGTH[i-1],LENGTH[i],-a/(b-a));
+        }
+        throw new IllegalStateException("Metro path must cross both map edges");
+    }
 
     static final class Car {
         boolean active;
@@ -32,7 +45,7 @@ final class HyderabadMetroMotion {
         if(out==null)return false;
         out.active=false;
         if(!(seconds>=0) || !Double.isFinite(seconds) || index<0 || index>=CARS)return false;
-        double s=(seconds%(PERIOD/SPEED))*SPEED-index*PITCH;
+        double s=ENTRY-((seconds+2.0)%PERIOD)*SPEED+index*PITCH;
         if(s<HALF_SUPPORT || s>TOTAL-HALF_SUPPORT)return false;
         out.distance=s;
         support(s-HALF_SUPPORT,out,false);

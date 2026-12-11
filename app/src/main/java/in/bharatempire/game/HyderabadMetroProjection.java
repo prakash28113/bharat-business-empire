@@ -2,14 +2,14 @@ package in.bharatempire.game;
 
 /** Exact bogie-to-rail alignment in the QA map projection; independent of Android. */
 final class HyderabadMetroProjection {
-    static final int MAP_W=1200, MAP_H=514, CAR_W=444, CAR_H=222;
-    static final double AX=198.0*CAR_W/1774, AY=793.0*CAR_H/887;
-    static final double BX=1554.0*CAR_W/1774, BY=405.0*CAR_H/887;
+    static final int MAP_W=1200, MAP_H=514, CAR_W=444, CAR_H=320, ATLAS_H=2*CAR_H;
+    static final double AX=47, AY=281;
+    static final double BX=397, BY=191;
     private static final double DX=BX-AX, DY=BY-AY, SOURCE=Math.hypot(DX,DY);
     private static final double CS=DX/SOURCE, SS=DY/SOURCE;
     // Deepen the visible roof and side around the bogie line. The wheels,
     // coupler positions and edge-to-edge timing must stay exactly on the route.
-    private static final double PROFILE=1.68;
+    private static final double PROFILE=1.0; // The supplied atlas already contains the painted depth.
     private HyderabadMetroProjection(){}
 
     static void matrix(HyderabadMetroMotion.Car car,float[] out){

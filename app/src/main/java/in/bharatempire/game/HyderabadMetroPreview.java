@@ -15,7 +15,9 @@ import android.view.ViewConfiguration;
 
 /** QA Cyber map: painted metro plus taps into the existing Hyderabad business controls. */
 final class HyderabadMetroPreview extends View {
-    private final Bitmap background,train;
+    private final Bitmap background;
+    private final Bitmap[] train=new Bitmap[2];
+    private final Paint jointPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint selectionPaint=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path selection=new Path();
     private final HyderabadCyberPlots.Tap tap=new HyderabadCyberPlots.Tap();
@@ -33,7 +35,12 @@ final class HyderabadMetroPreview extends View {
     private final float[] values=new float[9];
     private long firstFrame=-1;
     HyderabadMetroPreview(Context context,Bitmap map,Bitmap rollingStock,int selected,Selection openBusiness,Bitmap[] buildingArt){
-        super(context);background=map;train=rollingStock;this.openBusiness=openBusiness;
+        super(context);background=map;this.openBusiness=openBusiness;
+        for(int i=0;i<train.length;i++)
+            train[i]=Bitmap.createBitmap(rollingStock,0,i*HyderabadMetroProjection.CAR_H,
+                HyderabadMetroProjection.CAR_W,HyderabadMetroProjection.CAR_H);
+        jointPaint.setColor(0xff344456);jointPaint.setStrokeWidth(3.2f);
+        jointPaint.setStrokeCap(Paint.Cap.ROUND);
         buildings=buildingArt;
         java.util.Arrays.fill(activeFits,-1);
         touchSlop=ViewConfiguration.get(context).getScaledTouchSlop();
@@ -48,7 +55,7 @@ final class HyderabadMetroPreview extends View {
     static boolean available(Bitmap map,Bitmap train){
         return map!=null&&train!=null
             &&map.getWidth()==HyderabadMetroProjection.MAP_W&&map.getHeight()==HyderabadMetroProjection.MAP_H
-            &&train.getWidth()==HyderabadMetroProjection.CAR_W&&train.getHeight()==HyderabadMetroProjection.CAR_H;
+            &&train.getWidth()==HyderabadMetroProjection.CAR_W&&train.getHeight()==HyderabadMetroProjection.ATLAS_H;
     }
     @Override protected void onMeasure(int width,int height){
         int w=MeasureSpec.getSize(width);
@@ -84,11 +91,22 @@ final class HyderabadMetroPreview extends View {
                      getHeight()/(float)HyderabadMetroProjection.MAP_H);
         canvas.clipRect(box);
         canvas.drawBitmap(background,null,box,paint);
+        // Each neighboring car meets the exact same rail point. Draw the dark
+        // vestibule beneath the sprites so the consist reads continuously on bends.
+        for(int i=0;i<HyderabadMetroMotion.CARS-1;i++){
+            if(!HyderabadMetroMotion.at(seconds,i,car))continue;
+            double dx=car.frontX-car.rearX,dy=car.frontY-car.rearY;
+            double h=Math.hypot(dx,dy);
+            if(h<=0)continue;
+            float ux=(float)(dx/h),uy=(float)(dy/h);
+            float x=(float)car.frontX+3*uy,y=(float)car.frontY-3*ux;
+            canvas.drawLine(x-3.8f*ux,y-3.8f*uy,x+3.8f*ux,y+3.8f*uy,jointPaint);
+        }
         for(int i=HyderabadMetroMotion.CARS-1;i>=0;i--){
             if(!HyderabadMetroMotion.at(seconds,i,car))continue;
             HyderabadMetroProjection.matrix(car,values);
             transform.setValues(values);
-            canvas.drawBitmap(train,transform,paint);
+            canvas.drawBitmap(train[i==0?0:1],transform,paint);
         }
         selectionPaint.setColor(0xb03c2a1d);selectionPaint.setStrokeWidth(6f);
         canvas.drawPath(selection,selectionPaint);
