@@ -1,0 +1,3 @@
+# Hyderabad metro: visible teal livery
+
+The former cream paint blended into the viaduct's beige. Revised art retains the same five-car length and wheel marks while replacing cream body panels with painted peacock teal, a narrow cream stripe, large blue-black windows and a saffron cab accent. Side-by-side was rendered on the identical map, time samples (both straight and curve) and wheel matrices. The 420px complete-map also reviewed. Route and track stay unchanged. The previous 5,566 geometric assertions were rerun. This is an art candidate and desktop animation, not built or installed into Android. Retain prior cream art as a separate candidate and do not touch Mumbai or live Alpha.
