@@ -1,0 +1,81 @@
+{
+  "status": "desktop candidates only; new five-stage visual design sample only; not integrated or Android",
+  "map_size": [
+    1200,
+    514
+  ],
+  "fits": [
+    {
+      "id": "kirana-v3",
+      "lot": 3,
+      "stage": 5,
+      "axis_target": [
+        0.49999948108136166,
+        -0.5294113738756624
+      ],
+      "axis_raw": [
+        0.33467202141900937,
+        -0.5072463768115942
+      ],
+      "y_stretch": 1.2226967092303236,
+      "y_shear": 0.09079710182087852,
+      "fit_inset_map": -3.5004994405078103,
+      "lot_inset_map": 13.34380348546478,
+      "ground_footprint_width_map": 67.0,
+      "footprint_map": [
+        [
+          572.25268,
+          190.38138076519493
+        ],
+        [
+          610.7815483602772,
+          209.6457949519856
+        ],
+        [
+          639.25268,
+          194.57285403480506
+        ],
+        [
+          600.723811639723,
+          175.30843984801442
+        ],
+        [
+          584.940901709007,
+          200.55164635668643
+        ],
+        [
+          595.7723104849885,
+          204.6252633844177
+        ],
+        [
+          619.085628421863,
+          204.03027509515744
+        ]
+      ],
+      "asset_png": "fitted/kirana-v3-l5-fitted.png",
+      "png_sha256": "2918e633667f2ff8e7365831493879110c846e735590bf0beb6a70d5e7490050",
+      "asset_webp": "fitted/kirana-v3-l5-fitted.webp",
+      "webp_sha256": "08614588364b9e2017629dc76c400e3c57d731c0c9aa083e10fa05d57c9173cb",
+      "input_sha256": "d0c3998e0667b85ae5b3e61ca9241a55d18a8aea80f63fc1c3e641add120a7c5",
+      "image": [
+        360,
+        325
+      ],
+      "pixel_pivot": [
+        183.94625176803396,
+        219.66598145272422
+      ],
+      "offset": [
+        0,
+        0
+      ],
+      "scale": 0.20258746043965445,
+      "position1200": [
+        568.4874759969208,
+        147.97554407250837
+      ],
+      "alpha_clearance_checks": 48,
+      "bridge_render_clip_intersection_px": 0
+    }
+  ]
+}

@@ -1,0 +1,616 @@
+{
+  "qa_head": "e519b61a0193646cf07368eceb6f80d350928ce1",
+  "city_rosters": {
+    "mumbai": [
+      {
+        "id": "mumbai:vada-pav-stall",
+        "title": "Vada Pav Stall",
+        "slot": 1,
+        "plot": "mumbai-expansion:01"
+      },
+      {
+        "id": "mumbai:pav-bhaji-shop",
+        "title": "Pav Bhaji Shop",
+        "slot": 2,
+        "plot": "mumbai-expansion:02"
+      },
+      {
+        "id": "mumbai:fish-market",
+        "title": "Fish Market",
+        "slot": 3,
+        "plot": "mumbai-expansion:03"
+      },
+      {
+        "id": "mumbai:laundry-service",
+        "title": "Laundry Service",
+        "slot": 4,
+        "plot": "mumbai-expansion:04"
+      },
+      {
+        "id": "mumbai:tailoring-shop",
+        "title": "Tailoring Shop",
+        "slot": 5,
+        "plot": "mumbai-expansion:05"
+      },
+      {
+        "id": "mumbai:street-fashion-outlet",
+        "title": "Street Fashion Outlet",
+        "slot": 6,
+        "plot": "mumbai-expansion:06"
+      },
+      {
+        "id": "mumbai:jewellery-shop",
+        "title": "Jewellery Shop",
+        "slot": 7,
+        "plot": "mumbai-expansion:07"
+      },
+      {
+        "id": "mumbai:seafood-restaurant",
+        "title": "Seafood Restaurant",
+        "slot": 8,
+        "plot": "mumbai-expansion:08"
+      },
+      {
+        "id": "mumbai:travel-agency",
+        "title": "Travel Agency",
+        "slot": 9,
+        "plot": "mumbai-expansion:09"
+      },
+      {
+        "id": "mumbai:event-management-company",
+        "title": "Event Management Company",
+        "slot": 10,
+        "plot": "mumbai-expansion:10"
+      },
+      {
+        "id": "mumbai:advertising-agency",
+        "title": "Advertising Agency",
+        "slot": 11,
+        "plot": "mumbai-expansion:11"
+      },
+      {
+        "id": "mumbai:film-production-studio",
+        "title": "Film Production Studio",
+        "slot": 12,
+        "plot": "mumbai-expansion:12"
+      },
+      {
+        "id": "mumbai:diamond-processing-centre",
+        "title": "Diamond Processing Centre",
+        "slot": 13,
+        "plot": "mumbai-expansion:13"
+      },
+      {
+        "id": "mumbai:shipping-company",
+        "title": "Shipping Company",
+        "slot": 14,
+        "plot": "mumbai-expansion:14"
+      },
+      {
+        "id": "mumbai:insurance-company",
+        "title": "Insurance Company",
+        "slot": 15,
+        "plot": "mumbai-expansion:15"
+      },
+      {
+        "id": "mumbai:stock-brokerage-firm",
+        "title": "Stock Brokerage Firm",
+        "slot": 16,
+        "plot": "mumbai-expansion:16"
+      },
+      {
+        "id": "mumbai:container-port",
+        "title": "Container Port",
+        "slot": 17,
+        "plot": "mumbai-expansion:17"
+      }
+    ],
+    "hyderabad": [
+      {
+        "id": "hyderabad:chai-stall",
+        "title": "Chai Stall",
+        "plot": "hyderabad:plot:01",
+        "slot": 1
+      },
+      {
+        "id": "hyderabad:vegetable-shop",
+        "title": "Vegetable Shop",
+        "plot": "hyderabad:plot:02",
+        "slot": 2
+      },
+      {
+        "id": "hyderabad:kirana-store",
+        "title": "Kirana Store",
+        "plot": "hyderabad:plot:03",
+        "slot": 3
+      },
+      {
+        "id": "hyderabad:restaurant",
+        "title": "Restaurant",
+        "plot": "hyderabad:plot:04",
+        "slot": 4
+      },
+      {
+        "id": "hyderabad:clothing-store",
+        "title": "Clothing Store",
+        "plot": "hyderabad:plot:05",
+        "slot": 5
+      },
+      {
+        "id": "hyderabad:salon",
+        "title": "Salon",
+        "plot": "hyderabad:plot:06",
+        "slot": 6
+      },
+      {
+        "id": "hyderabad:gym",
+        "title": "Gym",
+        "plot": "hyderabad:plot:07",
+        "slot": 7
+      },
+      {
+        "id": "hyderabad:pharmacy",
+        "title": "Pharmacy",
+        "plot": "hyderabad:plot:08",
+        "slot": 8
+      },
+      {
+        "id": "hyderabad:hotel",
+        "title": "Hotel",
+        "plot": "hyderabad:plot:09",
+        "slot": 9
+      },
+      {
+        "id": "hyderabad:cinema",
+        "title": "Cinema",
+        "plot": "hyderabad:plot:10",
+        "slot": 10
+      },
+      {
+        "id": "hyderabad:shopping-mall",
+        "title": "Shopping Mall",
+        "plot": "hyderabad:plot:11",
+        "slot": 11
+      },
+      {
+        "id": "hyderabad:hospital",
+        "title": "Hospital",
+        "plot": "hyderabad:plot:12",
+        "slot": 12
+      },
+      {
+        "id": "hyderabad:factory",
+        "title": "Factory",
+        "plot": "hyderabad:plot:13",
+        "slot": 13
+      },
+      {
+        "id": "hyderabad:it-company",
+        "title": "IT Company",
+        "plot": "hyderabad:plot:14",
+        "slot": 14
+      },
+      {
+        "id": "hyderabad:bank",
+        "title": "Bank",
+        "plot": "hyderabad:plot:15",
+        "slot": 15
+      },
+      {
+        "id": "hyderabad:pharma-lab",
+        "title": "Pharma Lab",
+        "plot": "hyderabad:plot:16",
+        "slot": 16
+      },
+      {
+        "id": "hyderabad:ev-manufacturing",
+        "title": "EV Manufacturing",
+        "plot": "hyderabad:plot:17",
+        "slot": 17
+      }
+    ],
+    "bengaluru": [
+      {
+        "id": "bengaluru:filter-coffee-stall",
+        "title": "Filter Coffee Stall",
+        "plot": "bengaluru:plot:01",
+        "slot": 1
+      },
+      {
+        "id": "bengaluru:dosa-corner",
+        "title": "Dosa Corner",
+        "plot": "bengaluru:plot:02",
+        "slot": 2
+      },
+      {
+        "id": "bengaluru:organic-food-store",
+        "title": "Organic Food Store",
+        "plot": "bengaluru:plot:03",
+        "slot": 3
+      },
+      {
+        "id": "bengaluru:bookshop",
+        "title": "Bookshop",
+        "plot": "bengaluru:plot:04",
+        "slot": 4
+      },
+      {
+        "id": "bengaluru:computer-repair-centre",
+        "title": "Computer Repair Centre",
+        "plot": "bengaluru:plot:05",
+        "slot": 5
+      },
+      {
+        "id": "bengaluru:pet-care-centre",
+        "title": "Pet Care Centre",
+        "plot": "bengaluru:plot:06",
+        "slot": 6
+      },
+      {
+        "id": "bengaluru:gaming-cafe",
+        "title": "Gaming Cafe",
+        "plot": "bengaluru:plot:07",
+        "slot": 7
+      },
+      {
+        "id": "bengaluru:co-working-space",
+        "title": "Co-working Space",
+        "plot": "bengaluru:plot:08",
+        "slot": 8
+      },
+      {
+        "id": "bengaluru:cloud-kitchen",
+        "title": "Cloud Kitchen",
+        "plot": "bengaluru:plot:09",
+        "slot": 9
+      },
+      {
+        "id": "bengaluru:digital-marketing-agency",
+        "title": "Digital Marketing Agency",
+        "plot": "bengaluru:plot:10",
+        "slot": 10
+      },
+      {
+        "id": "bengaluru:online-education-company",
+        "title": "Online Education Company",
+        "plot": "bengaluru:plot:11",
+        "slot": 11
+      },
+      {
+        "id": "bengaluru:biotechnology-research-centre",
+        "title": "Biotechnology Research Centre",
+        "plot": "bengaluru:plot:12",
+        "slot": 12
+      },
+      {
+        "id": "bengaluru:robotics-company",
+        "title": "Robotics Company",
+        "plot": "bengaluru:plot:13",
+        "slot": 13
+      },
+      {
+        "id": "bengaluru:cybersecurity-company",
+        "title": "Cybersecurity Company",
+        "plot": "bengaluru:plot:14",
+        "slot": 14
+      },
+      {
+        "id": "bengaluru:ai-research-company",
+        "title": "AI Research Company",
+        "plot": "bengaluru:plot:15",
+        "slot": 15
+      },
+      {
+        "id": "bengaluru:cloud-data-centre",
+        "title": "Cloud Data Centre",
+        "plot": "bengaluru:plot:16",
+        "slot": 16
+      },
+      {
+        "id": "bengaluru:semiconductor-manufacturing",
+        "title": "Semiconductor Manufacturing",
+        "plot": "bengaluru:plot:17",
+        "slot": 17
+      }
+    ],
+    "delhi": [
+      {
+        "id": "delhi:chole-bhature-stall",
+        "title": "Chole Bhature Stall",
+        "plot": "delhi:plot:01",
+        "slot": 1
+      },
+      {
+        "id": "delhi:paratha-shop",
+        "title": "Paratha Shop",
+        "plot": "delhi:plot:02",
+        "slot": 2
+      },
+      {
+        "id": "delhi:sweet-shop",
+        "title": "Sweet Shop",
+        "plot": "delhi:plot:03",
+        "slot": 3
+      },
+      {
+        "id": "delhi:stationery-shop",
+        "title": "Stationery Shop",
+        "plot": "delhi:plot:04",
+        "slot": 4
+      },
+      {
+        "id": "delhi:spice-shop",
+        "title": "Spice Shop",
+        "plot": "delhi:plot:05",
+        "slot": 5
+      },
+      {
+        "id": "delhi:furniture-store",
+        "title": "Furniture Store",
+        "plot": "delhi:plot:06",
+        "slot": 6
+      },
+      {
+        "id": "delhi:handicrafts-showroom",
+        "title": "Handicrafts Showroom",
+        "plot": "delhi:plot:07",
+        "slot": 7
+      },
+      {
+        "id": "delhi:wedding-hall",
+        "title": "Wedding Hall",
+        "plot": "delhi:plot:08",
+        "slot": 8
+      },
+      {
+        "id": "delhi:wholesale-market",
+        "title": "Wholesale Market",
+        "plot": "delhi:plot:09",
+        "slot": 9
+      },
+      {
+        "id": "delhi:automobile-service-centre",
+        "title": "Automobile Service Centre",
+        "plot": "delhi:plot:10",
+        "slot": 10
+      },
+      {
+        "id": "delhi:printing-and-publishing-house",
+        "title": "Printing and Publishing House",
+        "plot": "delhi:plot:11",
+        "slot": 11
+      },
+      {
+        "id": "delhi:textile-manufacturing-company",
+        "title": "Textile Manufacturing Company",
+        "plot": "delhi:plot:12",
+        "slot": 12
+      },
+      {
+        "id": "delhi:logistics-and-warehousing",
+        "title": "Logistics and Warehousing",
+        "plot": "delhi:plot:13",
+        "slot": 13
+      },
+      {
+        "id": "delhi:construction-company",
+        "title": "Construction Company",
+        "plot": "delhi:plot:14",
+        "slot": 14
+      },
+      {
+        "id": "delhi:solar-energy-company",
+        "title": "Solar Energy Company",
+        "plot": "delhi:plot:15",
+        "slot": 15
+      },
+      {
+        "id": "delhi:international-export-company",
+        "title": "International Export Company",
+        "plot": "delhi:plot:16",
+        "slot": 16
+      },
+      {
+        "id": "delhi:airline-company",
+        "title": "Airline Company",
+        "plot": "delhi:plot:17",
+        "slot": 17
+      }
+    ]
+  },
+  "art": {
+    "mumbai_qa": [
+      "app/src/main/res/drawable-nodpi/mumbai_bhaji_stage_1.webp",
+      "app/src/main/res/drawable-nodpi/mumbai_bhaji_stage_10.webp",
+      "app/src/main/res/drawable-nodpi/mumbai_bhaji_stage_5.webp",
+      "app/src/main/res/drawable-nodpi/mumbai_fish_stage_1.webp",
+      "app/src/main/res/drawable-nodpi/mumbai_fish_stage_10.webp",
+      "app/src/main/res/drawable-nodpi/mumbai_fish_stage_5.webp",
+      "app/src/main/res/drawable-nodpi/mumbai_vada_stage_1.webp",
+      "app/src/main/res/drawable-nodpi/mumbai_vada_stage_10.webp",
+      "app/src/main/res/drawable-nodpi/mumbai_vada_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_advertising_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_advertising_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_advertising_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_brokerage_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_brokerage_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_brokerage_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_diamond_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_diamond_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_diamond_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_events_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_events_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_events_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_fashion_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_fashion_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_fashion_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_film_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_film_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_film_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_insurance_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_insurance_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_insurance_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_jewellery_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_jewellery_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_jewellery_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_laundry_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_laundry_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_laundry_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_port_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_port_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_port_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_seafood_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_seafood_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_seafood_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_shipping_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_shipping_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_shipping_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_tailoring_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_tailoring_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_tailoring_stage_5.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_travel_stage_1.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_travel_stage_10.webp",
+      "app/src/qa/res/drawable-nodpi/mumbai_travel_stage_5.webp"
+    ],
+    "hyderabad_cyber_qa": [
+      "app/src/qa/assets/phase3/hyderabad/cyber_bank_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_bank_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_bank_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_chai_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_chai_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_chai_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_cinema_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_cinema_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_cinema_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_clothing_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_clothing_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_clothing_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_ev_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_ev_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_ev_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_factory_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_factory_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_factory_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_gym_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_gym_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_gym_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_hospital_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_hospital_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_hospital_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_hotel_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_hotel_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_hotel_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_itoffice_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_itoffice_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_itoffice_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_kirana_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_kirana_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_kirana_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_lab_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_lab_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_lab_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_mall_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_mall_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_mall_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_pharmacy_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_pharmacy_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_pharmacy_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_restaurant_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_restaurant_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_restaurant_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_salon_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_salon_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_salon_5.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_vegetable_1.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_vegetable_10.webp",
+      "app/src/qa/assets/phase3/hyderabad/cyber_vegetable_5.webp"
+    ],
+    "mumbai_legacy_units_owned_map": [
+      "app/src/main/res/drawable-nodpi/city_b00_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b00_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b00_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b00_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b01_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b01_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b01_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b01_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b02_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b02_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b02_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b02_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b03_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b03_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b03_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b03_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b04_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b04_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b04_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b04_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b05_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b05_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b05_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b05_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b06_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b06_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b06_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b06_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b07_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b07_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b07_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b07_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b08_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b08_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b08_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b08_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b09_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b09_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b09_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b09_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b10_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b10_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b10_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b10_s4.webp",
+      "app/src/main/res/drawable-nodpi/city_b11_s1.webp",
+      "app/src/main/res/drawable-nodpi/city_b11_s2.webp",
+      "app/src/main/res/drawable-nodpi/city_b11_s3.webp",
+      "app/src/main/res/drawable-nodpi/city_b11_s4.webp"
+    ],
+    "mumbai_legacy_alt_painted_variants": [
+      "app/src/main/res/drawable-nodpi/city_g00_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g00_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g01_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g01_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g02_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g02_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g03_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g03_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g03_m.webp",
+      "app/src/main/res/drawable-nodpi/city_g04_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g04_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g05_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g05_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g06_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g06_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g07_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g07_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g08_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g08_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g09_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g09_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g10_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g10_b.webp",
+      "app/src/main/res/drawable-nodpi/city_g11_a.webp",
+      "app/src/main/res/drawable-nodpi/city_g11_b.webp"
+    ],
+    "bengaluru_stage_atlases": [],
+    "delhi_stage_atlases": []
+  },
+  "required_odd_stages": [
+    1,
+    3,
+    5,
+    7,
+    9
+  ],
+  "required_four_city_stage_slots": 340
+}

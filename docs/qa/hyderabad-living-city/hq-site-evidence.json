@@ -1,0 +1,95 @@
+{
+  "lot_polygon_px": [
+    [
+      688,
+      382
+    ],
+    [
+      730,
+      354
+    ],
+    [
+      805,
+      394
+    ],
+    [
+      764,
+      423
+    ]
+  ],
+  "landmark_replacement_polygon_px": [
+    [
+      732,
+      372
+    ],
+    [
+      757,
+      359
+    ],
+    [
+      781,
+      366
+    ],
+    [
+      791,
+      380
+    ],
+    [
+      789,
+      399
+    ],
+    [
+      774,
+      410
+    ],
+    [
+      765,
+      420
+    ],
+    [
+      749,
+      414
+    ],
+    [
+      731,
+      400
+    ],
+    [
+      730,
+      381
+    ]
+  ],
+  "site_center": [
+    755,
+    391
+  ],
+  "curb_front_slopes": [
+    0.5194805194805194,
+    -0.5897435897435898
+  ],
+  "site_reservation_kind": "dedicated scenic site; not a business, does not change existing lot selection or saves; reservation proposal only",
+  "existing_numbered_plots_preserved": 17,
+  "closest_numbered_plot": 14,
+  "min_clearance_to_numbered_lots_nominal_pixels": 26.40075756488817,
+  "reference_metro_conflict": false,
+  "native_patch_bbox": [
+    717,
+    356,
+    793,
+    414
+  ],
+  "outside_patch_pixels_unchanged": 613788,
+  "geometry_registration": [
+    1.0041535393754863,
+    0.0011399197268491753,
+    -0.022385531620254823,
+    0.00024902343537096315,
+    0.9999955585928515,
+    0.13286494966359846
+  ],
+  "edge_residual_before_after": [
+    6.815789786187622,
+    5.913569937128408
+  ],
+  "phase": "one placed concept, desktop only. no selectable HQ or gameplay wiring"
+}
