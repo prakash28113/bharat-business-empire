@@ -91,7 +91,7 @@ final class SaveCodec {
         MumbaiProgressCapsule.includeValidated(input,out);
         Object intraday=input.get("intradayV3");
         if(intraday instanceof String)out.put("intradayV3",IntradayMarket.Ledger.decode((String)intraday,base.length).encode());
-        if(input.containsKey("intradayTestFunded"))putInt(out,input,"intradayTestFunded",0,1,0);
+        if(input.containsKey("intradayTestFunded"))putInt(out,input,"intradayTestFunded",0,IntradayMarket.PRACTICE_FUNDING_VERSION,0);
         long testWall=longValue(input.get("intradayTestWall"),0,0,Long.MAX_VALUE);
         long testSlot=longValue(input.get("intradayTestSlot"),-1,-1,253402300799999L);
         if(testWall>0&&testSlot>=0&&IntradayMarket.startAt(testSlot)==testSlot){

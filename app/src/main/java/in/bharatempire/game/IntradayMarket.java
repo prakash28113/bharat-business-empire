@@ -41,6 +41,11 @@ final class IntradayMarket {
         return Math.max(.01,Math.round(quote*(1.0+moveBasisPoints(stock,start,at)/10000.0)*100)/100.0);
     }
 
+    static final int PRACTICE_FUNDING_VERSION=2;
+    static double practiceGrant(int fundingVersion) {
+        // Isolated QA only. Version 1 already credited ₹2,000 once.
+        return fundingVersion>=PRACTICE_FUNDING_VERSION?0:fundingVersion==1?98_000:100_000;
+    }
     static long practiceTime(long wall, long startedWall, long slot) {
         return startedWall>0&&slot>=0 ? slot+Math.min(DURATION,Math.max(0,wall-startedWall)):wall;
     }

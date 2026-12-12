@@ -36,7 +36,8 @@ public class MainActivity extends Activity {
     private IntradayMarket.Ledger intraday=new IntradayMarket.Ledger(BASE.length);
     private TextView intradayClock;
     private long intradayTestWall=0,intradayTestSlot=-1,intradayTestPrevious=-1;
-    private boolean intradayTestFunded;
+    private int intradayTestFundingVersion;
+    private TextView intradayBuyingPower;
     private Market24 intradayTestMarket;
     private int intradaySelectedStock;
     private TextView intradayQuoteLabel,intradayPositionLabel,intradayBuy,intradaySell;
@@ -451,7 +452,7 @@ public class MainActivity extends Activity {
         intradayTestWall=Simulation.longOf(state,"intradayTestWall");
         intradayTestSlot=state.containsKey("intradayTestSlot")?Simulation.longOf(state,"intradayTestSlot"):-1;
         intradayTestPrevious=state.containsKey("intradayTestPrevious")?Simulation.longOf(state,"intradayTestPrevious"):-1;
-        intradayTestFunded="1".equals(state.get("intradayTestFunded"));
+        intradayTestFundingVersion=(int)Simulation.longOf(state,"intradayTestFunded");
         intradayTestMarket=null;
         cash=Double.longBitsToDouble(Long.parseLong(state.get("cash")));xp=Double.longBitsToDouble(Long.parseLong(state.get("xp")));
         tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));dailyStreak=Integer.parseInt(state.get("dailyStreak"));
@@ -492,7 +493,7 @@ public class MainActivity extends Activity {
             state.put("intradayTestWall",intradayTestWall);
             state.put("intradayTestSlot",intradayTestSlot);
             state.put("intradayTestPrevious",intradayTestPrevious);
-            state.put("intradayTestFunded",intradayTestFunded?1:0);
+            state.put("intradayTestFunded",intradayTestFundingVersion);
         }
         state.put("licences",licenceMask);
         state.put("videoDay",videoDay);state.put("videoCount",videoCount);state.put("videoNextAt",videoNextAt);
@@ -1992,11 +1993,11 @@ public class MainActivity extends Activity {
         intradayTestSlot=IntradayMarket.nextAt(Math.max(now,intraday.lastClosed));
         intradayTestPrevious=intraday.lastClosed;
         intradayTestMarket=null;
-        boolean funded=intradayTestFunded;
-        intradayTestFunded=true;
-        double sample=funded?0:2000;
+        int funded=intradayTestFundingVersion;
+        double sample=IntradayMarket.practiceGrant(funded);
+        intradayTestFundingVersion=IntradayMarket.PRACTICE_FUNDING_VERSION;
         if(!persistIntraday(intraday.limit(cash).earn(sample),Simulation.safe(cash+sample),now)){
-            intradayTestWall=0;intradayTestSlot=-1;intradayTestPrevious=-1;intradayTestFunded=funded;
+            intradayTestWall=0;intradayTestSlot=-1;intradayTestPrevious=-1;intradayTestFundingVersion=funded;
             toast("Test session could not be saved.");return;
         }
         showTab(2);
@@ -2063,6 +2064,7 @@ public class MainActivity extends Activity {
             (start>=0?"Previous session settling":"Closed · next at "+intradayTime(IntradayMarket.nextAt(now)));
         intradayClock.setText((intradayTestActive()?"Test only · ":"")+status);
         intradayClock.setTextColor(open&&seconds<=30?RED:GOLD);
+        intradayBuyingPower.setText("Available for Intraday: "+intradayCash(intraday.limit(cash).available));
         int ticker=intradaySelectedStock;
         final double quote=IntradayMarket.sessionQuote(ticker,start,quoteNow,intradayQuoteMarket()::livePrice);
         String swing=start>=0?String.format(Locale.US,"   %+.1f%% session move",
@@ -2124,6 +2126,11 @@ public class MainActivity extends Activity {
             ink.setTextSize(dp(11));ink.setColor(MUTED);c.drawText("Opens "+money(values[0]),left,getHeight()-dp(7),ink);
         }
     }
+    private String intradayCash(double amount) {
+        java.text.DecimalFormat fmt=new java.text.DecimalFormat("#,##0.00",java.text.DecimalFormatSymbols.getInstance(Locale.US));
+        fmt.setRoundingMode(java.math.RoundingMode.DOWN);
+        return "₹"+fmt.format(amount);
+    }
     private void setIntradayAction(TextView action,boolean enabled){action.setEnabled(enabled);action.setAlpha(enabled?1f:.45f);}
     private void intradayOrder(int stock,boolean buy){
         long now=System.currentTimeMillis();settleIntraday(now);
@@ -2137,7 +2144,13 @@ public class MainActivity extends Activity {
         final double quote=IntradayMarket.sessionQuote(stock,session,quoteAt,intradayQuoteMarket()::livePrice);
         final double oldHeld=intraday.held[stock];
         final IntradayMarket.Order requested=intraday.limit(cash).order(stock,stake,buy,quoteAt,quote);
-        if(requested==null){intradayAmount.setError(oldHeld!=0&&((oldHeld<0)==buy)?"Amount exceeds the original stake still open":"Not enough earned game cash for this amount");return;}
+        if(requested==null){
+            boolean closing=oldHeld!=0&&((oldHeld<0)==buy);
+            double available=intraday.limit(cash).available;
+            intradayAmount.setError(closing?"You can close up to "+intradayCash(intraday.basis[stock])+" of the original stake.":
+                stake>available?"Available for Intraday: "+intradayCash(available)+". Bank total may include ineligible cash.":"Order exceeds the size limit. Enter a smaller amount.");
+            return;
+        }
         String verb=requested.closed?(requested.shortSide?"Close short":"Sell long"):
             requested.shortSide?"Open short":"Buy long";
         String risk=!requested.closed?"⚠ Prices can jump sharply. "+(requested.shortSide?"A falling price can profit; a rising price can cause loss. ":"A rising price can profit; a falling price can cause loss. ")+"Maximum loss is your staked game cash.\n\n":"";
@@ -2172,7 +2185,8 @@ public class MainActivity extends Activity {
                 settleIntraday(System.currentTimeMillis(),true);showTab(2);
             }),10);
         }else{
-            String testLabel=intradayTestFunded?"Test Now":"Test Now (+₹2,000 test cash once)";
+            double grant=IntradayMarket.practiceGrant(intradayTestFundingVersion);
+            String testLabel=grant>0?"Test Now (+ "+money(grant)+" test cash once)":"Test Now";
             add(content,marketAction(testLabel,IvoryEnamel.Role.PRIMARY,this::startIntradayTest),10);
         }
         add(content,marketAction(STOCKS[intradaySelectedStock]+" ▾",IvoryEnamel.Role.SECONDARY,()->
@@ -2184,6 +2198,8 @@ public class MainActivity extends Activity {
         intradayChartSlot=-2;intradayChartTick=-2;intradayChartStock=-1;
         ticket.addView(intradayChart,new LinearLayout.LayoutParams(-1,dp(152)));
         intradayPositionLabel=text("",14,WHITE,true);add(ticket,intradayPositionLabel,9);
+        intradayBuyingPower=text("",14,WHITE,true);add(ticket,intradayBuyingPower,4);
+        add(ticket,text("Uses eligible cash from your Bank, not a separate wallet.",12,MUTED,false),8);
         intradayAmount=new android.widget.EditText(this);
         intradayAmount.setSingleLine(true);intradayAmount.setHint("Amount in earned game cash");
         intradayAmount.setContentDescription("Order amount in earned game cash");
