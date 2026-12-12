@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private TextView intradayClock;
     private long intradayTestWall=0,intradayTestSlot=-1,intradayTestPrevious=-1;
     private int intradayTestFundingVersion;
-    private TextView intradayBuyingPower, intradayAmountError;
+    private TextView intradayBuyingPower, intradayAmountError, intradayEntryBadge, intradayEntrySub;
     private Market24 intradayTestMarket;
     private int intradaySelectedStock;
     private TextView intradayQuoteLabel,intradayPositionLabel,intradayBuy,intradaySell;
@@ -335,7 +335,7 @@ public class MainActivity extends Activity {
     int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
     boolean running=false;
-    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();if(INTRADAY_REVIEW){settleIntraday(now);if(selectedTab==2&&marketFilter==INTRADAY_FILTER)refreshIntraday(now);}finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
+    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();if(INTRADAY_REVIEW){settleIntraday(now);if(selectedTab==2){if(marketFilter==INTRADAY_FILTER)refreshIntraday(now);else refreshIntradayEntry(now);}}finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
 
     @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();Store.init(this,storeListener);ledgerStart();long now=System.currentTimeMillis();double offline=settleAwayOffer(guardedAway(now),now);lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
     @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now),now);Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
@@ -2347,9 +2347,81 @@ public class MainActivity extends Activity {
         add(content,ticket,12);
         refreshIntraday(now);
     }
+    /** One tactile entry tile, not a regular market filter. The illustration is decorative. */
+    private View intradayEntryCard(long now){
+        LinearLayout hero=new LinearLayout(this);
+        hero.setGravity(Gravity.CENTER_VERTICAL);hero.setPadding(dp(15),dp(12),dp(13),dp(13));
+        GradientDrawable green=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{0xff143f3c,0xff0f312d,0xff102822});
+        green.setCornerRadius(dp(21));green.setStroke(dp(2),0xffd8ad66);
+        hero.setBackground(green);hero.setElevation(dp(3));hero.setClipToOutline(true);
+        hero.setMinimumHeight(dp(88));hero.setClickable(true);hero.setFocusable(true);
+        hero.setForeground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x38fff2c5),null,shape(Color.WHITE,21)));
+        LinearLayout details=vertical();
+        hero.addView(details,new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout over=new LinearLayout(this);over.setGravity(Gravity.CENTER_VERTICAL);
+        intradayEntryBadge=gameText("",10,0xff241f18,true);
+        intradayEntryBadge.setPadding(dp(7),dp(3),dp(7),dp(4));
+        over.addView(intradayEntryBadge,new LinearLayout.LayoutParams(-2,-2));
+        details.addView(over,new LinearLayout.LayoutParams(-1,-2));
+        TextView headline=gameText("Intraday",23,0xffffe4af,true);
+        headline.setTypeface(FigmaUi.gameHeavy());headline.setIncludeFontPadding(false);
+        add(details,headline,2);
+        intradayEntrySub=gameText("",12,0xffc5dfd3,false);intradayEntrySub.setMaxLines(2);
+        add(details,intradayEntrySub,0);
+        View stamp=new View(this){
+            private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas c){
+                super.onDraw(c);
+                float w=getWidth(),h=getHeight();
+                p.setColor(0x246be9b6);c.drawRoundRect(0,0,w,h,dp(12),dp(12),p);
+                p.setColor(0x4076b79d);p.setStrokeWidth(dp(1));
+                for(int j=1;j<=3;j++)c.drawLine(w*.14f,h*j/4f,w*.86f,h*j/4f,p);
+                float[] px={.15f,.32f,.50f,.66f,.84f};
+                float[] py={.71f,.53f,.61f,.33f,.20f};
+                p.setStrokeWidth(dp(2));p.setStrokeCap(Paint.Cap.ROUND);
+                for(int j=1;j<px.length;j++){
+                    p.setColor(py[j]<py[j-1]?0xff87e9b4:0xffffa582);
+                    c.drawLine(w*px[j-1],h*py[j-1],w*px[j],h*py[j],p);
+                }
+                p.setColor(0x40fdcd76);c.drawCircle(w*.84f,h*.20f,dp(7),p);
+                p.setColor(0xffffd486);c.drawCircle(w*.84f,h*.20f,dp(3),p);
+            }
+        };
+        stamp.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(dp(62),dp(49));
+        sp.setMarginStart(dp(6));sp.setMarginEnd(dp(8));hero.addView(stamp,sp);
+        TextView open=gameText("›",27,0xffffd486,true);open.setGravity(Gravity.CENTER);
+        open.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        hero.addView(open,new LinearLayout.LayoutParams(dp(17),-1));
+        details.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        hero.setOnClickListener(v->{buzz(v);stockDetail=-1;marketFilter=INTRADAY_FILTER;showTab(2);});
+        refreshIntradayEntry(now);
+        return hero;
+    }
+    private void refreshIntradayEntry(long now){
+        if(intradayEntryBadge==null||intradayEntrySub==null||
+            !(intradayEntryBadge.getParent() instanceof View over)||
+            !(over.getParent() instanceof View details)||
+            !(details.getParent() instanceof View hero))return;
+        long at=intradayNow(now);
+        boolean live=intraday.canTrade(at);
+        String tag=live?(intradayTestActive()?"● TEST LIVE":"● MARKET LIVE"):"MARKET CLOSED";
+        if(!tag.contentEquals(intradayEntryBadge.getText())){
+            intradayEntryBadge.setText(tag);
+            intradayEntryBadge.setBackground(shape(live?0xffa3e7b9:0xffeac78c,20));
+            hero.setContentDescription("Open Intraday simulation, "+(live?"market live":"market closed"));
+        }
+        long slot=IntradayMarket.startAt(at);
+        long left=live?(slot+IntradayMarket.DURATION-at+999)/1000:0;
+        String detail=live?String.format(Locale.US,"Closes in %d:%02d · 5-sec moves",left/60,left%60):
+            "Next at "+intradayTime(IntradayMarket.nextAt(now))+" · 15 min";
+        if(!detail.contentEquals(intradayEntrySub.getText()))intradayEntrySub.setText(detail);
+    }
     void stocks(){long now=System.currentTimeMillis();syncMarket(now);if(stockDetail>=0&&stockDetail<STOCKS.length){stockDetail(stockDetail);return;}
         if(INTRADAY_REVIEW&&marketFilter==INTRADAY_FILTER){showIntraday(now);return;}
-        if(INTRADAY_REVIEW)marketTabs(new String[]{"Intraday (Simulation)"},new int[]{INTRADAY_FILTER});
+        if(INTRADAY_REVIEW)add(content,intradayEntryCard(now),12);
         LinearLayout title=new LinearLayout(this);title.setGravity(Gravity.CENTER_VERTICAL);
         title.addView(gameText(shell(ShellLanguage.Key.MARKET_TITLE),24,WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
         android.widget.FrameLayout search=iconTile("search",WHITE,PANEL2,48,21,14);search.setContentDescription(shell(ShellLanguage.Key.FIND_COMPANY));search.setFocusable(true);search.setOnClickListener(v->stockSearch());title.addView(search,new LinearLayout.LayoutParams(dp(48),dp(48)));add(content,title,5);
