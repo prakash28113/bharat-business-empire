@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
     final Handler handler=new Handler(Looper.getMainLooper()); final Random random=new Random();
     private static final int INTRADAY_FILTER=6;
     // Debug review only. The live Alpha and release builds are unchanged.
-    private static final boolean INTRADAY_REVIEW=BuildConfig.DEBUG;
+    private static final boolean INTRADAY_REVIEW=BuildConfig.DEBUG&&BuildConfig.INTRADAY_QA_BUILD;
     private IntradayMarket.Ledger intraday=new IntradayMarket.Ledger(BASE.length);
     private TextView intradayClock;
     private final TextView[] intradayQuotes=new TextView[BASE.length];

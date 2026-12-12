@@ -37,6 +37,9 @@ def combinedOwnerReview = project.findProperty('gullyCombinedOwnerReview') == 't
 def mumbaiOwnerAudit = project.findProperty('gullyMumbaiOwnerAudit') == 'true'
 def introReview = project.findProperty('gullyIntroReview') == 'true'
 def prelaunchReview = project.findProperty('gullyPrelaunchReview') == 'true'
+def intradayReview = project.findProperty('gullyIntradayReview') == 'true'
+if (intradayReview && !prelaunchReview)
+    throw new GradleException('Intraday is an isolated prelaunch QA preview only.')
 if (prelaunchReview && (!ownerReview || !playtestFixes || introReview || mumbaiOwnerAudit
         || combinedOwnerReview || hyderabadReview || travelLab
         || project.findProperty('gullyPhase2') == 'true'
@@ -67,9 +70,9 @@ if (closedAlphaSupply) {
     closedAlphaCode = requestedCode.toInteger()
 }
 def revampFlags = [
-    production: [OWNER_HYDERABAD_REVIEW_BUILD: false, GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: closedAlphaSupply, MANAGER_CHECKOUT_BUILD: paidManagerAlpha,
+    production: [INTRADAY_QA_BUILD: false, OWNER_HYDERABAD_REVIEW_BUILD: false, GATE_TEST_BUILD: false, SUPPLY_TRIAL_BUILD: closedAlphaSupply, MANAGER_CHECKOUT_BUILD: paidManagerAlpha,
                  MUMBAI_PHASE2_BUILD: false, MUMBAI_PHASE3_BUILD: false],
-    qa: [OWNER_HYDERABAD_REVIEW_BUILD: hyderabadReview, GATE_TEST_BUILD: !ownerReview, MANAGER_CHECKOUT_BUILD: playtestFixes, SUPPLY_TRIAL_BUILD: playtestFixes || project.findProperty('gullySupplyTrial') == 'true',
+    qa: [INTRADAY_QA_BUILD: intradayReview, OWNER_HYDERABAD_REVIEW_BUILD: hyderabadReview, GATE_TEST_BUILD: !ownerReview, MANAGER_CHECKOUT_BUILD: playtestFixes, SUPPLY_TRIAL_BUILD: playtestFixes || project.findProperty('gullySupplyTrial') == 'true',
          MUMBAI_PHASE2_BUILD: project.findProperty('gullyPhase2') == 'true', MUMBAI_PHASE3_BUILD: travelLab]
 ]
 
@@ -85,11 +88,11 @@ android {
         }
         qa {
             dimension 'environment'
-            applicationIdSuffix prelaunchReview ? '.qa.prelaunch33' : introReview ? '.qa.intro28' : mumbaiOwnerAudit ? '.qa.ownerreview25' : combinedOwnerReview ? '.qa.ownerreview24' : hyderabadReview ? '.qa.ownerreview23' : ownerReview ? '.qa.ownerreview22' : playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
-            if (ownerReview) versionCode = prelaunchReview ? 35 : introReview ? 28 : mumbaiOwnerAudit ? 25 : combinedOwnerReview ? 24 : hyderabadReview ? 23 : 22
-            versionNameSuffix prelaunchReview ? '-prelaunch-review.35' : introReview ? '-cinematic-review' : mumbaiOwnerAudit ? '-mumbai-audit' : combinedOwnerReview ? '-fixes-review' : ownerReview ? '-owner-review' : playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
+            applicationIdSuffix intradayReview ? '.qa.intraday' : prelaunchReview ? '.qa.prelaunch33' : introReview ? '.qa.intro28' : mumbaiOwnerAudit ? '.qa.ownerreview25' : combinedOwnerReview ? '.qa.ownerreview24' : hyderabadReview ? '.qa.ownerreview23' : ownerReview ? '.qa.ownerreview22' : playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
+            if (ownerReview) versionCode = intradayReview ? 37 : prelaunchReview ? 35 : introReview ? 28 : mumbaiOwnerAudit ? 25 : combinedOwnerReview ? 24 : hyderabadReview ? 23 : 22
+            versionNameSuffix intradayReview ? '-intraday-review.37' : prelaunchReview ? '-prelaunch-review.35' : introReview ? '-cinematic-review' : mumbaiOwnerAudit ? '-mumbai-audit' : combinedOwnerReview ? '-fixes-review' : ownerReview ? '-owner-review' : playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')
             revampFlags.qa.each { key, value -> buildConfigField 'boolean', key, value.toString() }
-            manifestPlaceholders = revampFlags.qa.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: prelaunchReview ? 'Gully Tycoon Prelaunch Review' : introReview ? 'Gully Tycoon Cinematic Review' : mumbaiOwnerAudit ? 'Gully Tycoon Mumbai Review' : combinedOwnerReview ? 'Gully Tycoon Fixes Review' : hyderabadReview ? 'Gully Tycoon City Review' : ownerReview ? 'Gully Tycoon Review' : playtestFixes ? 'Gully Tycoon Fixes Test' : 'Gully Tycoon']
+            manifestPlaceholders = revampFlags.qa.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: intradayReview ? 'Gully Tycoon Intraday Test' : prelaunchReview ? 'Gully Tycoon Prelaunch Review' : introReview ? 'Gully Tycoon Cinematic Review' : mumbaiOwnerAudit ? 'Gully Tycoon Mumbai Review' : combinedOwnerReview ? 'Gully Tycoon Fixes Review' : hyderabadReview ? 'Gully Tycoon City Review' : ownerReview ? 'Gully Tycoon Review' : playtestFixes ? 'Gully Tycoon Fixes Test' : 'Gully Tycoon']
         }
     }
 }
