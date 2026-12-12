@@ -1,0 +1,5 @@
+# Intraday chart and exact stakes
+
+Isolated QA39 only. The ticket displays chart, live directional color and marked P/L, the 15-minute countdown, and Buy and Sell together. Open any fictional notional amount (down to .01 game cash); the simulator tracks fractional units to debit the exact chosen stake. Sell opens a cash-collateralized short if no long position; Buy covers an open short. A short returns less if the quote rises, never causes debt, and can lose at most the reserved stake. An opposite order closes the typed portion of the original stake; excess close amounts are rejected, not quietly reversed. Settlement debits/credits Bank and preserves unrelated regular positions; version 38 integer save migration is retained via the general numeric decode. No wallet, borrowing, real money, news or stop-loss. No Play/Alpha actions.
+
+Compiled and signed using Android 36 SDK in the isolated QA app. 31 new amount/short/long/save assertions, 14 Test Now checks, 9057 prior intraday assertions and 221 regression tests. Native install and interaction remain for owner review. SHA-256: 24804dea3518106da162b242f3856a3581f57bac0ab7190677188a47c0450aaa.

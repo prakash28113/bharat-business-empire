@@ -38,8 +38,14 @@ public class MainActivity extends Activity {
     private long intradayTestWall=0,intradayTestSlot=-1,intradayTestPrevious=-1;
     private boolean intradayTestFunded;
     private Market24 intradayTestMarket;
-    private final TextView[] intradayQuotes=new TextView[BASE.length];
-    private final TextView[] intradayBuys=new TextView[BASE.length],intradaySells=new TextView[BASE.length];
+    private int intradaySelectedStock;
+    private TextView intradayQuoteLabel,intradayPositionLabel,intradayBuy,intradaySell;
+    private android.widget.EditText intradayAmount;
+    private IntradayChart intradayChart;
+    private long intradayChartSlot=-1,intradayChartTick=-1;
+    private int intradayChartStock=-1;
+    private Market24 intradayChartReplay;
+    private double[] intradayChartPoints=new double[0];
     SharedPreferences prefs; SaveStore saveStore; long lastDiskSave; boolean saveFailureShown;
     double cash=1000,xp=0,tapValue=10;
     final Simulation simulation=new Simulation();
@@ -422,7 +428,7 @@ public class MainActivity extends Activity {
         if(earned>0)simulation.runEarned=Simulation.safe(simulation.runEarned+earned);simulation.revenueEarned=Simulation.safe(simulation.revenueEarned+(offline?off[2]:grossRevenue())*seconds);simulation.expensesPaid=Simulation.safe(simulation.expensesPaid+(offline?off[3]:operatingExpenses())*seconds);simulation.accrue(seconds);double div=0;for(int i=0;i<shares.length;i++)div+=Simulation.Market.dividend(prices[i],shares[i],seconds)*factor;if(offline)awayDividends=div;simulation.runEarned=Simulation.safe(simulation.runEarned+Math.max(0,div));simulation.dividends=Simulation.safe(simulation.dividends+div);cash=Simulation.safe(cash+div);int lateBefore=simulation.loanLate;double taken=simulation.garnish(Math.max(0,earned+div));ledgerFlow(earned+div,offline);if(taken>0){cash=Simulation.safe(Math.max(0,cash-taken));ledger('P',"Bank collected on overdue loan");}if(lateBefore==0&&simulation.loanLate==1&&!offline)toast("Loan overdue: 5% late fee, credit score −60, and the bank now takes half your income");if(lateBefore==1&&simulation.debt<=0)toast("Loan cleared by the bank");simulation.boostSeconds=Boost.consume(simulation.boostSeconds,seconds);accrueTaxes(seconds,offline,taxNow);suppliedShares=null;managedStockCosts=null;offlineStart=offlineEnd=0;return earned+div;}
     double assets(){double n=simulation.savings-simulation.debt;for(int i=0;i<owned.length;i++)n+=Simulation.Business.saleValue(RESALE[i],owned[i],simulation.upgrades[i]);for(int i=0;i<shares.length;i++)n+=shares[i]*prices[i];for(int i=0;i<properties.length;i++)n+=properties[i]*Simulation.Property.sale(PROPERTY_COST[i],simulation.propertyUpgrades[i]);for(int i=0;i<Luxury.COUNT;i++)if(simulation.luxury[i]>0)n+=Luxury.saleValue(i);if(INTRADAY_REVIEW&&market!=null&&intraday.openSession>=0){
         long now=Math.min(intradayNow(System.currentTimeMillis()),intraday.openSession+IntradayMarket.DURATION);
-        for(int i=0;i<intraday.held.length;i++)if(intraday.held[i]>0)n+=intraday.held[i]*IntradayMarket.sessionQuote(i,intraday.openSession,now,intradayQuoteMarket()::livePrice);
+        for(int i=0;i<intraday.held.length;i++)if(intraday.held[i]!=0)n+=IntradayMarket.payout(intraday.held[i],intraday.basis[i],IntradayMarket.sessionQuote(i,intraday.openSession,now,intradayQuoteMarket()::livePrice));
     }return n;}
     double stockValue(){double v=0;for(int i=0;i<shares.length;i++)v+=shares[i]*prices[i];return v;}
     int level(){return 1+(int)Math.min(1000000,Math.floor(Math.sqrt(xp/100)));}
@@ -2012,9 +2018,9 @@ public class MainActivity extends Activity {
         double[] quotes=new double[BASE.length];
         double payout=0,cost=0;
         boolean sold=false;
-        for(int i=0;i<quotes.length;i++)if(intraday.held[i]>0){
+        for(int i=0;i<quotes.length;i++)if(intraday.held[i]!=0){
             quotes[i]=IntradayMarket.sessionQuote(i,close-IntradayMarket.DURATION,close,historical::livePrice);
-            payout+=quotes[i]*intraday.held[i];cost+=intraday.basis[i];sold=true;
+            payout+=IntradayMarket.payout(intraday.held[i],intraday.basis[i],quotes[i]);cost+=intraday.basis[i];sold=true;
         }
         IntradayMarket.Ledger closed=intraday.settle(quoteNow,(stock,time)->quotes[stock]);
         if(closed!=intraday) {
@@ -2048,7 +2054,7 @@ public class MainActivity extends Activity {
         return format.format(new java.util.Date(timestamp))+" IST";
     }
     private void refreshIntraday(long now){
-        if(intradayClock==null||intradayClock.getParent()==null)return;
+        if(intradayClock==null||intradayClock.getParent()==null||intradayChart==null)return;
         long quoteNow=intradayNow(now);
         long start=IntradayMarket.startAt(quoteNow);
         boolean open=intraday.canTrade(quoteNow);
@@ -2056,38 +2062,100 @@ public class MainActivity extends Activity {
         String status=open?String.format(Locale.US,"Closes in %d:%02d",seconds/60,seconds%60):
             (start>=0?"Previous session settling":"Closed · next at "+intradayTime(IntradayMarket.nextAt(now)));
         intradayClock.setText((intradayTestActive()?"Test only · ":"")+status);
-        for(int i=0;i<BASE.length;i++){
-            double quote=IntradayMarket.sessionQuote(i,start,quoteNow,intradayQuoteMarket()::livePrice);
-            String swing=start>=0?String.format(Locale.US,"  %+.1f%% session move",IntradayMarket.moveBasisPoints(i,start,quoteNow)/100.0):"";
-            intradayQuotes[i].setText(SYMBOLS[i]+"  "+money(quote)+swing+"  ·  "+intraday.held[i]+" held");
-            setIntradayAction(intradayBuys[i],open&&intraday.limit(cash).available>=quote);
-            setIntradayAction(intradaySells[i],open&&intraday.held[i]>0);
+        intradayClock.setTextColor(open&&seconds<=30?RED:GOLD);
+        int ticker=intradaySelectedStock;
+        final double quote=IntradayMarket.sessionQuote(ticker,start,quoteNow,intradayQuoteMarket()::livePrice);
+        String swing=start>=0?String.format(Locale.US,"   %+.1f%% session move",
+            IntradayMarket.moveBasisPoints(ticker,start,quoteNow)/100.0):"";
+        intradayQuoteLabel.setText(SYMBOLS[ticker]+"  "+money(quote)+swing);
+        double position=intraday.held[ticker], stake=intraday.basis[ticker];
+        double pnl=position==0?0:IntradayMarket.payout(position,stake,quote)-stake;
+        intradayPositionLabel.setText(position==0?"No open Intraday position":
+            (position<0?"SHORT":"LONG")+"  •  Stake "+money(stake)+"  •  "+
+            (pnl>=0?"+":"−")+money(Math.abs(pnl))+" unrealized");
+        intradayPositionLabel.setTextColor(position==0?MUTED:pnl>=0?GREEN:RED);
+        intradayBuy.setText(position<0?"Buy · Close Short":"Buy · Go Long");
+        intradaySell.setText(position>0?"Sell · Close Long":"Sell · Go Short");
+        renderIntradayChart(ticker,start,quoteNow);
+        setIntradayAction(intradayBuy,open&&(position<0||intraday.limit(cash).available>=.01));
+        setIntradayAction(intradaySell,open&&(position>0||intraday.limit(cash).available>=.01));
+    }
+    private void renderIntradayChart(int stock,long slot,long quoteNow) {
+        long tick=slot<0?-1:Math.min(45,Math.max(0,(quoteNow-slot)/IntradayMarket.QUOTE_TICK));
+        if(slot==intradayChartSlot&&tick==intradayChartTick&&stock==intradayChartStock)return;
+        if(slot<0||slot!=intradayChartSlot||stock!=intradayChartStock||tick<intradayChartTick){
+            intradayChartReplay=null;intradayChartPoints=new double[0];
+        }
+        intradayChartSlot=slot;intradayChartTick=tick;intradayChartStock=stock;
+        if(slot<0){intradayChart.update(new double[0]);return;}
+        // Separate incremental replay: never rewind or advance the regular Stocks engine.
+        if(intradayChartReplay==null)intradayChartReplay=new Market24(BASE);
+        int from=intradayChartPoints.length;
+        double[] points=java.util.Arrays.copyOf(intradayChartPoints,(int)tick+1);
+        for(int i=from;i<points.length;i++)points[i]=IntradayMarket.sessionQuote(stock,slot,slot+i*IntradayMarket.QUOTE_TICK,intradayChartReplay::livePrice);
+        intradayChartPoints=points;
+        intradayChart.update(points);
+    }
+    private final class IntradayChart extends View {
+        private final Paint ink=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private double[] values=new double[0];
+        IntradayChart(){super(MainActivity.this);setContentDescription("Intraday live price chart");}
+        void update(double[] next){values=next;invalidate();}
+        @Override protected void onDraw(Canvas c){
+            super.onDraw(c);
+            float left=dp(12),right=getWidth()-dp(12),top=dp(14),bottom=getHeight()-dp(24);
+            ink.setColor(Color.argb(70,120,145,150));ink.setStrokeWidth(dp(1));
+            for(int j=0;j<4;j++){float y=top+(bottom-top)*j/3f;c.drawLine(left,y,right,y,ink);}
+            if(values.length==0){
+                ink.setColor(MUTED);ink.setTextSize(dp(13));c.drawText("Chart opens in an Intraday session",left,top+dp(25),ink);
+                return;
+            }
+            double hi=values[0],lo=hi;for(double v:values){hi=Math.max(hi,v);lo=Math.min(lo,v);}
+            double pad=Math.max(.04,Math.max((hi-lo)*.18,values[0]*.01));hi+=pad;lo-=pad;
+            float step=(right-left)/Math.max(8,values.length-1);
+            float py=bottom-(float)((values[0]-lo)/(hi-lo))*(bottom-top);
+            for(int i=1;i<values.length;i++){
+                float y=bottom-(float)((values[i]-lo)/(hi-lo))*(bottom-top);
+                ink.setColor(values[i]>=values[i-1]?GREEN:RED);ink.setStrokeWidth(dp(2));
+                c.drawLine(left+(i-1)*step,py,left+i*step,y,ink);py=y;
+            }
+            ink.setColor(values[values.length-1]>=values[0]?GREEN:RED);
+            c.drawCircle(left+(values.length-1)*step,py,dp(4),ink);
+            ink.setTextSize(dp(11));ink.setColor(MUTED);c.drawText("Opens "+money(values[0]),left,getHeight()-dp(7),ink);
         }
     }
     private void setIntradayAction(TextView action,boolean enabled){action.setEnabled(enabled);action.setAlpha(enabled?1f:.45f);}
     private void intradayOrder(int stock,boolean buy){
         long now=System.currentTimeMillis();settleIntraday(now);
+        String entry=intradayAmount.getText().toString().trim();
+        if(!entry.matches("[0-9]{1,12}(\\.[0-9]{1,2})?")){intradayAmount.setError("Enter an amount in game cash");return;}
+        final double stake=Double.parseDouble(entry);
+        if(stake<.01){intradayAmount.setError("Enter an amount above zero");return;}
         final long quoteAt=intradayNow(now);
         if(!intraday.canTrade(quoteAt)){toast("Intraday is closed.");refreshIntraday(now);return;}
-        final long session=IntradayMarket.startAt(quoteAt);
-        final long testRun=intradayTestWall;
+        final long session=IntradayMarket.startAt(quoteAt),testRun=intradayTestWall;
         final double quote=IntradayMarket.sessionQuote(stock,session,quoteAt,intradayQuoteMarket()::livePrice);
-        confirm(buy?"⚠ High-risk Intraday buy: "+STOCKS[stock]:"Sell "+STOCKS[stock]+" intraday?",
-            (buy?"Prices can rise or fall sharply. You could make a big profit or take a big loss. Use earned game cash you can afford to lose.\n\n":"")
-            +money(quote)+" for one fictional share. Open Intraday positions auto-sell at the session close.",()->{
-                long confirmed=System.currentTimeMillis();settleIntraday(confirmed);
-                long tradeAt=intradayNow(confirmed);
-                if(testRun!=intradayTestWall||IntradayMarket.startAt(tradeAt)!=session){toast("This trading session has closed.");return;}
-                double live=IntradayMarket.sessionQuote(stock,session,tradeAt,intradayQuoteMarket()::livePrice);
-                if(buy?live>quote:live<quote){toast("Price moved against you. Review the new quote.");refreshIntraday(confirmed);return;}
-                IntradayMarket.Ledger eligible=intraday.limit(cash);
-                IntradayMarket.Ledger next=eligible.trade(stock,1,buy,tradeAt,(i,t)->live);
-                if(next==eligible){toast("Not enough earned cash or intraday shares.");refreshIntraday(confirmed);return;}
-                double pnl=buy?0:live-eligible.basis[stock]/eligible.held[stock];
-                if(!persistIntraday(next,Simulation.safe(cash+(buy?-live:live)),confirmed))toast("Trade not saved. No cash or shares changed.");
-                else if(!buy)intradayResult(pnl,live,STOCKS[stock]+" sold");
-                refreshIntraday(confirmed);
-            });
+        final double oldHeld=intraday.held[stock];
+        final IntradayMarket.Order requested=intraday.limit(cash).order(stock,stake,buy,quoteAt,quote);
+        if(requested==null){intradayAmount.setError(oldHeld!=0&&((oldHeld<0)==buy)?"Amount exceeds the original stake still open":"Not enough earned game cash for this amount");return;}
+        String verb=requested.closed?(requested.shortSide?"Close short":"Sell long"):
+            requested.shortSide?"Open short":"Buy long";
+        String risk=!requested.closed?"⚠ Prices can jump sharply. "+(requested.shortSide?"A falling price can profit; a rising price can cause loss. ":"A rising price can profit; a falling price can cause loss. ")+"Maximum loss is your staked game cash.\n\n":"";
+        ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE))
+            .hideSoftInputFromWindow(intradayAmount.getWindowToken(),0);
+        confirm(verb+": "+STOCKS[stock]+"?",risk+money(stake)+(requested.closed?" original stake to close":" game cash stake")+" at "+money(quote)+" per share.",()->{
+            long confirmed=System.currentTimeMillis();settleIntraday(confirmed);
+            long tradeAt=intradayNow(confirmed);
+            if(testRun!=intradayTestWall||IntradayMarket.startAt(tradeAt)!=session){toast("This trading session has closed.");return;}
+            double live=IntradayMarket.sessionQuote(stock,session,tradeAt,intradayQuoteMarket()::livePrice);
+            if(buy?live>quote:live<quote){toast("Quote moved against you. Review the new price.");refreshIntraday(confirmed);return;}
+            if(oldHeld!=intraday.held[stock]){toast("Position changed. Review again.");return;}
+            IntradayMarket.Order placed=intraday.limit(cash).order(stock,stake,buy,tradeAt,live);
+            if(placed==null){toast("Trade not available at this amount.");return;}
+            if(!persistIntraday(placed.ledger,Simulation.safe(cash+placed.cashDelta),confirmed))toast("Trade not saved. No cash or shares changed.");
+            else if(placed.closed)intradayResult(placed.pnl,placed.cashDelta,STOCKS[stock]+" position closed");
+            refreshIntraday(confirmed);
+        });
     }
     private void showIntraday(long now){
         settleIntraday(now);
@@ -2107,17 +2175,27 @@ public class MainActivity extends Activity {
             String testLabel=intradayTestFunded?"Test Now":"Test Now (+₹2,000 test cash once)";
             add(content,marketAction(testLabel,IvoryEnamel.Role.PRIMARY,this::startIntradayTest),10);
         }
-        for(int i=0;i<STOCKS.length;i++){
-            final int stock=i;
-            LinearLayout c=marketPanel();
-            add(c,text(STOCKS[i],16,WHITE,true),3);
-            intradayQuotes[i]=text("",13,MUTED,false);add(c,intradayQuotes[i],8);
-            LinearLayout row=new LinearLayout(this);
-            intradayBuys[i]=marketAction("Buy 1",IvoryEnamel.Role.SECONDARY,()->intradayOrder(stock,true));
-            intradaySells[i]=marketAction("Sell 1",IvoryEnamel.Role.SECONDARY,()->intradayOrder(stock,false));
-            marketCell(row,intradayBuys[i],false);marketCell(row,intradaySells[i],true);
-            add(c,row,0);add(content,c,8);
-        }
+        add(content,marketAction(STOCKS[intradaySelectedStock]+" ▾",IvoryEnamel.Role.SECONDARY,()->
+            new android.app.AlertDialog.Builder(this).setTitle("Choose a fictional stock")
+                .setItems(STOCKS,(dialog,which)->{intradaySelectedStock=which;showTab(2);}).show()),8);
+        LinearLayout ticket=marketPanel();
+        intradayQuoteLabel=text("",18,WHITE,true);add(ticket,intradayQuoteLabel,6);
+        intradayChart=new IntradayChart();
+        intradayChartSlot=-2;intradayChartTick=-2;intradayChartStock=-1;
+        ticket.addView(intradayChart,new LinearLayout.LayoutParams(-1,dp(152)));
+        intradayPositionLabel=text("",14,WHITE,true);add(ticket,intradayPositionLabel,9);
+        intradayAmount=new android.widget.EditText(this);
+        intradayAmount.setSingleLine(true);intradayAmount.setHint("Amount in earned game cash");
+        intradayAmount.setContentDescription("Order amount in earned game cash");
+        intradayAmount.setInputType(android.text.InputType.TYPE_CLASS_NUMBER|android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        intradayAmount.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(15)});
+        intradayAmount.setTextColor(WHITE);intradayAmount.setHintTextColor(MUTED);
+        add(ticket,intradayAmount,9);
+        LinearLayout row=new LinearLayout(this);
+        intradayBuy=marketAction("Buy",IvoryEnamel.Role.PRIMARY,()->intradayOrder(intradaySelectedStock,true));
+        intradaySell=marketAction("Sell",IvoryEnamel.Role.SECONDARY,()->intradayOrder(intradaySelectedStock,false));
+        marketCell(row,intradayBuy,false);marketCell(row,intradaySell,true);add(ticket,row,0);
+        add(content,ticket,12);
         refreshIntraday(now);
     }
     void stocks(){long now=System.currentTimeMillis();syncMarket(now);if(stockDetail>=0&&stockDetail<STOCKS.length){stockDetail(stockDetail);return;}
