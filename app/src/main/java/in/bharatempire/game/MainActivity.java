@@ -2331,12 +2331,14 @@ public class MainActivity extends Activity {
         intradayClock=text("",16,GOLD,true);add(info,intradayClock,9);
         add(info,text("High volatility. Fictional prices can jump up or down within seconds. In-game Bank cash only. Only Intraday positions close at the session closing quote.",13,MUTED,false),10);
         add(content,info,10);
-        if(intradayTestActive()){
-            add(content,marketAction("End Test & Settle",IvoryEnamel.Role.SECONDARY,()->{
-                settleIntraday(System.currentTimeMillis(),true);showTab(2);
-            }),10);
-        }else if(INTRADAY_REVIEW){
-            add(content,marketAction("Test Now",IvoryEnamel.Role.PRIMARY,this::startIntradayTest),10);
+        if(INTRADAY_REVIEW){
+            if(intradayTestActive()){
+                add(content,marketAction("End Test & Settle",IvoryEnamel.Role.SECONDARY,()->{
+                    settleIntraday(System.currentTimeMillis(),true);showTab(2);
+                }),10);
+            }else{
+                add(content,marketAction("Test Now",IvoryEnamel.Role.PRIMARY,this::startIntradayTest),10);
+            }
         }
         add(content,marketAction(STOCKS[intradaySelectedStock]+" ▾",IvoryEnamel.Role.SECONDARY,this::intradayStockSheet),8);
         LinearLayout ticket=marketPanel();
