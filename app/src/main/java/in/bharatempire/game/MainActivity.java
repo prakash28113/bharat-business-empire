@@ -30,6 +30,13 @@ public class MainActivity extends Activity {
     int SAFFRON=FigmaDarkTheme.PRIMARY;
     int BG=FigmaDarkTheme.BASE, PANEL=FigmaDarkTheme.SURFACE, PANEL2=FigmaDarkTheme.RAISED, GOLD=FigmaDarkTheme.PRIMARY_TEXT, WHITE=FigmaDarkTheme.TEXT, MUTED=FigmaDarkTheme.SECONDARY_TEXT, GREEN=FigmaDarkTheme.GAIN, RED=FigmaDarkTheme.LOSS;
     final Handler handler=new Handler(Looper.getMainLooper()); final Random random=new Random();
+    private static final int INTRADAY_FILTER=6;
+    // Debug review only. The live Alpha and release builds are unchanged.
+    private static final boolean INTRADAY_REVIEW=BuildConfig.DEBUG;
+    private IntradayMarket.Ledger intraday=new IntradayMarket.Ledger(BASE.length);
+    private TextView intradayClock,intradayFunds;
+    private final TextView[] intradayQuotes=new TextView[BASE.length];
+    private final TextView[] intradayBuys=new TextView[BASE.length],intradaySells=new TextView[BASE.length];
     SharedPreferences prefs; SaveStore saveStore; long lastDiskSave; boolean saveFailureShown;
     double cash=1000,xp=0,tapValue=10;
     final Simulation simulation=new Simulation();
@@ -318,7 +325,7 @@ public class MainActivity extends Activity {
     int detailBusiness=-1,detailTab=0,buyMode=1,businessSort=0,stockDetail=-1,marketRange=0,marketFilter=0,stockRange=0;boolean stockCandles=false,propertyUpgradeView=false;int propertyDetail=-1,propertyFilter=0,empireView=0,luxuryCategory=0,luxuryFilter=0;String stockQuery="";Market24 market;FigmaUi.LineChart indexChart;FigmaUi.EmpireSkyline empireSkyline;View hustleButton;TextView indexValue,indexChange,stockPrice,orderQty;String businessQuery="";LinearLayout actionBar;
     TextView homeNetWorth,homeCash,homeIncome,homeDelta;
     boolean running=false;
-    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
+    final Runnable tick=new Runnable(){public void run(){if(!running)return;long now=System.currentTimeMillis();settle();if(INTRADAY_REVIEW){settleIntraday(now);if(selectedTab==2&&marketFilter==INTRADAY_FILTER)refreshIntraday(now);}finishBuilds(now);if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.tick(now);lastSaved=now;if(now-lastMarket>=15000){marketMove();lastMarket=now;}if(now-lastDiskSave>=15000)save();updateHeader();handler.postDelayed(this,1000);}};
 
     @Override public void onCreate(Bundle b){super.onCreate(b);applyTheme();FigmaUi.init(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);if(!FigmaDarkTheme.dark)lightSystemBars();prefs=getSharedPreferences("empire_save_v1",MODE_PRIVATE);registerBack();Sfx.enabled=playerPrefs().getBoolean("sound",true);Sfx.init(this);Ads.init(this);CloudSave.init(this);if(playerPrefs().getLong("firstSeen",0)==0)playerPrefs().edit().putLong("firstSeen",System.currentTimeMillis()).apply();Music.init(this,playerPrefs().getBoolean("music",false),playerPrefs().getBoolean("ambience",false));saveStore=new SaveStore(this);try{load();syncMarket(System.currentTimeMillis());}catch(SaveStore.RecoveryRequiredException error){recoveryBlocked=true;new android.app.AlertDialog.Builder(this).setTitle("Save recovery required").setMessage(error.getMessage()+" Close the game and keep its app data for recovery.").setCancelable(false).setPositiveButton("Close",(dialog,which)->finish()).show();return;}sanitize();Store.init(this,storeListener);ledgerStart();long now=System.currentTimeMillis();double offline=settleAwayOffer(guardedAway(now),now);lastSaved=now;buildShell();showTab(0);if(b==null)intro();if(offline>=1)toast("Welcome back! Offline earnings: "+money(offline));}
     @Override protected void onResume(){super.onResume();Reminders.cancel(this);Music.onResume();applyGraphics();if(recoveryBlocked)return;if(!running){long now=System.currentTimeMillis();if(BuildConfig.MUMBAI_PHASE2_BUILD&&!reviewingMumbaiCopies)vadaTrial.resume(now);if(hasBeenPaused){double earned=settleAwayOffer(guardedAway(now),now);Store.restore();marketMove();if(earned>=1)toast("Offline earnings: "+money(earned));}hasBeenPaused=false;lastSaved=now;lastTick=android.os.SystemClock.elapsedRealtime();running=true;save();updateHeader();handler.postDelayed(tick,1000);cloudReconciled=false;cloudReconcile(false);}}
@@ -403,7 +410,14 @@ public class MainActivity extends Activity {
         }
         return advanceSalesSlice(seconds,offline,endAt);
     }
-    private double advanceSalesSlice(double seconds,boolean offline,long endAt){long taxNow=endAt;if(offline){offlineEnd=taxNow;offlineStart=taxNow-(long)(seconds*1000);}prepareSupplies(seconds,offline,endAt);double factor=offline?Simulation.OFFLINE_EFFICIENCY:1;double[] off=offline?offlineRates():null;double earned=offline?(off[0]+off[1])*seconds:income()*seconds;if(offline){awayBusinesses=off[0]*seconds;awayRent=off[1]*seconds;awaySaleBonus=off[4]*seconds;}double salary=managerShare(seconds,offline,endAt);earned-=salary;if(offline)awayBusinesses-=salary;cash=Simulation.safe(cash+earned);if(earned>0)simulation.runEarned=Simulation.safe(simulation.runEarned+earned);simulation.revenueEarned=Simulation.safe(simulation.revenueEarned+(offline?off[2]:grossRevenue())*seconds);simulation.expensesPaid=Simulation.safe(simulation.expensesPaid+(offline?off[3]:operatingExpenses())*seconds);simulation.accrue(seconds);double div=0;for(int i=0;i<shares.length;i++)div+=Simulation.Market.dividend(prices[i],shares[i],seconds)*factor;if(offline)awayDividends=div;simulation.runEarned=Simulation.safe(simulation.runEarned+Math.max(0,div));simulation.dividends=Simulation.safe(simulation.dividends+div);cash=Simulation.safe(cash+div);int lateBefore=simulation.loanLate;double taken=simulation.garnish(Math.max(0,earned+div));ledgerFlow(earned+div,offline);if(taken>0){cash=Simulation.safe(Math.max(0,cash-taken));ledger('P',"Bank collected on overdue loan");}if(lateBefore==0&&simulation.loanLate==1&&!offline)toast("Loan overdue: 5% late fee, credit score −60, and the bank now takes half your income");if(lateBefore==1&&simulation.debt<=0)toast("Loan cleared by the bank");simulation.boostSeconds=Boost.consume(simulation.boostSeconds,seconds);accrueTaxes(seconds,offline,taxNow);suppliedShares=null;managedStockCosts=null;offlineStart=offlineEnd=0;return earned+div;}
+    private double advanceSalesSlice(double seconds,boolean offline,long endAt){long taxNow=endAt;if(offline){offlineEnd=taxNow;offlineStart=taxNow-(long)(seconds*1000);}prepareSupplies(seconds,offline,endAt);double factor=offline?Simulation.OFFLINE_EFFICIENCY:1;double[] off=offline?offlineRates():null;double earned=offline?(off[0]+off[1])*seconds:income()*seconds;if(offline){awayBusinesses=off[0]*seconds;awayRent=off[1]*seconds;awaySaleBonus=off[4]*seconds;}double salary=managerShare(seconds,offline,endAt);earned-=salary;if(offline)awayBusinesses-=salary;
+        // Stock-market money comes from a small share of actual earned operating income.
+        // Never move Store cash, starter/loan proceeds, or purchased packs into this wallet.
+        if(INTRADAY_REVIEW&&intraday.funding&&!offline&&earned>0){
+            final double budget=Math.min(earned*.05,Math.max(0,IntradayMarket.MAX_CASH-intraday.available));
+            if(budget>0){intraday=intraday.earn(budget);cash=Simulation.safe(cash+earned-budget);}
+            else cash=Simulation.safe(cash+earned);
+        }else cash=Simulation.safe(cash+earned);if(earned>0)simulation.runEarned=Simulation.safe(simulation.runEarned+earned);simulation.revenueEarned=Simulation.safe(simulation.revenueEarned+(offline?off[2]:grossRevenue())*seconds);simulation.expensesPaid=Simulation.safe(simulation.expensesPaid+(offline?off[3]:operatingExpenses())*seconds);simulation.accrue(seconds);double div=0;for(int i=0;i<shares.length;i++)div+=Simulation.Market.dividend(prices[i],shares[i],seconds)*factor;if(offline)awayDividends=div;simulation.runEarned=Simulation.safe(simulation.runEarned+Math.max(0,div));simulation.dividends=Simulation.safe(simulation.dividends+div);cash=Simulation.safe(cash+div);int lateBefore=simulation.loanLate;double taken=simulation.garnish(Math.max(0,earned+div));ledgerFlow(earned+div,offline);if(taken>0){cash=Simulation.safe(Math.max(0,cash-taken));ledger('P',"Bank collected on overdue loan");}if(lateBefore==0&&simulation.loanLate==1&&!offline)toast("Loan overdue: 5% late fee, credit score −60, and the bank now takes half your income");if(lateBefore==1&&simulation.debt<=0)toast("Loan cleared by the bank");simulation.boostSeconds=Boost.consume(simulation.boostSeconds,seconds);accrueTaxes(seconds,offline,taxNow);suppliedShares=null;managedStockCosts=null;offlineStart=offlineEnd=0;return earned+div;}
     double assets(){double n=simulation.savings-simulation.debt;for(int i=0;i<owned.length;i++)n+=Simulation.Business.saleValue(RESALE[i],owned[i],simulation.upgrades[i]);for(int i=0;i<shares.length;i++)n+=shares[i]*prices[i];for(int i=0;i<properties.length;i++)n+=properties[i]*Simulation.Property.sale(PROPERTY_COST[i],simulation.propertyUpgrades[i]);for(int i=0;i<Luxury.COUNT;i++)if(simulation.luxury[i]>0)n+=Luxury.saleValue(i);return n;}
     double stockValue(){double v=0;for(int i=0;i<shares.length;i++)v+=shares[i]*prices[i];return v;}
     int level(){return 1+(int)Math.min(1000000,Math.floor(Math.sqrt(xp/100)));}
@@ -422,6 +436,7 @@ public class MainActivity extends Activity {
             if(!loaded)throw new SaveStore.RecoveryRequiredException("Could not restore Mumbai district safely. The backup is preserved.");
             pendingMumbaiChoice=false;
         }
+        intraday=IntradayMarket.Ledger.decode(state.get("intradayV1"),BASE.length);
         cash=Double.longBitsToDouble(Long.parseLong(state.get("cash")));xp=Double.longBitsToDouble(Long.parseLong(state.get("xp")));
         tapLevel=Integer.parseInt(state.get("tapLevel"));rewardMask=Integer.parseInt(state.get("rewardMask"));dailyClaimDay=Integer.parseInt(state.get("dailyClaimDay"));dailyStreak=Integer.parseInt(state.get("dailyStreak"));
         simulation.load(state);supplies.load(state);
@@ -456,6 +471,7 @@ public class MainActivity extends Activity {
             if(pendingMumbaiChoice)state.put(MumbaiProgressCapsule.APPLY_KEY,"1");
         }
         state.put("cash",Double.doubleToRawLongBits(cash));state.put("xp",Double.doubleToRawLongBits(xp));state.put("tapLevel",tapLevel);state.put("rewardMask",rewardMask);state.put("dailyClaimDay",dailyClaimDay);state.put("dailyStreak",recordedDailyStreak());state.put("saved",lastSaved);state.put("market",lastMarket);state.put("packTokens",packTokens);
+        if(INTRADAY_REVIEW||intraday.funding||intraday.available>0||intraday.openSession>=0||intraday.lastClosed>=0)state.put("intradayV1",intraday.encode());
         state.put("licences",licenceMask);
         state.put("videoDay",videoDay);state.put("videoCount",videoCount);state.put("videoNextAt",videoNextAt);
         for(int i=0;i<owned.length;i++)state.put("b"+i,owned[i]);for(int i=0;i<properties.length;i++)state.put("r"+i,properties[i]);for(int i=0;i<shares.length;i++){state.put("s"+i,shares[i]);state.put("p"+i,Double.doubleToRawLongBits(prices[i]));}simulation.save(state);supplies.save(state);
@@ -1927,7 +1943,98 @@ public class MainActivity extends Activity {
         if(afterFirst)lp.setMarginStart(dp(10));
         row.addView(button,lp);
     }
+    private boolean persistIntraday(IntradayMarket.Ledger next,double newCash,long now){
+        if(saveStore==null||recoveryBlocked||cloudRestoring||settlingSales)return false;
+        java.util.Map<String,Object> staged=snapshot();
+        staged.put("intradayV1",next.encode());staged.put("cash",Double.doubleToRawLongBits(newCash));
+        if(!saveStore.save(staged,now))return false;
+        intraday=next;cash=newCash;lastDiskSave=now;updateHeader();
+        return true;
+    }
+    private void settleIntraday(long now){
+        if(intraday.openSession<0||now<intraday.openSession+IntradayMarket.DURATION)return;
+        // Market24 only advances. Recreate from seed to quote the exact old close (even if reopened days later).
+        final long close=intraday.openSession+IntradayMarket.DURATION;
+        Market24 historical=new Market24(BASE);
+        historical.advanceTo(close);
+        IntradayMarket.Ledger closed=intraday.settle(now,historical::livePrice);
+        if(closed!=intraday)persistIntraday(closed,cash,now);
+    }
+    private String intradayTime(long timestamp){
+        java.text.SimpleDateFormat format=new java.text.SimpleDateFormat("h:mm a",Locale.US);
+        format.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
+        return format.format(new java.util.Date(timestamp))+" IST";
+    }
+    private void refreshIntraday(long now){
+        if(intradayClock==null||intradayClock.getParent()==null)return;
+        long start=IntradayMarket.startAt(now);
+        boolean open=intraday.canTrade(now);
+        long seconds=open?(start+IntradayMarket.DURATION-now+999)/1000:0;
+        String status=open?String.format(Locale.US,"Closes in %d:%02d",seconds/60,seconds%60):
+            (start>=0?"Previous session settling":"Closed · next at "+intradayTime(IntradayMarket.nextAt(now)));
+        intradayClock.setText(status);
+        intradayFunds.setText("Earned trading cash: "+money(intraday.available));
+        for(int i=0;i<BASE.length;i++){
+            double quote=market.livePrice(i,now);
+            intradayQuotes[i].setText(SYMBOLS[i]+"  "+money(quote)+"  ·  "+intraday.held[i]+" intraday held");
+            setIntradayAction(intradayBuys[i],open&&intraday.available>=quote);
+            setIntradayAction(intradaySells[i],open&&intraday.held[i]>0);
+        }
+    }
+    private void setIntradayAction(TextView action,boolean enabled){action.setEnabled(enabled);action.setAlpha(enabled?1f:.45f);}
+    private void intradayOrder(int stock,boolean buy){
+        long now=System.currentTimeMillis();settleIntraday(now);
+        if(!intraday.canTrade(now)){toast("Intraday is closed.");refreshIntraday(now);return;}
+        final long session=IntradayMarket.startAt(now);
+        final double quote=market.livePrice(stock,now);
+        confirm((buy?"Buy ":"Sell ")+STOCKS[stock]+" intraday?",
+            money(quote)+" for one fictional share. Open positions close automatically at the end of this session.",()->{
+                long confirmed=System.currentTimeMillis();settleIntraday(confirmed);
+                if(IntradayMarket.startAt(confirmed)!=session){toast("This trading session has closed.");return;}
+                if(market.livePrice(stock,confirmed)!=quote){toast("Price moved. Review the new quote.");refreshIntraday(confirmed);return;}
+                IntradayMarket.Ledger next=intraday.trade(stock,1,buy,confirmed,(i,t)->quote);
+                if(next==intraday){toast("Not enough earned cash or intraday shares.");refreshIntraday(confirmed);return;}
+                if(!persistIntraday(next,cash,confirmed))toast("Trade not saved. No cash or shares changed.");
+                refreshIntraday(confirmed);
+            });
+    }
+    private void showIntraday(long now){
+        settleIntraday(now);
+        indexValue=null;indexChange=null;indexChart=null;portfolioView=null;
+        add(content,text("Intraday (Simulation)",24,WHITE,true),8);
+        add(content,marketAction("Back to Stocks",IvoryEnamel.Role.SECONDARY,()->{marketFilter=0;showTab(2);}),10);
+        LinearLayout info=marketPanel();
+        add(info,text("Daily: 11:00–11:15 AM · 2:00–2:15 PM · 7:00–7:15 PM IST",14,WHITE,true),8);
+        intradayClock=text("",16,GOLD,true);add(info,intradayClock,9);
+        intradayFunds=text("",15,WHITE,true);add(info,intradayFunds,6);
+        add(info,text("High risk. Use only earned game cash. No leverage, real money or cash-out. Only intraday shares auto-sell at the closing quote.",13,MUTED,false),10);
+        add(info,marketAction(intraday.funding?"Pause earned funding":"Fund with 5% of new operating earnings",IvoryEnamel.Role.SECONDARY,()->{
+            long now1=System.currentTimeMillis();
+            if(!persistIntraday(intraday.funding(!intraday.funding),cash,now1))toast("Funding setting not saved.");
+            showTab(2);
+        }),8);
+        if(intraday.available>0)add(info,marketAction("Move unused cash back to wallet",IvoryEnamel.Role.SECONDARY,()->{
+            long now1=System.currentTimeMillis();
+            if(!persistIntraday(intraday.sweep(),Simulation.safe(cash+intraday.available),now1))toast("Your transfer was not saved.");
+            showTab(2);
+        }),4);
+        add(content,info,10);
+        for(int i=0;i<STOCKS.length;i++){
+            final int stock=i;
+            LinearLayout c=marketPanel();
+            add(c,text(STOCKS[i],16,WHITE,true),3);
+            intradayQuotes[i]=text("",13,MUTED,false);add(c,intradayQuotes[i],8);
+            LinearLayout row=new LinearLayout(this);
+            intradayBuys[i]=marketAction("Buy 1",IvoryEnamel.Role.SECONDARY,()->intradayOrder(stock,true));
+            intradaySells[i]=marketAction("Sell 1",IvoryEnamel.Role.SECONDARY,()->intradayOrder(stock,false));
+            marketCell(row,intradayBuys[i],false);marketCell(row,intradaySells[i],true);
+            add(c,row,0);add(content,c,8);
+        }
+        refreshIntraday(now);
+    }
     void stocks(){long now=System.currentTimeMillis();syncMarket(now);if(stockDetail>=0&&stockDetail<STOCKS.length){stockDetail(stockDetail);return;}
+        if(INTRADAY_REVIEW&&marketFilter==INTRADAY_FILTER){showIntraday(now);return;}
+        if(INTRADAY_REVIEW)marketTabs(new String[]{"Intraday (Simulation)"},new int[]{INTRADAY_FILTER});
         LinearLayout title=new LinearLayout(this);title.setGravity(Gravity.CENTER_VERTICAL);
         title.addView(gameText(shell(ShellLanguage.Key.MARKET_TITLE),24,WHITE,true),new LinearLayout.LayoutParams(0,-2,1));
         android.widget.FrameLayout search=iconTile("search",WHITE,PANEL2,48,21,14);search.setContentDescription(shell(ShellLanguage.Key.FIND_COMPANY));search.setFocusable(true);search.setOnClickListener(v->stockSearch());title.addView(search,new LinearLayout.LayoutParams(dp(48),dp(48)));add(content,title,5);
@@ -2406,7 +2513,7 @@ public class MainActivity extends Activity {
     int totalOwned(){int n=0;for(int x:owned)n+=x;return n;}
     int totalProperties(){int n=0;for(int x:properties)n+=x;return n;}
     /** In-game back: closes detail screens, then returns to Home. False when already at the root. */
-    boolean handleBack(){if(firstRunIntro.close())return true;if(fullMapLayer!=null)exitFullMap(true);else if(selectedTab==1&&detailBusiness>=0)closeBusiness();else if(selectedTab==2&&stockDetail>=0)closeStock();else if(selectedTab==3&&propertyDetail>=0)closeProperty();else if(selectedTab==4&&empireView!=0){empireView=empireView==2?1:empireView==16?15:empireView==19?18:(empireView==14||empireView==15||empireView==17)?13:0;showTab(4);}else if(selectedTab==2||selectedTab==3)openEmpire(0);else if(selectedTab!=0)showTab(0);else return false;return true;}
+    boolean handleBack(){if(firstRunIntro.close())return true;if(fullMapLayer!=null)exitFullMap(true);else if(selectedTab==1&&detailBusiness>=0)closeBusiness();else if(selectedTab==2&&marketFilter==INTRADAY_FILTER){marketFilter=0;showTab(2);}else if(selectedTab==2&&stockDetail>=0)closeStock();else if(selectedTab==3&&propertyDetail>=0)closeProperty();else if(selectedTab==4&&empireView!=0){empireView=empireView==2?1:empireView==16?15:empireView==19?18:(empireView==14||empireView==15||empireView==17)?13:0;showTab(4);}else if(selectedTab==2||selectedTab==3)openEmpire(0);else if(selectedTab!=0)showTab(0);else return false;return true;}
     @Override public void onBackPressed(){if(!handleBack())super.onBackPressed();}
     /** Android 13+ (and required on Android 16 with targetSdk 36): predictive back callback instead of onBackPressed. */
     void registerBack(){if(android.os.Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->{if(!handleBack())moveTaskToBack(true);});}
