@@ -48,19 +48,20 @@ final class IntradayMarket {
         final long openSession;
         final long lastClosed;
         final int[] held;
+        final double[] basis;
         final boolean funding;
-        Ledger(int stocks) { this(0,-1,-1,new int[stocks],false); }
-        Ledger(double balance,long open,long closed,int[] quantities,boolean fund) {
+        Ledger(int stocks) { this(0,-1,-1,new int[stocks],new double[stocks],false); }
+        Ledger(double balance,long open,long closed,int[] quantities,double[] cost,boolean fund) {
             available=validCash(balance); openSession=open; lastClosed=closed;
-            held=quantities.clone();funding=fund;
+            held=quantities.clone();basis=cost.clone();funding=fund;
         }
-        Ledger funding(boolean enabled) { return new Ledger(available,openSession,lastClosed,held,enabled); }
-        Ledger earn(double amount) { return new Ledger(available+validCash(amount),openSession,lastClosed,held,funding); }
-        Ledger sweep() { return new Ledger(0,openSession,lastClosed,held,funding); }
+        Ledger funding(boolean enabled) { return new Ledger(available,openSession,lastClosed,held,basis,enabled); }
+        Ledger earn(double amount) { return new Ledger(available+validCash(amount),openSession,lastClosed,held,basis,funding); }
+        Ledger sweep() { return new Ledger(0,openSession,lastClosed,held,basis,funding); }
         // Internal provenance only. The player has one game cash balance.
         Ledger limit(double wallet) {
             double allowed=Math.min(available,validCash(wallet));
-            return allowed==available?this:new Ledger(allowed,openSession,lastClosed,held,funding);
+            return allowed==available?this:new Ledger(allowed,openSession,lastClosed,held,basis,funding);
         }
         boolean canTrade(long now) { long session=startAt(now);return session>=0&&session>lastClosed&&(openSession<0||openSession==session); }
         Ledger trade(int stock,int qty,boolean buy,long now,Quotes quotes) {
@@ -69,8 +70,11 @@ final class IntradayMarket {
             if(buy?qty>MAX_SHARES-positions[stock]:qty>positions[stock])return this;
             double quoted=quotes.quote(stock,now), total=quoted*qty;
             if(!Double.isFinite(total)||total<=0||buy&&total>available)return this;
+            double[] nextBasis=basis.clone();
+            nextBasis[stock]=buy?Math.min(MAX_CASH,basis[stock]+total)
+                :qty==held[stock]?0:basis[stock]*(held[stock]-qty)/held[stock];
             positions[stock]+=buy?qty:-qty;
-            return new Ledger(available+(buy?-total:total),startAt(now),lastClosed,positions,funding);
+            return new Ledger(available+(buy?-total:total),startAt(now),lastClosed,positions,nextBasis,funding);
         }
         Ledger settle(long now,Quotes quotes) {
             if(openSession<0||now<openSession+DURATION) return this;
@@ -80,30 +84,33 @@ final class IntradayMarket {
                 if(!Double.isFinite(quote)||quote<=0)return this;
                 total+=quote*held[i];
             }
-            return new Ledger(available+total,-1,openSession,new int[held.length],funding);
+            return new Ledger(available+total,-1,openSession,new int[held.length],new double[held.length],funding);
         }
         String encode() {
             StringBuilder b=new StringBuilder().append(Double.doubleToLongBits(available))
                 .append(':').append(openSession).append(':').append(lastClosed).append(':').append(funding?1:0);
-            for(int q:held)b.append(':').append(q);
+            for(int i=0;i<held.length;i++)b.append(':').append(held[i]).append(':').append(Double.doubleToLongBits(basis[i]));
             return b.toString();
         }
         static Ledger decode(String raw,int count) {
-            if(raw==null||raw.length()>40+62+count*8)return new Ledger(count);
+            if(raw==null||raw.length()>102+count*30)return new Ledger(count);
             try {
                 String[] a=raw.split(":",-1);
-                if(a.length!=count+4||!a[3].matches("[01]"))return new Ledger(count);
+                if(a.length!=2*count+4||!a[3].matches("[01]"))return new Ledger(count);
                 double cash=Double.longBitsToDouble(Long.parseLong(a[0]));
                 long open=Long.parseLong(a[1]),closed=Long.parseLong(a[2]);
                 if(cash!=validCash(cash)||open< -1||closed< -1||
                    open>=0&&(startAt(open)!=open||open<=closed)||
                    closed>=0&&startAt(closed)!=closed)return new Ledger(count);
                 int[] position=new int[count];
+            double[] positionCost=new double[count];
                 for(int i=0;i<count;i++) {
-                    position[i]=Integer.parseInt(a[i+4]);
+                    position[i]=Integer.parseInt(a[2*i+4]);
+                    positionCost[i]=Double.longBitsToDouble(Long.parseLong(a[2*i+5]));
+                    if(positionCost[i]!=validCash(positionCost[i])||(position[i]>0)!=(positionCost[i]>0))return new Ledger(count);
                     if(position[i]<0||position[i]>MAX_SHARES||open<0&&position[i]!=0)return new Ledger(count);
                 }
-                return new Ledger(cash,open,closed,position,"1".equals(a[3]));
+                return new Ledger(cash,open,closed,position,positionCost,"1".equals(a[3]));
             }catch(RuntimeException ex){return new Ledger(count);}
         }
     }

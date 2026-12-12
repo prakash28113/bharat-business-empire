@@ -23,15 +23,15 @@ class IntradayMarketChecks {
         ok(earned.trade(0,11,true,s,losing)==earned);
         ok(earned.trade(0,1,false,s,losing)==earned);
         var bought=earned.trade(0,2,true,s,losing);
-        ok(bought.available==800&&bought.held[0]==2);
+        ok(bought.available==800&&bought.held[0]==2&&bought.basis[0]==200);
         var sold=bought.trade(0,1,false,s+1000,losing);
-        ok(sold.available==900&&sold.held[0]==1);
+        ok(sold.available==900&&sold.held[0]==1&&sold.basis[0]==100);
         ok(sold.trade(0,2,false,s+1000,losing)==sold);
         ok(sold.settle(s+899999,losing)==sold);
         var loaded=IntradayMarket.Ledger.decode(sold.encode(),2);
         ok(sold.encode().equals(loaded.encode()));
         var settled=loaded.settle(s+100*IntradayMarket.DAY,losing);
-        ok(settled.available==935&&settled.held[0]==0);
+        ok(settled.available==935&&settled.held[0]==0&&settled.basis[0]==0);
         ok(settled.settle(s+101*IntradayMarket.DAY,losing)==settled);
         ok(settled.trade(0,1,true,s+1000,losing)==settled);
         ok(settled.trade(1,1,true,day+840*60000,losing).held[1]==1);
@@ -52,6 +52,11 @@ class IntradayMarketChecks {
         IntradayMarket.Quotes flat=(i,t)->100;
         ok(new IntradayMarket.Ledger(1).limit(1000).available==0);
         ok(new IntradayMarket.Ledger(1).earn(80).limit(20).limit(1000).available==20);
+        var blended=earned.trade(0,1,true,s,(i,t)->90).trade(0,1,true,s+20000,(i,t)->110);
+        ok(blended.basis[0]==200);
+        var reduced=blended.trade(0,1,false,s+40000,(i,t)->75);
+        ok(reduced.available==875&&reduced.basis[0]==100);
+        ok(IntradayMarket.Ledger.decode(reduced.encode(),2).basis[0]==100);
         int jumps=0,worstDown=0,bestUp=0;
         for(int i=0;i<64;i++) {
             double previous=100;
