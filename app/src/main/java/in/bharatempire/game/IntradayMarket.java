@@ -5,7 +5,7 @@ final class IntradayMarket {
     static final long MINUTE=60_000L, DAY=1440*MINUTE, OFFSET_IST=330*MINUTE, DURATION=15*MINUTE;
     static final long[] START={660*MINUTE,840*MINUTE,1140*MINUTE};
     static final int MAX_SHARES=1000000;
-    static final double MAX_CASH=1e15;
+    static final double MAX_CASH=1e15, MAX_SIMULATED_UNITS=MAX_CASH/.01;
     interface Quotes { double quote(int stock,long millis); }
 
     static long startAt(long time) {
@@ -18,17 +18,28 @@ final class IntradayMarket {
         for(long s:START) if(time<day+s) return day+s;
         return day+DAY+START[0];
     }
-    // Fixed 20-second ticks. Same for every player and independent of orders.
-    // Keep a small ordinary movement underneath larger temporary session shocks.
-    static final long QUOTE_TICK=20_000L;
+    // Honor the old 20s reference quotes (including the closing price) and
+    // insert real tradable price moves at the three intervening 5s ticks.
+    static final long QUOTE_TICK=5_000L;
+    static final long REFERENCE_TICK=20_000L;
     static int moveBasisPoints(int stock,long start,long time) {
         long tick=Math.max(0,Math.min(DURATION,(time-start)))/QUOTE_TICK;
-        if(tick==0)return 0;
-        long bits=(start/QUOTE_TICK)*0x9E3779B97F4A7C15L
-            ^ (stock+1)*0xD1B54A32D192ED03L ^ tick*0x94D049BB133111EBL;
+        long reference=tick/4;
+        if(tick%4==0)return referenceMove(stock,start,reference);
+        long seed=mix((start/QUOTE_TICK)*0x9E3779B97F4A7C15L
+            ^ (stock+1)*0xD1B54A32D192ED03L ^ tick*0x94D049BB133111EBL);
+        int amplitude=120+Math.floorMod(seed>>>15,281);
+        return Math.max(-1400,Math.min(1400,referenceMove(stock,start,reference)+(seed%2==0?amplitude:-amplitude)));
+    }
+    private static long mix(long bits) {
         bits=(bits^(bits>>>30))*0xBF58476D1CE4E5B9L;
         bits=(bits^(bits>>>27))*0x94D049BB133111EBL;
-        bits^=bits>>>31;
+        return bits^(bits>>>31);
+    }
+    private static int referenceMove(int stock,long start,long tick) {
+        if(tick==0)return 0;
+        long bits=mix((start/REFERENCE_TICK)*0x9E3779B97F4A7C15L
+            ^ (stock+1)*0xD1B54A32D192ED03L ^ tick*0x94D049BB133111EBL);
         long bucket=Math.floorMod(bits,10_000L);
         if(bucket<3500)return (int)Math.floorMod(bits>>>13,401)-200;
         return (bucket%2==0?1:-1)*(350+(int)Math.floorMod(bits>>>13,851));
@@ -42,10 +53,6 @@ final class IntradayMarket {
     }
 
     static final int PRACTICE_FUNDING_VERSION=2;
-    static double practiceGrant(int fundingVersion) {
-        // Isolated QA only. Version 1 already credited ₹2,000 once.
-        return fundingVersion>=PRACTICE_FUNDING_VERSION?0:fundingVersion==1?98_000:100_000;
-    }
     static long practiceTime(long wall, long startedWall, long slot) {
         return startedWall>0&&slot>=0 ? slot+Math.min(DURATION,Math.max(0,wall-startedWall)):wall;
     }
@@ -88,6 +95,11 @@ final class IntradayMarket {
             positions[stock]+=buy?qty:-qty;
             return new Ledger(available+(buy?-total:total),startAt(now),lastClosed,positions,nextBasis,funding);
         }
+        /** QA simulation uses the actual Bank balance; the application alone enables this path in debug. */
+        Order orderFromBank(double bankCash,int stock,double amount,boolean buy,long now,double quote) {
+            Ledger bank=new Ledger(bankCash,openSession,lastClosed,held,basis,false);
+            return bank.order(stock,amount,buy,now,quote);
+        }
         /** Exact stake in game currency. Opposite order closes up to that much original stake. */
         Order order(int stock,double amount,boolean buy,long now,double quote) {
             if(stock<0||stock>=held.length||!canTrade(now)||amount!=validCash(amount)
@@ -109,7 +121,7 @@ final class IntradayMarket {
             }else{
                 if(amount>available||cost+amount>MAX_CASH)return null;
                 double qty=amount/quote*(buy?1:-1);
-                if(Math.abs(current+qty)>MAX_SHARES)return null;
+                if(Math.abs(current+qty)>MAX_SIMULATED_UNITS)return null;
                 delta=-amount;units[stock]+=qty;basisAfter[stock]+=amount;
             }
             Ledger updated=new Ledger(available+delta,startAt(now),lastClosed,units,basisAfter,funding);
@@ -148,7 +160,7 @@ final class IntradayMarket {
                     position[i]=Double.parseDouble(a[2*i+4]);
                     positionCost[i]=Double.longBitsToDouble(Long.parseLong(a[2*i+5]));
                     if(positionCost[i]!=validCash(positionCost[i])||(position[i]!=0)!=(positionCost[i]>0))return new Ledger(count);
-                    if(!Double.isFinite(position[i])||Math.abs(position[i])>MAX_SHARES||open<0&&position[i]!=0)return new Ledger(count);
+                    if(!Double.isFinite(position[i])||Math.abs(position[i])>MAX_SIMULATED_UNITS||open<0&&position[i]!=0)return new Ledger(count);
                 }
                 return new Ledger(cash,open,closed,position,positionCost,"1".equals(a[3]));
             }catch(RuntimeException ex){return new Ledger(count);}
