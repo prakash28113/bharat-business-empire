@@ -18,6 +18,11 @@ final class IntradayMarket {
         for(long s:START) if(time<day+s) return day+s;
         return day+DAY+START[0];
     }
+    static final long REMINDER_LEAD=5*MINUTE;
+    static long reminderSlot(long now,long dismissedSlot) {
+        long next=nextAt(now);
+        return now>=next-REMINDER_LEAD&&now<next&&next!=dismissedSlot?next:-1;
+    }
     // Honor the old 20s reference quotes (including the closing price) and
     // insert real tradable price moves at the three intervening 5s ticks.
     static final long QUOTE_TICK=5_000L;
@@ -57,6 +62,10 @@ final class IntradayMarket {
         return startedWall>0&&slot>=0 ? slot+Math.min(DURATION,Math.max(0,wall-startedWall)):wall;
     }
     static double validCash(double cash) { return Double.isFinite(cash)&&cash>0?Math.min(cash,MAX_CASH):0.0; }
+
+    static Ledger alphaLedger(int stocks,double bankCash,boolean uncertainLegacyFunds) {
+        return new Ledger(stocks).earn(uncertainLegacyFunds?0:bankCash);
+    }
 
     static final class Ledger {
         final double available;

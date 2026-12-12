@@ -7,7 +7,7 @@ import static org.junit.Assert.*;
 public class MumbaiPedestriansTest {
     @Test public void movementIsContinuousAndMirrorMatchesTravel() {
         float[] a = new float[3], b = new float[3];
-        assertEquals(15, MumbaiPedestrians.routeCount());
+        assertEquals(20, MumbaiPedestrians.routeCount());
         for (int route = 0; route < MumbaiPedestrians.routeCount(); route++) {
             int checks = 0, turns = 0;
             MumbaiPedestrians.sample(route, 0f, true, a);
@@ -32,9 +32,9 @@ public class MumbaiPedestriansTest {
     }
 
     @Test public void starterStreetsHaveReadablePeopleWithoutOwningBusinesses() {
-        assertEquals(8, MumbaiPedestrians.visiblePopulation(0, false));
-        assertEquals(6, MumbaiPedestrians.visiblePopulation(0, true));
-        assertEquals(14, MumbaiPedestrians.visiblePopulation(12, false));
+        assertEquals(12, MumbaiPedestrians.visiblePopulation(0, false));
+        assertEquals(7, MumbaiPedestrians.visiblePopulation(0, true));
+        assertEquals(20, MumbaiPedestrians.visiblePopulation(12, false));
         for (float density : new float[]{1, 2, 3})
             for (float zoom : new float[]{1, 1.25f, 2, 2.4f}) {
                 float natural = .105f * .355f * 328 * density;
@@ -42,6 +42,19 @@ public class MumbaiPedestriansTest {
                 assertTrue(rendered >= 18 * density - .001f);
                 assertTrue(rendered >= natural * zoom - .001f);
             }
+    }
+
+    @Test public void extraWalkersKeepTheExistingTipRoutePopulation() {
+        for(boolean lowPower:new boolean[]{false,true})for(int owned=0;owned<=12;owned++) {
+            int regular=0;
+            boolean[] seen=new boolean[MumbaiPedestrians.routeCount()];
+            for(int i=0;i<MumbaiPedestrians.visiblePopulation(owned,lowPower);i++) {
+                int route=MumbaiPedestrians.routeForWalker(i,owned,lowPower);
+                assertFalse(seen[route]);seen[route]=true;
+                if(!MumbaiPedestrians.decorativeRoute(route))regular++;
+            }
+            assertEquals(lowPower?6:Math.min(14,8+owned),regular);
+        }
     }
 
     @Test public void walkersCameosAndOfficerShareTheSameVisibleHeight() {

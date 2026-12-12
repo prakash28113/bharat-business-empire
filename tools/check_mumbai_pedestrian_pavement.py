@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parent.parent
 java = root / "app/src/main/java/in/bharatempire/game/MumbaiPedestrians.java"
 rows = java.read_text().split("int[][] ROUTES = {", 1)[1].split("};", 1)[0]
 routes = [tuple(map(int, m)) for m in re.findall(r"{(\d+), (\d+), (\d+), (\d+)}", rows)]
-assert len(routes) == 15
+assert len(routes) == 20
 map_path = root / "app/src/main/res/drawable-nodpi/city_map_mumbai.webp"
 checks = 0
 with Image.open(map_path).convert("RGB") as image:

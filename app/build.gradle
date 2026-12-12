@@ -57,6 +57,10 @@ if (hyderabadReview && (!ownerReview || !travelLab || project.findProperty('gull
 if (ownerReview && !playtestFixes) throw new GradleException('Owner Review requires explicit Playtest Fixes mode.');
 def closedAlphaSupply = project.findProperty('gullyClosedAlphaSupply') == 'true'
 def paidManagerAlpha = project.findProperty('gullyPermanentManagers') == 'true'
+def intradayAlpha = project.findProperty('gullyClosedAlphaIntraday') == 'true'
+if (intradayAlpha && (!closedAlphaSupply || intradayReview || paidManagerAlpha)) {
+    throw new GradleException('Intraday release is restricted to Closed Alpha, with QA and paid permanent manager flags off.')
+}
 if (paidManagerAlpha && !closedAlphaSupply) {
     throw new GradleException('Permanent manager checkout is restricted to the explicit Closed Alpha supply build.')
 }
@@ -82,12 +86,14 @@ android {
         production {
             dimension 'environment'
             if (closedAlphaSupply) versionCode = closedAlphaCode
+            buildConfigField 'boolean', 'INTRADAY_ALPHA_BUILD', intradayAlpha.toString()
             revampFlags.production.each { key, value -> buildConfigField 'boolean', key, value.toString() }
             // The app ID must match the ad unit's account, so both builds use the real Gully Tycoon app ID.
             manifestPlaceholders = revampFlags.production.collectEntries { key, value -> [(key): value.toString()] } + [appLabel: 'Gully Tycoon', admobAppId: System.getenv('BBE_ADMOB_APP_ID') ?: 'ca-app-pub-1766837612818123~8896404583']
         }
         qa {
             dimension 'environment'
+            buildConfigField 'boolean', 'INTRADAY_ALPHA_BUILD', 'false'
             applicationIdSuffix intradayReview ? '.qa.intraday' : prelaunchReview ? '.qa.prelaunch33' : introReview ? '.qa.intro28' : mumbaiOwnerAudit ? '.qa.ownerreview25' : combinedOwnerReview ? '.qa.ownerreview24' : hyderabadReview ? '.qa.ownerreview23' : ownerReview ? '.qa.ownerreview22' : playtestFixes ? '.qa.playtestfixes' : travelLab ? '.qa.phase3travel' : project.findProperty('gullyPhase2') == 'true' ? '.qa.phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '.qa.supply' : '.qa')
             if (ownerReview) versionCode = intradayReview ? 44 : prelaunchReview ? 35 : introReview ? 28 : mumbaiOwnerAudit ? 25 : combinedOwnerReview ? 24 : hyderabadReview ? 23 : 22
             versionNameSuffix intradayReview ? '-intraday-review.44' : prelaunchReview ? '-prelaunch-review.35' : introReview ? '-cinematic-review' : mumbaiOwnerAudit ? '-mumbai-audit' : combinedOwnerReview ? '-fixes-review' : ownerReview ? '-owner-review' : playtestFixes ? '-qa-playtest-fixes' : travelLab ? '-qa-phase3-travel' : project.findProperty('gullyPhase2') == 'true' ? '-qa-phase2' : (project.findProperty('gullySupplyTrial') == 'true' ? '-qa-supply' : '-qa')

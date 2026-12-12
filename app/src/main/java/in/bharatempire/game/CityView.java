@@ -224,6 +224,10 @@ final class CityView extends View {
     private int groundDay = 0xffe6cfa6, groundNight = 0xff5d5168;
     private long lastFrame;
     private final MumbaiVignettes streetVignettes = new MumbaiVignettes();
+    private static final int PAINTED_VISIT_ITEM=640;
+    private final MumbaiShopVisits.Pose[] shopVisits = new MumbaiShopVisits.Pose[LOTS];
+    private final Path customerApronClip = new Path();
+    private final Paint customerApron = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Integer[] order = new Integer[320];
     private final float[] depth = new float[320];
     /** Walkers: {axis (0 = along v, 1 = along u), fixed coordinate, start, speed, sprite, phase}. */
@@ -271,6 +275,7 @@ final class CityView extends View {
         density = context.getResources().getDisplayMetrics().density;
         for (int i = 0; i < LOTS; i++) { lotRect[i] = new RectF(); bubbleRect[i] = new RectF(); supplyWarningHits[i] = new RectF(); }
         for (int p = 0; p < PLOTS; p++) plotRect[p] = new RectF();
+        for (int j = 0; j < LOTS; j++) shopVisits[j] = new MumbaiShopVisits.Pose();
         Arrays.fill(plotOf, -1); Arrays.fill(occ, -1);
         buildLayout();
         label.setTypeface(FigmaUi.gameHeavy());
@@ -517,6 +522,7 @@ final class CityView extends View {
             rect.set(left, skyH - skyHh, left + skyW, skyH); canvas.drawBitmap(sky, null, rect, paint);
         }
         drawRoads(canvas, w, h, now);
+        if (painted()) drawCustomerAprons(canvas);
         headquartersBounds.setEmpty();
         float tFest = now / 1000f; drawFestivalBack(canvas, w, tFest, dt, now);
         if (painted()) {
@@ -543,7 +549,23 @@ final class CityView extends View {
             order[count] = 200 + k; depth[count++] = vehicleDepth[k];
         }
         ensureWalkers();
-        for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); order[count] = 300 + k; depth[count++] = p[0] + p[1]; }
+        if (painted()) {
+            for (int j=0;j<LOTS;j++) {
+                sampleShopVisit(j,now*.001d);
+                MumbaiShopVisits.Pose pose=shopVisits[j];
+                if(pose.alpha<=.02f)continue;
+                float px=visitX(pose), py=visitY(pose);
+                if(!visiblePerson(px,py))continue;
+                order[count]=PAINTED_VISIT_ITEM+j;
+                depth[count++]=Math.max(2*(py-y0)/th,plotU[plotOf[j]]+plotV[plotOf[j]]+1f)+.015f;
+            }
+        }
+        for (int k = 0; k < walkers.size(); k++) {
+            float[] p = walkerPos(k, t);
+            if (painted() && (!visiblePerson(sx(p[0],p[1]),sy(p[0],p[1])) ||
+                    nearShopVisit(sx(p[0],p[1]),sy(p[0],p[1])))) continue;
+            order[count] = 300 + k; depth[count++] = p[0] + p[1];
+        }
         for (int j = 0; j < LOTS && count < order.length - 40; j++) { if (!occupied(j)) continue; int n = painted() ? 0 : customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; order[count] = 400 + j * 3 + c; depth[count++] = Math.max(p[0] + p[1], plotU[plotOf[j]] + plotV[plotOf[j]] + 1f) + .02f + c * .001f; } }
         for (int d = 0; d < decos.size(); d++) { float[] c = decos.get(d); float px = sx(c[0] + .5f, c[1] + .5f); if (px < vx0 || px > vx1) continue; order[count] = 500 + d; depth[count++] = c[0] + c[1] + 1f; }
         int rc = painted() ? 0 : residentCount();
@@ -562,7 +584,8 @@ final class CityView extends View {
             else if (item < 400) { float[] p = walkerPos(item - 300, t); drawPerson(canvas, (int) walkers.get(item - 300)[4], p[0], p[1], p[2] == 1, t * 9 + walkers.get(item - 300)[5], true); }
             else if (item < 500) { int j = (item - 400) / 3, c = (item - 400) % 3; float[] p = customerState(j, c, t); drawPerson(canvas, (j * 3 + c + 2) % CityArt.PEOPLE.length, p[0], p[1], p[2] == 1, p[3] == 1 ? t * 9 + c : t * 2 + j + c, p[3] == 1); if (p[3] == 0 && j == 0) drawChai(canvas, p[0], p[1], p[2] == 1, t + c * 1.7f); else if (j > 0 && (p[3] == 0 || (t + j * 3.7f + c * 8.3f) % CUSTOMER_CYCLE > WALK_IN + STAY)) drawProp(canvas, j, p[0], p[1], p[2] == 1); }
             else if (item < 600) drawDeco(canvas, item - 500);
-            else drawResident(canvas, item - 600, t);
+            else if (item < PAINTED_VISIT_ITEM) drawResident(canvas, item - 600, t);
+            else drawShopVisit(canvas,item-PAINTED_VISIT_ITEM,t);
         }
         drawFestivalFront(canvas, w, t);
         drawConstruction(canvas, t, now);
@@ -1010,14 +1033,15 @@ final class CityView extends View {
         int types = 0; for (int n : owned) if (n > 0) types++;
         int want = Math.min(lowPower ? 6 : 14, 4 + types);
         if (painted()) want = MumbaiPedestrians.visiblePopulation(types, lowPower);
-        if (want == walkerSeed) return;
-        walkerSeed = want; walkers.clear();
+        int layoutSeed=want*64 + (painted()?32:0) + Math.min(15,types) + (lowPower?16:0);
+        if (layoutSeed == walkerSeed) return;
+        walkerSeed = layoutSeed; walkers.clear();
         Random r = new Random(42);
         // Each walker owns a stretch of sidewalk along a road near the middle of the town: {axis, fixed, start, speed, sprite, phase, lo, hi}.
         if (painted()) {
             // Authored sidewalk routes, with a distinct costume for each starter walker.
             for (int k = 0; k < want; k++)
-                walkers.add(new float[]{2, k, 0, 0, (k * 3 + 2) % CityArt.PEOPLE.length, r.nextFloat() * 6, 0, 0});
+                walkers.add(new float[]{2, MumbaiPedestrians.routeForWalker(k,types,lowPower), 0, 0, (k * 3 + 2) % CityArt.PEOPLE.length, r.nextFloat() * 6, 0, 0});
             return;
         }
         for (int k = 0; k < want; k++) {
@@ -1046,6 +1070,70 @@ final class CityView extends View {
         float x = pose[0] * ww, y = pose[1] * ww * MAP_RATIO;
         float a = 2 * (y - y0) / th, b = 2 * (x - cx) / tw;
         return new float[]{(a + b) / 2, (a - b) / 2, pose[2]};
+    }
+
+    private float visitX(MumbaiShopVisits.Pose p) { return p.x * ww / CityPlacement.MAP_W; }
+    private float visitY(MumbaiShopVisits.Pose p) { return y0+p.y * ww * MAP_RATIO / CityPlacement.MAP_H; }
+
+    private boolean visiblePerson(float x,float y) {
+        float px=x*zoom+panX,py=y*zoom+panY;
+        return px>=-th&&px<=getWidth()+th&&py>=-th&&py<=getHeight()+th;
+    }
+
+    private boolean nearShopVisit(float x,float y) {
+        // Prevent a separately scheduled lane walker from stacking on a customer.
+        float minimum=standingHeight()*.19f;
+        if (minimum<=0f) return false;
+        for (MumbaiShopVisits.Pose p:shopVisits) if(p.alpha>.18f &&
+                Math.abs(x-visitX(p))<minimum && Math.abs(y-visitY(p))<minimum*.6f) return true;
+        return false;
+    }
+
+    private void sampleShopVisit(int j,double seconds){
+        MumbaiShopVisits.Pose pose=shopVisits[j];
+        boolean open=occupied(j)&&MumbaiShopVisits.open(owned[j],closed[j],constructing[j],
+                host==null||!host.supplyWarning(j));
+        if(lowPower && (openCount<=0 || j!=openShops[0] && (openCount<2 || j!=openShops[1])))open=false;
+        MumbaiShopVisits.sample(open?MumbaiShopVisits.path(j,CityArt.stage(owned[j]),plotOf[j]):null,
+                j,plotOf[j],seconds,animations,pose);
+    }
+
+    private void drawCustomerAprons(Canvas canvas) {
+        if(ww<=0)return;
+        float mx=ww/CityPlacement.MAP_W,my=ww*MAP_RATIO/CityPlacement.MAP_H;
+        for (int j=0;j<LOTS;j++) {
+            if (!occupied(j)||owned[j]<=0) continue;
+            int plot=plotOf[j];
+            short[] visit=MumbaiShopVisits.path(j,CityArt.stage(owned[j]),plot);
+            if (visit==null||!visiblePerson(visit[4]*mx,y0+visit[5]*my))continue;
+            float[] pad=PAD_QUADS[plot];
+            customerApronClip.reset();customerApronClip.moveTo(pad[0]*ww,y0+pad[1]*ww*MAP_RATIO);
+            for (int k=2;k<8;k+=2)customerApronClip.lineTo(pad[k]*ww,y0+pad[k+1]*ww*MAP_RATIO);
+            customerApronClip.close();
+            int frame=canvas.save();
+            canvas.clipPath(customerApronClip);
+            customerApron.setStrokeCap(Paint.Cap.BUTT);
+            customerApron.setStrokeWidth(9f*mx);
+            customerApron.setColor(night?0xff66544d:0xffbb9a73);
+            float ax=visit[2]*mx,ay=y0+visit[3]*my,bx=visit[4]*mx,by=y0+visit[5]*my;
+            canvas.drawLine(ax,ay,bx,by,customerApron);
+            customerApron.setStrokeWidth(6f*mx);
+            customerApron.setColor(night?0xff92765b:0xffe6c798);
+            canvas.drawLine(ax,ay,bx,by,customerApron);
+            canvas.restoreToCount(frame);
+        }
+    }
+
+    private void drawShopVisit(Canvas canvas,int j,float t){
+        MumbaiShopVisits.Pose p=shopVisits[j];
+        float x=visitX(p),y=visitY(p),a=2*(y-y0)/th,b=2*(x-cx)/tw;
+        float u=(a+b)/2,v=(a-b)/2;
+        drawPerson(canvas,(j*3+Math.max(0,plotOf[j])+1)%CityArt.PEOPLE.length,u,v,p.mirror,t*9+j,
+                p.walking()&&animations,Math.round(p.alpha*255));
+        if(p.alpha<.70f)return;
+        if(j==0 && (p.state==MumbaiShopVisits.AT_COUNTER||p.state==MumbaiShopVisits.LEAVING))
+            drawChai(canvas,u,v,p.mirror,animations?t+j:1f);
+        else if(p.state==MumbaiShopVisits.LEAVING)drawProp(canvas,j,u,v,p.mirror);
     }
 
     /** Customers outside an open business: one per growth look plus one per two staff (max 3). */
@@ -1129,7 +1217,7 @@ final class CityView extends View {
 
     /** A small chai cup with steam in a waiting customer's hand; lifted for a sip every few seconds. */
     private void drawChai(Canvas canvas, float u, float v, boolean mirror, float t) {
-        float x = sx(u, v), y = sy(u, v), dh = tw * PERSON_H;
+        float x = sx(u, v), y = sy(u, v), dh = painted()?standingHeight():tw * PERSON_H;
         float sip = (t % 5f) < .9f ? dh * .16f : 0;
         float cx2 = x + (mirror ? 1 : -1) * dh * .14f, cy2 = y - dh * .5f - sip, r = dh * .055f;
         paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null);
@@ -1141,7 +1229,7 @@ final class CityView extends View {
 
     /** What a customer carries away: a bag from shops, a parcel from food and delivery, a briefcase from offices, a medicine bag from the clinic. */
     private void drawProp(Canvas canvas, int j, float u, float v, boolean mirror) {
-        float x = sx(u, v), y = sy(u, v), dh = tw * PERSON_H, r = dh * .09f;
+        float x = sx(u, v), y = sy(u, v), dh = painted()?standingHeight():tw * PERSON_H, r = dh * .09f;
         float cx2 = x + (mirror ? 1 : -1) * dh * .17f, cy2 = y - dh * .32f;
         paint.setStyle(Paint.Style.FILL); paint.setColorFilter(null);
         int kind = (j == 2 || j == 3 || j == 4) ? 1 : (j == 6 || j == 8 || j == 9 || j == 11) ? 2 : j == 10 ? 3 : 0;
@@ -1152,7 +1240,11 @@ final class CityView extends View {
         else { paint.setColor(0xffffffff); rect.set(cx2 - r, cy2 - r, cx2 + r, cy2 + r * 1.3f); canvas.drawRoundRect(rect, r * .3f, r * .3f, paint); paint.setColor(0xff2e9e5b); rect.set(cx2 - r * .15f, cy2 - r * .55f, cx2 + r * .15f, cy2 + r * .85f); canvas.drawRect(rect, paint); rect.set(cx2 - r * .55f, cy2 - r * .15f, cx2 + r * .55f, cy2 + r * .45f); canvas.drawRect(rect, paint); }
     }
 
-    private void drawPerson(Canvas canvas, int sprite, float u, float v, boolean mirror, float phase, boolean walking) {
+    private void drawPerson(Canvas canvas,int sprite,float u,float v,boolean mirror,float phase,boolean walking) {
+        drawPerson(canvas,sprite,u,v,mirror,phase,walking,255);
+    }
+
+    private void drawPerson(Canvas canvas, int sprite, float u, float v, boolean mirror, float phase, boolean walking,int alpha) {
         int si = Math.max(0, sprite) % CityArt.PEOPLE.length;
         Bitmap b = bitmap(CityArt.PEOPLE[si]);
         if (b == null) return;
@@ -1173,15 +1265,15 @@ final class CityView extends View {
         float step = painted() ? 0 : walking ? (float) Math.abs(Math.sin(phase)) * -.035f * dh : (float) Math.sin(phase) * .012f * dh;
         canvas.save();
         if (mirror) canvas.scale(-1, 1, x, y);
-        if (walking && !painted()) canvas.rotate((float) Math.sin(phase) * 2f, x, y);
-        paint.setStyle(Paint.Style.FILL); paint.setColor(0x44000000);
+        if (walking && animations) canvas.rotate((float) Math.sin(phase) * (painted()?1.3f:2f), x, y);
+        paint.setStyle(Paint.Style.FILL); paint.setColor((68*alpha/255)<<24);
         float halfShadow = painted() ? dw * .29f : dw * .5f;
         rect.set(x - halfShadow, y - dh * .029f, x + halfShadow, y + dh * .039f); canvas.drawOval(rect, paint); paint.setColor(0xff000000);
         float cxFrac = painted() ? MumbaiPedestrians.footX(si) : (box[0] + box[1]) / 2f;
         rect.set(x - cxFrac * bw, y - footY * bh + step, x + (1 - cxFrac) * bw, y + (1 - footY) * bh + step);
         paint.setColorFilter(night ? new LightingColorFilter(0xffd6d8ee, 0x00201830) : null);
-        paint.setAlpha(255); canvas.drawBitmap(b, null, rect, paint);
-        paint.setColorFilter(null);
+        paint.setAlpha(alpha); canvas.drawBitmap(b, null, rect, paint);
+        paint.setAlpha(255);paint.setColorFilter(null);
         canvas.restore();
     }
 
@@ -1630,6 +1722,17 @@ final class CityView extends View {
         int shop = -1;
         for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || closed[j]) continue; if (shop < 0 || lastTalk[j] < lastTalk[shop]) shop = j; }
         if (shop < 0) return;
+        if(painted()) {
+            for(int j=0;j<LOTS;j++) if(shopVisits[j].state==MumbaiShopVisits.AT_COUNTER &&
+                    (shopVisits[shop].state!=MumbaiShopVisits.AT_COUNTER||lastTalk[j]<lastTalk[shop])) shop=j;
+            MumbaiShopVisits.Pose p=shopVisits[shop];
+            if(p.state!=MumbaiShopVisits.AT_COUNTER)return;
+            lastTalk[shop]=now;
+            float a=2*(visitY(p)-y0)/th,b=2*(visitX(p)-cx)/tw;
+            String[] lines=CHATTER[shop%CHATTER.length];
+            say(lines[random.nextInt(lines.length)],(a+b)/2,(a-b)/2,now);
+            return;
+        }
         lastTalk[shop] = now;
         List<float[]> who = new ArrayList<>();
         int n = painted() ? 0 : customers(shop); for (int c = 0; c < n; c++) { float[] p = customerState(shop, c, t); if (p[4] != 0) who.add(p); }
@@ -1645,7 +1748,7 @@ final class CityView extends View {
     /** A tapped pedestrian or customer says something; the host may add a small tip (rate-limited there). */
     boolean tapPerson(float x, float y, float t) {
         float best = 22 * density, bu = 0, bv = 0; boolean hit = false;
-        for (int k = 0; k < walkers.size() && k < 16; k++) { float[] p = walkerPos(k, t); float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
+        for (int k = 0; k < walkers.size(); k++) { float[] p = walkerPos(k, t); if (painted() && (MumbaiPedestrians.decorativeRoute((int)walkers.get(k)[1]) || nearShopVisit(sx(p[0],p[1]),sy(p[0],p[1]))))continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
         for (int j = 0; j < LOTS; j++) { if (owned[j] <= 0 || !occupied(j)) continue; int n = painted() ? 0 : customers(j); for (int c = 0; c < n; c++) { float[] p = customerState(j, c, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } } }
         for (int k = 0; !painted() && k < residentCount(); k++) { float[] p = residentState(k, t); if (p[4] == 0) continue; float px = sx(p[0], p[1]), py = sy(p[0], p[1]) - 14 * density; float d = (float) Math.hypot(px - x, py - y); if (d < best) { best = d; bu = p[0]; bv = p[1]; hit = true; } }
         if (!hit) return false;

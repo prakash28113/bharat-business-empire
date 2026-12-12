@@ -8,6 +8,7 @@ final class MumbaiPedestrians {
     // Survey coordinates on a normalized 1200x756 copy of the exact painted map.
     // The first six cover sidewalks near the starting plot and the Gateway. These
     // routes are populated before the player owns a business, even in low-power mode.
+    private static final int LEGACY_ROUTES=14;
     private static final int[][] ROUTES = {
         {768, 305, 796, 325}, // storefront-side sidewalk east of the starter plot
         {678, 300, 690, 290}, // opposite corner of the starter junction
@@ -22,9 +23,20 @@ final class MumbaiPedestrians {
         {695, 91, 712, 81},   // east promenade, before the palm
         {1014, 160, 1038, 177}, // north market storefronts
         {548, 629, 572, 607}, // southern block curb
-        {764, 512, 796, 541}, // eastern block curb
         {274, 404, 300, 383}, // western block curb
+        {935, 153, 889, 193}, // northeast block upper-left sidewalk
+        {110, 392, 72, 424},  // southwestern western curb
+        {208, 506, 174, 535}, // southern residences footway
+        {683, 158, 671, 168}, // northeast of the Gateway flare
+        {1045, 257, 999, 297}, // distinct east storefront sidewalk
+        {359, 207, 313, 247}, // western inner avenue sidewalk
     };
+
+    static boolean decorativeRoute(int route) { return route>=LEGACY_ROUTES; }
+    static int routeForWalker(int k,int ownedTypes,boolean lowPower){
+        int regular=Math.min(lowPower?6:LEGACY_ROUTES,8+Math.max(0,ownedTypes));
+        return k<regular?k:LEGACY_ROUTES+k-regular;
+    }
 
     // Center of the lowest opaque sole measured on the unmirrored asset, not the
     // center of its entire opaque silhouette. The feet vary across the seven people.
@@ -50,7 +62,7 @@ final class MumbaiPedestrians {
     static float footY(int sprite) { return FOOT_Y[sprite]; }
 
     static int visiblePopulation(int ownedTypes, boolean lowPower) {
-        return Math.min(routeCount(), Math.min(lowPower ? 6 : 14, 8 + Math.max(0, ownedTypes)));
+        return Math.min(routeCount(), Math.min(lowPower?6:LEGACY_ROUTES,8+Math.max(0,ownedTypes))+(lowPower?1:Math.min(6,4+Math.max(0,ownedTypes)/3)));
     }
 
     // In the standard map card the old proportional height drops to 12dp or less.
