@@ -41,6 +41,9 @@ final class IntradayMarket {
         return Math.max(.01,Math.round(quote*(1.0+moveBasisPoints(stock,start,at)/10000.0)*100)/100.0);
     }
 
+    static long practiceTime(long wall, long startedWall, long slot) {
+        return startedWall>0&&slot>=0 ? slot+Math.min(DURATION,Math.max(0,wall-startedWall)):wall;
+    }
     static double validCash(double cash) { return Double.isFinite(cash)&&cash>0?Math.min(cash,MAX_CASH):0.0; }
 
     static final class Ledger {
@@ -57,6 +60,10 @@ final class IntradayMarket {
         }
         Ledger funding(boolean enabled) { return new Ledger(available,openSession,lastClosed,held,basis,enabled); }
         Ledger earn(double amount) { return new Ledger(available+validCash(amount),openSession,lastClosed,held,basis,funding); }
+        Ledger resetAfterPractice(long previousClose) {
+            if(openSession>=0)return this;
+            return new Ledger(available,-1,previousClose,held,basis,false);
+        }
         Ledger sweep() { return new Ledger(0,openSession,lastClosed,held,basis,funding); }
         // Internal provenance only. The player has one game cash balance.
         Ledger limit(double wallet) {

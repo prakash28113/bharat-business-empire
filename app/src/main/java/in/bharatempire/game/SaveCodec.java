@@ -91,6 +91,14 @@ final class SaveCodec {
         MumbaiProgressCapsule.includeValidated(input,out);
         Object intraday=input.get("intradayV3");
         if(intraday instanceof String)out.put("intradayV3",IntradayMarket.Ledger.decode((String)intraday,base.length).encode());
+        if(input.containsKey("intradayTestFunded"))putInt(out,input,"intradayTestFunded",0,1,0);
+        long testWall=longValue(input.get("intradayTestWall"),0,0,Long.MAX_VALUE);
+        long testSlot=longValue(input.get("intradayTestSlot"),-1,-1,253402300799999L);
+        if(testWall>0&&testSlot>=0&&IntradayMarket.startAt(testSlot)==testSlot){
+            out.put("intradayTestWall",Long.toString(testWall));
+            out.put("intradayTestSlot",Long.toString(testSlot));
+            out.put("intradayTestPrevious",Long.toString(longValue(input.get("intradayTestPrevious"),-1,-1,testSlot-1)));
+        }
         return out;
     }
     static String cleanTokens(Object v){if(!(v instanceof String))return "";StringBuilder b=new StringBuilder();for(char c:((String)v).toCharArray())if(c=='|'||c=='-'||c=='_'||c=='.'||c=='='||Character.isLetterOrDigit(c)&&c<128)b.append(c);String s=b.toString();if(s.length()>8000){s=s.substring(s.length()-8000);int k=s.indexOf('|');s=k<0?"":s.substring(k);}return s;}

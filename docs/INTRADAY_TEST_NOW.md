@@ -1,0 +1,3 @@
+# Test Now (QA only)
+
+Build 38 keeps the same isolated app ID and review signing identity as build 37. Test Now creates a private simulated 15-minute session at any real time. End Test & Settle exercises the close immediately, then restores the ordinary clock and previous closing marker. The first Test Now adds 2,000 explicitly labeled trial game cash only in this isolated debug variant. Nothing changes in the regular IST schedule or in live Alpha. Signed APK validated; 14 standalone Test Now checks cover snapshot round trip, preserved long-term holdings, exact one-time closing payout, clock boundaries and invalid slot rejection. No phone install was performed.
