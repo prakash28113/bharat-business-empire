@@ -49,6 +49,30 @@ class IntradayMarketChecks {
         var reconstructed=new Market24(GameContent.STOCK_BASE);
         var closed=round.settle(expiry+IntradayMarket.DAY,reconstructed::livePrice);
         ok(Math.abs(closed.available-expected)<.0001);
+        IntradayMarket.Quotes flat=(i,t)->100;
+        ok(new IntradayMarket.Ledger(1).limit(1000).available==0);
+        ok(new IntradayMarket.Ledger(1).earn(80).limit(20).limit(1000).available==20);
+        int jumps=0,worstDown=0,bestUp=0;
+        for(int i=0;i<64;i++) {
+            double previous=100;
+            long start=day+840*60000;
+            for(int step=0;step<=45;step++) {
+                long t=start+20_000L*step;
+                int move=IntradayMarket.moveBasisPoints(i,start,t);
+                double quote=IntradayMarket.sessionQuote(i,start,t,flat);
+                ok(move>=-1200&&move<=1200);
+                ok(quote>=88&&quote<=112);
+                ok(quote==IntradayMarket.sessionQuote(i,start,t,flat));
+                if(step>0&&Math.abs(quote-previous)>=8)jumps++;
+                worstDown=Math.min(worstDown,move);bestUp=Math.max(bestUp,move);
+                previous=quote;
+            }
+        }
+        ok(worstDown<=-1000&&bestUp>=1000&&jumps>=100);
+        var open=new IntradayMarket.Ledger(1).earn(1000).trade(0,1,true,s,(i,t)->IntradayMarket.sessionQuote(i,s,t,flat));
+        var later=open.settle(s+IntradayMarket.DAY,(i,t)->IntradayMarket.sessionQuote(i,s,t,flat));
+        ok(later.available==900+IntradayMarket.sessionQuote(0,s,s+IntradayMarket.DURATION,flat));
+        System.out.println("Intraday shocks: "+jumps+" tick moves at least 8 units on opening quote 100.");
         System.out.println("Intraday core: "+n+" assertions passed");
     }
 }

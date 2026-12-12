@@ -89,8 +89,8 @@ final class SaveCodec {
         out.put("rev",Long.toString(longValue(input.get("rev"),0,0,Long.MAX_VALUE)));out.put("packTokens",cleanTokens(input.get("packTokens")));
         for(int i=0;i<32;i++)putBits(out,"h"+i,Economy.stock(bits(input,"h"+i,base[0]),base[0]));
         MumbaiProgressCapsule.includeValidated(input,out);
-        Object intraday=input.get("intradayV1");
-        if(intraday instanceof String)out.put("intradayV1",IntradayMarket.Ledger.decode((String)intraday,base.length).encode());
+        Object intraday=input.get("intradayV2");
+        if(intraday instanceof String)out.put("intradayV2",IntradayMarket.Ledger.decode((String)intraday,base.length).encode());
         return out;
     }
     static String cleanTokens(Object v){if(!(v instanceof String))return "";StringBuilder b=new StringBuilder();for(char c:((String)v).toCharArray())if(c=='|'||c=='-'||c=='_'||c=='.'||c=='='||Character.isLetterOrDigit(c)&&c<128)b.append(c);String s=b.toString();if(s.length()>8000){s=s.substring(s.length()-8000);int k=s.indexOf('|');s=k<0?"":s.substring(k);}return s;}

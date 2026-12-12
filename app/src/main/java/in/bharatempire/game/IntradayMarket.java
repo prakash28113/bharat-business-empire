@@ -1,7 +1,5 @@
 package in.bharatempire.game;
 
-import java.util.Arrays;
-
 /** Separate earned-only game cash and positions. No broker, payment or external prices. */
 final class IntradayMarket {
     static final long MINUTE=60_000L, DAY=1440*MINUTE, OFFSET_IST=330*MINUTE, DURATION=15*MINUTE;
@@ -20,6 +18,29 @@ final class IntradayMarket {
         for(long s:START) if(time<day+s) return day+s;
         return day+DAY+START[0];
     }
+    // Fixed 20-second ticks. Same for every player and independent of orders.
+    // Keep a small ordinary movement underneath larger temporary session shocks.
+    static final long QUOTE_TICK=20_000L;
+    static int moveBasisPoints(int stock,long start,long time) {
+        long tick=Math.max(0,Math.min(DURATION,(time-start)))/QUOTE_TICK;
+        if(tick==0)return 0;
+        long bits=(start/QUOTE_TICK)*0x9E3779B97F4A7C15L
+            ^ (stock+1)*0xD1B54A32D192ED03L ^ tick*0x94D049BB133111EBL;
+        bits=(bits^(bits>>>30))*0xBF58476D1CE4E5B9L;
+        bits=(bits^(bits>>>27))*0x94D049BB133111EBL;
+        bits^=bits>>>31;
+        long bucket=Math.floorMod(bits,10_000L);
+        if(bucket<3500)return (int)Math.floorMod(bits>>>13,401)-200;
+        return (bucket%2==0?1:-1)*(350+(int)Math.floorMod(bits>>>13,851));
+    }
+    static double sessionQuote(int stock,long start,long time,Quotes base) {
+        if(start<0)return base.quote(stock,time);
+        long at=start+Math.max(0,Math.min(DURATION,time-start))/QUOTE_TICK*QUOTE_TICK;
+        double quote=base.quote(stock,at);
+        if(!Double.isFinite(quote)||quote<=0)return Double.NaN;
+        return Math.max(.01,Math.round(quote*(1.0+moveBasisPoints(stock,start,at)/10000.0)*100)/100.0);
+    }
+
     static double validCash(double cash) { return Double.isFinite(cash)&&cash>0?Math.min(cash,MAX_CASH):0.0; }
 
     static final class Ledger {
@@ -36,6 +57,11 @@ final class IntradayMarket {
         Ledger funding(boolean enabled) { return new Ledger(available,openSession,lastClosed,held,enabled); }
         Ledger earn(double amount) { return new Ledger(available+validCash(amount),openSession,lastClosed,held,funding); }
         Ledger sweep() { return new Ledger(0,openSession,lastClosed,held,funding); }
+        // Internal provenance only. The player has one game cash balance.
+        Ledger limit(double wallet) {
+            double allowed=Math.min(available,validCash(wallet));
+            return allowed==available?this:new Ledger(allowed,openSession,lastClosed,held,funding);
+        }
         boolean canTrade(long now) { long session=startAt(now);return session>=0&&session>lastClosed&&(openSession<0||openSession==session); }
         Ledger trade(int stock,int qty,boolean buy,long now,Quotes quotes) {
             if(stock<0||stock>=held.length||qty<1||qty>MAX_SHARES||!canTrade(now))return this;
